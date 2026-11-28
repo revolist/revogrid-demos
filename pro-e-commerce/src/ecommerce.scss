@@ -987,3 +987,28 @@ revo-grid.ecommerce-grid {
   .ecommerce-shell .ecommerce-toolbar { padding: 8px 12px; }
   .ecommerce-search { max-width: none; }
 }
+
+// Keep grouping neutral and use the same compact icon action as other workbenches.
+.ecommerce-shell revo-grid.ecommerce-grid > .group-panel {
+  background: var(--ecommerce-surface) !important;
+  border: 0;
+  border-bottom: 1px solid var(--ecommerce-border);
+}
+.ecommerce-shell revo-grid.ecommerce-grid revogr-header {
+  border-bottom: 1px solid var(--ecommerce-border);
+}
+.ecommerce-shell .ecommerce-export {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--ecommerce-border);
+  border-radius: 8px;
+  background: var(--ecommerce-surface);
+  color: var(--ecommerce-text-1);
+}
+.ecommerce-export img { display: block; width: 14px; height: 14px; }
+[data-theme='dark'] .ecommerce-export img { filter: invert(1); }

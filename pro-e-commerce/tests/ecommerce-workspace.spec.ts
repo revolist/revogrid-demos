@@ -32,7 +32,7 @@ test('search and column views preserve the customer workspace', async ({ page })
 
 test('workspace controls use shared UI presentation and primary action', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Export', exact: true })).toHaveClass(/rv-btn-primary/);
+  await expect(page.getByRole('button', { name: 'Export', exact: true }).locator('img')).toHaveAttribute('src', /(?:download|data:image\/svg\+xml)/);
   await expect(page.locator('.ecommerce-heading button, .ecommerce-footer, .ecommerce-result-count')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Reset/ })).toHaveCount(0);
   const buttons = page.locator('.ecommerce-toolbar button');

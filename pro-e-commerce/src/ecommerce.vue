@@ -13,7 +13,7 @@
         :config="{ ariaLabel: 'Saved segments', nativeTabNavigation: true }" :on-change="applyPreset" />
       <Dropdown class-name="rv-select ecommerce-view" :source="viewOptions" :value="columnView"
         :config="{ ariaLabel: 'Column view', nativeTabNavigation: true }" :on-change="setColumnView" />
-      <button v-rv-control type="button" class="ecommerce-export rv-btn-primary" @click="exportToExcel">Export</button>
+      <button v-rv-control type="button" class="ecommerce-export" aria-label="Export" title="Export to Excel" @click="exportToExcel"><img :src="exportIcon" alt="" /></button>
     </div>
     <div class="ecommerce-table">
     <RevoGrid
@@ -46,6 +46,7 @@
 </template>
 
 <script setup lang="ts">
+import exportIcon from '@fortawesome/fontawesome-free/svgs/solid/download.svg?url';
 import { Dropdown, SearchInput } from '@revolist/ui/vue';
 import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';

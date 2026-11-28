@@ -1,3 +1,4 @@
+import exportIcon from '@fortawesome/fontawesome-free/svgs/solid/download.svg?url';
 import { applyControlPresentation } from '@revolist/ui';
 import { createDropdownControl } from '@revolist/ui/dropdown/control';
 import { SearchInput } from '@revolist/ui/search-input/index';
@@ -55,7 +56,7 @@ export function load(parentSelector: string, data: any[] = []) {
         <span data-control="search"></span>
         <span data-control="preset"></span>
         <span data-control="view"></span>
-        <button type="button" class="ecommerce-export rv-btn-primary" data-action="export">Export</button>
+        <button type="button" class="ecommerce-export" data-action="export" aria-label="Export" title="Export to Excel"><img src="${exportIcon}" alt="" /></button>
       </div>
       <div class="ecommerce-table">
         <revo-grid class="ecommerce-grid skip-style cell-border" range resize hide-attribution></revo-grid>

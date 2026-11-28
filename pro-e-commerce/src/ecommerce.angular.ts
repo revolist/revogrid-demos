@@ -1,3 +1,4 @@
+import exportIcon from '@fortawesome/fontawesome-free/svgs/solid/download.svg?url';
 import '@revolist/ui/styles.css';
 import { UiComponent } from '@revolist/ui/angular';
 import { UiControlDirective } from '@revolist/ui/angular-control';
@@ -50,7 +51,7 @@ import {
       <rv-ui component="SearchInput" [props]="{rootClassName: 'ecommerce-search', value: quickSearch, 'aria-label': 'Search customers', placeholder: 'Search customers, cities, products…'}" (valueChange)="applyQuickSearch($any($event))" />
       <rv-ui component="Dropdown" [props]="{className: 'rv-select ecommerce-preset', source: segmentOptions, value: activePreset, config: segmentConfig}" (valueChange)="applyPreset($any($event))" />
       <rv-ui component="Dropdown" [props]="{className: 'rv-select ecommerce-view', source: viewOptions, value: columnView, config: viewConfig}" (valueChange)="setColumnView($any($event))" />
-      <button rvControl type="button" class="ecommerce-export rv-btn-primary" (click)="exportToExcel()">Export</button>
+      <button rvControl type="button" class="ecommerce-export" aria-label="Export" title="Export to Excel" (click)="exportToExcel()"><img [src]="exportIcon" alt="" /></button>
     </div>
     <div class="ecommerce-table">
     <revo-grid
@@ -86,6 +87,7 @@ import {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ECommerceGridComponent implements AfterViewInit, OnDestroy {
+  readonly exportIcon = exportIcon;
   private readonly changeDetector = inject(ChangeDetectorRef);
   @Input() set rows(value: any[]) {
     this.sourceRows = normalizeEcommerceRows(value || []);

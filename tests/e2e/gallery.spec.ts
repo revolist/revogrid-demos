@@ -129,6 +129,10 @@ test('ecommerce workspace uses a compact shared frame and retains controls', asy
   await expect(page.getByRole('heading', { name: 'E-commerce Analytics' })).toBeVisible();
   await expect(page.locator('.ecommerce-heading')).toBeHidden();
   await expect(page.locator('.ecommerce-toolbar')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Export', exact: true }).locator('img')).toHaveAttribute('src', /(?:download|data:image\/svg\+xml)/);
+  await expect(page.locator('.ecommerce-grid > .group-panel')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.ecommerce-grid > .group-panel')).toHaveCSS('border-top-width', '0px');
+  await expect(page.locator('.ecommerce-grid revogr-header').first()).toHaveCSS('border-bottom-width', '1px');
   await expect(page.locator('.ecommerce-table revo-grid')).toBeVisible();
   const search = page.getByRole('searchbox', { name: 'Search customers' });
   await search.fill('no-such-customer-xyz');

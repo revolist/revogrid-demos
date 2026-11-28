@@ -1,3 +1,4 @@
+import exportIcon from '@fortawesome/fontawesome-free/svgs/solid/download.svg?url';
 import '@revolist/ui/styles.css';
 import { ButtonControl as UiButton } from '@revolist/ui/react-control';
 import { Dropdown as UiDropdown, SearchInput as UiSearchInput } from '@revolist/ui/react';
@@ -192,7 +193,7 @@ function ECommerce({ rows = EMPTY_ROWS }: ECommerceProps) {
           }} />
         <UiDropdown className="rv-select ecommerce-view" source={COLUMN_VIEW_OPTIONS} value={columnView} config={COLUMN_VIEW_CONFIG}
           onChange={(value) => setColumnView(value as EcommerceColumnView)} />
-        <UiButton type="button" className="ecommerce-export rv-btn-primary" onClick={exportToExcel}>Export</UiButton>
+        <UiButton type="button" className="ecommerce-export" aria-label="Export" title="Export to Excel" onClick={exportToExcel}><img src={exportIcon} alt="" /></UiButton>
       </div>
       <div className="ecommerce-table">
       <RevoGrid
