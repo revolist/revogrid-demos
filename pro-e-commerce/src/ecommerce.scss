@@ -1037,3 +1037,19 @@ revo-grid.ecommerce-grid.cell-border .rgRow[row-stripe]:hover .rgCell:not([auto-
   content: '';
   pointer-events: none;
 }
+
+// Keep summary charts aligned with their column labels and inside the dividers.
+.ecommerce-shell:not([data-view='overview']) revo-grid.ecommerce-grid.summary-header.filter-header {
+  .summary-header-box:not([data-value='_checkbox']) .summary-header-content {
+    padding-top: 6px;
+    flex-shrink: 0;
+  }
+  .summary-container {
+    min-width: 0;
+    margin: 0;
+  }
+  .ecommerce-summary-aggregate {
+    width: 100%;
+    margin: 0;
+  }
+}

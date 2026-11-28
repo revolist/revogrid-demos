@@ -149,6 +149,15 @@ test('ecommerce workspace uses a compact shared frame and retains controls', asy
     return { content: style.content, width: style.width, color: style.backgroundColor, pointerEvents: style.pointerEvents };
   });
   expect(divider).toEqual({ content: '""', width: '1px', color: 'rgb(229, 231, 235)', pointerEvents: 'none' });
+  const spacing = await header.locator('.summary-container').evaluate(el => {
+    const container = el.getBoundingClientRect();
+    const cell = el.closest('.rgHeaderCell')!.getBoundingClientRect();
+    const label = el.parentElement!.querySelector('.summary-header-content')!.getBoundingClientRect();
+    return { left: container.left - cell.left, right: cell.right - container.right, labelTop: label.top - cell.top };
+  });
+  expect(spacing.left).toBeGreaterThanOrEqual(10);
+  expect(spacing.right).toBeGreaterThanOrEqual(10);
+  expect(spacing.labelTop).toBeGreaterThanOrEqual(0);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await expect(search).toBeVisible();
