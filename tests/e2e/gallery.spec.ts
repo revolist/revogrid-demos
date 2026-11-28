@@ -123,6 +123,9 @@ test('pivot demo uses a rounded header and workspace', async ({ page }) => {
     await expect(page.locator('.pivot-demo-shell__heading')).toHaveCSS('background-color', 'rgb(248, 248, 248)');
     await expect(page.locator('.pivot-demo-shell__heading')).toHaveCSS('border-top-left-radius', '16px');
     const panel = page.locator('.pivot-demo-shell__body');
+    const headingBounds = await page.locator('.pivot-demo-shell__heading').boundingBox();
+    const panelBounds = await panel.boundingBox();
+    expect(headingBounds!.y + headingBounds!.height - panelBounds!.y).toBeCloseTo(16, 0);
     await expect(panel.locator('revo-grid').first()).toBeVisible();
     const bounds = await panel.boundingBox();
     expect(bounds!.width).toBeCloseTo(width - 40, 0);
