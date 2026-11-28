@@ -1,3 +1,6 @@
+:root {
+  background: #fff;
+}
 .ai-demo-shell {
   display: flex;
   flex-direction: column;
@@ -5,6 +8,11 @@
   height: 100dvh;
   padding: 20px;
   color: var(--rv-ui-text, #171717);
+  background: transparent;
+}
+.ai-demo-shell__heading {
+  background: #f8f8f8;
+  border-radius: 16px 16px 0 0;
 }
 .ai-demo-shell__heading h1,
 .ai-demo-shell__heading p {
@@ -42,5 +50,6 @@
   }
 }
 @media (prefers-color-scheme: dark) {
-  .ai-demo-shell { background: var(--rv-ui-surface-sunken, #171717); }
+  :root { background: #111827; }
+  .ai-demo-shell__heading { background: var(--rv-ui-surface-sunken, #171717); }
 }

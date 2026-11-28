@@ -120,6 +120,9 @@ test('AI assistant uses the shared demo shell', async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/ai-agent/demo/');
     await expect(page.getByRole('heading', { name: 'AI Grid Assistant' })).toBeVisible();
+    await expect(page.locator('.ai-demo-shell')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(page.locator('.ai-demo-shell__heading')).toHaveCSS('background-color', 'rgb(248, 248, 248)');
+    await expect(page.locator('.ai-demo-shell__heading')).toHaveCSS('border-top-left-radius', '16px');
     const panel = page.locator('.ai-demo-shell > .demo-shell__body');
     await expect(panel.locator('revo-grid')).toBeVisible();
     await expect(panel.getByRole('complementary', { name: 'AI assistant' })).toBeVisible();
