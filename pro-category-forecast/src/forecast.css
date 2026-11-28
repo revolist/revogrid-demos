@@ -29,6 +29,7 @@ body {
 /* Keep standalone demos within the viewport without changing embedded forecasts. */
 body.forecast-standalone {
   height: 100dvh;
+  padding: 20px;
   overflow: hidden;
 }
 .forecast-standalone :is(#app, .forecast-host, category-forecast-demo) {
@@ -46,7 +47,7 @@ body.forecast-standalone {
   min-height: 0;
   width: 100%;
   max-width: none;
-  margin: 16px 0 0;
+  margin: 0;
 }
 .forecast-standalone .forecast > .demo-shell__body {
   display: flex;

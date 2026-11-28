@@ -641,6 +641,8 @@
   width: 100%;
   height: 100dvh;
   min-height: 0;
+  padding: 20px;
+  box-sizing: border-box;
 }
 .advanced-grid-gallery .workbench-content {
   display: flex;
@@ -655,7 +657,7 @@
   min-height: 0;
   width: 100%;
   max-width: none;
-  margin: 16px 0 0;
+  margin: 0;
 }
 .advanced-grid-gallery .workbench-content > :is(.workbench, .forecast) > .demo-shell__body {
   display: flex;

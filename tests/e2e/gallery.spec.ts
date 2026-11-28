@@ -78,7 +78,7 @@ test('each advanced grid opens directly without the combined navigation', async 
   await expect(page.locator('revo-grid').first()).toBeVisible();
 });
 
-test('standalone campaign and forecast demos fill the viewport', async ({ page }) => {
+test('standalone campaign and forecast demos fit within padded viewport', async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
     for (const [url, selector] of [
@@ -89,15 +89,15 @@ test('standalone campaign and forecast demos fill the viewport', async ({ page }
       await expect(page.locator('revo-grid').first()).toBeVisible();
       const bounds = await page.locator(selector).first().boundingBox();
       expect(bounds).not.toBeNull();
-      expect(bounds!.x).toBeCloseTo(0, 0);
-      expect(bounds!.width).toBeCloseTo(width, 0);
-      expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(844);
+      expect(bounds!.x).toBeCloseTo(20, 0);
+      expect(bounds!.width).toBeCloseTo(width - 40, 0);
+      expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(824);
       expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(844);
     }
   }
 });
 
-test('catalog demo hosts fill the viewport without page overflow', async ({ page }) => {
+test('catalog demo hosts fit within padded viewport without page overflow', async ({ page }) => {
   test.setTimeout(120_000);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
@@ -105,11 +105,11 @@ test('catalog demo hosts fill the viewport without page overflow', async ({ page
       await page.goto(`/${slug}/demo/`);
       const grid = page.locator('revo-grid').first();
       await expect(grid, slug).toBeVisible();
-      const container = page.locator(slug === 'ai-agent' ? '.ai-demo-shell' : '#app > :is(section, div)').first();
+      const container = page.locator(slug === 'ai-agent' ? '.ai-demo-shell__body' : '#app > :is(section, div)').first();
       const bounds = await container.boundingBox();
       expect(bounds, slug).not.toBeNull();
-      expect(bounds!.x, slug).toBeCloseTo(0, 0);
-      expect(bounds!.width, slug).toBeCloseTo(width, 0);
+      expect(bounds!.x, slug).toBeCloseTo(20, 0);
+      expect(bounds!.width, slug).toBeCloseTo(width - 40, 0);
       expect(await page.evaluate(() => document.documentElement.scrollHeight), slug).toBeLessThanOrEqual(844);
     }
   }
@@ -124,8 +124,8 @@ test('AI assistant uses the shared demo shell', async ({ page }) => {
     await expect(panel.locator('revo-grid')).toBeVisible();
     await expect(panel.getByRole('complementary', { name: 'AI assistant' })).toBeVisible();
     const bounds = await panel.boundingBox();
-    expect(bounds!.width).toBeCloseTo(width, 0);
-    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(844);
+    expect(bounds!.width).toBeCloseTo(width - 40, 0);
+    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(824);
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(844);
   }
 });
