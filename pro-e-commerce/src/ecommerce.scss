@@ -944,3 +944,46 @@ revo-grid.ecommerce-grid {
 @media (max-width: 800px) {
   .ecommerce-shell .ecommerce-toolbar .ecommerce-export { grid-column: 2; justify-self: end; }
 }
+
+
+// Match the compact standalone workbench while keeping the existing shared controls.
+.ecommerce-shell {
+  --rv-control-height: 32px;
+  padding: 0;
+}
+.ecommerce-heading {
+  min-height: 53px;
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--ecommerce-surface-2);
+  h1 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: normal; }
+  p { font-size: 12px; line-height: 17px; }
+}
+.gallery-demo-shell .ecommerce-heading { display: none; }
+.ecommerce-shell .ecommerce-toolbar {
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--ecommerce-border);
+  .ecommerce-preset, .ecommerce-view { width: 176px; }
+}
+.ecommerce-search { flex: 0 1 320px; max-width: 320px; }
+.ecommerce-table {
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+.ecommerce-shell revo-grid.ecommerce-grid {
+  .rgHeaderCell, revogr-header .rgRow, revogr-header .header-rgRow, .header-rgRow.group {
+    background: var(--ecommerce-surface) !important;
+  }
+  .analytics-money, .analytics-number { font-family: inherit; font-weight: 500; }
+  .analytics-stars { height: 24px; border: 0; border-radius: 5px; padding-inline: 6px; }
+  .analytics-tier { height: 24px; border: 0; border-radius: 5px; padding-inline: 7px; }
+}
+@media (max-width: 800px) {
+  .ecommerce-shell { padding: 0; }
+  .ecommerce-heading { margin: 0; }
+  .ecommerce-heading h1 { font-size: 14px; }
+  .ecommerce-shell .ecommerce-toolbar { padding: 8px 12px; }
+  .ecommerce-search { max-width: none; }
+}

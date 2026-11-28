@@ -26,6 +26,7 @@ const showcaseGroups = [
   { title: 'Grid features', description: 'See editing, filtering, hierarchies, and other grid capabilities in action.', slugs: ['core', 'core-project-portfolio', 'excel', 'filtering', 'infinity-scroll', 'column-collapse', 'data-grid-context-menu', 'row-master', 'audit-history', 'tree-data'] },
 ];
 const showcaseTitle = (showcase) => displayTitles[showcase.slug] ?? showcase.title;
+const demoSummary = (showcase) => showcase.slug === 'ecommerce' ? 'Explore customer spending, loyalty, and purchase behavior.' : showcase.summary;
 const advancedGridExamples = [
   ['campaign-performance', 'Marketing Campaign Analytics'], ['product-kpis', 'Product Sales & Profitability'],
   ['service-visits', 'Field Service Visit Planner'], ['category-forecast', 'Retail Demand Forecast'],
@@ -139,7 +140,7 @@ function legacyRedirect(showcase) {
 const framedByDemo = new Set(['ai-agent', 'pivot', 'advanced-grids', 'category-forecast']);
 export function galleryDemoHtml(html, showcase) {
   if (framedByDemo.has(showcase.slug)) return html;
-  const frame = `<main class="standalone-demo-shell gallery-demo-shell"><header class="standalone-demo-shell__heading"><div><h1>${escapeHtml(showcaseTitle(showcase))}</h1><p>${escapeHtml(showcase.summary)}</p></div></header><div class="standalone-demo-shell__body"><div id="app"></div></div></main>`;
+  const frame = `<main class="standalone-demo-shell gallery-demo-shell"><header class="standalone-demo-shell__heading"><div><h1>${escapeHtml(showcaseTitle(showcase))}</h1><p>${escapeHtml(demoSummary(showcase))}</p></div></header><div class="standalone-demo-shell__body"><div id="app"></div></div></main>`;
   const wrapped = html.replace(/<main\s+id=["']app["']\s*><\/main>/, frame);
   if (wrapped === html) throw new Error(`Cannot locate demo host for ${showcase.slug}`);
   return wrapped.replace('</head>', '<link rel="stylesheet" href="/assets/standalone-demo-shell.css" /></head>');

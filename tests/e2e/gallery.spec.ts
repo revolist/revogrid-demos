@@ -124,6 +124,25 @@ test('catalog demo hosts fit within padded viewport without page overflow', asyn
   }
 });
 
+test('ecommerce workspace uses a compact shared frame and retains controls', async ({ page }) => {
+  await page.goto('/ecommerce/demo/');
+  await expect(page.getByRole('heading', { name: 'E-commerce Analytics' })).toBeVisible();
+  await expect(page.locator('.ecommerce-heading')).toBeHidden();
+  await expect(page.locator('.ecommerce-toolbar')).toBeVisible();
+  await expect(page.locator('.ecommerce-table revo-grid')).toBeVisible();
+  const search = page.getByRole('searchbox', { name: 'Search customers' });
+  await search.fill('no-such-customer-xyz');
+  await expect(page.locator('.ecommerce-empty')).toBeVisible();
+  await search.fill('');
+  await expect(page.locator('.ecommerce-empty')).toBeHidden();
+  await page.getByRole('combobox', { name: 'Column view' }).click();
+  await page.getByRole('option', { name: 'All fields', exact: true }).click();
+  await expect(page.locator('.ecommerce-shell')).toHaveAttribute('data-view', 'all');
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await expect(search).toBeVisible();
+});
+
 test('pivot demo uses a rounded header and workspace', async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
