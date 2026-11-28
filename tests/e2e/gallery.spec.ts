@@ -158,6 +158,22 @@ test('ecommerce workspace uses a compact shared frame and retains controls', asy
   expect(spacing.left).toBeGreaterThanOrEqual(10);
   expect(spacing.right).toBeGreaterThanOrEqual(10);
   expect(spacing.labelTop).toBeGreaterThanOrEqual(0);
+  const sizing = await page.locator('revo-grid.ecommerce-grid').evaluate(grid => {
+    const id = grid.querySelector('.summary-header-box[data-value="Customer ID"]')!.closest('.rgHeaderCell')!;
+    const customer = grid.querySelector('.summary-header-box[data-value="Customer"]')!.closest('.rgHeaderCell')!;
+    const city = grid.querySelector('.summary-header-box[data-value="City"] .summary-percentage-content')!;
+    const summary = city.closest('.summary-container')!;
+    return {
+      idWidth: id.getBoundingClientRect().width,
+      customerWidth: customer.getBoundingClientRect().width,
+      cityScroll: city.scrollHeight - city.clientHeight,
+      summaryBottom: summary.getBoundingClientRect().bottom - city.getBoundingClientRect().bottom,
+    };
+  });
+  expect(sizing.idWidth).toBeGreaterThanOrEqual(150);
+  expect(sizing.customerWidth).toBeGreaterThanOrEqual(220);
+  expect(sizing.cityScroll).toBeLessThanOrEqual(1);
+  expect(sizing.summaryBottom).toBeGreaterThanOrEqual(8);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await expect(search).toBeVisible();

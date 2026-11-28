@@ -290,8 +290,8 @@ revo-grid.ecommerce-grid {
   --change-negative-color: #ef4444;
 
   &.summary-header.filter-header {
-    --rv-header-label-height: 70px;
-    --rv-header-height: 110px;
+    --rv-header-label-height: 96px;
+    --rv-header-height: 136px;
 
     .summary-header-content {
       line-height: normal;
@@ -1048,6 +1048,7 @@ revo-grid.ecommerce-grid.cell-border .rgRow[row-stripe]:hover .rgCell:not([auto-
     min-width: 0;
     margin: 0;
   }
+  .summary-percentage-content { padding-inline: 0; }
   .ecommerce-summary-aggregate {
     width: 100%;
     margin: 0;

@@ -687,7 +687,7 @@ function enhanceEcommerceColumn(column: ColumnRegular): ColumnRegular {
     return {
       ...column,
       name: 'ID',
-      size: 86,
+      size: 150,
       excelExport: {
         ...excelExport,
         cellProperties: ({ value }) => ({
@@ -707,7 +707,7 @@ function enhanceEcommerceColumn(column: ColumnRegular): ColumnRegular {
     return {
       ...column,
       name: 'Customer',
-      size: 112,
+      size: 220,
       cellTemplate: ecommerceAvatarCellTemplate,
       excelExport: {
         ...excelExport,
@@ -749,7 +749,7 @@ function enhanceEcommerceColumn(column: ColumnRegular): ColumnRegular {
   if (column.prop === 'City') {
     return {
       ...column,
-      size: 168,
+      size: 210,
       excelExport,
       cellTemplate: (h, { value }) =>
         h(
@@ -796,7 +796,7 @@ function enhanceEcommerceColumn(column: ColumnRegular): ColumnRegular {
   if (column.prop === 'Age') {
     return {
       ...column,
-      size: 104,
+      size: 140,
       excelExport: createNumericExcelExport(column, '0'),
       cellTemplate: (h, { value }) =>
         h('span', { class: 'analytics-number' }, String(value)),
@@ -895,7 +895,17 @@ function enhanceEcommerceColumn(column: ColumnRegular): ColumnRegular {
         h('span', { class: 'analytics-money' }, formatCurrency(value)),
     };
   }
-  return { ...column, excelExport };
+  const defaultWidths: Partial<Record<string, number>> = {
+    'Order Date': 180,
+    'Created At': 180,
+    'Order Status': 160,
+    'Product Category': 190,
+    SKU: 160,
+    Tags: 180,
+    Country: 170,
+    Currency: 160,
+  };
+  return { ...column, size: defaultWidths[String(column.prop)] ?? 160, excelExport };
 }
 
 function getEcommerceHeaderType(prop: ColumnRegular['prop']) {

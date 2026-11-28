@@ -268,8 +268,8 @@ test('combined filter and summary headers reserve space for both render layers',
   );
   const combinedRule = styles.match(/&\.summary-header\.filter-header\s*\{([\s\S]*?)\n\s*\}/);
 
-  assert.match(combinedRule?.[1] || '', /--rv-header-label-height:\s*70px;/);
-  assert.match(combinedRule?.[1] || '', /--rv-header-height:\s*110px;/);
+  assert.match(combinedRule?.[1] || '', /--rv-header-label-height:\s*96px;/);
+  assert.match(combinedRule?.[1] || '', /--rv-header-height:\s*136px;/);
   assert.match(combinedRule?.[1] || '', /\.summary-header-content\s*\{[\s\S]*line-height:\s*normal;/);
 });
 
