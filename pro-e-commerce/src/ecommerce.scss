@@ -41,7 +41,7 @@ $dark-badges: (
     --ecommerce-surface-2: #f8fafc;
     --ecommerce-surface-3: #f1f5f9;
     --ecommerce-row-even: #ffffff;
-    --ecommerce-row-odd: #f8fafc;
+    --ecommerce-row-odd: #f7f7f8;
     --ecommerce-row-hover: #eef2f7;
     --ecommerce-border: #e5e7eb;
     --ecommerce-border-strong: #cbd5e1;
@@ -76,6 +76,11 @@ $dark-badges: (
 .ecommerce-shell,
 .revo-dropdown-menu {
   @include ecommerce-tokens(light);
+}
+
+.ecommerce-grid-host:has(revo-grid[theme^='dark']),
+.ecommerce-shell:has(revo-grid[theme^='dark']) {
+  @include ecommerce-tokens(dark);
 }
 
 [data-theme='dark'] {
@@ -359,7 +364,7 @@ revo-grid.ecommerce-grid {
   }
 
   &.cell-border {
-    .rgRow[even] .rgCell:not([auto-merge='child']) {
+    .rgRow[even]:not([row-stripe]) .rgCell:not([auto-merge='child']) {
       background-color: var(--ecommerce-row-even);
     }
   }
@@ -1012,3 +1017,11 @@ revo-grid.ecommerce-grid {
 }
 .ecommerce-export img { display: block; width: 14px; height: 14px; }
 [data-theme='dark'] .ecommerce-export img { filter: invert(1); }
+
+// RowOddPlugin supplies the stripe attribute as rows are rendered and filtered.
+revo-grid.ecommerce-grid.cell-border .rgRow[row-stripe] .rgCell:not([auto-merge='child']) {
+  background-color: var(--ecommerce-row-odd);
+}
+revo-grid.ecommerce-grid.cell-border .rgRow[row-stripe]:hover .rgCell:not([auto-merge='child']) {
+  background-color: var(--ecommerce-row-hover);
+}

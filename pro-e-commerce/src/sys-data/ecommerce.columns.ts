@@ -11,6 +11,7 @@ import {
   ExportExcelPlugin,
   FilterHeaderPlugin,
   RowSelectPlugin,
+  RowOddPlugin,
   SummaryChartHeaderPlugin,
   barChartRenderer,
   pieChartRenderer,
@@ -199,6 +200,7 @@ export function renderEcommerceNumericAggregate(
 
 export const ECOMMERCE_COLUMNS_TYPES = {};
 export const ECOMMERCE_PLUGINS = [
+  RowOddPlugin,
   RowSelectPlugin,
   ColumnGroupPanelPlugin,
   AdvanceFilterPlugin,

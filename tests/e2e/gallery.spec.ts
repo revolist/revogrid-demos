@@ -147,6 +147,24 @@ test('ecommerce workspace uses a compact shared frame and retains controls', asy
   await expect(search).toBeVisible();
 });
 
+test('ecommerce alternates rows in light and dark themes after filtering', async ({ page }) => {
+  for (const theme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto('/ecommerce/demo/');
+    const grid = page.locator('revo-grid.ecommerce-grid');
+    await expect(grid).toHaveClass(/rg-row-odd-plugin/);
+    const striped = grid.locator('revogr-data[type="rgRow"] .rgRow[row-stripe] .rgCell').first();
+    const plain = grid.locator('revogr-data[type="rgRow"] .rgRow:not([row-stripe]) .rgCell').first();
+    await expect(striped).toBeVisible();
+    const stripeColor = await striped.evaluate(el => getComputedStyle(el).backgroundColor);
+    const plainColor = await plain.evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(stripeColor).not.toBe(plainColor);
+    await page.getByRole('searchbox', { name: 'Search customers' }).fill('Fiona');
+    await expect(striped).toBeVisible();
+    expect(await striped.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(stripeColor);
+  }
+});
+
 test('pivot demo uses a rounded header and workspace', async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
