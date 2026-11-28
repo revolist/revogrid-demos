@@ -1025,3 +1025,15 @@ revo-grid.ecommerce-grid.cell-border .rgRow[row-stripe] .rgCell:not([auto-merge=
 revo-grid.ecommerce-grid.cell-border .rgRow[row-stripe]:hover .rgCell:not([auto-merge='child']) {
   background-color: var(--ecommerce-row-hover);
 }
+
+// Summary content can cover the header cell's inset shadow; keep dividers above it.
+.ecommerce-shell revo-grid.ecommerce-grid revogr-header .rgHeaderCell::after {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 1px;
+  background: var(--ecommerce-border);
+  content: '';
+  pointer-events: none;
+}

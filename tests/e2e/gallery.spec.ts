@@ -142,6 +142,13 @@ test('ecommerce workspace uses a compact shared frame and retains controls', asy
   await page.getByRole('combobox', { name: 'Column view' }).click();
   await page.getByRole('option', { name: 'All fields', exact: true }).click();
   await expect(page.locator('.ecommerce-shell')).toHaveAttribute('data-view', 'all');
+  const header = page.locator('revogr-header .rgHeaderCell[data-rgcol="3"]');
+  await expect(header).toBeVisible();
+  const divider = await header.evaluate(el => {
+    const style = getComputedStyle(el, '::after');
+    return { content: style.content, width: style.width, color: style.backgroundColor, pointerEvents: style.pointerEvents };
+  });
+  expect(divider).toEqual({ content: '""', width: '1px', color: 'rgb(229, 231, 235)', pointerEvents: 'none' });
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await expect(search).toBeVisible();
