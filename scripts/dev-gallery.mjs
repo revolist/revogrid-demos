@@ -57,6 +57,7 @@ createServer(async (request, response) => {
       response.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
       return response.end(bundle);
     }
+    if (pathname === '/assets/standalone-demo-shell.css') return await serveFile(response, join(root, 'pro-advanced-pivot/src'), 'standalone-demo-shell.css');
     if (pathname.startsWith('/assets/')) return await serveFile(response, join(root, 'gallery'), pathname.slice('/assets/'.length));
     const [, slug, section, ...rest] = pathname.split('/');
     if (slug === 'examples' && section && (!rest.length || (rest.length === 1 && rest[0] === ''))) {
@@ -81,6 +82,12 @@ createServer(async (request, response) => {
     const showcase = (await loadCatalog()).find(entry => entry.slug === slug);
     if (!showcase || !['demo', 'media'].includes(section)) return response.writeHead(404).end('Not found');
     const folder = section === 'demo' ? (showcase.demoOutput ?? 'dist') : 'assets';
+    if (section === 'demo' && (rest.length === 0 || (rest.length === 1 && rest[0] === ''))) {
+      const gallery = await import(`./build-gallery.mjs?dev=${revision}`);
+      const html = await readFile(join(root, showcase.sourceDir, folder, 'index.html'), 'utf8');
+      response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      return response.end(gallery.galleryDemoHtml(html, showcase));
+    }
     return await serveFile(response, join(root, showcase.sourceDir, folder), rest.join('/'));
   } catch (error) {
     if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return response.writeHead(404).end('Not found');

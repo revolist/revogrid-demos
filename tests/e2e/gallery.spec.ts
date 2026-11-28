@@ -105,7 +105,16 @@ test('catalog demo hosts fit within padded viewport without page overflow', asyn
       await page.goto(`/${slug}/demo/`);
       const grid = page.locator('revo-grid').first();
       await expect(grid, slug).toBeVisible();
-      const container = page.locator(slug === 'ai-agent' ? '.ai-demo-shell__body' : slug === 'pivot' ? '.pivot-demo-shell__body' : '#app > :is(section, div)').first();
+      const sharedFrame = page.locator('.standalone-demo-shell');
+      if (await sharedFrame.count()) {
+        await expect(sharedFrame.locator('.standalone-demo-shell__heading h1'), slug).toBeVisible();
+        const heading = await sharedFrame.locator('.standalone-demo-shell__heading').boundingBox();
+        const frame = await sharedFrame.locator('.standalone-demo-shell__body').boundingBox();
+        expect(heading!.y + heading!.height - frame!.y, slug).toBeCloseTo(16, 0);
+      } else {
+        await expect(page.locator('.demo-shell__heading').first(), slug).toBeVisible();
+      }
+      const container = page.locator('.standalone-demo-shell__body, #app > :is(section, div)').first();
       const bounds = await container.boundingBox();
       expect(bounds, slug).not.toBeNull();
       expect(bounds!.x, slug).toBeCloseTo(20, 0);

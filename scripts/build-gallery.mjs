@@ -134,6 +134,17 @@ function legacyRedirect(showcase) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${escapeHtml(target)}"><script>location.replace(${JSON.stringify(target)} + location.search + location.hash)</script><title>Opening demo</title></head><body><a href="${escapeHtml(target)}">Open demo</a></body></html>`;
 }
 
+// Product demos remain independently runnable; the gallery supplies a common frame
+// around examples that do not already provide their own demo shell.
+const framedByDemo = new Set(['ai-agent', 'pivot', 'advanced-grids', 'category-forecast']);
+export function galleryDemoHtml(html, showcase) {
+  if (framedByDemo.has(showcase.slug)) return html;
+  const frame = `<main class="standalone-demo-shell gallery-demo-shell"><header class="standalone-demo-shell__heading"><div><h1>${escapeHtml(showcaseTitle(showcase))}</h1><p>${escapeHtml(showcase.summary)}</p></div></header><div class="standalone-demo-shell__body"><div id="app"></div></div></main>`;
+  const wrapped = html.replace(/<main\s+id=["']app["']\s*><\/main>/, frame);
+  if (wrapped === html) throw new Error(`Cannot locate demo host for ${showcase.slug}`);
+  return wrapped.replace('</head>', '<link rel="stylesheet" href="/assets/standalone-demo-shell.css" /></head>');
+}
+
 export function standaloneExampleHtml(html) {
   return html.replaceAll('./assets/', '/advanced-grids/demo/assets/');
 }
@@ -144,6 +155,7 @@ export async function buildGallery() {
   await cp(join(root, 'gallery/gallery.css'), join(output, 'assets/gallery.css'));
   await cp(join(root, 'gallery/gallery.js'), join(output, 'assets/gallery.js'));
   await cp(uiBrowserBundle, join(output, 'assets/revo-ui.js'));
+  await cp(join(root, 'pro-advanced-pivot/src/standalone-demo-shell.css'), join(output, 'assets/standalone-demo-shell.css'));
   await cp(join(root, 'gallery/frameworks'), join(output, 'assets/frameworks'), { recursive: true });
   await cp(join(root, 'gallery/previews'), join(output, 'assets/previews'), { recursive: true });
 
@@ -152,6 +164,8 @@ export async function buildGallery() {
     const route = join(output, showcase.slug);
     await mkdir(route, { recursive: true });
     await cp(join(source, showcase.demoOutput ?? 'dist'), join(route, 'demo'), { recursive: true });
+    const demoIndex = join(route, 'demo/index.html');
+    await writeFile(demoIndex, galleryDemoHtml(await readFile(demoIndex, 'utf8'), showcase));
     await cp(join(source, 'assets'), join(route, 'media'), { recursive: true });
     await writeFile(join(route, 'index.html'), legacyRedirect(showcase));
   }
