@@ -105,13 +105,32 @@ test('catalog demo hosts fit within padded viewport without page overflow', asyn
       await page.goto(`/${slug}/demo/`);
       const grid = page.locator('revo-grid').first();
       await expect(grid, slug).toBeVisible();
-      const container = page.locator(slug === 'ai-agent' ? '.ai-demo-shell__body' : '#app > :is(section, div)').first();
+      const container = page.locator(slug === 'ai-agent' ? '.ai-demo-shell__body' : slug === 'pivot' ? '.pivot-demo-shell__body' : '#app > :is(section, div)').first();
       const bounds = await container.boundingBox();
       expect(bounds, slug).not.toBeNull();
       expect(bounds!.x, slug).toBeCloseTo(20, 0);
       expect(bounds!.width, slug).toBeCloseTo(width - 40, 0);
       expect(await page.evaluate(() => document.documentElement.scrollHeight), slug).toBeLessThanOrEqual(844);
     }
+  }
+});
+
+test('pivot demo uses a rounded header and workspace', async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/pivot/demo/');
+    await expect(page.getByRole('heading', { name: 'Pivot Table & Charts' })).toBeVisible();
+    await expect(page.locator('.pivot-demo-shell__heading')).toHaveCSS('background-color', 'rgb(248, 248, 248)');
+    await expect(page.locator('.pivot-demo-shell__heading')).toHaveCSS('border-top-left-radius', '16px');
+    const panel = page.locator('.pivot-demo-shell__body');
+    await expect(panel.locator('revo-grid').first()).toBeVisible();
+    const bounds = await panel.boundingBox();
+    expect(bounds!.width).toBeCloseTo(width - 40, 0);
+    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(824);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(844);
+    await page.getByRole('button', { name: 'Expand workspace' }).click();
+    await expect(page.locator('.financial-pivot-showcase')).toHaveAttribute('data-expanded', 'true');
+    await page.getByRole('button', { name: 'Exit expanded workspace' }).click();
   }
 });
 
