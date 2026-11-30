@@ -446,3 +446,19 @@
 }
 .workbench--campaign-performance .workbench-stat .campaign-change-good { color: var(--rv-ui-success); }
 .workbench--campaign-performance .workbench-stat .campaign-change-bad { color: var(--rv-ui-danger); }
+.workbench--scale-up-index .rv-metric-detail__meter progress {
+  appearance: none;
+  border: 0;
+}
+.workbench--scale-up-index .rv-metric-detail__meter progress::-webkit-progress-bar {
+  background: var(--rv-ui-surface-hover, #e5e5e5);
+  border-radius: 4px;
+}
+.workbench--scale-up-index .rv-metric-detail__meter progress::-webkit-progress-value {
+  background: var(--demo-color-teal);
+  border-radius: 4px;
+}
+.workbench--scale-up-index .rv-metric-detail__meter progress::-moz-progress-bar {
+  background: var(--demo-color-teal);
+  border-radius: 4px;
+}

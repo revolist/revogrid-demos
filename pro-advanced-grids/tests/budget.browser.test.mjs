@@ -405,6 +405,9 @@ test('budget risk filters and counts follow search', async () => {
     await page.goto(url);
     const over = page.locator('[data-budget-status="Over budget"]');
     await over.waitFor();
+    assert.equal(await page.locator('[data-budget-status="Over-budget groups"]').count(), 0);
+    assert.equal(await over.locator('.rv-badge--neutral').innerText(), '7');
+    assert.match(await page.locator('[data-budget-status="Within budget"]').innerText(), /^Under/);
     assert.match(await over.innerText(), /7/);
     await over.click();
     assert.equal(await over.getAttribute('aria-pressed'), 'true');
@@ -412,29 +415,6 @@ test('budget risk filters and counts follow search', async () => {
     await page.getByRole('searchbox').fill('Salvage and preparation');
     assert.match(await over.innerText(), /1/);
     assert.match(await page.locator('.rv-metric-tile--visual').first().innerText(), /1 of 1\s+lines over/);
-  } finally { await page.close(); }
-});
-
-test('over-budget group drill retains all lines in each affected group', async () => {
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
-  try {
-    await page.goto(url);
-    await page.locator('[data-budget-status="Over-budget groups"]').click();
-    const source = () => page.locator('revo-grid').evaluate(grid => grid.getVisibleSource());
-    let rows = await source();
-    assert.ok(rows.filter(row => row.group).every(row => row.delta < 0));
-    assert.ok(rows.some(row => row.label === 'Studio layout studies' && row.delta > 0));
-    assert.ok(!rows.some(row => row.label === 'Site planning'));
-    await page.getByRole('button', { name: 'Collapse Design', exact: true }).click();
-    await page.getByRole('button', { name: 'Expand Design', exact: true }).waitFor();
-    rows = await source();
-    assert.ok(!rows.some(row => row.label === 'Studio layout studies'));
-    await page.getByRole('button', { name: 'Expand Design', exact: true }).click();
-    await page.getByRole('button', { name: 'Open Studio layout studies' }).waitFor();
-    await chooseSelect(page.getByRole('combobox', { name: 'Group lines by' }), 'Vendor');
-    rows = await source();
-    assert.ok(rows.filter(row => row.group).length > 0);
-    assert.ok(rows.filter(row => row.group).every(row => row.delta < 0));
   } finally { await page.close(); }
 });
 

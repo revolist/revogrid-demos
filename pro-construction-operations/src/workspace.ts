@@ -6,7 +6,7 @@ import calendarIcon from '@fortawesome/fontawesome-free/svgs/solid/calendar-days
 import chevronLeftIcon from '@fortawesome/fontawesome-free/svgs/solid/chevron-left.svg?raw';
 import chevronRightIcon from '@fortawesome/fontawesome-free/svgs/solid/chevron-right.svg?raw';
 import clockResetIcon from '@fortawesome/fontawesome-free/svgs/solid/clock-rotate-left.svg?raw';
-import filterIcon from '@fortawesome/fontawesome-free/svgs/solid/filter.svg?raw';
+import filterIcon from '../../composables/filter-icon.svg?raw';
 import folderOpenIcon from '@fortawesome/fontawesome-free/svgs/solid/folder-open.svg?raw';
 import tableIcon from '@fortawesome/fontawesome-free/svgs/solid/table-list.svg?raw';
 import usersIcon from '@fortawesome/fontawesome-free/svgs/solid/users.svg?raw';

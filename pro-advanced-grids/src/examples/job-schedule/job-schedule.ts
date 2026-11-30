@@ -54,7 +54,7 @@ const weekday = new Intl.DateTimeFormat("en-US", {
 
 export const jobSchedule: Example = {
   id: "job-schedule",
-  title: "Venue Changeover Schedule",
+  title: "Crew Timesheets",
   description: "Crew assignments for community venue events",
   setup(bench) {
     const jobs = structuredClone(initialJobs);

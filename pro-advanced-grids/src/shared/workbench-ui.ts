@@ -1,3 +1,4 @@
+import { createWorkbenchHeaderSlots, type WorkbenchMountOptions } from './workbench-header-slots';
 import plusIcon from '@fortawesome/fontawesome-free/svgs/solid/plus.svg?raw';
 import '../../../composables/demo-palette.css';
 import { advancedColumnMenu } from '../../../pro-category-forecast/src/advanced-column-menu';
@@ -6,6 +7,7 @@ import { createSearchActionBar } from '@revolist/ui/native';
 import '@revolist/ui/search-action-bar.scss';
 import { createToaster, mountToaster, type ToastController } from '@revolist/ui/toaster';
 import { personPortrait } from '../../../composables/demo-portraits';
+import { observeCurrentTheme } from '../../../composables/useRandomData';
 import '../campaign-rich-options.css';
 import { applyDemoChartColors, demoColors } from '../../../composables/demo-colors';
 import { createDotHistogramElement, releaseSummaryChartElement, type DotHistogramOptions } from '@revolist/revogrid-pro';
@@ -209,6 +211,7 @@ export interface WorkbenchFormHandle {
 }
 
 export interface Workbench {
+  showSummary: boolean;
   heading: HTMLElement;
   toolbar: HTMLElement;
   summary: HTMLElement;
@@ -252,11 +255,11 @@ export interface Example {
   setup: (bench: Workbench) => void;
 }
 
-export function mountScreen(host: HTMLElement, example: Example) {
+export function mountScreen(host: HTMLElement, example: Example, mountOptions?: WorkbenchMountOptions) {
   const layout = layouts[example.id];
   const section = make('section', '', `demo-shell workbench workbench--${example.id}`);
   applyDemoChartColors(section);
-  const { heading, subtitle } = createDemoHeading(host.ownerDocument, example.title, 'workbench-heading', example.description);
+  const { heading, subtitle } = createDemoHeading(host.ownerDocument, mountOptions?.title ?? example.title, 'workbench-heading', example.description);
   const stats = make('div', '', 'workbench-stats');
   stats.hidden = true;
   const toolbar = make('div', '', 'workbench-toolbar');
@@ -279,7 +282,7 @@ export function mountScreen(host: HTMLElement, example: Example) {
   const overlay = make('dialog', '', 'workbench-dialog');
   overlay.setAttribute('aria-labelledby', 'workbench-dialog-title');
   const syncToastHost = () => {
-    const target = overlay.open ? overlay : section;
+    const target = overlay.open ? overlay : host.ownerDocument.body;
     if (toastHost.parentElement !== target) target.append(toastHost);
   };
   const unsubscribeToasts = toaster.subscribe(() => queueMicrotask(syncToastHost));
@@ -329,7 +332,7 @@ export function mountScreen(host: HTMLElement, example: Example) {
     ColumnDialogPlugin,
     ExportExcelPlugin,
     ColumnHeaderMenuPlugin,
-    ...(['patient-cohorts', 'product-kpis', 'scale-up-index', 'brand-scorecard', 'supplier-quality', 'job-schedule'].includes(example.id) ? [TooltipPlugin] : []),
+    ...(['product-kpis', 'scale-up-index', 'brand-scorecard', 'supplier-quality', 'job-schedule'].includes(example.id) ? [TooltipPlugin] : []),
     ...(example.id === 'reliability-index' ? [RowChartHoverPlugin] : []),
     ...(['job-schedule', 'service-visits', 'campaign-performance', 'product-kpis', 'supplier-quality', 'scale-up-index', 'reliability-index'].includes(example.id) ? [ColumnStretchPlugin] : []),
     ...(['service-visits', 'job-schedule', 'product-kpis'].includes(example.id) ? [GridPopoverPlugin] : []),
@@ -426,6 +429,7 @@ export function mountScreen(host: HTMLElement, example: Example) {
         plugins.find((plugin) => plugin instanceof ColumnDialogPlugin)?.toggle(columnControl),
       );
   });
+  let configuratorHost: HTMLElement | undefined;
   if (example.id === 'reliability-index') {
     const shell = make('div', '', 'reliability-grid-shell');
     shell.append(grid);
@@ -433,6 +437,7 @@ export function mountScreen(host: HTMLElement, example: Example) {
   } else if (example.id === 'campaign-performance') {
     const shell = make('div', '', 'campaign-grid-shell');
     const configurator = make('aside', '', 'campaign-configurator-host');
+    configuratorHost = configurator;
     grid.gridConfigurator = { mountTo: configurator, miniMode: true, areas: ['filters'] };
     shell.append(grid, configurator);
     section.append(heading, createDemoBody(host.ownerDocument, stats, toolbar, toastHost, shell, empty, overlay));
@@ -470,7 +475,17 @@ export function mountScreen(host: HTMLElement, example: Example) {
     });
   }
   const disposalCallbacks: (() => void)[] = [];
+  disposalCallbacks.push(observeCurrentTheme(isDark => {
+    options.columnDialog = { ...options.columnDialog, theme: isDark ? 'dark' : 'light' };
+  }));
+  if (configuratorHost) {
+    const mountTo = configuratorHost;
+    disposalCallbacks.push(observeCurrentTheme(isDark => {
+      grid.gridConfigurator = { mountTo, miniMode: true, areas: ['filters'], theme: isDark ? 'dark' : 'light' };
+    }));
+  }
   example.setup({
+    showSummary: mountOptions?.showSummary !== false,
     heading,
     toolbar,
     summary: stats,
@@ -632,6 +647,7 @@ export function mountScreen(host: HTMLElement, example: Example) {
     columns: columnControl,
     download: exportControl,
     controls: [...toolbar.children],
+    embeddedHeader: !!mountOptions?.onHeaderSlotsReady,
     onDispose: callback => disposalCallbacks.push(callback),
     closeColumns: async () => {
       const plugins = await grid.getPlugins();
@@ -647,10 +663,23 @@ export function mountScreen(host: HTMLElement, example: Example) {
       disposalCallbacks.push(() => tooltip.destroy());
     }
   }
+  if (mountOptions?.onHeaderSlotsReady) {
+    if (example.id === 'supplier-quality' || example.id === 'brand-scorecard') {
+      const controls = make('div', '', 'embedded-showcase-controls');
+      for (const child of Array.from(heading.children)) {
+        if (child.querySelector('h1') || child.classList.contains('demo-shell__add')) continue;
+        controls.append(child);
+      }
+      if (example.id === 'brand-scorecard') controls.prepend(stats);
+      section.querySelector('.demo-shell__body')?.prepend(controls);
+    }
+    mountOptions.onHeaderSlotsReady(createWorkbenchHeaderSlots(heading));
+  }
   return () => {
     disposalCallbacks.forEach(callback => callback());
     unsubscribeToasts();
     toastView.destroy();
+    toastHost.remove();
     searchBar.destroy();
     stats.querySelectorAll('.rv-dot-histogram, .rv-segmented-summary').forEach(releaseSummaryChartElement);
     cleanupForm();

@@ -30,7 +30,7 @@ export interface ForecastRow {
 }
 
 export const forecastText = {
-  title: 'Retail Demand Forecast',
+  title: 'Demand Forecast',
   subtitle: 'FY26 retail planning · Nov 2025–Oct 2026',
   actual: 'Booked sales',
   projections: 'Projected sales',

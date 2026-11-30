@@ -132,15 +132,15 @@ test('project tags and synced owner options keep one aligned visual surface', ()
   );
 });
 
-test('dark project skill tags retain the shared dark label foreground', () => {
+test('dark project skill tags use dark semantic surfaces', () => {
   assert.match(darkStyles, /@use\s+"sass:list"/);
   assert.match(
     darkStyles,
-    /@each\s+\$name,\s*\$pair\s+in\s+\$label-colors[\s\S]*?\.project-skill--#\{"" \+ \$name\}[\s\S]*?background:\s*list\.nth\(\$pair,\s*1\)[\s\S]*?color:\s*list\.nth\(\$pair,\s*2\)/,
+    /@each\s+\$name,\s*\$pair\s+in\s+\$label-colors[\s\S]*?\.project-skill--#\{"" \+ \$name\}[\s\S]*?background:\s*color-mix\([\s\S]*?color:\s*color-mix\(/,
   );
   assert.match(
     darkStyles,
-    /\.selected-tag:has\(\.project-skill--#\{"" \+ \$name\}\)\s*\{[\s\S]*?color:\s*list\.nth\(\$pair,\s*2\)/,
+    /\.selected-tag:has\(\.project-skill--#\{"" \+ \$name\}\)\s*\{[\s\S]*?color:\s*color-mix\(/,
   );
 });
 

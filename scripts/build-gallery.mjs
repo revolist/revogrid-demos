@@ -28,12 +28,12 @@ const showcaseGroups = [
 const showcaseTitle = (showcase) => displayTitles[showcase.slug] ?? showcase.title;
 const demoSummary = (showcase) => showcase.slug === 'ecommerce' ? 'Explore customer spending, loyalty, and purchase behavior.' : showcase.summary;
 const advancedGridExamples = [
-  ['campaign-performance', 'Marketing Campaign Analytics'], ['product-kpis', 'Product Sales & Profitability'],
-  ['service-visits', 'Field Service Visit Planner'], ['category-forecast', 'Retail Demand Forecast'],
-  ['job-schedule', 'Venue Changeover Schedule'], ['supplier-quality', 'Supplier Quality Dashboard'],
-  ['reliability-index', 'Service Reliability Dashboard'], ['scale-up-index', 'Company Growth Explorer'],
-  ['sales-to-target', 'Store Sales vs. Targets'], ['brand-scorecard', 'Brand Portfolio Scorecard'],
-  ['project-budget', 'Project Budget Tracker'], ['patient-cohorts', 'Patient Access Cohorts'],
+  ['campaign-performance', 'Ads Analytics'], ['product-kpis', 'Sales Performance'],
+  ['service-visits', 'Visit Planner'], ['category-forecast', 'Demand Forecast'],
+  ['job-schedule', 'Crew Timesheets'], ['supplier-quality', 'Supplier Quality'],
+  ['reliability-index', 'Service Health'], ['scale-up-index', 'Growth Explorer'],
+  ['sales-to-target', 'Store Sales vs. Targets'], ['brand-scorecard', 'Brand Scorecard'],
+  ['project-budget', 'Project Budget Tracker'], ['patient-cohorts', 'Patient Access'],
 ];
 const scenarioShowcases = advancedGridExamples.map(([id, title]) => ({
   slug: `advanced:${id}`,

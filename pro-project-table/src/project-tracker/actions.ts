@@ -130,7 +130,11 @@ export function syncProjectCellEdit(rows: ProjectRow[], detail: unknown): Projec
     if (!isEditedRow) return row;
 
     const currentValue = (row as Record<string, unknown>)[prop];
-    if (JSON.stringify(currentValue) === JSON.stringify(value)) {
+    const timeline = prop === 'timeline' && value && typeof value === 'object'
+      ? value as ProjectRow['timeline']
+      : null;
+    if (JSON.stringify(currentValue) === JSON.stringify(value) &&
+      (!timeline || (row.timelineStart === timeline.from && row.timelineEnd === timeline.to))) {
       return row;
     }
 
@@ -142,6 +146,10 @@ export function syncProjectCellEdit(rows: ProjectRow[], detail: unknown): Projec
 
     if (prop === 'progress') {
       nextRow.timeline = withTimelineProgress(row.timeline, Number(value));
+    }
+    if (timeline) {
+      nextRow.timelineStart = timeline.from;
+      nextRow.timelineEnd = timeline.to;
     }
 
     return nextRow;

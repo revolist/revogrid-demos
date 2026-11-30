@@ -9,7 +9,7 @@ import eyeSlashIcon from '@fortawesome/fontawesome-free/svgs/solid/eye-slash.svg
 import expandIcon from '@fortawesome/fontawesome-free/svgs/solid/expand.svg?raw';
 import dropdownIcon from '@fortawesome/fontawesome-free/svgs/solid/list-ul.svg?raw';
 import filesIcon from '@fortawesome/fontawesome-free/svgs/solid/paperclip.svg?raw';
-import filterIcon from '@fortawesome/fontawesome-free/svgs/solid/filter.svg?raw';
+import filterIcon from '../../../composables/filter-icon.svg?raw';
 import formulaIcon from '@fortawesome/fontawesome-free/svgs/solid/calculator.svg?raw';
 import labelIcon from '@fortawesome/fontawesome-free/svgs/solid/tag.svg?raw';
 import layerGroupIcon from '@fortawesome/fontawesome-free/svgs/solid/layer-group.svg?raw';

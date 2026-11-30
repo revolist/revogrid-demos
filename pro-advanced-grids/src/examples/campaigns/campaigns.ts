@@ -69,7 +69,7 @@ const cpaText = new Intl.NumberFormat('en-US', {
 });
 export const campaigns: Example = {
   id: 'campaign-performance',
-  title: 'Marketing Campaign Analytics',
+  title: 'Ads Analytics',
   description: 'Subscription acquisition and paid media efficiency over the last 30 days',
   setup(bench) {
     const rows = createCampaigns().sort((a, b) => b.spend - a.spend);
@@ -351,6 +351,7 @@ export const campaigns: Example = {
       const summary = summarizeCampaigns(filtered);
       const { spend, budget, impressions, clicks, conversions, revenue } = summary;
       filter.textContent = activeFilter ? 'Filter (active)' : 'Filter';
+      filter.dataset.filterActive = String(!!activeFilter);
       filter.setAttribute('aria-label', filter.textContent);
       belowTarget.textContent = `Below target ${belowCount}`;
       belowTarget.setAttribute('aria-pressed', String(belowTargetOnly));

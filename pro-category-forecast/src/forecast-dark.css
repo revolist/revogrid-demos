@@ -8,6 +8,23 @@
   color: var(--ink);
 }
 
+:is([data-theme='dark'], .dark) .forecast .forecast-grid {
+  --revo-grid-cell-border: var(--outline);
+  --revo-grid-header-border: var(--outline);
+  --revo-grid-text: var(--ink);
+  --revo-grid-foreground: var(--ink);
+  --revo-grid-header-color: var(--ink);
+  color-scheme: dark;
+}
+:is([data-theme='dark'], .dark) .forecast .forecast-grid :is(revogr-scroll-virtual, revogr-viewport-scroll, .vertical-inner) { color-scheme: dark; }
+:is([data-theme='dark'], .dark) .forecast .forecast-grid .forecast-heat { color: var(--ink); }
+:is([data-theme='dark'], .dark) .forecast .rv-dotted-comparison {
+  background-image: radial-gradient(circle, var(--rv-ui-border, #3a3a3a) 1px, transparent 1.1px);
+}
+:is([data-theme='dark'], .dark) .forecast .rv-dotted-comparison__column {
+  border-color: var(--rv-ui-border, #3a3a3a);
+}
+
 :is([data-theme='dark'], .dark) .forecast .forecast-grid .rgCell:has(.rv-bullet-chart__empty) {
   background: repeating-linear-gradient(135deg, var(--rv-ui-surface-hover) 0 2px, var(--rv-ui-surface) 2px 3px);
 }
@@ -46,8 +63,7 @@
 :is([data-theme='dark'], .dark) .forecast :is(
   .demo-shell__body, .forecast-summary, .forecast-grid,
   .forecast-grid .rgHeaderCell, .forecast-filter-panel,
-  .forecast-profile-card-body, .forecast-profile-navigation,
-  .forecast-line-input
+  .forecast-profile-card-body, .forecast-profile-navigation
 ) {
   background: var(--rv-ui-surface, var(--demo-palette-hex-1f1f1f));
   color: var(--rv-ui-text, var(--demo-palette-hex-f5f5f5));

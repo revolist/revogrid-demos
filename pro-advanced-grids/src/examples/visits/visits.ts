@@ -45,7 +45,7 @@ const dateLabel = new Intl.DateTimeFormat('en', {
 
 export const visitPlanner: Example = {
   id: 'service-visits',
-  title: 'Field Service Visit Planner',
+  title: 'Visit Planner',
   description:
     'Contractor coverage across a rolling three-week facilities schedule',
   setup(bench) {
@@ -111,7 +111,7 @@ export const visitPlanner: Example = {
     const navigator = make('div', '', 'visit-navigation');
     const navigatorRoot = createRoot(navigator);
     const renderNavigator = () => navigatorRoot.render(createElement(CalendarNavigator, {
-      value: iso(firstDay), today: iso(0), stepDays: 7, className: 'workbench-segments',
+      value: iso(firstDay), today: iso(0), stepDays: 7,
       labels: { previous: 'Previous week', next: 'Next week', today: 'Today', calendar: 'Start date', dialog: 'Choose start date', title: (value: ISODateString) => `Start date: ${value}` },
       calendar: { referenceDate: iso(firstDay), weekStartsOn: 0, showOutsideDays: true, fixedWeeks: false, enableYearView: false, formatWeekday: (value: ISODateString) => weekday.format(new Date(`${value}T00:00:00Z`)).slice(0, 2), popup: { className: 'visit-navigator-popup' } },
       onChange: (value: ISODateString) => shift(diffInCalendarDays(iso(0), value)),

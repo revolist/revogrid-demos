@@ -44,38 +44,6 @@ interface HRDateColumnType {
 }
 
 export function withHRShortDate<T extends HRDateColumnType>(columnType: T): T {
-  const StockDateEditor = columnType.editor;
-  columnType.editor = class HRDateEditor extends StockDateEditor {
-    render(h: HyperFunc<VNode>) {
-      return super.render((tag: any, props?: any, children?: any) => {
-        if (tag === 'duet-date-picker') {
-          const stockRef = props.ref;
-          props = {
-            ...props,
-            ref: (picker: (HTMLElement & { localization: Record<string, unknown> }) | null) => {
-              stockRef?.(picker);
-              if (picker) picker.localization = { ...picker.localization, placeholder: 'M/D/YYYY' };
-            },
-          };
-        }
-        return h(tag, props, children);
-      });
-    }
-
-    componentDidRender() {
-      const editorHost = this.element?.closest('revogr-edit') as HTMLElement | null;
-      const floatingEditor = this.element?.querySelector(':scope > .revo-float') as HTMLElement | null;
-
-      super.componentDidRender?.();
-
-      if (!editorHost || !floatingEditor) return;
-      const { left, top, width, height } = editorHost.getBoundingClientRect();
-      floatingEditor.style.transform = `translate(${left}px, ${top}px)`;
-      floatingEditor.style.width = `${width}px`;
-      floatingEditor.style.height = `${height}px`;
-    }
-  };
-
   const renderDateColumn = columnType.cellTemplate;
   columnType.cellTemplate = (h, props) => renderDateColumn(h, {
     ...props,
@@ -125,7 +93,7 @@ export function getBaseHRColumns(companies: HRCompanyOption[]): (ColumnGrouping 
         },
       ],
     },
-    { name: 'Joined', prop: 'joined', columnType: 'date', dateAdapter: HR_DATE_ADAPTER, size: 130, sortable: true },
+    { name: 'Joined', prop: 'joined', columnType: 'date', dateAdapter: HR_DATE_ADAPTER, inputMask: 'MM/DD/YYYY', localization: { placeholder: 'M/D/YYYY' }, size: 130, sortable: true },
     { name: 'Salary', prop: 'salary', columnType: 'number', size: 130, sortable: true },
   ];
 }
