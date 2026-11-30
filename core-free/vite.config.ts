@@ -1,3 +1,4 @@
+import { optionalPdf } from '../vite.optional-pdf';
 import { defineConfig } from 'vite';
 import angular from '@analogjs/vite-plugin-angular';
 import react from '@vitejs/plugin-react';
@@ -7,6 +8,7 @@ export default defineConfig(({ mode }) => ({
   base: './',
   resolve: mode === 'angular' ? { mainFields: ['module'] } : undefined,
   plugins: [
+    optionalPdf(),
     ...(mode === 'angular' ? [angular()] : []),
     react(),
     vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('revo-') || tag.startsWith('revogr-') } } }),

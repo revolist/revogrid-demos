@@ -36,4 +36,4 @@ minimumReleaseAgeExclude:
   - '@revolist/vue3-datagrid@4.31.5'
 
 overrides:
-  '@revolist/revogrid': '4.32.1'
+  '@revolist/revogrid': '4.32.4'
