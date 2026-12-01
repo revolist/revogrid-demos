@@ -8,7 +8,7 @@ import clearIcon from '@fortawesome/fontawesome-free/svgs/solid/circle-xmark.svg
 import copyIcon from '@fortawesome/fontawesome-free/svgs/solid/copy.svg?raw';
 import eraserIcon from '@fortawesome/fontawesome-free/svgs/solid/eraser.svg?raw';
 import eyeSlashIcon from '@fortawesome/fontawesome-free/svgs/solid/eye-slash.svg?raw';
-import filterIcon from '@fortawesome/fontawesome-free/svgs/solid/filter.svg?raw';
+import filterIcon from '../../../composables/filter-icon.svg?raw';
 import rocketIcon from '@fortawesome/fontawesome-free/svgs/solid/rocket.svg?raw';
 import thumbtackIcon from '@fortawesome/fontawesome-free/svgs/solid/thumbtack.svg?raw';
 import trashIcon from '@fortawesome/fontawesome-free/svgs/solid/trash.svg?raw';

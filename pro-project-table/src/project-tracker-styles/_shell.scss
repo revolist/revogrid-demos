@@ -257,3 +257,7 @@
 .project-grid-spacer {
   flex: 999 1 24px;
 }
+.project-grid-toolbar [data-toolbar-action='filter'][data-filter-active='true'] {
+  background: var(--rv-ui-selected-bg, #e4ecff);
+  color: var(--rv-ui-accent-text, #2563eb);
+}

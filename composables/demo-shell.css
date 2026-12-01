@@ -10,6 +10,9 @@
   min-height: 53px;
   padding: 8px 16px;
 }
+:is(.dark, [data-theme^='dark']) .demo-shell.demo-shell.demo-shell {
+  background: var(--rv-ui-surface-hover, #2b2b2b);
+}
 .demo-shell__heading > div:first-child {
   flex: 1 1 auto;
   min-width: 0;
@@ -61,3 +64,7 @@
 }
 .demo-shell button.demo-cell-add:hover { background: var(--rv-ui-surface-hover); }
 .demo-shell button.demo-cell-add:focus-visible { outline: 2px solid var(--rv-ui-focus-ring); outline-offset: 1px; }
+.demo-shell .rv-search-action-bar__actions :is(button, summary)[data-filter-active='true'] {
+  background: var(--rv-ui-selected-bg, #e4ecff);
+  color: var(--rv-ui-accent-text, #2563eb);
+}

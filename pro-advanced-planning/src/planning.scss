@@ -1,7 +1,6 @@
 .planning-demo {
     --planning-accent: #6647f0;
-    --rv-segmented-bg: var(--rv-ui-surface-sunken);
-    --revo-grid-cell-disabled-bg: var(--rv-segmented-bg);
+    --revo-grid-cell-disabled-bg: var(--rv-ui-surface-sunken);
     --demo-focus-color: var(--planning-accent);
     --demo-focus-ring: color-mix(in srgb, var(--planning-accent) 24%, transparent);
     --rv-ui-focus-outline: var(--demo-focus-color);
@@ -18,20 +17,9 @@
     line-height: 20px;
     position: relative;
 }
-.planning-demo:fullscreen {
-    width: 100%;
-    height: 100%;
-    padding: 16px;
-    background: var(--vp-c-bg);
-    color: var(--vp-c-text-1);
-}
 .dark .planning-demo,
 .planning-demo[data-theme='dark'] {
     --planning-accent: #a997ff;
-    --rv-segmented-bg: #1b2434;
-    --rv-segmented-border: #3a465a;
-    --rv-segmented-active-bg: #303c52;
-    --rv-segmented-active-color: #c6baff;
 }
 .planning-demo * {
     box-sizing: border-box;
@@ -54,14 +42,12 @@
     }
 }
 .planning-demo__topbar {
-    --planning-fullscreen-width: 32px;
     position: relative;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px 16px;
     padding: 4px 0 8px;
-    padding-inline-end: calc(var(--planning-fullscreen-width) + 8px);
     border-bottom: 1px solid var(--rv-ui-border);
 }
 .planning-demo__topbar > .planning-demo__toolbar {
@@ -94,15 +80,6 @@
     gap: 6px;
     padding-right: 4px;
     white-space: nowrap;
-}
-.planning-demo__fullscreen {
-    position: absolute;
-    inset-block-start: 4px;
-    inset-inline-end: 0;
-    display: inline-flex;
-    width: var(--planning-fullscreen-width);
-    align-items: center;
-    justify-content: center;
 }
 .planning-demo__grid {
     height: 100%;

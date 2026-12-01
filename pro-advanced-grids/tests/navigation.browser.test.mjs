@@ -30,6 +30,7 @@ test('direct example routes mount and clean up without a navigation strip', asyn
     await page.evaluate(() => { location.hash = 'category-forecast'; });
     await page.locator('.forecast-grid').waitFor();
     await page.evaluate(() => { location.hash = 'campaign-performance'; });
+
     await page.getByRole('button', { name: 'Open Community Plan Member Event' }).waitFor();
     assert.equal(await page.locator('.forecast').count(), 0);
     assert.equal(await page.locator('.workbench-grid').count(), 1);
@@ -364,6 +365,7 @@ test('action notifications are cleared when navigating between demos', async () 
     await page.getByRole('button', { name: /Book all .*unbooked visits/ }).click();
     await page.locator('.rv-toast').getByText(/visits booked/).waitFor();
     await page.evaluate(() => { location.hash = 'campaign-performance'; });
+
     await page.getByRole('button', { name: 'Open Community Plan Member Event' }).waitFor();
     assert.equal(await page.locator('.rv-toast').count(), 0);
   } finally { await page.close(); }

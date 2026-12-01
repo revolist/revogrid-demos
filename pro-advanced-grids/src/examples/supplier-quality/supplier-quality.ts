@@ -1,5 +1,4 @@
 import { renderControl } from '@revolist/ui/native';
-import { demoColors } from '../../../../composables/demo-colors';
 import { ROW_ACTION_COLUMN_WIDTH } from '../../../../composables/row-action';
 import { createMetricTileHistoryTooltip, METRIC_TILE_HISTORY_TOOLTIP } from "@revolist/revogrid-pro";
 import type { ColumnData, DataType } from "@revolist/revogrid";
@@ -34,7 +33,7 @@ import { buyers, divisions, tiers, initial, colors, money, read, score, rate, si
 
 export const supplierQuality: Example = {
   id: "supplier-quality",
-  title: "Supplier Quality Dashboard",
+  title: "Supplier Quality",
   description: "Last 12 months • 24 suppliers • bubbles sized by lot value",
   setup(bench) {
     const suppliers = structuredClone(initial);
@@ -320,7 +319,7 @@ export const supplierQuality: Example = {
         histogram.style.setProperty('--rv-dot-histogram-height', `${Math.max(36, Math.max(...bins.values()) * 5 + 4)}px`);
         const dispositions = createSegmentedSummaryElement(document, {
           label: `${r.accepted} accepted, ${r.rework} rework, ${r.rejected} rejected`,
-          parts: [{ label: 'Accepted', value: r.accepted, color: demoColors.teal }, { label: 'Rework', value: r.rework, color: demoColors.orange }, { label: 'Rejected', value: r.rejected, color: demoColors.pink }],
+          parts: [{ label: 'Accepted', value: r.accepted, color: colors.Accepted.stroke }, { label: 'Rework', value: r.rework, color: colors.Rework.stroke }, { label: 'Rejected', value: r.rejected, color: colors.Rejected.stroke }],
         });
         charts.push(histogram, dispositions);
         distribution.append(histogram, make('h4', 'Disposition'), dispositions);
@@ -450,7 +449,7 @@ export const supplierQuality: Example = {
         formatTick: value => value.toFixed(1),
         headerContent: h => ([("Accepted"), ("Rework"), ("Rejected")] as Disposition[]).map(key => renderControl(h, "button", {
           type: "button",
-          class: `quality-legend is-${key.toLowerCase()}`,
+          class: `rv-btn-sm quality-legend is-${key.toLowerCase()}`,
           "aria-pressed": String(highlight === key),
           onClick: (event: MouseEvent) => { event.stopPropagation(); highlight = highlight === key ? undefined : key; refresh(); },
         }, key)),
@@ -494,7 +493,7 @@ export const supplierQuality: Example = {
                       { label: "Lowest Lot", value: `${at(0).toFixed(1)}, ${r.lots.find(lot => lot.score === at(0))!.product}` },
                       { label: "Highest Lot", value: `${at(1).toFixed(1)}, ${r.lots.find(lot => lot.score === at(1))!.product}` },
                     ],
-                    footer: { text: `${r.rejected} rejected, ${r.rework} sent to rework`, color: demoColors.pink },
+                    footer: { text: `${r.rejected} rejected, ${r.rework} sent to rework`, color: colors.Rejected.stroke },
                   },
                   timelineMarkers: [
                     { value: r.score!, className: "quality-range__mean" },

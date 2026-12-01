@@ -174,7 +174,6 @@ export function createProjectColumns(): ColumnRegular[] {
       columnType: 'date',
       filter: ['date'],
       filterPlaceholder: 'Date',
-      readonly: true,
       format: 'YYYY-MM-DD',
       cellParser: (model) => (model as ProjectRow).timelineStart,
       cellProperties: () => ({
@@ -452,7 +451,6 @@ function createProjectDynamicColumn(item: ColumnAddPopupItem): ProjectDynamicCol
         columnType: 'date',
         filter: ['date'],
         filterPlaceholder: 'Date',
-        readonly: true,
         format: 'YYYY-MM-DD',
         columnProperties: () => ({ class: 'project-header-left' }),
         cellProperties: () => ({ class: 'project-timeline-cell project-cell-left' }),

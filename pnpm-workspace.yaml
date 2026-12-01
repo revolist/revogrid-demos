@@ -19,6 +19,7 @@ packages:
   - "pro-row-master"
   - "pro-audit-history"
 minimumReleaseAgeExclude:
+  - '@revolist/revogrid-column-date@3.1.0'
   - '@revolist/charts-trial@4.3.2'
   - '@revolist/ui@4.3.2'
   - '@revolist/angular-datagrid@4.31.5'
@@ -27,6 +28,7 @@ minimumReleaseAgeExclude:
   - '@revolist/pivot-trial@4.3.2'
   - '@revolist/react-datagrid@4.31.5'
   - '@revolist/revogrid-column-date@2.0.27'
+  - '@revolist/revogrid-column-date@3.0.0'
   - '@revolist/revogrid@4.31.5'
   - '@revolist/rv-pro-trial@4.3.2'
   - '@revolist/scheduler-trial@4.3.2'
@@ -34,4 +36,4 @@ minimumReleaseAgeExclude:
   - '@revolist/vue3-datagrid@4.31.5'
 
 overrides:
-  '@revolist/revogrid': '4.32.0'
+  '@revolist/revogrid': '4.32.1'

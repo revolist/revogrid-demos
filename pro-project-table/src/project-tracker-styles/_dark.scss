@@ -34,6 +34,7 @@
   }
 
   revo-grid.project-tracker-grid {
+    color-scheme: dark;
     --revo-grid-cell-disabled-bg: rgba(18, 24, 36, 0.46);
     --revo-grid-row-hover: var(--rv-ui-surface-hover, #2f2f2f);
 
@@ -117,15 +118,15 @@
     @each $name, $pair in $label-colors {
       .project-skill--#{"" + $name},
       .project-linked-item--#{"" + $name} {
-        background: list.nth($pair, 1);
-        color: list.nth($pair, 2);
-        -webkit-text-fill-color: list.nth($pair, 2);
+        background: color-mix(in srgb, list.nth($pair, 2) 25%, #1f1f1f);
+        color: color-mix(in srgb, list.nth($pair, 2) 45%, #ffffff);
+        -webkit-text-fill-color: currentColor;
       }
 
       .selected-tag:has(.project-skill--#{"" + $name}) {
-        background: list.nth($pair, 1);
-        color: list.nth($pair, 2);
-        -webkit-text-fill-color: list.nth($pair, 2);
+        background: color-mix(in srgb, list.nth($pair, 2) 25%, #1f1f1f);
+        color: color-mix(in srgb, list.nth($pair, 2) 45%, #ffffff);
+        -webkit-text-fill-color: currentColor;
 
               }
     }
@@ -133,13 +134,16 @@
     .project-progress-editor {
       .revo-slider {
         --slider-track-bg: #20283a;
-        --slider-thumb-border: #111827;
+        --slider-thumb-bg: #f5f5f5;
+        --slider-thumb-border: #8b9cb9;
         --slider-value-color: #aeb9cd;
       }
 
       .revo-slider-value {
         color: #aeb9cd;
       }
+      .revo-slider-input::-webkit-slider-thumb { opacity: 1; transform: scale(1); }
+      .revo-slider-input::-moz-range-thumb { opacity: 1; transform: scale(1); }
     }
 
     .project-rating {
@@ -252,6 +256,9 @@
     background: #20252c;
     color: token(dark-text);
 
+    // Keep the published Pro filter's nested grid in the host color scheme.
+    .filter-list-grid { color-scheme: inherit; }
+
     > span,
     .filter,
     .filter-list-option,
@@ -289,6 +296,14 @@
     }
 
       }
+
+  @each $name, $pair in $label-colors {
+    .revo-dropdown-menu .project-skill--#{"" + $name} {
+      background: color-mix(in srgb, list.nth($pair, 2) 25%, #1f1f1f);
+      color: color-mix(in srgb, list.nth($pair, 2) 45%, #ffffff);
+      -webkit-text-fill-color: currentColor;
+    }
+  }
 
   .revo-dropdown-menu .dropdown-option[class*="theme-dark"] {
     .project-owner-option,

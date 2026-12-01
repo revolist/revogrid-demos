@@ -30,6 +30,7 @@
         hide-attribution
         @toggle-hide-column="toggleHideColumn"
         @celleditapply="handleCellEditApply"
+        @afteredit="handleCellEditApply"
         @sortingconfigchanged="handleSortingConfigChanged"
         @rowselected="handleRowSelected"
         @groupexpandclick="handleGroupExpandClick"

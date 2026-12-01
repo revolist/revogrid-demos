@@ -40,6 +40,7 @@ export type ProjectTrackerToolbarState = {
   sortBy: ProjectSortValue;
   hiddenColumns: ColumnProp[];
   hideableColumns: ProjectHideableColumnOption[];
+  filterActive: boolean;
 };
 
 const defaultToolbarState: ProjectTrackerToolbarState = {
@@ -50,6 +51,7 @@ const defaultToolbarState: ProjectTrackerToolbarState = {
   sortBy: '',
   hiddenColumns: [],
   hideableColumns: projectHideableColumns,
+  filterActive: false,
 };
 
 export function defineProjectTrackerToolbarElement() {
@@ -70,6 +72,13 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
   private readonly menuClass = createControlId('project-toolbar-menu');
   private readonly mountedMenus = new Set<HTMLElement>();
   private currentState: ProjectTrackerToolbarState = { ...defaultToolbarState };
+  private filterEventHost: HTMLElement | null = null;
+  private readonly handleFilterApplied = (event: Event) => {
+    if (!(event.target instanceof Element) || !event.target.matches('revo-grid.project-tracker-grid')) return;
+    const items = (event as CustomEvent<{ multiFilterItems?: Record<string, unknown[]> }>).detail?.multiFilterItems;
+    const active = Object.values(items ?? {}).some(filters => filters.length > 0);
+    if (active !== this.currentState.filterActive) this.state = { filterActive: active };
+  };
   private readonly handleDocumentPointerDown = (event: PointerEvent) => {
     if (!this.isConnected) {
       return;
@@ -104,11 +113,15 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
 
   connectedCallback() {
     document.addEventListener('pointerdown', this.handleDocumentPointerDown);
+    this.filterEventHost = this.parentElement;
+    this.filterEventHost?.addEventListener('afterfilterapply', this.handleFilterApplied, true);
     this.render();
   }
 
   disconnectedCallback() {
     document.removeEventListener('pointerdown', this.handleDocumentPointerDown);
+    this.filterEventHost?.removeEventListener('afterfilterapply', this.handleFilterApplied, true);
+    this.filterEventHost = null;
     this.disposeMenuContent();
   }
 
@@ -131,7 +144,7 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
     if (!this.isConnected) {
       return;
     }
-    const { totalRows, selectedRowsCount, groupBy, groupsExpanded, hiddenColumns, hideableColumns } = this.currentState;
+    const { totalRows, selectedRowsCount, groupBy, groupsExpanded, hiddenColumns, hideableColumns, filterActive } = this.currentState;
     const groupToggleLabel = groupsExpanded ? 'Collapse all groups' : 'Expand all groups';
     const openMenu = this.querySelector<HTMLDetailsElement>('.project-grid-menu[open]')?.dataset.toolbarMenu;
 
@@ -155,7 +168,7 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
           'sort',
           projectToolbarIcons.sort,
         )}
-        <button data-toolbar-action="filter" type="button" class="project-grid-menu__trigger project-grid-menu__trigger--button rv-btn-ghost">
+        <button data-toolbar-action="filter" data-filter-active="${filterActive}" type="button" class="project-grid-menu__trigger project-grid-menu__trigger--button rv-btn-ghost">
           ${renderToolbarIcon(projectToolbarIcons.filter)}
           <span>Filter</span>
         </button>

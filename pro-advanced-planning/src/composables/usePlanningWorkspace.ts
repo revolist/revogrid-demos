@@ -72,7 +72,6 @@ const kanbanPlugins = [KanbanPlugin, AdvanceFilterPlugin]
 const schedulerPlugins = [EventSchedulerPlugin]
 const emptySource: never[] = []
 export function usePlanningWorkspace() {
-    const rootRef = ref<HTMLElement>()
     const activeView = ref<PlanningView>('grid')
     const planningStore = new PlanningWorkspaceStore(createTasks())
     const filters = ref(defaultPlanningFilters())
@@ -115,12 +114,6 @@ export function usePlanningWorkspace() {
     onBeforeUnmount(() => {
         disconnectTheme()
     })
-
-    async function toggleFullscreen() {
-        if (!rootRef.value) return
-        if (document.fullscreenElement) await document.exitFullscreen()
-        else await rootRef.value.requestFullscreen()
-    }
 
     function applyActiveTasksPreset() {
         const active = !isActiveTasksPreset.value
@@ -187,7 +180,6 @@ export function usePlanningWorkspace() {
         handlePlanningEdit,
         kanbanConfig,
         kanbanPlugins,
-        rootRef,
         rowSelect,
         schedulerConfig,
         schedulerPlugins,
@@ -195,7 +187,6 @@ export function usePlanningWorkspace() {
         selectPlanningView,
         tasks,
         theme,
-        toggleFullscreen,
         visibleGanttDependencies,
         views,
     }

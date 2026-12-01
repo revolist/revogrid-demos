@@ -86,6 +86,7 @@ export function arrangeToolbar({
   controls,
   onDispose,
   closeColumns,
+  embeddedHeader,
 }: {
   id: string;
   section: HTMLElement;
@@ -97,6 +98,7 @@ export function arrangeToolbar({
   controls: Element[];
   onDispose: (callback: () => void) => void;
   closeColumns: () => Promise<void>;
+  embeddedHeader?: boolean;
 }) {
   columns.dataset.icon = 'columns';
   columns.style.setProperty('--glyph', `url("data:image/svg+xml,${encodeURIComponent(CONFIGURATOR_AREA_ICONS.columns)}")`);
@@ -120,8 +122,9 @@ export function arrangeToolbar({
     glyph(columns, 'columns', true);
     glyph(download, 'download', true);
     const [division, group, period, exceptions] = controls;
-    searchBar.setActions([division, exceptions, columns, download]);
-    heading.append(search, group, period);
+    searchBar.setActions(embeddedHeader ? [columns, download] : [division, exceptions, columns, download]);
+    if (embeddedHeader) heading.append(division, exceptions, group, period, search);
+    else heading.append(search, group, period);
     if (headerActions instanceof HTMLButtonElement) { headerActions.dataset.icon = 'plus'; heading.append(headerActions); }
     toolbar.hidden = true;
     return;
@@ -147,13 +150,26 @@ export function arrangeToolbar({
     columns.addEventListener('click', closeFilter);
     onDispose(() => { columns.removeEventListener('click', closeFilter); popover.destroy(); panel.remove(); });
     const searchActions: Element[] = [];
+    const filterValues: { control: HTMLElement & { value: string }; initial: string }[] = [];
     for (const control of controls) {
       if ((control as HTMLElement).dataset.toolbar === 'main')
         toolbar.append(control);
       else if ((control as HTMLElement).dataset.toolbar === 'search')
         searchActions.push(control);
-      else panel.append(control);
+      else {
+        panel.append(control);
+        if (control instanceof HTMLElement && control.dataset.filterDefault !== undefined && typeof (control as HTMLElement & { value?: unknown }).value === 'string') {
+          const item = control as HTMLElement & { value: string };
+          filterValues.push({ control: item, initial: control.dataset.filterDefault });
+        }
+      }
     }
+    const syncFilterState = () => {
+      trigger.dataset.filterActive = String(filterValues.some(({ control, initial }) => control.value !== initial));
+    };
+    panel.addEventListener('change', syncFilterState);
+    syncFilterState();
+    onDispose(() => panel.removeEventListener('change', syncFilterState));
     searchBar.setActions([trigger, ...searchActions, columns, download]);
     heading.insertBefore(search, heading.children[1] ?? null);
     if (headerActions instanceof HTMLButtonElement)
@@ -168,7 +184,7 @@ export function arrangeToolbar({
     glyph(download, 'download', true);
     const [cohort, risk, stage, notes, expand] = controls;
     searchBar.setActions([expand, download]);
-    toolbar.replaceChildren(cohort, risk, stage, search, spacer, notes);
+    toolbar.replaceChildren(cohort, risk, stage, notes, spacer, search);
   } else if (id === 'campaign-performance') {
     download.textContent = 'Export';
     glyph(download, 'download', true);
@@ -184,13 +200,20 @@ export function arrangeToolbar({
     columns.classList.add('workbench-icon');
     columns.setAttribute('aria-label', 'Columns');
     searchBar.setActions([columns]);
-    toolbar.replaceChildren(...controls, spacer, search);
+    const weeks = embeddedHeader ? heading.querySelector('.job-schedule__weeks') : null;
+    toolbar.replaceChildren(...controls, ...(weeks ? [weeks] : []), spacer, search);
   } else if (id === 'service-visits') {
     if (headerActions instanceof HTMLButtonElement) headerActions.dataset.icon = 'calendar-add';
     glyph(download, 'download', true);
     const [service, status, bookAll, selection] = controls;
-    searchBar.setActions([service, status, bookAll, columns, download]);
-    toolbar.replaceChildren(search, selection);
+    if (embeddedHeader) {
+      if (headerActions instanceof HTMLButtonElement) headerActions.classList.remove('rv-btn-primary', 'primary');
+      searchBar.setActions([columns, download]);
+      toolbar.replaceChildren(...(headerActions instanceof HTMLButtonElement ? [headerActions] : []), bookAll, service, status, spacer, search, selection);
+    } else {
+      searchBar.setActions([service, status, bookAll, columns, download]);
+      toolbar.replaceChildren(search, selection);
+    }
   } else if (id === 'project-budget') {
     glyph(columns, 'columns', true);
     glyph(download, 'download', true);

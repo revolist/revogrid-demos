@@ -154,7 +154,7 @@ type Brand = {
 
 export const brandScorecard: Example = {
   id: 'brand-scorecard',
-  title: 'Brand Portfolio Scorecard',
+  title: 'Brand Scorecard',
   description:
     'Compare brand performance, monthly ranges, and next-season decisions',
   setup(bench) {
@@ -219,6 +219,7 @@ export const brandScorecard: Example = {
       modes,
       button('Add Brand', () => edit(), true),
     );
+    decision.dataset.filterDefault = 'All decisions';
     bench.toolbar.append(decision, reviewQueue);
     bench.grid.rowDefinitions = [{ type: 'rowPinStart', index: 0, size: 140 }];
     bench.onSearch(refresh);
@@ -528,6 +529,8 @@ export const brandScorecard: Example = {
       sort.innerHTML = sortIcon;
       sort.querySelector('svg')?.setAttribute('aria-hidden', 'true');
       sort.setAttribute('aria-label', 'Rank brands by ' + selected.label);
+      sort.setAttribute('aria-pressed', String(reverse));
+      sort.title = reverse ? `Showing brands ranked by ${selected.label}` : `Rank brands by ${selected.label}`;
       bench.summary.append(chart, sort);
       bench.mergeCells(ranges);
       bench.render(

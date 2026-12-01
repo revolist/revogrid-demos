@@ -808,10 +808,8 @@ test('uses direct workspace actions without a custom actions menu', () => {
         new URL('../src/composables/usePlanningWorkspace.ts', import.meta.url),
         'utf8'
     )
-    assert.match(
-        vueSource,
-        /class="planning-demo__fullscreen"[\s\S]*?aria-label="Full screen"[\s\S]*?<span aria-hidden="true">↗<\/span>/
-    )
+    assert.doesNotMatch(vueSource, /planning-demo__fullscreen|toggleFullscreen/)
+    assert.doesNotMatch(workspaceSource, /requestFullscreen|exitFullscreen/)
     assert.doesNotMatch(vueSource, /<details|More/)
     assert.match(vueSource, />\s*Active tasks\s*</)
     assert.match(vueSource, />\s*Reset\s*</)
@@ -849,13 +847,6 @@ test('keeps milestones scheduler-valid in the shared task source', () => {
         3_600_000
     )
     assert.doesNotMatch(planningSource, /project|projection/i)
-})
-
-test('keeps the normal page surface and text color in fullscreen mode', () => {
-    assert.match(
-        stylesSource,
-        /\.planning-demo:fullscreen\s*\{[^}]*background:\s*var\(--vp-c-bg\)[^}]*color:\s*var\(--vp-c-text-1\)/
-    )
 })
 
 test('uses one compact owner renderer for Grid cells and dropdown options', () => {

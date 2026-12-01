@@ -44,16 +44,16 @@
 }
 
 .hr-scale-grid[theme*='dark'] {
-  --revo-grid-background: var(--showcase-surface, #212529);
+  --revo-grid-background: var(--rv-ui-surface, var(--showcase-surface, #1f1f1f));
   --revo-grid-foreground: var(--showcase-text-1, #fff);
   --revo-grid-text: var(--showcase-text-1, rgba(255, 255, 255, 0.9));
   --revo-grid-border: var(--showcase-border, rgba(255, 255, 255, 0.2));
   --revo-grid-cell-border: var(--showcase-border, #424242);
-  --revo-grid-header-bg: var(--showcase-surface-2, #343a40);
+  --revo-grid-header-bg: var(--revo-grid-background);
   --revo-grid-header-color: var(--showcase-text-1, #fff);
   --revo-grid-header-border: var(--showcase-border-strong, #505050);
   --revo-grid-row-hover: var(--showcase-hover, rgba(80, 80, 80, 0.5));
-  --revo-grid-row-headers-bg: var(--showcase-surface-2, rgba(52, 58, 64, 0.8));
+  --revo-grid-row-headers-bg: var(--revo-grid-background);
   --revo-grid-row-headers-color: var(--showcase-text-3, rgba(255, 255, 255, 0.8));
 }
 
@@ -70,7 +70,19 @@ hr-demo-grid {
 .hr-scale-grid revogr-edit {
   background: var(--revo-grid-background);
   color: var(--revo-grid-text);
-  box-shadow: inset 0 0 0 1px var(--revo-grid-primary, #266ae8);
+  box-shadow: none;
+}
+
+/* The editor wrapper provides the single focus border for text inputs. */
+.workbench .hr-demo revogr-edit > input:focus-visible,
+.workbench .hr-scale-grid revogr-edit > input:focus-visible,
+.hr-demo revogr-edit > input,
+.hr-scale-grid revogr-edit > input {
+  border: 0;
+  border-radius: var(--rv-control-radius, 6px);
+  outline: 2px solid var(--rv-ui-accent, var(--rg-theme-primary, #2563eb));
+  outline-offset: -2px;
+  box-shadow: none;
 }
 
 .hr-demo revogr-edit revo-dropdown .rv-dr-root,
@@ -90,7 +102,7 @@ hr-demo-grid {
 [data-theme='dark'] .hr-scale-grid revogr-edit {
   background: var(--showcase-surface-2, #20242b);
   color: var(--showcase-text-1, #f4f4f6);
-  box-shadow: inset 0 0 0 1px var(--revo-grid-primary, #266ae8);
+  box-shadow: none;
 }
 .hr-demo {
   height: 100%;
@@ -242,7 +254,7 @@ revo-grid .rgCell.disabled.drag-icon {
 [data-theme='dark'] .hr-performance,
 .hr-demo:has(.hr-scale-grid[theme*='dark']) .hr-performance {
   border-color: var(--showcase-border-strong, #3a3a45);
-  background: var(--showcase-surface-2, #1a1a20);
+  background: var(--rv-ui-surface, var(--showcase-surface, #1f1f1f));
   color: var(--showcase-text-1, #f4f4f6);
 }
 

@@ -79,6 +79,7 @@ defineProjectTrackerToolbarElement();
         [hideAttribution]="true"
         (toggleHideColumn)="toggleHideColumn($event)"
         (celleditapply)="handleCellEditApply($event)"
+        (afteredit)="handleCellEditApply($event)"
         (sortingconfigchanged)="handleSortingConfigChanged($event)"
         (rowselected)="handleRowSelected($event)"
         (groupexpandclick)="handleGroupExpandClick($event)"
