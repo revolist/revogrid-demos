@@ -172,7 +172,7 @@ body {
     button:not([class*='rv-']):not(.revo-calendar button),
     input:not(.rv-control, [type='range'], [type='checkbox'], revogr-edit input),
     select:not(.rv-control),
-    summary
+    summary:not([class*='rv-'])
   ) {
   min-height: 32px;
   padding: 5px 10px;
@@ -201,7 +201,7 @@ body {
   cursor: default;
   opacity: 0.55;
 }
-.workbench :is(button:not([class*='rv-']), input:not(.rv-control, .rv-checkbox, rv-calendar-field input), select:not(.rv-control), summary):focus-visible {
+.workbench :is(button:not([class*='rv-']), input:not(.rv-control, .rv-checkbox, rv-calendar-field input), select:not(.rv-control), summary:not([class*='rv-'])):focus-visible {
   outline: 2px solid var(--demo-palette-hex-737373);
   outline-offset: 1px;
 }
