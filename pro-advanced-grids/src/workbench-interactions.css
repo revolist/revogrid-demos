@@ -87,13 +87,12 @@
 .workbench--service-visits .visit-book-availability[data-state='conflict'] { background: var(--rv-ui-warning-surface); color: var(--rv-ui-warning); }
 .workbench--service-visits .visit-book-status { border: 0; padding: 0; margin: 0 0 -11px; font-size: 14px; }
 .workbench--service-visits .visit-book-status legend { margin-bottom: 7px; font-weight: 500; }
-.workbench--service-visits .visit-book-status label { display: inline-block; position: relative; }
+.workbench--service-visits .visit-book-status label { display: inline-block; position: relative; padding: 7px 9px; border: 1px solid var(--rv-ui-border, var(--demo-palette-hex-e4e4e4)); font-size: 13px; }
 .workbench--service-visits .visit-book-status input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.workbench--service-visits .visit-book-status span { display: block; padding: 7px 9px; border: 1px solid var(--rv-ui-border, var(--demo-palette-hex-e4e4e4)); font-size: 13px; }
-.workbench--service-visits .visit-book-status label:first-of-type span { border-radius: 8px 0 0 8px; }
-.workbench--service-visits .visit-book-status label:last-child span { border-left: 0; border-radius: 0 8px 8px 0; }
-.workbench--service-visits .visit-book-status input:checked + span { background: var(--rv-ui-surface-hover, var(--demo-palette-hex-f5f5f5)); }
-.workbench--service-visits .visit-book-status input:focus-visible + span { outline: 2px solid var(--demo-palette-hex-737373); outline-offset: 2px; }
+.workbench--service-visits .visit-book-status label:first-of-type { border-radius: 8px 0 0 8px; }
+.workbench--service-visits .visit-book-status label:last-child { border-left: 0; border-radius: 0 8px 8px 0; }
+.workbench--service-visits .visit-book-status label:has(input:checked) { background: var(--rv-ui-surface-hover, #f5f5f5); font-weight: 600; }
+.workbench--service-visits .visit-book-status label:has(input:focus-visible) { outline: 2px solid var(--demo-palette-hex-737373); outline-offset: 2px; }
 .workbench--service-visits .visit-book-error { color: var(--demo-palette-hex-bf1d2d); font-size: 13px; }
 .workbench--service-visits .workbench-dialog:has(.visit-book-editor) .workbench-actions { padding: 12px 20px; background: var(--rv-ui-surface-sunken, var(--demo-palette-hex-f5f5f5)); border-top: 1px solid var(--rv-ui-border, var(--demo-palette-hex-e4e4e4)); }
 .workbench--service-visits .visit-book-close { position: absolute; right: 16px; top: 12px; border: 0 !important; font-size: 22px !important; padding: 0 !important; width: 28px; }

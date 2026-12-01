@@ -802,3 +802,22 @@ test('site actions use the shared menu and restore focus on Escape', async () =>
     await page.getByRole('dialog', { name: 'Edit Site' }).waitFor();
   } finally { await page.close(); }
 });
+
+test('booking status visibly indicates the selected option', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  try {
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Book Visit', exact: true }).click();
+    const group = page.getByRole('group', { name: 'Status' });
+    const awaiting = group.getByText('Awaiting', { exact: true });
+    const confirmed = group.getByText('Confirmed', { exact: true });
+    const background = locator => locator.evaluate(element => getComputedStyle(element).backgroundColor);
+    const selected = await background(awaiting);
+    const unselected = await background(confirmed);
+    assert.notEqual(selected, unselected);
+    await confirmed.click();
+    assert.equal(await group.getByRole('radio', { name: 'Confirmed' }).isChecked(), true);
+    assert.equal(await background(awaiting), unselected);
+    assert.equal(await background(confirmed), selected);
+  } finally { await page.close(); }
+});
