@@ -4,7 +4,7 @@ const { compile } = createRequire(new URL('../../pro-row-master/package.json', i
 
 test('master detail status badge has readable dark contrast', async ({ page }) => {
   const css = compile(new URL('../../pro-row-master/src/row-master.scss', import.meta.url).pathname).css;
-  await page.setContent(`<style>${css}</style><div style="--revo-grid-background:#1f1f1f;--revo-grid-cell-border:#3a3a3a"><span class="row-master-badge row-master-badge--on-track">On Track</span></div>`);
+  await page.setContent(`<style>${css}</style><revo-grid style="--revo-grid-background:#1f1f1f;--revo-grid-cell-border:#3a3a3a"><span class="row-master-badge row-master-badge--on-track">On Track</span></revo-grid>`);
   await page.evaluate(() => document.documentElement.classList.add('dark'));
   const badge = page.locator('.row-master-badge--on-track');
   const contrast = await badge.evaluate(element => {
@@ -22,4 +22,6 @@ test('master detail status badge has readable dark contrast', async ({ page }) =
     return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
   });
   expect(contrast).toBeGreaterThanOrEqual(4.5);
+  await page.evaluate(() => { document.documentElement.classList.remove('dark'); document.querySelector('revo-grid')?.setAttribute('theme', 'darkMaterial'); });
+  await expect(badge).toHaveCSS('color', 'rgb(134, 239, 172)');
 });
