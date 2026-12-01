@@ -1,3 +1,4 @@
+import { optionalPdf } from '../vite.optional-pdf';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
@@ -21,6 +22,7 @@ export default defineConfig(({ mode }) => ({
     ...(mode === 'angular' ? { mainFields: ['module'] } : {}),
   },
   plugins: [
+    optionalPdf(),
     ...(mode === 'angular' ? [angular()] : []),
     react(),
     vue({

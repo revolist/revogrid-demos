@@ -1,3 +1,4 @@
+import { optionalPdf } from '../vite.optional-pdf';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import angular from '@analogjs/vite-plugin-angular';
@@ -20,6 +21,7 @@ export default defineConfig(({ command, mode }) => ({
     ...(mode === 'angular' ? { mainFields: ['module'] } : {}),
   },
   plugins: [
+    optionalPdf(),
     ...(mode === 'angular' ? [angular()] : []),
     react(),
     vue({

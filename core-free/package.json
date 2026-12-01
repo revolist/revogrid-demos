@@ -21,20 +21,20 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@angular/common": "^22.1.0",
-    "@angular/compiler": "^22.1.0",
-    "@angular/core": "^22.1.0",
-    "@angular/forms": "^22.1.0",
-    "@angular/platform-browser": "^22.1.0",
-    "@angular/platform-browser-dynamic": "^22.1.0",
+    "@angular/common": "22.2.0",
+    "@angular/compiler": "22.2.0",
+    "@angular/core": "22.2.0",
+    "@angular/forms": "22.2.0",
+    "@angular/platform-browser": "22.2.0",
+    "@angular/platform-browser-dynamic": "22.2.0",
     "@fortawesome/fontawesome-free": "7.3.1",
-    "@revolist/angular-datagrid": "4.32.0",
-    "@revolist/react-datagrid": "4.32.0",
-    "@revolist/revogrid": "4.32.1",
+    "@revolist/angular-datagrid": "4.32.4",
+    "@revolist/react-datagrid": "4.32.4",
+    "@revolist/revogrid": "4.32.4",
     "@revolist/revogrid-column-date": "^3.1.0",
     "@revolist/revogrid-column-numeral": "^2.0.11",
     "@revolist/revogrid-column-select": "^3.1.20",
-    "@revolist/vue3-datagrid": "4.32.0",
+    "@revolist/vue3-datagrid": "4.32.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "rxjs": "~7.8.0",
@@ -45,15 +45,15 @@
     "preact": "10.29.1"
   },
   "devDependencies": {
-    "@angular/build": "^22.1.0",
-    "@angular/cli": "^22.1.0",
-    "@angular/compiler-cli": "^22.1.0",
+    "@angular/build": "22.2.0",
+    "@angular/cli": "22.2.0",
+    "@angular/compiler-cli": "22.2.0",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
-    "@vitejs/plugin-react": "^4.3.4",
-    "@vitejs/plugin-vue": "^5.2.1",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-vue": "^6.0.11",
     "typescript": "~6.0.3",
-    "vite": "^6.3.5",
-    "vue-tsc": "^2.2.10"
+    "vite": "^8.3.8",
+    "vue-tsc": "^3.2.0"
   }
 }

@@ -22,19 +22,19 @@
     "test:browser": "vite build --mode ts --outDir dist/browser-test && node --test --test-concurrency=1 tests/*.browser.test.mjs"
   },
   "dependencies": {
-    "@angular/common": "^20.0.0",
-    "@angular/compiler": "^20.0.0",
-    "@angular/core": "^20.0.0",
-    "@angular/forms": "^20.0.0",
-    "@angular/platform-browser": "^20.0.0",
+    "@angular/common": "22.2.0",
+    "@angular/compiler": "22.2.0",
+    "@angular/core": "22.2.0",
+    "@angular/forms": "22.2.0",
+    "@angular/platform-browser": "22.2.0",
     "@fortawesome/fontawesome-free": "^7.2.0",
-    "@revolist/angular-datagrid": "4.32.0",
+    "@revolist/angular-datagrid": "4.32.4",
     "@revolist/charts": "npm:@revolist/charts-trial@4.4.2",
-    "@revolist/react-datagrid": "4.32.0",
-    "@revolist/revogrid": "4.32.1",
+    "@revolist/react-datagrid": "4.32.4",
+    "@revolist/revogrid": "4.32.4",
     "@revolist/revogrid-pro": "npm:@revolist/rv-pro-trial@4.4.2",
     "@revolist/ui": "4.4.2",
-    "@revolist/vue3-datagrid": "4.32.0",
+    "@revolist/vue3-datagrid": "4.32.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "rxjs": "~7.8.0",
@@ -45,13 +45,13 @@
   "devDependencies": {
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
-    "@vitejs/plugin-react": "^4.3.4",
-    "@vitejs/plugin-vue": "^5.2.1",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-vue": "^6.0.11",
     "sass-embedded": "^1.83.4",
-    "typescript": "~5.9.2",
-    "vite": "^6.3.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.8",
     "playwright": "1.59.1",
-    "@angular/compiler-cli": "^20.0.0",
-    "@angular/build": "^20.0.0"
+    "@angular/compiler-cli": "22.2.0",
+    "@angular/build": "22.2.0"
   }
 }
