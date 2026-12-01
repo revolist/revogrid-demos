@@ -517,7 +517,7 @@ function departmentTemplate(h: any, { value }: { value?: unknown }) {
 }
 
 function spreadsheetActualsCollapsedCellTemplate(_h: any, schema: CellTemplateProp) {
-  return _h('span', { class: 'spreadsheet-money' }, formatCurrencyValue(spreadsheetActualsCollapsedValue(schema)));
+  return _h('span', { class: 'spreadsheet-money' }, formatCurrencyValue(schema.value));
 }
 
 function spreadsheetActualsCollapsedValue(schema: CellTemplateProp) {
