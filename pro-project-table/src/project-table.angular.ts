@@ -229,7 +229,7 @@ export class ColorGridComponent implements OnDestroy {
   hiddenColumns: ColumnProp[] = [];
   selectedIndexes = new Set<number>();
   selectedRowsCount = 0;
-  toolbarState: ProjectTrackerToolbarState = this.createToolbarState();
+  toolbarState: Partial<ProjectTrackerToolbarState> = this.createToolbarState();
   isTaskModalOpen = false;
   taskDraft: ProjectTaskDraft = createProjectTaskDraft();
   contextMenus = createProjectContextMenus({
@@ -302,7 +302,7 @@ export class ColorGridComponent implements OnDestroy {
     this.syncToolbarState();
   }
 
-  createToolbarState(): ProjectTrackerToolbarState {
+  createToolbarState(): Partial<ProjectTrackerToolbarState> {
     return {
       totalRows: this.projectRows.length,
       selectedRowsCount: this.selectedRowsCount,
