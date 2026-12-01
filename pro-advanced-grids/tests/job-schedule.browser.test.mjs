@@ -465,3 +465,15 @@ test('job row action icons stay centered in their cells', async () => {
     }
   } finally { await page.close(); }
 });
+
+test('opens crew load details from the summary row', async () => {
+  const page = await browser.newPage({ viewport: { width: 1363, height: 936 } });
+  try {
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Open Crew Load' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Crew Load' });
+    await dialog.waitFor();
+    assert.match(await dialog.innerText(), /Maeve Chen/);
+    assert.match(await dialog.innerText(), /\d+h/);
+  } finally { await page.close(); }
+});
