@@ -348,3 +348,14 @@
 :is([data-theme='dark'], .dark) .workbench--supplier-quality .rv-metric-stack__detail.is-negative {
   color: var(--rv-ui-danger, var(--demo-palette-hex-fca5a5));
 }
+
+:is([data-theme='dark'], .dark) .workbench--product-kpis .rv-metric-stack__value.is-negative,
+:is([data-theme='dark'], .dark) .workbench--brand-scorecard .brand-value.bad {
+  color: var(--rv-ui-danger);
+}
+:is([data-theme='dark'], .dark) .workbench--brand-scorecard .brand-value.good {
+  color: var(--rv-ui-success);
+}
+:is([data-theme='dark'], .dark) .workbench--supplier-quality .quality-summary__item > span {
+  color: var(--rv-ui-text-muted);
+}
