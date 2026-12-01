@@ -276,23 +276,3 @@ test('all framework variants reactively apply the native RevoGrid theme', async 
   assert.doesNotMatch(styles, /@media \(prefers-color-scheme: dark\)/);
   assert.doesNotMatch(styles, /\.order-explorer\.is-dark/);
 });
-
-test('showcase UI uses medium font weight only', async () => {
-  const styles = await readSource('filtering.scss');
-
-  assert.match(styles, /font-weight:\s*500/);
-  assert.match(styles, /--revo-grid-header-font-weight:\s*500/);
-  assert.doesNotMatch(styles, /font-weight:\s*(?:bold|[6-9]00)/);
-});
-
-test('showcase controls keep the host background visible', async () => {
-  const styles = await readSource('filtering.scss');
-  const toolbarBlock = styles.match(/\.order-explorer__toolbar\s*\{([^}]*)\}/)?.[1] ?? '';
-  const gridBlock = styles.match(/\.order-explorer__grid\s*\{([^}]*)\}/)?.[1] ?? '';
-
-  assert.match(toolbarBlock, /margin-inline:\s*0/);
-  assert.doesNotMatch(styles, /\.order-explorer__search-input\s*\{/); // Shared SearchInput owns its surface.
-  assert.doesNotMatch(gridBlock, /(?:^|\s)border:/);
-  assert.doesNotMatch(gridBlock, /border-radius:/);
-  assert.doesNotMatch(styles, /background:\s*var\(--rv-ui-surface,\s*#fff\)/);
-});

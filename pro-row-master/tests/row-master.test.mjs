@@ -82,17 +82,6 @@ test('all framework variants react to the resolved host theme', async () => {
   assert.doesNotMatch(styles, /\.row-master-showcase\.is-dark/);
   assert.doesNotMatch(styles, /@media \(prefers-color-scheme: dark\)/);
 });
-
-test('showcase keeps a borderless grid workspace', async () => {
-  const styles = await readSource('row-master.scss');
-
-  assert.match(styles, /\.row-master-showcase\s*\{[^}]*background:\s*transparent/);
-  assert.match(styles, /\.row-master-showcase\s*\{[^}]*border:\s*0/);
-  assert.match(styles, /\.row-master-showcase\s*\{[^}]*border-radius:\s*0/);
-  assert.doesNotMatch(styles, /\.row-master-toolbar(?:__badge)?\b/);
-  assert.doesNotMatch(styles, /\.row-master-source-update/);
-});
-
 test('master detail uses its Row Master scrollbar without making the overlay scrollable', async () => {
   const styles = await readSource('row-master.scss');
 

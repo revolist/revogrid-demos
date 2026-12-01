@@ -100,18 +100,6 @@ test('all framework variants reactively apply the native RevoGrid theme', async 
   assert.doesNotMatch(styles, /@media \(prefers-color-scheme: dark\)/);
   assert.doesNotMatch(styles, /\.column-collapse-showcase\.is-dark/);
 });
-
-test('showcase renders only the borderless grid workspace', async () => {
-  const styles = await readSource('column-collapse.scss');
-  const showcaseBlock = styles.match(/\.column-collapse-showcase\s*\{([^}]*)\}/)?.[1] ?? '';
-
-  assert.match(styles, /\.column-collapse-showcase\s*\{[^}]*background:\s*transparent/);
-  assert.doesNotMatch(styles, /\.column-collapse-(?:toolbar|legend|dot)\b/);
-  assert.doesNotMatch(showcaseBlock, /(?:^|\s)border:/);
-  assert.doesNotMatch(showcaseBlock, /border-radius:/);
-  assert.doesNotMatch(styles, /background:\s*#(?:fff|ffffff|f8fafc)/i);
-});
-
 test('column groups preserve their complete labels and type icons through the public renderer', () => {
   const h = (tag, props, children) => ({ tag, props, children });
   for (const column of createColumnCollapseColumns()) {

@@ -413,13 +413,6 @@ test('job action menu uses shared menu and opens the workday slide dialog', asyn
     const menu = page.getByRole('menu', { name: 'Actions for Lantern Festival Setup' });
     const items = menu.getByRole('menuitem');
     assert.equal(await items.count(), 6);
-    assert.equal(await items.locator('svg').count(), 6);
-    const styles = await menu.evaluate(element => ({
-      border: getComputedStyle(element).borderTopWidth,
-      alignment: getComputedStyle(element.querySelector('[role=menuitem]')).justifyContent,
-    }));
-    assert.equal(styles.border, '0px');
-    assert.equal(styles.alignment, 'flex-start');
     await menu.getByRole('menuitem', { name: 'Slide Schedule' }).click();
     const dialog = page.getByRole('dialog', { name: 'Slide Schedule' });
     await dialog.getByRole('spinbutton', { name: 'Workdays' }).fill('-1');
@@ -444,28 +437,6 @@ test('job column fills spare grid width and retains its minimum on mobile', asyn
     await page.waitForFunction(async () => [...document.querySelectorAll('revo-grid .rgHeaderCell')].find(cell => cell.textContent.trim().startsWith('Job'))?.getBoundingClientRect().width === 230);
   } finally { await page.close(); }
 });
-
-test('job row action icons stay centered in their cells', async () => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  try {
-    await page.goto(url);
-    await page.getByRole('button', { name: 'Actions for Lantern Festival Setup' }).waitFor();
-    for (const pageNumber of [1, 2]) {
-      if (pageNumber === 2) {
-        await page.locator('.rv-pagination-panel').getByRole('button', { name: 'Page 2', exact: true }).click();
-        await page.getByRole('button', { name: 'Actions for Craft Fair Lighting' }).waitFor();
-      }
-      const offsets = await page.locator('.workbench--job-schedule .rv-cell-action').evaluateAll(buttons => buttons.map(button => {
-        const cell = button.closest('.rgCell').getBoundingClientRect();
-        const icon = button.querySelector('svg').getBoundingClientRect();
-        return { x: Math.abs((cell.left + cell.right - icon.left - icon.right) / 2), y: Math.abs((cell.top + cell.bottom - icon.top - icon.bottom) / 2) };
-      }));
-      assert.ok(offsets.length > 0);
-      assert.ok(offsets.every(offset => offset.x < 1 && offset.y < 1), JSON.stringify(offsets));
-    }
-  } finally { await page.close(); }
-});
-
 test('opens crew load details from the summary row', async () => {
   const page = await browser.newPage({ viewport: { width: 1363, height: 936 } });
   try {

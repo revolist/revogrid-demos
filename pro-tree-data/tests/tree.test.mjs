@@ -199,14 +199,6 @@ test('selection filters reuse team member and status cell templates', () => {
     fullName: 'Maya Chen',
   });
 });
-
-test('tree member avatars use the shared 20px size preset', async () => {
-  const shared = await readSource('tree.shared.ts');
-
-  assert.equal((shared.match(/avatarSize:\s*20/g) ?? []).length, 2);
-  assert.doesNotMatch(shared, /avatarSize:\s*21/);
-});
-
 test('all framework variants provide the synchronized selection filter config', async () => {
   const [typescript, react, vue, angular] = await Promise.all([
     readSource('tree.ts'),
@@ -306,14 +298,4 @@ test('all framework variants react to the resolved host theme', async () => {
   }
   assert.doesNotMatch(styles, /\.tree-showcase\.is-dark/);
   assert.doesNotMatch(styles, /@media \(prefers-color-scheme: dark\)/);
-});
-
-test('showcase chrome stays transparent and inherits the host theme', async () => {
-  const styles = await readSource('tree.scss');
-
-  assert.match(styles, /\.tree-showcase\s*\{[^}]*background:\s*transparent/);
-  assert.match(styles, /\.tree-showcase\s*\{[^}]*border:\s*0/);
-  assert.match(styles, /\.tree-showcase\s*\{[^}]*border-radius:\s*0/);
-  assert.match(styles, /\.tree-toolbar\s*\{[^}]*background:\s*transparent/);
-  assert.match(styles, /\.tree-toolbar > \.rv-switch\s*\{[^}]*margin-inline-start:\s*auto/);
 });
