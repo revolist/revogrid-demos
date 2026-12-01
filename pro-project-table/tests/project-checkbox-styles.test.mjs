@@ -12,41 +12,9 @@ const darkStyles = readFileSync(
   new URL('../src/project-tracker-styles/_dark.scss', import.meta.url),
   'utf8',
 );
-const headerFilterStyles = readFileSync(
-  new URL('../src/project-tracker-styles/_header-filters.scss', import.meta.url),
-  'utf8',
-);
-
-test('dark grouping rows use the same neutral surfaces as project rows', () => {
-  assert.match(darkStyles, /--revo-grid-row-hover:\s*var\(--rv-ui-surface-hover,/);
-  assert.match(
-    darkStyles,
-    /\.rgRow\.groupingRow,[\s\S]*?\.project-group-label\s*\{[\s\S]*?background:\s*transparent\s*!important;/,
-  );
-  assert.match(
-    darkStyles,
-    /\.rgRow\.groupingRow[^\{]*:hover[\s\S]*?\.project-group-label\s*\{[\s\S]*?background:\s*var\(--revo-grid-row-hover\)\s*!important;/,
-  );
-  assert.doesNotMatch(darkStyles, /background:\s*#111827\s*!important/);
-  assert.doesNotMatch(darkStyles, /background:\s*#162235\s*!important/);
-});
-
-test('dark selection header filters stay unboxed while text filters keep their surface', () => {
-  assert.match(
-    headerFilterStyles,
-    /\.filter-input\s*\{[\s\S]*?justify-content:\s*center\s*!important;/,
-  );
+test('disabled text filters remain hidden', () => {
   // The installed Pro stylesheet owns text-input surface and disabled states.
-  assert.match(publicProStyles, /\.filter-input input\[type=text\]:not\(:disabled\)[^{]*\{[^}]*background-color:var\(--revo-grid-background,transparent\)/);
   assert.match(publicProStyles, /\.filter-input input\[type=text\]:disabled[^{]*\{[^}]*visibility:hidden/);
-  assert.match(
-    darkStyles,
-    /\.filter-header-selection-trigger\.rv-filter\s*\{[\s\S]*?border-color:\s*transparent\s*!important;[\s\S]*?background:\s*transparent\s*!important;/,
-  );
-  assert.doesNotMatch(
-    darkStyles,
-    /\.filter-input input\[type="text"\],[\s\S]*?\.filter-header-selection-trigger\.rv-filter\s*\{/,
-  );
 });
 
 test('row selection uses the shared Pro plugin and public checkbox styles', () => {

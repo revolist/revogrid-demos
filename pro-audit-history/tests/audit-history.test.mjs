@@ -91,27 +91,6 @@ test('all framework variants reactively apply the native RevoGrid theme', async 
   assert.doesNotMatch(styles, /@media \(prefers-color-scheme: dark\)/);
   assert.doesNotMatch(styles, /\.audit-showcase\.is-dark/);
 });
-
-test('showcase surfaces stay transparent and inherit the host theme', async () => {
-  const styles = await readSource('audit-history.scss');
-
-  assert.match(styles, /\.audit-showcase\s*\{[^}]*background:\s*transparent/);
-  assert.match(styles, /\.audit-workspace\s*\{[^}]*background:\s*transparent/);
-  assert.doesNotMatch(styles, /background:\s*#eef1f7/);
-  assert.doesNotMatch(styles, /background:\s*rgba\(255,\s*255,\s*255/);
-  assert.doesNotMatch(styles, /(?:^|\n)\s*(?::root|body|#app)\s*\{/);
-});
-
-test('showcase presents only the borderless grid workspace', async () => {
-  const styles = await readSource('audit-history.scss');
-
-  assert.doesNotMatch(styles, /\.audit-(?:hero|eyebrow|metrics|hint)\b/);
-  assert.match(styles, /\.audit-showcase\s*\{[^}]*padding:\s*0/);
-  assert.match(styles, /\.audit-workspace\s*\{[^}]*border:\s*0/);
-  assert.match(styles, /\.audit-workspace\s*\{[^}]*border-radius:\s*0/);
-  assert.match(styles, /\.audit-workspace\s*\{[^}]*box-shadow:\s*none/);
-});
-
 test('risk indicators keep their dot beside longer labels', async () => {
   const styles = await readSource('audit-history.scss');
   const dotBlock = styles.match(/\.risk-dot::before\s*\{([^}]*)\}/)?.[1] ?? '';

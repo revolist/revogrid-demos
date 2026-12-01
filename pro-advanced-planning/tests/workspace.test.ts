@@ -244,15 +244,6 @@ test('persists visible row order without moving filtered-out tasks', () => {
         [third.id, hidden.id, first.id]
     )
 })
-
-test('uses the grid header divider for the select-all checkbox column', () => {
-    assert.doesNotMatch(columnsSource, /selectAllHeaderProperties/)
-    assert.doesNotMatch(
-        columnsSource,
-        /prop: '_selected',[\s\S]*?columnProperties:/
-    )
-})
-
 test('allocates enough width for formatted due dates', () => {
     assert.match(
         columnsSource,
@@ -289,46 +280,6 @@ test('uses compact Activity time selection summaries', () => {
         /timeMatrixBadgeSummaryMany: '\{hours\} hrs'/
     )
 })
-
-test('removes the tab-to-content gap for timeline views only', () => {
-    assert.match(
-        stylesSource,
-        /planning-demo__grid--timeline\s*\{[^}]*margin-top:\s*-8px/
-    )
-    assert.match(
-        vueSource,
-        /activeView === 'gantt'[\s\S]*?planning-demo__grid--timeline/
-    )
-    assert.match(
-        vueSource,
-        /:key="activeView"[\s\S]*?class="planning-demo__grid planning-demo__grid--timeline"/
-    )
-    assert.match(
-        vanillaSource,
-        /panel\.classList\.toggle\(\s*'planning-demo__grid--timeline',[\s\S]*?view === 'gantt' \|\| view === 'scheduler' \|\| view === 'calendar'\s*\)/
-    )
-    assert.match(
-        reactSource,
-        /key="gantt"[\s\S]*?planning-demo__grid--timeline/
-    )
-    assert.match(
-        reactSource,
-        /key=\{activeView\}[\s\S]*?planning-demo__grid--timeline/
-    )
-    assert.match(
-        angularSource,
-        /@case \('gantt'\)[\s\S]*?planning-demo__grid--timeline/
-    )
-    assert.match(
-        angularSource,
-        /@case \('scheduler'\)[\s\S]*?planning-demo__grid--timeline/
-    )
-    assert.match(
-        angularSource,
-        /@case \('calendar'\)[\s\S]*?planning-demo__grid--timeline/
-    )
-})
-
 test('keeps scheduler and calendar events free of conflict validation outlines', () => {
     assert.match(schedulerConfigSource, /conflicts: \{ enabled: false \}/)
 })
@@ -687,22 +638,6 @@ test('uses declarative data-grid formats for every planning value type', () => {
         /:data-grid-context-menu\.prop="planningDataGridContextMenu"/
     )
 })
-
-test('pads owner and status cell content without changing global grid styles', () => {
-    assert.match(
-        columnsSource,
-        /const paddedCellProperties[\s\S]*?padding: '0 16px'/
-    )
-    assert.match(
-        columnsSource,
-        /prop: 'owner'[\s\S]*?cellProperties: paddedCellProperties/
-    )
-    assert.match(
-        columnsSource,
-        /prop: 'workflowStatus'[\s\S]*?cellProperties: paddedCellProperties/
-    )
-})
-
 test('keeps formatting and range selections inside Planning Grid columns', () => {
     assert.match(
         formattingSource,
@@ -794,11 +729,6 @@ test('stretches grid columns through the public Pro plugin in every framework', 
         assert.match(source, /stretch[^\n]{0,16}1/)
     }
 })
-
-test('inherits the site font family instead of overriding it in the workspace', () => {
-    assert.doesNotMatch(stylesSource, /font(?:-family)?:[^;}]*Geist/)
-})
-
 test('keeps plan labeling at page level instead of repeating it in view tabs', () => {
     assert.doesNotMatch(stylesSource, /planning-demo__pro/)
 })

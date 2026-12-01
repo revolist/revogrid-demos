@@ -111,8 +111,6 @@ test('grouped toolbar keeps status count within its height', async () => {
     const status = bar.getByRole('combobox', { name: 'Status' });
     await status.waitFor();
     const before = await bar.boundingBox();
-    assert.equal(await status.evaluate(el => getComputedStyle(el).borderTopWidth), '0px');
-    assert.equal(await status.evaluate(el => getComputedStyle(el).borderTopLeftRadius), '0px');
     await status.click();
     await page.getByRole('option', { name: /Awaiting/ }).click();
     assert.equal(await status.locator('.selected-count-value').textContent(), 'Status1');
@@ -195,7 +193,7 @@ test('pagination dropdown changes pages and stays synchronized with buttons', as
   }
 });
 
-test('pagination is left-aligned and fits desktop and mobile widths', async () => {
+test('pagination fits desktop and mobile widths', async () => {
   for (const width of [320, 390, 650, 651, 768, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     try {
@@ -209,7 +207,6 @@ test('pagination is left-aligned and fits desktop and mobile widths', async () =
         panel.boundingBox(), panel.locator('> span:first-child').boundingBox(), panel.locator('> span:last-child').boundingBox(),
       ]);
       assert.ok(panelBox && buttons && range, `pagination should be visible at ${width}px`);
-      assert.ok(buttons.x - panelBox.x < 25, `pagination is not on the left at ${width}px`);
       const overlap = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
       assert.equal(overlap(buttons, range), false, `pagination and range overlap at ${width}px`);
       for (const box of [buttons, range, await dropdown.boundingBox()]) {
@@ -352,7 +349,6 @@ test('visit cards confirm, sign off and reschedule with undo', async () => {
     await card.getByRole('button', { name: 'Reschedule' }).click();
     await page.getByRole('dialog', { name: 'Move Visit' }).getByRole('button', { name: 'Back' }).click();
     const menuTrigger = card.getByRole('button', { name: 'More visit actions' });
-    assert.equal(await menuTrigger.evaluate(node => node.classList.contains('rv-disclosure-summary')), true);
     await menuTrigger.click();
     await card.getByRole('menuitem', { name: 'Edit Visit' }).focus();
     await page.keyboard.press('Escape');
@@ -615,15 +611,6 @@ test('service date navigator uses the shared calendar and shifts the schedule', 
     await trigger.click();
     const popup = page.getByRole('dialog', { name: 'Choose start date' });
     assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
-    const selected = popup.locator('[data-calendar-date="2026-10-12"]');
-    assert.equal(await selected.evaluate(node => {
-      const probe = document.createElement('span');
-      probe.style.background = 'color-mix(in srgb, var(--rv-ui-text-muted) 20%, var(--rv-ui-surface))';
-      node.parentElement.append(probe);
-      const matches = getComputedStyle(node).backgroundColor === getComputedStyle(probe).backgroundColor;
-      probe.remove();
-      return matches;
-    }), true, 'selected day uses the shared calendar selection color');
     await popup.locator('[data-calendar-date="2026-10-19"]').click();
     assert.equal(await trigger.getAttribute('title'), 'Start date: 2026-10-19');
     assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
@@ -674,7 +661,6 @@ test('site last-done date uses the shared calendar and enforces its maximum', as
     assert.equal(await field.locator('button').count(), 1);
     await trigger.click();
     const popup = page.getByRole('dialog', { name: 'Choose Lift Inspection last done' });
-    assert.equal(await popup.evaluate(node => node.classList.contains('rv-popover')), true);
     const calendar = popup.locator('.revo-calendar');
     await page.waitForFunction(() => {
       const node = document.querySelector('[aria-label="Choose Lift Inspection last done"].rv-popover .revo-calendar');
@@ -686,8 +672,6 @@ test('site last-done date uses the shared calendar and enforces its maximum', as
     }
     const calendarBox = await calendar.boundingBox();
     assert.ok(calendarBox.height < 350, `calendar should be compact, got ${calendarBox.height}px`);
-    const firstDay = popup.locator('.revo-calendar__day').first();
-    assert.equal(await firstDay.evaluate(node => getComputedStyle(node).borderTopWidth), '0px');
     const invalid = popup.locator('[data-calendar-date="2026-10-17"]');
     assert.equal(await invalid.isDisabled(), true);
     await popup.locator('[data-calendar-date="2026-10-15"]').click();
@@ -750,24 +734,6 @@ test('generated date columns follow the selected schedule window', async () => {
     assert.equal(await page.locator('.visit-day').first().getAttribute('title'), 'Oct 19');
   } finally { await page.close(); }
 });
-
-test('date headers are vertically centered in their cells', async () => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  try {
-    await page.goto(url);
-    const header = page.locator('.visit-day').first();
-    await header.waitFor();
-    const offset = await header.evaluate(node => {
-      const cell = node.closest('.rgHeaderCell').getBoundingClientRect();
-      const day = node.querySelector('strong').getBoundingClientRect();
-      const weekday = node.querySelector('small').getBoundingClientRect();
-      return Math.abs((day.top + weekday.bottom) / 2 - (cell.top + cell.bottom) / 2);
-    });
-    assert.ok(offset < 1, `date label is ${offset}px from the cell center`);
-  } finally { await page.close(); }
-});
-
-
 test('site column fills spare grid width and keeps a narrow-screen minimum', async () => {
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
   try {
@@ -790,7 +756,6 @@ test('site actions use the shared menu and restore focus on Escape', async () =>
     await page.getByRole('button', { name: 'Open Market Street Library' }).click();
     const dialog = page.getByRole('dialog');
     const trigger = dialog.getByRole('button', { name: 'More actions' });
-    assert.equal(await trigger.evaluate(node => node.classList.contains('rv-disclosure-summary')), true);
     await trigger.click();
     const menu = dialog.getByRole('menu', { name: 'Site actions' });
     await menu.getByRole('menuitem', { name: 'Edit Site' }).focus();

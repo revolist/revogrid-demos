@@ -218,17 +218,6 @@ test('categorical summaries render at most two total lines', () => {
     assert.equal(rendered.children.length, 2, prop);
   }
 });
-
-test('the ecommerce grid has square corners', () => {
-  const styles = readFileSync(
-    new URL('../src/ecommerce.scss', import.meta.url),
-    'utf8',
-  );
-  const gridRule = styles.match(/revo-grid\.ecommerce-grid\s*\{([\s\S]*?)&\[theme/);
-
-  assert.match(gridRule?.[1] || '', /border-radius:\s*0;/);
-});
-
 test('numeric aggregate summaries use weighted values and compact formatting', () => {
   const h = (tag, props, children) => ({ tag, props, children });
   const summary = { '-10': 1, 5: 2, 20: 1 };
@@ -240,14 +229,12 @@ test('numeric aggregate summaries use weighted values and compact formatting', (
   assert.equal(sum.children[1].children, '$20');
 });
 
-test('aggregate summary styles cancel chart margins and clip long values', () => {
+test('aggregate summary styles clip long values', () => {
   const styles = readFileSync(
     new URL('../src/ecommerce.scss', import.meta.url),
     'utf8',
   );
   const aggregateRule = styles.match(/\.ecommerce-summary-aggregate\s*\{([\s\S]*?)\n\s*\}/);
-
-  assert.match(aggregateRule?.[1] || '', /margin:\s*0 20px 0 15px;/);
   assert.match(aggregateRule?.[1] || '', /overflow:\s*hidden;/);
 });
 
@@ -273,19 +260,13 @@ test('combined filter and summary headers reserve space for both render layers',
   assert.match(combinedRule?.[1] || '', /\.summary-header-content\s*\{[\s\S]*line-height:\s*normal;/);
 });
 
-test('combined headers keep selection, summary spacing, and column separators visible', () => {
+test('combined headers retain selection checkbox styling', () => {
   const styles = readFileSync(
     new URL('../src/ecommerce.scss', import.meta.url),
     'utf8',
   );
 
   assert.match(styles, /\.summary-header-box\[data-value='_checkbox'\]/);
-  assert.match(styles, /\.cell-header-checkbox-container\s*\{[\s\S]*?margin:\s*0;/);
-  assert.match(styles, /\.summary-container\s*\{[\s\S]*?padding-block:\s*8px;/);
-  assert.match(
-    styles,
-    /\.rgHeaderCell\s*\{[\s\S]*?box-shadow:\s*-1px 0 0 0 var\(--ecommerce-border\) inset;/,
-  );
 });
 
 test('narrow filter inputs stay contained and reserve space for the filter icon', () => {

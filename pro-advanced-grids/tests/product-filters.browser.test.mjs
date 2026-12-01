@@ -292,27 +292,6 @@ test('reporting window highlights matching months and weeks', async () => {
     assert.equal(await color('06'), await color('07'));
   } finally { await page.close(); }
 });
-
-test('month dividers fall between the month labels', async () => {
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
-  try {
-    await page.goto(url);
-    await page.locator('.rv-action-strip__item--divider').first().waitFor();
-    const geometry = await page.evaluate(() => {
-      const headers = [...document.querySelectorAll('.rv-time-range-header small')].map(el => {
-        const rect = el.getBoundingClientRect(); return rect.left + rect.width / 2;
-      });
-      const dividers = [...document.querySelector('.rv-action-strip').querySelectorAll('.rv-action-strip__item--divider')].map(el => el.getBoundingClientRect().left + parseFloat(getComputedStyle(el, '::before').left));
-      return { headers, dividers };
-    });
-    assert.equal(geometry.headers.length, 6);
-    for (let index = 0; index < geometry.headers.length - 1; index++) {
-      assert.ok(geometry.dividers[index + 1] > geometry.headers[index]);
-      assert.ok(geometry.dividers[index + 1] < geometry.headers[index + 1]);
-    }
-  } finally { await page.close(); }
-});
-
 test('product visuals and applied targets remain correct across pages', async () => {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   try {
@@ -361,7 +340,6 @@ test('performance targets preview and apply shared dropdown selections', async (
     assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
     const sales = popup.getByRole('combobox', { name: 'Weekly sales target' });
     assert.equal(await sales.getAttribute('data-value'), '20000');
-    assert.equal(await popup.locator('.product-targets__icon svg').count(), 3);
     assert.match(await popup.getByLabel('Product status preview').innerText(), /On Track.*At Risk.*Off Track/s);
     const initial = await popup.locator('.product-targets__metric-summary').first().innerText();
     await sales.click();

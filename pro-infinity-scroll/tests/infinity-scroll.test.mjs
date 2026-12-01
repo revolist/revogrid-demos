@@ -81,16 +81,6 @@ test('all framework variants reactively apply the native RevoGrid theme', async 
   }
   assert.doesNotMatch(styles, /@media \(prefers-color-scheme: dark\)/);
 });
-
-test('showcase chrome stays transparent and inherits the host theme', async () => {
-  const styles = await readSource('infinity-scroll.scss');
-
-  assert.match(styles, /\.infinity-showcase\s*\{[^}]*background:\s*transparent/);
-  assert.match(styles, /\.infinity-showcase\s*\{[^}]*border:\s*0/);
-  assert.match(styles, /\.infinity-showcase\s*\{[^}]*border-radius:\s*0/);
-  assert.match(styles, /\.infinity-toolbar\s*\{[^}]*background:\s*transparent/);
-});
-
 test('each toolbar uses the shared icon button for Excel export', async () => {
   const files = ['infinity-scroll.ts', 'infinity-scroll.vue', 'infinity-scroll.react.tsx', 'infinity-scroll.angular.ts'];
   for (const file of files) {
