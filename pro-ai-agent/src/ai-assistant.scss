@@ -156,5 +156,5 @@
 .ai-view-demo__chart:empty { display: none; }
 
 .ai-view-demo__surface > revo-grid {
-  border-block-start: 1px solid var(--revo-grid-header-border, #e5e7eb);
+  border-block-start: 1px solid var(--rg-theme-header-border, var(--rv-ui-border));
 }

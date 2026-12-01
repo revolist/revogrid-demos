@@ -1331,6 +1331,11 @@ test('campaign bulk delete keeps selection across pages', async () => {
     await bar.getByText(/2 selected/).waitFor();
     await bar.getByRole('button', { name: 'Delete' }).click();
     await page.getByText('2 campaigns removed.', { exact: true }).waitFor();
+    assert.equal(await page.locator('.workbench-toast-host').evaluate(host => host.parentElement === document.body), true);
+    assert.equal(await page.locator('.rv-toast').first().evaluate(toast => {
+      const rect = toast.getBoundingClientRect();
+      return document.elementFromPoint(rect.left + rect.width / 2, rect.top + 8)?.closest('.rv-toast') === toast;
+    }), true);
     await bar.waitFor({ state: 'hidden' });
     await page.getByText('28 campaigns • 14 live in view • Sep 6 to Oct 5').waitFor();
   } finally { await page.close(); }

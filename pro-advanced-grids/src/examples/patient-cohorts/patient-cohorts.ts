@@ -1,10 +1,13 @@
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Switch } from '@revolist/ui/react';
+import expandIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-down.svg?raw';
+import collapseIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-up.svg?raw';
 import { stretchedColumnWidth } from '../../../../composables/column-stretch';
 import { badgeClassName, mountTabs, type ElementFactory } from '@revolist/ui/native';
 import { renderSortMenuHeader, entityCellRenderer, visualCellRenderer, heatActionRenderer } from '@revolist/revogrid-pro';
 import { createBenchmarkCardContent } from '@revolist/ui/benchmark-card';
+import { TooltipController } from '@revolist/ui/core/popover-controller';
 import '@revolist/ui/benchmark-card.scss';
 import type { ColumnData, ColumnRegular, DataType } from '@revolist/revogrid';
 import { compareCohorts, type CohortSortKey, type CohortSortable } from './cohort-sort';
@@ -107,23 +110,27 @@ function aggregate(rows: Signal[]) {
 
 export const patientCohorts: Example = {
   id: 'patient-cohorts',
-  title: 'Patient Access Cohorts',
+  title: 'Patient Access',
   description: 'Care navigation signals for referral and appointment planning',
   setup(bench) {
-    bench.grid.tooltip = {
-      anchorToTarget: true, anchorAlignment: 'end', anchorGap: 4, showDelayMs: 200, animation: true, followCursor: false,
-      renderContent: ({ target, document }) => {
-        const anchor = target instanceof HTMLElement ? target.closest<HTMLElement>('[data-benchmark-label]') : null;
-        if (!anchor) return undefined;
+    const tooltip = new TooltipController();
+    tooltip.bind(bench.grid, '', {
+      filter: '[data-benchmark-label]', delay: 200, side: 'bottom', align: 'end', sideOffset: 4,
+      width: 290,
+      style: { '--rv-tooltip-bg': 'var(--rv-ui-surface)', '--rv-tooltip-fg': 'var(--rv-ui-text)', '--rv-benchmark-progress-track': 'var(--rv-ui-border)', '--rv-benchmark-progress-fill': 'var(--rv-ui-text)' },
+      renderContent: ({ target }) => {
+        const anchor = target as HTMLElement;
+        const document = anchor.ownerDocument;
         const { benchmarkLabel: title = '', benchmarkOutcome: badge = '', benchmarkDescription: description = '', benchmarkCount: count = '', benchmarkAnswers: answers = '', benchmarkRate = '0', benchmarkAverage = '0' } = anchor.dataset;
         const rate = Number(benchmarkRate), average = Number(benchmarkAverage);
-        if (!Number.isFinite(rate) || !Number.isFinite(average)) return undefined;
+        if (!Number.isFinite(rate) || !Number.isFinite(average)) return '';
         const delta = rate - average;
         const favorable = badge === 'Hold' ? delta < 0 : delta > 0;
         const changeTone = delta === 0 ? 'neutral' : favorable ? 'positive' : 'negative';
         return createBenchmarkCardContent(document, { title, badge, description, value: `${rate}%`, detail: `${count} of ${answers} answers`, change: `${delta > 0 ? '+' : ''}${delta} pts`, changeTone, benchmark: `Cohort average ${average}%`, progress: { value: rate, label: `${rate}%` } });
       },
-    };
+    });
+    bench.onDispose(() => tooltip.destroy());
     let mode = 'Intake area';
     let showNotes = true;
     let expanded = new Set(['Clinical Fit', 'Coverage Fit']);
@@ -376,10 +383,12 @@ export const patientCohorts: Example = {
       const all = groupNames().filter((name) =>
         filtered.some((row) => group(row) === name),
       );
-      expand.textContent =
-        all.length && all.every((name) => expanded.has(name))
-          ? 'Collapse'
-          : 'Expand';
+      const allExpanded = all.length > 0 && all.every((name) => expanded.has(name));
+      const expandLabel = allExpanded ? 'Collapse all groups' : 'Expand all groups';
+      expand.innerHTML = allExpanded ? collapseIcon : expandIcon;
+      expand.querySelector('svg')?.setAttribute('aria-hidden', 'true');
+      expand.setAttribute('aria-label', expandLabel);
+      expand.title = expandLabel;
       bench.grid.rowDefinitions = [
         ...rows.map((row, index) => ({
           type: 'rgRow' as const,

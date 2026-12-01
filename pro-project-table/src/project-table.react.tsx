@@ -220,6 +220,9 @@ function Color() {
           onCelleditapply={(event: CustomEvent) => {
             setProjectRows((next) => syncProjectCellEdit(next, event.detail));
           }}
+          onAfteredit={(event: CustomEvent) => {
+            setProjectRows((next) => syncProjectCellEdit(next, event.detail));
+          }}
           onSortingconfigchanged={(event: CustomEvent<unknown>) => {
             setSortBy(resolveProjectSortValueFromConfig(event.detail));
           }}

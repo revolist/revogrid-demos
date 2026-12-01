@@ -1,3 +1,4 @@
+import { optionalPdf } from '../vite.optional-pdf';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import vue from '@vitejs/plugin-vue';
@@ -28,6 +29,7 @@ export default defineConfig(async ({ mode }) => {
       ...(mode === 'angular' ? { mainFields: ['module'] } : {}),
     },
     plugins: [
+    optionalPdf(),
       ...(angular ? [angular()] : []),
       react(),
       vue({

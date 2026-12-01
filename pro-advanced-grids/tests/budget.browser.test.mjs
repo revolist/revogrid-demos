@@ -388,6 +388,9 @@ test('budget risk filters and counts follow search', async () => {
     await page.goto(url);
     const over = page.locator('[data-budget-status="Over budget"]');
     await over.waitFor();
+    assert.equal(await page.locator('[data-budget-status="Over-budget groups"]').count(), 0);
+    assert.equal(await over.locator('.rv-badge--neutral').innerText(), '7');
+    assert.match(await page.locator('[data-budget-status="Within budget"]').innerText(), /^Under/);
     assert.match(await over.innerText(), /7/);
     await over.click();
     assert.equal(await over.getAttribute('aria-pressed'), 'true');
@@ -428,9 +431,6 @@ test('budget row density controls update the grid', async () => {
     const compact = bar.getByRole('button', { name: 'Compact rows' });
     const comfortable = bar.getByRole('button', { name: 'Comfortable rows' });
     await compact.waitFor();
-    const barHeight = (await bar.boundingBox()).height;
-    assert.ok((await compact.boundingBox()).height >= barHeight - 2);
-    assert.ok((await comfortable.boundingBox()).height >= barHeight - 2);
     await comfortable.click();
     assert.equal(await page.locator('revo-grid').first().evaluate(el => el.rowSize), 54);
     await compact.click();

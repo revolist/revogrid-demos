@@ -73,3 +73,21 @@ test('core demo keeps the grid usable on mobile', async ({ page }) => {
   expect(gridBox?.height).toBeGreaterThanOrEqual(300);
   expect(performanceBox?.y).toBeGreaterThanOrEqual((gridBox?.y ?? 0) + (gridBox?.height ?? 0));
 });
+
+test('saving a sorted view remains saved after sorting settles', async ({ page }) => {
+  await page.goto(process.env.CORE_DEMO_PATH ?? '/core/demo/');
+  const grid = page.locator('revo-grid').first();
+  await expect(grid).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.hr-loading-overlay')).toHaveCount(0, { timeout: 30_000 });
+  await grid.getByRole('columnheader', { name: /^Name/ }).first().click();
+  await page.getByRole('button', { name: 'Save view' }).click();
+  await expect(page.getByText('Saved locally')).toBeVisible();
+  await page.waitForTimeout(1000);
+  await expect(page.getByText('Saved locally')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Saved locally')).toBeVisible();
+  const nameHeader = grid.getByRole('columnheader', { name: /^Name/ }).first();
+  await expect(nameHeader).toHaveClass(/asc/);
+  await nameHeader.click();
+  await expect(page.getByText('Unsaved changes')).toBeVisible();
+});

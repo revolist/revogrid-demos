@@ -12,6 +12,7 @@ const { code } = await transformWithEsbuild(source, 'hr-workspace.ts', {
 const {
   applyHRWorkspaceToColumns,
   clearHRWorkspace,
+  createHRWorkspaceController,
   getHRWorkspaceRowCount,
   HR_DEFAULT_ROW_COUNT,
   HR_WORKSPACE_STORAGE_KEY,
@@ -64,4 +65,22 @@ test('clears only the Grid at Scale workspace key', () => {
   const storage = createStorage('{}');
   clearHRWorkspace(storage);
   assert.equal(storage.getItem(HR_WORKSPACE_STORAGE_KEY), null);
+});
+
+test('does not mark a saved workspace dirty when sorting is repeated', async () => {
+  const grid = new EventTarget();
+  grid.getColumns = async () => [{ prop: 'name', size: 210 }];
+  let dirty = 0;
+  const controller = createHRWorkspaceController(grid, {}, () => { dirty++; }, createStorage());
+  const sorting = (order) => grid.dispatchEvent(new CustomEvent('aftersortingapply', {
+    detail: { sorting: { name: order }, sortingOrder: ['name'] },
+  }));
+  sorting('asc');
+  assert.equal(dirty, 1);
+  await controller.save({ rowCount: 1000, theme: 'default' });
+  sorting('asc');
+  assert.equal(dirty, 1);
+  sorting('desc');
+  assert.equal(dirty, 2);
+  controller.destroy();
 });

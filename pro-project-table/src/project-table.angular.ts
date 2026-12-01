@@ -79,6 +79,7 @@ defineProjectTrackerToolbarElement();
         [hideAttribution]="true"
         (toggleHideColumn)="toggleHideColumn($event)"
         (celleditapply)="handleCellEditApply($event)"
+        (afteredit)="handleCellEditApply($event)"
         (sortingconfigchanged)="handleSortingConfigChanged($event)"
         (rowselected)="handleRowSelected($event)"
         (groupexpandclick)="handleGroupExpandClick($event)"
@@ -228,7 +229,7 @@ export class ColorGridComponent implements OnDestroy {
   hiddenColumns: ColumnProp[] = [];
   selectedIndexes = new Set<number>();
   selectedRowsCount = 0;
-  toolbarState: ProjectTrackerToolbarState = this.createToolbarState();
+  toolbarState: Partial<ProjectTrackerToolbarState> = this.createToolbarState();
   isTaskModalOpen = false;
   taskDraft: ProjectTaskDraft = createProjectTaskDraft();
   contextMenus = createProjectContextMenus({
@@ -301,7 +302,7 @@ export class ColorGridComponent implements OnDestroy {
     this.syncToolbarState();
   }
 
-  createToolbarState(): ProjectTrackerToolbarState {
+  createToolbarState(): Partial<ProjectTrackerToolbarState> {
     return {
       totalRows: this.projectRows.length,
       selectedRowsCount: this.selectedRowsCount,

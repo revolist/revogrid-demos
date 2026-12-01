@@ -170,15 +170,15 @@ body {
 .workbench
   :where(
     button:not([class*='rv-']):not(.revo-calendar button),
-    input:not([type='range'], [type='checkbox']),
-    select,
-    summary
+    input:not(.rv-control, [type='range'], [type='checkbox'], revogr-edit input),
+    select:not(.rv-control),
+    summary:not([class*='rv-'])
   ) {
   min-height: 32px;
   padding: 5px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: var(--demo-palette-hex-ffffff);
+  background: var(--rv-control-bg, var(--demo-palette-hex-ffffff));
   color: inherit;
   font-size: 13px;
   white-space: nowrap;
@@ -187,11 +187,21 @@ body {
 .workbench summary {
   cursor: pointer;
 }
+/* Compatibility with published Pro builds before Apply used rv-btn-primary. */
+.grouped-filter-actions .grouped-filter-apply:not(.rv-btn-primary) {
+  background: var(--rv-ui-accent);
+  border-color: var(--rv-ui-accent);
+  color: var(--rv-ui-accent-fg);
+}
+.grouped-filter-actions .grouped-filter-apply:not(.rv-btn-primary):hover {
+  background: var(--rv-ui-accent-hover);
+  border-color: var(--rv-ui-accent-hover);
+}
 .workbench button:not([class*='rv-']):disabled {
   cursor: default;
   opacity: 0.55;
 }
-.workbench :is(button:not([class*='rv-']), input:not(.rv-control, .rv-checkbox), select:not(.rv-control), summary):focus-visible {
+.workbench :is(button:not([class*='rv-']), input:not(.rv-control, .rv-checkbox, rv-calendar-field input), select:not(.rv-control), summary:not([class*='rv-'])):focus-visible {
   outline: 2px solid var(--demo-palette-hex-737373);
   outline-offset: 1px;
 }
@@ -417,10 +427,11 @@ body {
 .workbench-empty {
   padding: 9px;
   border: 1px solid var(--border);
-  background: var(--demo-palette-hex-ffffff);
+  background: var(--rv-ui-surface, var(--demo-palette-hex-ffffff));
 }
 .workbench-dialog {
   overscroll-behavior: contain;
+  margin: auto;
   width: min(450px, calc(100vw - 28px));
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -434,7 +445,9 @@ body {
   display: grid;
   gap: 11px;
 }
-.workbench-dialog h2 {
+.workbench .workbench-dialog h2 {
+  border-top: 0;
+  padding-top: 0;
   font-size: 19px;
 }
 .workbench-actions {
@@ -1303,6 +1316,16 @@ body {
   min-height: 28px;
   font-size: 12px;
 }
+.workbench .budget-filters button > .rv-badge {
+  position: static;
+  inset: auto;
+  transform: none;
+  min-width: 16px;
+  min-height: 16px;
+  padding: 1px 4px;
+  font-size: 10px;
+  line-height: 14px;
+}
 .budget-filters button[aria-pressed='true'] {
   background: var(--rv-ui-surface-hover, var(--demo-palette-hex-f1f1f1));
   font-weight: 500;
@@ -1857,5 +1880,36 @@ body {
   }
   .workbench--project-budget .workbench-toolbar button[data-icon]::before {
     margin: 0;
+  }
+}
+
+/* Optional host slots keep the demo's own title and actions in one header. */
+.workbench-header-title-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.workbench-header-title-suffix {
+  flex: none;
+}
+.workbench-header-host-actions {
+  display: flex;
+  align-items: center;
+}
+.workbench-heading:has(.workbench-header-host-actions) {
+  flex-wrap: wrap;
+}
+.workbench-heading:has(.workbench-header-host-actions) > div:has(> .workbench-header-title-row) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.workbench-heading:has(.workbench-header-host-actions) > .demo-shell__add {
+  order: 0;
+}
+@media (max-width: 700px) {
+  .workbench-header-host-actions {
+    order: 3;
+    width: 100%;
   }
 }

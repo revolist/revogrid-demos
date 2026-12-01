@@ -1,20 +1,11 @@
 <template>
     <section
-        ref="rootRef"
         class="planning-demo planning-demo--filter-toolbar"
         :data-theme="theme === 'darkCompact' ? 'dark' : 'light'"
     >
         <div class="planning-demo__topbar">
-            <nav class="planning-demo__switch rv-segmented-switch" role="tablist" aria-label="Planning view">
-                <button v-rv-control v-for="view in views" :key="view" type="button"
-                    class="rv-segmented-switch-item" :class="{ on: activeView === view }"
-                    role="tab" :aria-selected="activeView === view"
-                    :data-demo-action="`view_${view}`" @click="selectPlanningView(view)">
-                    {{ view }}
-                </button>
-            </nav>
-            <button v-rv-control class="planning-demo__fullscreen rv-btn-ghost" type="button"
-                aria-label="Full screen" title="Full screen" @click="toggleFullscreen"><span aria-hidden="true">↗</span></button>
+            <SegmentedSwitch class="planning-demo__switch" role="tablist" aria-label="Planning view"
+                :value="activeView" :options="viewOptions" @update:model-value="selectPlanningView" />
             <div class="planning-demo__toolbar" role="group" aria-label="Task filters">
                 <SearchInput root-class-name="planning-demo__search" aria-label="Search tasks" placeholder="Search tasks…"
                     :value="filters.query" @update:model-value="query => changeFilters({ ...filters, query })">
@@ -131,7 +122,7 @@
 
 <script setup lang="ts">
 import searchIcon from '@fortawesome/fontawesome-free/svgs/solid/magnifying-glass.svg?url'
-import { Dropdown, SearchInput } from '@revolist/ui/vue';
+import { Dropdown, SearchInput, SegmentedSwitch } from '@revolist/ui/vue';
 import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';
 import RevoGrid from '@revolist/vue3-datagrid'
@@ -168,7 +159,6 @@ const {
     planningDataGridContextMenu,
     planningDataGridFormatting,
     planningRowOrder,
-    rootRef,
     rowSelect,
     schedulerConfig,
     schedulerPlugins,
@@ -176,9 +166,9 @@ const {
     selectPlanningView,
     tasks,
     theme,
-    toggleFullscreen,
     visibleGanttDependencies,
     viewFilters,
     views,
 } = usePlanningWorkspace()
+const viewOptions = views.map(view => ({ value: view, label: view, buttonAttributes: { 'data-demo-action': `view_${view}` } }));
 </script>

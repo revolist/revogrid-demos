@@ -92,7 +92,7 @@ const level = (budget: number): ViewRow["status"] =>
 
 export const reliabilityIndex: Example = {
   id: "reliability-index",
-  title: "Service Reliability Dashboard",
+  title: "Service Health",
   description: "18 SLOs • 5 exhausted • 2 paging",
   setup(bench) {
     const data = structuredClone(rows);

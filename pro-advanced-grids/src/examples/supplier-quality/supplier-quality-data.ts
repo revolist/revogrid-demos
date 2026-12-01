@@ -1,4 +1,3 @@
-import { demoColors } from '../../../../composables/demo-colors';
 import type { MetricTileHistory } from '@revolist/revogrid-pro';
 
 export type Division = "Electronics" | "Precision Parts" | "Materials" | "Packaging";
@@ -169,9 +168,9 @@ for (const [supplierIndex, supplier] of initial.entries()) {
   }));
 }
 export const colors: Record<Disposition, { fill: string; stroke: string }> = {
-  Accepted: { fill: demoColors.tealFill, stroke: demoColors.teal },
-  Rework: { fill: demoColors.orangeFill, stroke: demoColors.orange },
-  Rejected: { fill: demoColors.pinkFill, stroke: demoColors.pink },
+  Accepted: { fill: 'color-mix(in srgb, #2563eb 22%, white)', stroke: '#2563eb' },
+  Rework: { fill: 'color-mix(in srgb, #ff6b26 22%, white)', stroke: '#ff6b26' },
+  Rejected: { fill: 'color-mix(in srgb, #f43f5e 22%, white)', stroke: '#f43f5e' },
 };
 export const money = (value: number) =>
   new Intl.NumberFormat("en-US", {

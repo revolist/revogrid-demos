@@ -51,6 +51,8 @@
 .workbench--patient-cohorts .workbench-search {
   width: 208px;
 }
+.workbench--patient-cohorts .workbench-search-tools button svg { width: 14px; height: 14px; fill: currentColor; }
+.workbench--patient-cohorts .workbench-search-tools button[aria-label$='all groups'] svg { width: 11px; height: 11px; }
 .workbench--patient-cohorts .workbench-toolbar > select:first-child {
   width: 176px;
 }
@@ -153,10 +155,11 @@
   width: 28px;
   flex: none;
   text-align: center;
-  background: var(--rv-ui-surface);
+  background: transparent;
   border: 1px solid var(--rv-ui-border);
   color: var(--rv-ui-text-muted);
 }
+.workbench--patient-cohorts .cohort-id.rv-badge { background: transparent; }
 .cohort-signal strong,
 .cohort-signal small {
   font-size: 14px;

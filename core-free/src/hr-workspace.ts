@@ -146,6 +146,12 @@ export function createHRWorkspaceController(
       const value = event.detail.sorting?.[prop];
       return value ? [{ prop: String(prop), order: value }] : [];
     });
+    const previous = draft.sorting?.columns ?? [];
+    if (previous.length === columns.length && previous.every((column, index) =>
+      column.prop === columns[index].prop && column.order === columns[index].order
+    )) {
+      return;
+    }
     draft = { ...draft, sorting: { columns } };
     markDirty();
   };

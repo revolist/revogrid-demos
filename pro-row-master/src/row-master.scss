@@ -289,3 +289,20 @@
 .row-master-draft small {
   color: color-mix(in srgb, var(--revo-grid-foreground) 70%, transparent);
 }
+
+:is(:root.dark, :root[data-theme='dark']) .row-master-badge--type,
+revo-grid[theme^='dark'] .row-master-badge--type {
+  color: #c7d2fe;
+}
+:is(:root.dark, :root[data-theme='dark']) .row-master-badge--on-track,
+revo-grid[theme^='dark'] .row-master-badge--on-track {
+  color: var(--rv-ui-success, #86efac);
+}
+:is(:root.dark, :root[data-theme='dark']) .row-master-badge--at-risk,
+revo-grid[theme^='dark'] .row-master-badge--at-risk {
+  color: var(--rv-ui-warning, #fcd34d);
+}
+:is(:root.dark, :root[data-theme='dark']) .row-master-badge--planning,
+revo-grid[theme^='dark'] .row-master-badge--planning {
+  color: #7dd3fc;
+}

@@ -174,6 +174,7 @@ export const salesTargets: Example = {
       'Region order',
       refresh,
     );
+    status.dataset.filterDefault = 'All stores';
     const fold = button('Collapse regions', () => {
       if (folded.size === regions.length) folded.clear();
       else regions.forEach((region) => folded.add(region));
@@ -194,7 +195,7 @@ export const salesTargets: Example = {
       if (target?.dataset.status === status.value) {
         event.stopPropagation();
         status.value = 'All stores';
-        refresh();
+        status.dispatchEvent(new Event('change', { bubbles: true }));
       }
     }, true);
     const key = make('div', '', 'sales-legend');
@@ -363,7 +364,7 @@ export const salesTargets: Example = {
       statusRoot.render(createElement(SegmentedSwitch, {
         role: 'group', ariaLabel: 'Store attainment', value: status.value,
         options: ['Behind', 'Close', 'On target', 'No comparison'].map(value => ({ value, label: `${value === 'On target' ? 'On Target' : value}  ${matching.filter(row => standing(row) === value).length}`, buttonAttributes: { 'data-status': value } })),
-        onChange: (value: string | number) => { if (typeof value === 'string') { status.value = value; refresh(); } },
+        onChange: (value: string | number) => { if (typeof value === 'string') { status.value = value; status.dispatchEvent(new Event('change', { bubbles: true })); } },
       }));
       const regionCount = new Set(list.map((row) => row.region)).size;
       regionNavigation.setOptions([

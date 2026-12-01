@@ -35,7 +35,7 @@ import { provinces, flags, answers, euros, capital, createCompanies, type Flag, 
 
 export const scaleUpIndex: Example = {
   id: 'scale-up-index',
-  title: 'Company Growth Explorer',
+  title: 'Growth Explorer',
   description: 'Dutch provincial rankings and company screening for FY25',
   setup(bench) {
     bench.grid.tooltip = {
@@ -76,6 +76,8 @@ export const scaleUpIndex: Example = {
       refresh();
     });
     bench.heading.append(button('Add Company', () => edit(), true));
+    provinceFilter.dataset.filterDefault = 'All provinces';
+    stageFilter.dataset.filterDefault = 'All companies';
     bench.toolbar.append(provinceFilter, stageFilter, fold);
     bench.onSearch(refresh);
     bench.onCompactChange(() => { Reflect.set(bench.grid, 'stretch', window.matchMedia('(max-width: 650px)').matches ? 0 : 1); refresh(); });

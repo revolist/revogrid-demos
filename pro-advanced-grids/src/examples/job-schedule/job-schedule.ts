@@ -54,7 +54,7 @@ const weekday = new Intl.DateTimeFormat("en-US", {
 
 export const jobSchedule: Example = {
   id: "job-schedule",
-  title: "Venue Changeover Schedule",
+  title: "Crew Timesheets",
   description: "Crew assignments for community venue events",
   setup(bench) {
     const jobs = structuredClone(initialJobs);
@@ -347,6 +347,25 @@ export const jobSchedule: Example = {
         });
       });
     }
+    function showCrewLoad() {
+      const content = make("section", "", "job-detail");
+      content.append(make("p", `${dayText(firstDay)} to ${dayText(firstDay + 25)}`));
+      const details = make("dl", "", "job-detail__fields");
+      for (const member of crewMembers) {
+        const assigned = jobs.filter(job => job.lead === member);
+        const hours = assigned.reduce((sum, job) => {
+          for (let day = firstDay; day < firstDay + 26; day++) {
+            sum += job.days[day]?.hours ?? 0;
+          }
+          return sum;
+        }, 0);
+        const item = make("div");
+        item.append(make("dt", member), make("dd", `${hours}h`));
+        details.append(item);
+      }
+      content.append(details);
+      bench.details("Crew Load", [content]);
+    }
     function showJob(job: Job) {
       const content = make("section", "", "job-detail");
       const summary = make("div", "", "job-detail__summary");
@@ -559,7 +578,8 @@ export const jobSchedule: Example = {
               actionLabel: `Open ${model.label}`,
             }),
             onActivate: (model) => {
-              if (!model.footer) showJob(model as Job);
+              if (model.footer) showCrewLoad();
+              else showJob(model as Job);
             },
           },
         },

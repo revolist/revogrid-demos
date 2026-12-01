@@ -30,6 +30,7 @@ test('direct example routes mount and clean up without a navigation strip', asyn
     await page.evaluate(() => { location.hash = 'category-forecast'; });
     await page.locator('.forecast-grid').waitFor();
     await page.evaluate(() => { location.hash = 'campaign-performance'; });
+
     await page.getByRole('button', { name: 'Open Community Plan Member Event' }).waitFor();
     assert.equal(await page.locator('.forecast').count(), 0);
     assert.equal(await page.locator('.workbench-grid').count(), 1);
@@ -317,6 +318,7 @@ test('action notifications are cleared when navigating between demos', async () 
     await page.getByRole('button', { name: /Book all .*unbooked visits/ }).click();
     await page.locator('.rv-toast').getByText(/visits booked/).waitFor();
     await page.evaluate(() => { location.hash = 'campaign-performance'; });
+
     await page.getByRole('button', { name: 'Open Community Plan Member Event' }).waitFor();
     assert.equal(await page.locator('.rv-toast').count(), 0);
   } finally { await page.close(); }
@@ -649,6 +651,41 @@ test('selection-enabled demos do not show checkboxes on total rows', async () =>
       await total.locator('.rgCell').first().waitFor();
       assert.equal(await total.getByRole('checkbox').count(), 0, demo);
       await grid.locator('revogr-data[type="rgRow"]').getByRole('checkbox').first().waitFor();
+    }
+  } finally { await page.close(); }
+});
+
+test('dark headers and rejected counts remain readable', async () => {
+  const page = await browser.newPage({ viewport: { width: 1363, height: 936 } });
+  try {
+    for (const [id, selector, backgroundSelector] of [
+      ['patient-cohorts', '.cohort-sort-header', '.rgHeaderCell'],
+      ['patient-cohorts', '.cohort-group', '.rgCell'],
+      ['project-budget', '.budget-sort-header', '.rgHeaderCell'],
+      ['supplier-quality', '.quality-rail__warning', '.quality-rail'],
+      ['supplier-quality', '.rv-metric-stack__detail.is-negative', '.rgCell'],
+      ['brand-scorecard', '.brand-portfolio b', '.rgCell'],
+      ['sales-to-target', '.sales-variance.bad', '.rgCell'],
+    ]) {
+      await page.goto(`${url}#${id}`);
+      await page.evaluate(() => document.documentElement.classList.add('dark'));
+      const target = page.locator(selector).first();
+      await target.waitFor();
+      const ratio = await target.evaluate((element, backgroundSelector) => {
+        const pixel = color => {
+          const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1;
+          const context = canvas.getContext('2d'); context.fillStyle = color; context.fillRect(0, 0, 1, 1);
+          return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map(value => {
+            const channel = value / 255;
+            return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+          });
+        };
+        const luminance = color => { const [r, g, b] = pixel(color); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const foreground = luminance(getComputedStyle(element).color);
+        const background = luminance(getComputedStyle(element.closest(backgroundSelector)).backgroundColor);
+        return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+      }, backgroundSelector);
+      assert.ok(ratio >= 4.5, `${id} ${selector} contrast was ${ratio.toFixed(2)}:1`);
     }
   } finally { await page.close(); }
 });

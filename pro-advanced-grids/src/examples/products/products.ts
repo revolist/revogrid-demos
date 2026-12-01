@@ -111,7 +111,7 @@ function loadDecisionViews(): DecisionView[] {
 
 export const productKpis: Example = {
   id: 'product-kpis',
-  title: 'Product Sales & Profitability',
+  title: 'Sales Performance',
   description:
     'Revenue, margin, and promotion performance against product targets',
   setup(bench) {
@@ -464,6 +464,7 @@ export const productKpis: Example = {
         : undefined;
       const visible = compiled ? candidates.filter(row => compiled.matches(row)) : candidates;
       filter.textContent = activeFilter ? 'Filter (active)' : 'Filter';
+      filter.dataset.filterActive = String(!!activeFilter);
       filter.setAttribute('aria-label', filter.textContent);
       const measured = visible.filter(row => row.revenue > 0);
       bench.setSubtitle(`${window} weeks to Oct 11 · ${measured.length} products with sales`);

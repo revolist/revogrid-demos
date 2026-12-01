@@ -18,7 +18,7 @@
   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v8m-3-3 3 3 3-3M2 10v3h12v-3'/%3E%3C/svg%3E");
 }
 :is(.workbench, .forecast) [data-icon='filter'] {
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M2 4h12M4 8h8m-6 4h4'/%3E%3C/svg%3E");
+  --glyph: url("./filter-icon.svg");
 }
 :is(.workbench, .forecast) [data-icon='search'] {
   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='m10.3 10.3 3.2 3.2'/%3E%3C/svg%3E");

@@ -1,5 +1,5 @@
 <template>
-  <div class="hr-demo">
+  <div ref="demoRoot" class="hr-demo">
     <div class="hr-toolbar">
       <div class="hr-field hr-field--source">
         <span>Data Source</span>
@@ -51,35 +51,35 @@
       <div class="hr-performance-metric">
         <div class="hr-performance-label">
           <span>{{ metricDefinitions.preparation.label }}</span>
-          <IconButton :label="`About ${metricDefinitions.preparation.label}`" :title="metricDefinitions.preparation.description" :icon="questionIcon" />
+          <span data-metric-help="preparation"><IconButton :label="`About ${metricDefinitions.preparation.label}`" :icon="questionIcon" /></span>
         </div>
         <strong>{{ formatDuration(performanceState.preparationTime) }}</strong>
       </div>
       <div class="hr-performance-metric">
         <div class="hr-performance-label">
           <span>{{ metricDefinitions.grid.label }}</span>
-          <IconButton :label="`About ${metricDefinitions.grid.label}`" :title="metricDefinitions.grid.description" :icon="questionIcon" />
+          <span data-metric-help="grid"><IconButton :label="`About ${metricDefinitions.grid.label}`" :icon="questionIcon" /></span>
         </div>
         <strong>{{ formatDuration(performanceState.gridRenderTime) }}</strong>
       </div>
       <div class="hr-performance-metric">
         <div class="hr-performance-label">
           <span>{{ metricDefinitions.scroll.label }}</span>
-          <IconButton :label="`About ${metricDefinitions.scroll.label}`" :title="metricDefinitions.scroll.description" :icon="questionIcon" />
+          <span data-metric-help="scroll"><IconButton :label="`About ${metricDefinitions.scroll.label}`" :icon="questionIcon" /></span>
         </div>
         <strong>{{ formatFrameRate(performanceState.scrollFps) }}</strong>
       </div>
       <div class="hr-performance-metric">
         <div class="hr-performance-label">
           <span>{{ metricDefinitions.memory.label }}</span>
-          <IconButton :label="`About ${metricDefinitions.memory.label}`" :title="metricDefinitions.memory.description" :icon="questionIcon" />
+          <span data-metric-help="memory"><IconButton :label="`About ${metricDefinitions.memory.label}`" :icon="questionIcon" /></span>
         </div>
         <strong>{{ formatMemory(performanceState.memoryUsage?.usedJSHeapSize) }}</strong>
       </div>
       <div class="hr-performance-metric">
         <div class="hr-performance-label">
           <span>{{ metricDefinitions.dataset.label }}</span>
-          <IconButton :label="`About ${metricDefinitions.dataset.label}`" :title="metricDefinitions.dataset.description" :icon="questionIcon" />
+          <span data-metric-help="dataset"><IconButton :label="`About ${metricDefinitions.dataset.label}`" :icon="questionIcon" /></span>
         </div>
         <strong>{{ performanceState.rowCount.toLocaleString() }} × {{ performanceState.columnCount }}</strong>
       </div>
@@ -90,6 +90,7 @@
 <script setup lang="ts">
 import questionIcon from '@fortawesome/fontawesome-free/svgs/solid/question.svg?raw';
 import { Button, Dropdown, IconButton } from '@revolist/ui/vue';
+import { TooltipController } from '@revolist/ui/core/popover-controller';
 import '@revolist/ui/styles.css';
 import { ref, onMounted, computed, onBeforeUnmount, nextTick } from 'vue';
 import { VGrid, type ColumnGrouping, type ColumnRegular } from '@revolist/vue3-datagrid';
@@ -143,6 +144,18 @@ const selectedTheme = ref(HR_THEME_OPTIONS.some(option => option.value === initi
   ? initialWorkspace.theme!
   : defaultTheme());
 const gridTheme = computed(() => selectedTheme.value);
+
+function syncGridThemeWithPage(isDark: boolean) {
+  const pairedThemes: Record<string, [string, string]> = {
+    compact: ['compact', 'darkCompact'],
+    darkCompact: ['compact', 'darkCompact'],
+    material: ['material', 'darkMaterial'],
+    darkMaterial: ['material', 'darkMaterial'],
+  };
+  const pair = pairedThemes[selectedTheme.value];
+  if (pair) selectedTheme.value = pair[isDark ? 1 : 0];
+}
+
 let activeController: AbortController | undefined;
 let disconnectTheme: (() => void) | undefined;
 let performanceMonitor: HRPerformanceMonitor | undefined;
@@ -233,12 +246,15 @@ function resetView() {
   loadData();
 }
 
+const demoRoot = ref<HTMLElement>();
+const metricTooltips: TooltipController[] = [];
+
 onMounted(async () => {
+  syncGridThemeWithPage(props.isDark === true || pageIsDark.value);
   disconnectTheme = observeCurrentTheme((isDark) => {
+    if (pageIsDark.value === isDark) return;
     pageIsDark.value = isDark;
-    if (!workspaceState.value.theme) {
-      selectedTheme.value = getInitialHRTheme(props.isDark === true || isDark);
-    }
+    syncGridThemeWithPage(props.isDark === true || isDark);
   });
 
   // Load column types in parallel with data to optimize initial load time
@@ -256,6 +272,15 @@ onMounted(async () => {
   };
 
   await nextTick();
+  for (const host of demoRoot.value?.querySelectorAll<HTMLElement>('[data-metric-help]') ?? []) {
+    const button = host.querySelector('button');
+    const metric = host.dataset.metricHelp as keyof typeof HR_PERFORMANCE_METRICS;
+    if (!button || !HR_PERFORMANCE_METRICS[metric]) continue;
+    const tooltip = new TooltipController();
+    tooltip.bind(button, HR_PERFORMANCE_METRICS[metric].description, { delay: 200 });
+    metricTooltips.push(tooltip);
+  }
+
   const gridValue = gridRef.value;
   const grid = gridValue && ('$el' in gridValue ? gridValue.$el : gridValue);
   if (grid) {
@@ -270,6 +295,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  metricTooltips.forEach(tooltip => tooltip.destroy());
   activeController?.abort();
   performanceMonitor?.destroy();
   workspaceController?.destroy();

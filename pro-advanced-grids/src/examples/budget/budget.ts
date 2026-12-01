@@ -24,7 +24,7 @@ import { createDetailPanel } from '../../../../composables/detail-panel';
 import { ROW_ACTION_COLUMN_WIDTH } from '../../../../composables/row-action';
 import { demoColors } from '../../../../composables/demo-colors';
 import { demoPortrait } from '../../../../composables/demo-portraits';
-import { createMetricTileElement, releaseMetricElement } from '@revolist/ui/native';
+import { badgeClassName, createMetricTileElement, releaseMetricElement } from '@revolist/ui/native';
 import '@revolist/ui/metric-panel.scss';
 import { createChartHost } from '@revolist/charts/core';
 import { createAreaLineChart } from '@revolist/charts/area-line';
@@ -106,7 +106,7 @@ export const projectBudget: Example = {
   title: 'Project Budget Tracker',
   description: 'Community studio buildout',
   setup(bench) {
-    const compactMetrics = new URLSearchParams(window.location.search).get('compactMetrics') !== '0';
+    const compactMetrics = bench.showSummary && new URLSearchParams(window.location.search).get('compactMetrics') !== '0';
     bench.summary.classList.toggle('budget-compact-metrics', compactMetrics);
     let metricCards: HTMLElement[] = [];
     const releaseCards = () => { metricCards.forEach(releaseMetricElement); metricCards = []; };
@@ -144,10 +144,17 @@ export const projectBudget: Example = {
     const filteredCollapsed = new Set<string>();
     const filter = select(
       'Budget status',
-      ['All lines', 'Over budget', 'Over-budget groups', 'Within budget', 'Late', 'Decision open'],
+      ['All lines', 'Over budget', 'Within budget', 'Late', 'Decision open'],
       'All lines',
       () => { filteredCollapsed.clear(); refresh(); },
     );
+    filter.setOptions([
+      { value: 'All lines', label: 'All' },
+      { value: 'Over budget', label: 'Over' },
+      { value: 'Within budget', label: 'Under' },
+      { value: 'Late', label: 'Late' },
+      { value: 'Decision open', label: 'Decision open' },
+    ]);
     const groupBy = select(
       'Group lines by',
       ['Workstream', 'Vendor'],
@@ -166,9 +173,8 @@ export const projectBudget: Example = {
     const filters = make('div', '', 'budget-filters');
     const statuses = [
       ['All', 'All lines'],
-      ['Over Budget', 'Over budget'],
-      ['Over-budget groups', 'Over-budget groups'],
-      ['Under Budget', 'Within budget'],
+      ['Over', 'Over budget'],
+      ['Under', 'Within budget'],
       ['Late', 'Late'],
     ].map(([label, value]) => {
       const control = button(label, () => {
@@ -278,7 +284,7 @@ export const projectBudget: Example = {
             if (model.total) return { kind: 'identity', label, interactive: false };
             const leading = (h: Parameters<NonNullable<import('@revolist/revogrid').ColumnRegular['cellTemplate']>>[0]) => h('span', { class: 'budget-line__icon', 'aria-hidden': 'true', innerHTML: String(model.mark ?? '') });
             return model.group
-              ? { kind: 'group', variant: 'tree', className: 'budget-line is-group', label, labelClassName: 'budget-line__name', actionClassName: 'cell-action', detail: String(model.count), expanded: !!model.expanded, actionLabel: `${model.expanded ? 'Collapse' : 'Expand'} ${label}`, leading }
+              ? { kind: 'group', variant: 'tree', className: 'budget-line is-group', label, labelClassName: 'budget-line__name', actionClassName: 'cell-action', trailing: h => h('span', { class: badgeClassName({ variant: 'neutral', shape: 'rounded' }) }, String(model.count)), expanded: !!model.expanded, actionLabel: `${model.expanded ? 'Collapse' : 'Expand'} ${label}`, leading }
               : { kind: 'identity', className: 'budget-line', label, actionLabel: `Open ${label}`, prefix: h => h('span', { class: 'budget-line__indent' }), leading };
           },
           onActivate: model => {
@@ -345,24 +351,18 @@ export const projectBudget: Example = {
       const matching = rows.filter(row =>
         matches(bench.currentQuery(), row.label, row.stream, row.vendor),
       );
-      const groupKey = (row: Line) => groupBy.value === 'Vendor' ? row.vendor : row.stream;
-      const groupDeltas = new Map<string, number>();
-      for (const row of matching) {
-        const key = groupKey(row);
-        groupDeltas.set(key, (groupDeltas.get(key) ?? 0) + budgetLineTotals(row).delta);
-      }
-      const overBudgetGroups = new Set([...groupDeltas].filter(([, delta]) => delta < 0).map(([key]) => key));
       const counts: Record<string, number> = {
         'All lines': matching.length,
         'Over budget': matching.filter(row => budgetLineTotals(row).delta < 0).length,
-        'Over-budget groups': overBudgetGroups.size,
         'Within budget': matching.filter(row => budgetLineTotals(row).delta >= 0).length,
         'Late': matching.filter(row => projectedFinish(row) > row.plannedEnd).length,
       };
       statuses.forEach(({ control, value, label }) => {
         control.setAttribute('aria-pressed', String(filter.value === value));
-        control.textContent = `${label} ${counts[value]}`;
-        control.setAttribute('aria-label', `${label}, ${counts[value]} ${value === 'Over-budget groups' ? 'groups' : 'lines'}`);
+        const badge = make('span', String(counts[value]), badgeClassName({ variant: 'neutral', shape: 'rounded' }));
+        badge.setAttribute('aria-hidden', 'true');
+        control.replaceChildren(document.createTextNode(label), badge);
+        control.setAttribute('aria-label', `${label}, ${counts[value]} lines`);
       });
 
       const visible = matching.filter((row) => {
@@ -370,7 +370,6 @@ export const projectBudget: Example = {
         return (
           filter.value === 'All lines' ||
           (filter.value === 'Over budget' && delta < 0) ||
-          (filter.value === 'Over-budget groups' && overBudgetGroups.has(groupKey(row))) ||
           (filter.value === 'Within budget' && delta >= 0) ||
           (filter.value === 'Late' &&
             projectedFinish(row) > row.plannedEnd) ||
@@ -471,22 +470,24 @@ export const projectBudget: Example = {
           captionLead: summary.budget ? pct((summary.forecast / summary.budget) * 100) : '–', captionRest: ' of approved budget',
         },
       ];
-      bench.summary.hidden = false;
-      releaseCards();
-      const accents = [demoColors.pink, demoColors.purple, demoColors.teal, demoColors.blue];
-      const icons = [riskIcon, walletIcon, spendIcon, forecastIcon];
-      metricCards = cards.map((card, index) => createMetricTileElement(document, {
-        label: card.name,
-        value: card.value,
-        ...(compactMetrics ? { compact: { badge: `${Math.round(card.progress)}%` } } : {}),
-        visual: {
-          accent: accents[index], iconSvg: icons[index],
-          detailLead: card.detailLead, detailRest: card.detailRest,
-          ...(card.name === 'Forecast' ? { detailTone: summary.forecast > summary.budget ? 'negative' as const : 'positive' as const } : {}),
-          progress: { value: card.progress, label: card.name === 'At Risk' ? `${card.captionLead}${card.captionRest}; ${money(reserve)} contingency` : `${card.captionLead}${card.captionRest}`, captionLead: card.captionLead, captionRest: card.captionRest },
-        },
-      }));
-      bench.summary.replaceChildren(...metricCards);
+      if (bench.showSummary) {
+        bench.summary.hidden = false;
+        releaseCards();
+        const accents = [demoColors.pink, demoColors.purple, demoColors.teal, demoColors.blue];
+        const icons = [riskIcon, walletIcon, spendIcon, forecastIcon];
+        metricCards = cards.map((card, index) => createMetricTileElement(document, {
+          label: card.name,
+          value: card.value,
+          ...(compactMetrics ? { compact: { badge: `${Math.round(card.progress)}%` } } : {}),
+          visual: {
+            accent: accents[index], iconSvg: icons[index],
+            detailLead: card.detailLead, detailRest: card.detailRest,
+            ...(card.name === 'Forecast' ? { detailTone: summary.forecast > summary.budget ? 'negative' as const : 'positive' as const } : {}),
+            progress: { value: card.progress, label: card.name === 'At Risk' ? `${card.captionLead}${card.captionRest}; ${money(reserve)} contingency` : `${card.captionLead}${card.captionRest}`, captionLead: card.captionLead, captionRest: card.captionRest },
+          },
+        }));
+        bench.summary.replaceChildren(...metricCards);
+      }
       const compact = window.matchMedia('(max-width: 650px)').matches;
       const activeColumns = compact
         ? [{ ...columns[0], size: 160 }, ...columns.slice(1)]

@@ -2,7 +2,10 @@ import { createControl, createRecordNavigation } from '@revolist/ui/native';
 import '../../composables/demo-palette.css';
 import { advancedColumnMenu } from './advanced-column-menu';
 import plusIcon from '@fortawesome/fontawesome-free/svgs/solid/plus.svg?raw';
-import { TooltipController } from '@revolist/ui/core/popover-controller';
+import filterIcon from '../../composables/filter-icon.svg?raw';
+import { createWorkbenchHeaderSlots, type WorkbenchMountOptions } from '../../pro-advanced-grids/src/shared/workbench-header-slots';
+import { PopoverController, TooltipController } from '@revolist/ui/core/popover-controller';
+import { createControlId } from '@revolist/ui/core/control-id';
 import { ROW_ACTION_COLUMN_WIDTH } from '../../composables/row-action';
 import { createSearchActionBar } from '@revolist/ui/native';
 import '@revolist/ui/search-action-bar.scss';
@@ -14,6 +17,7 @@ import { applyDemoChartColors } from '../../composables/demo-colors';
 import { personPortrait } from '../../composables/demo-portraits';
 import '../../pro-advanced-grids/src/campaign-rich-options.css';
 import '@revolist/ui/styles/base.scss';
+import '@revolist/ui/dialog.scss';
 import { configureDemoAddButton, createDemoBody, createDemoHeading } from '../../composables/demo-shell';
 import { createDropdownControl } from '@revolist/ui/native';
 import { createMetricTileHistoryTooltip, METRIC_TILE_HISTORY_TOOLTIP } from '@revolist/revogrid-pro';
@@ -75,6 +79,7 @@ function element<K extends keyof HTMLElementTagNameMap>(
 export function mountForecast(
   host: HTMLElement,
   messages: Partial<ForecastText> = {},
+  mountOptions?: WorkbenchMountOptions,
 ) {
   const text = { ...forecastText, ...messages };
   const document = host.ownerDocument;
@@ -115,7 +120,7 @@ export function mountForecast(
   };
   const section = create('section', 'demo-shell forecast');
   applyDemoChartColors(section);
-  section.setAttribute('aria-label', text.title);
+  section.setAttribute('aria-label', mountOptions?.title ?? text.title);
   const grid = create(
     'revo-grid',
     'forecast-grid cell-border',
@@ -145,7 +150,7 @@ export function mountForecast(
   const savedGrowth = new Map(growth);
   let compact = window.matchMedia('(max-width: 650px)').matches;
 
-  const { heading, subtitle } = createDemoHeading(document, text.title, 'forecast-heading', '', 'forecast-muted');
+  const { heading, subtitle } = createDemoHeading(document, mountOptions?.title ?? text.title, 'forecast-heading', '', 'forecast-muted');
   const period = select(
     months.map((month, index) => [
       String(index),
@@ -192,6 +197,7 @@ export function mountForecast(
     if (allFolded) departments.forEach(({ name }) => collapsed.add(name));
     update();
   });
+  fold.classList.add('rv-btn');
   const toaster = createToaster();
   const toastHost = create('div', 'forecast-toast-host');
   const toastView = mountToaster(toastHost, { toaster, position: 'top-center' });
@@ -212,18 +218,43 @@ export function mountForecast(
         exportButton.disabled = false;
       });
   });
-  const filter = create('details', 'forecast-filter');
-  const filterButton = create('summary');
-  filterButton.dataset.icon = 'filter';
+  const filter = create('div', 'forecast-filter');
+  const filterButton = createControl(document, 'button', { class: 'forecast-filter__trigger' });
+  filterButton.type = 'button';
+  filterButton.innerHTML = filterIcon;
+  filterButton.querySelector('svg')?.setAttribute('aria-hidden', 'true');
   filterButton.setAttribute('aria-label', text.filter);
+  filterButton.setAttribute('aria-haspopup', 'dialog');
+  filterButton.setAttribute('aria-expanded', 'false');
   filterButton.title = text.filter;
   const filterPanel = create('div', 'forecast-filter-panel');
+  filterPanel.id = createControlId('forecast-filter');
+  filterPanel.hidden = true;
+  filterPanel.setAttribute('role', 'dialog');
+  filterPanel.setAttribute('aria-label', text.filter);
+  filterButton.setAttribute('aria-controls', filterPanel.id);
   filterPanel.append(
     field(text.department, department),
     field(text.status, status),
     fold,
   );
-  filter.append(filterButton, filterPanel);
+  filter.append(filterButton);
+  section.append(filterPanel);
+  const filterPopover = new PopoverController();
+  filterButton.addEventListener('click', () => {
+    if (filterPopover.isOpen) {
+      filterPopover.close(false);
+      return;
+    }
+    filterButton.setAttribute('aria-expanded', 'true');
+    filterPopover.open({
+      anchor: filterButton,
+      content: filterPanel,
+      appendTo: section,
+      display: 'grid',
+      onClose: () => filterButton.setAttribute('aria-expanded', 'false'),
+    });
+  });
   const columnButton = button(text.columns, () => {
     void grid
       .getPlugins()
@@ -242,14 +273,21 @@ export function mountForecast(
   }
   searchBar.setActions([filter, columnButton, exportButton]);
   toolbar.append(searchBar.element);
-  heading.append(toolbar, period, add);
+  if (mountOptions?.onHeaderSlotsReady) {
+    heading.classList.add('workbench-heading');
+    toolbar.append(period);
+    heading.append(add);
+    mountOptions.onHeaderSlotsReady(createWorkbenchHeaderSlots(heading));
+  } else {
+    heading.append(toolbar, period, add);
+  }
   legend.append(
     field('Heat by', heat),
     create('p', 'forecast-muted', text.heatHint),
   );
   const empty = create('p', 'forecast-empty', text.noResults);
   empty.hidden = true;
-  const overlay = create('dialog', 'forecast-dialog');
+  const overlay = create('dialog', 'forecast-dialog rv-dialog');
   const syncToastHost = () => {
     const target = overlay.open ? overlay : section;
     if (toastHost.parentElement !== target) target.append(toastHost);
@@ -265,7 +303,11 @@ export function mountForecast(
   overlay.addEventListener('close', () => {
     if (!overlay.open) { profileTabs?.destroy(); profileTabs = undefined; disposeDropdowns(overlay); overlay.classList.remove('is-profile'); overlay.replaceChildren(); }
   });
-  section.append(heading, createDemoBody(document, scenario, summary, toastHost, grid, empty, overlay));
+  const scenarioContent = mountOptions?.onHeaderSlotsReady
+    ? create('div', 'forecast-overview-bar')
+    : scenario;
+  if (scenarioContent !== scenario) scenarioContent.append(scenario, toolbar);
+  section.append(heading, createDemoBody(document, scenarioContent, summary, toastHost, grid, empty, overlay));
   host.append(section);
 
   grid.dataGridContextMenu = advancedColumnMenu;
@@ -302,10 +344,28 @@ export function mountForecast(
     disableDrag: true,
     hideAttribution: true,
   };
-
   const sizeObserver = new ResizeObserver(() => {
-    const pinned = grid.querySelector('revogr-header');
+    const pinned = [...grid.querySelectorAll('revogr-header')].find(header => header.type === 'colPinStart');
     if (pinned) section.style.setProperty('--pinned-width', `${pinned.getBoundingClientRect().width}px`);
+  });
+  let pendingPinnedMeasure = 0;
+  const observePinnedHeader = () => {
+    if (!grid.isConnected) return;
+    sizeObserver.disconnect();
+    const pinned = [...grid.querySelectorAll('revogr-header')].find(header => header.type === 'colPinStart');
+    if (pinned) {
+      sizeObserver.observe(pinned);
+      section.style.setProperty('--pinned-width', `${pinned.getBoundingClientRect().width}px`);
+    }
+  };
+  grid.addEventListener('hiddencolumnsupdated', (event) => {
+    if (event.target !== grid) return;
+    const hidden = (event as CustomEvent<{ hiddenColumns: Set<string | number> }>).detail.hiddenColumns;
+    summary.classList.toggle('forecast-summary--no-pinned', hidden.has('department') && hidden.has('label'));
+    cancelAnimationFrame(pendingPinnedMeasure);
+    pendingPinnedMeasure = requestAnimationFrame(() => {
+      pendingPinnedMeasure = requestAnimationFrame(observePinnedHeader);
+    });
   });
   function updateColumns() {
     Reflect.set(grid, 'stretch', compact ? 0 : 1);
@@ -374,6 +434,7 @@ export function mountForecast(
   }
 
   function update() {
+    filterButton.dataset.filterActive = String(!!department.value || !!status.value);
     const query = search.value.trim().toLocaleLowerCase();
     const matching = lines.filter(
       (line) =>
@@ -530,8 +591,19 @@ export function mountForecast(
       inputs[inputs.length - 1].append(create('small', 'forecast-editor-hint', 'Net sales for Nov to Oct; the outlook reads against it.'));
       const back = button('Back', () => openProfile(profileLine.id)); back.classList.add('forecast-editor-back');
       actions.prepend(back); submit.textContent = 'Save Changes';
+      form.classList.add('rv-dialog__surface');
       form.append(header, fields, actions); overlay.classList.add('is-profile');
-    } else form.append(label, ...inputs, actions);
+    } else {
+      overlay.classList.remove('is-profile');
+      form.classList.add('rv-dialog__surface');
+      const header = create('header', 'rv-dialog__header');
+      label.classList.add('rv-dialog__title');
+      header.append(label);
+      const body = create('div', 'rv-dialog__body forecast-dialog-fields');
+      body.append(...inputs);
+      actions.classList.add('rv-dialog__footer', 'rv-dialog__actions');
+      form.append(header, body, actions);
+    }
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       if (save() !== false) overlay.close();
@@ -564,7 +636,7 @@ export function mountForecast(
     const ratio = attainment(reading);
     const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
     const compactCurrency = { format(value: number) { return value >= 1e6 ? `$${(Math.floor(value / 10000) / 100).toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}M` : `$${Math.round(value / 1000)}k`; } };
-    const profile = create('div', 'forecast-profile');
+    const profile = create('div', 'forecast-profile rv-dialog__surface');
     const header = create('header', 'forecast-profile-header');
     const top = create('div', 'forecast-profile-top');
     const identifier = create('span', 'forecast-profile-id', displayLineId(line.id));
@@ -832,10 +904,11 @@ export function mountForecast(
   update();
   void defineCustomElements();
   void customElements.whenDefined('revo-grid').then(() => grid.componentOnReady()).then(() => {
-    const pinned = grid.querySelector('revogr-header');
-    if (pinned && grid.isConnected) sizeObserver.observe(pinned);
+    observePinnedHeader();
   });
   return () => {
+    filterPopover.destroy();
+    cancelAnimationFrame(pendingPinnedMeasure);
     addTooltip.destroy();
     sizeObserver.disconnect();
     viewport.removeEventListener('change', adjustLayout);
