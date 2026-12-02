@@ -34,7 +34,7 @@
   background: var(--rv-ui-surface-sunken);
 }
 
-.tree-toolbar__actions.rv-btn-group > .rv-btn-icon {
+.tree-toolbar__actions.rv-btn-group .rv-btn-icon {
   border: 0;
   border-radius: 6px;
   box-shadow: none;
@@ -44,7 +44,7 @@
   border-inline-start: 0;
 }
 
-.tree-toolbar > .rv-switch {
+.tree-toolbar .rv-switch {
   margin-inline-start: auto;
 }
 
