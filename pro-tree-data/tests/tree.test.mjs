@@ -47,11 +47,24 @@ test('all four frameworks expose matching tree controls', async () => {
     assert.match(source, /TREE_EXPAND_ALL_EVENT/);
     assert.match(source, /TREE_COLLAPSE_ALL_EVENT/);
     assert.match(source, /ExportExcelPlugin/);
-    assert.match(source, /mountTreeToolbar/);
     assert.doesNotMatch(
       source,
       /Organization explorer|Interactive hierarchy|tree-(?:toolbar__intro|eyebrow)/,
     );
+  }
+
+  assert.match(sources[0], /mountTreeToolbar/);
+  for (const [source, wrapper] of [
+    [sources[1], '@revolist/ui/react'],
+    [sources[2], '@revolist/ui/vue'],
+    [sources[3], '@revolist/ui/angular'],
+  ]) {
+    assert.ok(source.includes(wrapper));
+    assert.match(source, /Sticky parents/);
+    assert.match(source, /Expand all/);
+    assert.match(source, /Collapse all/);
+    assert.match(source, /Export to Excel/);
+    assert.doesNotMatch(source, /mountTreeToolbar|renderPreactInto/);
   }
 
   const toolbar = await readSource('tree.toolbar.ts');
