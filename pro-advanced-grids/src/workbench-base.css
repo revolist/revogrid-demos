@@ -1913,3 +1913,10 @@ body {
     width: 100%;
   }
 }
+
+/* Counters in demo content are inline, including with older shared UI styles. */
+.workbench .demo-inline-badge {
+  position: static;
+  inset: auto;
+  transform: none;
+}

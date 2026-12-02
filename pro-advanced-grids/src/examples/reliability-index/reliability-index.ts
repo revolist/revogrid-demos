@@ -200,7 +200,7 @@ export const reliabilityIndex: Example = {
     function drawTabs(all: ViewRow[]) {
       const names = ["All", "Exhausted", "At Risk", "Healthy"] as const;
       const options = names.map(name => ({ value: name, label: name, count: name === "All" ? all.length : all.filter(row => row.status === name).length }));
-      const props = { value: tab, options, ariaLabel: "Reliability status", className: "reliability-tabs rv-tabs--underline", countClassName: badgeClassName({ variant: "neutral", shape: "pill" }), onChange: (next: typeof tab) => { tab = next; refresh(); } };
+      const props = { value: tab, options, ariaLabel: "Reliability status", className: "reliability-tabs rv-tabs--underline", countClassName: (badgeClassName({ variant: "neutral", shape: "pill" }) + ' demo-inline-badge'), onChange: (next: typeof tab) => { tab = next; refresh(); } };
       if (statusTabs) statusTabs.update(props); else statusTabs = mountTabs(tabBar, props);
     }
     function refresh() {

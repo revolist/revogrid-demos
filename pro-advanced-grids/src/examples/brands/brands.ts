@@ -288,7 +288,7 @@ export const brandScorecard: Example = {
       const matching = brands.filter(matchesDecision);
       const reviewCount = matching.filter(inReviewQueue).length;
       const count = make('span', String(reviewCount));
-      count.className = badgeClassName({ variant: 'neutral', shape: 'rounded' });
+      count.className = (badgeClassName({ variant: 'neutral', shape: 'rounded' }) + ' demo-inline-badge');
       reviewQueue.replaceChildren(document.createTextNode('Review trim & exit '), count);
       reviewQueue.setAttribute('aria-label', `Review trim and exit calls, ${reviewCount} ${reviewCount === 1 ? 'brand' : 'brands'}`);
       reviewQueue.setAttribute('aria-pressed', String(reviewOnly));

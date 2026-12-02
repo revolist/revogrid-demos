@@ -519,22 +519,36 @@
   .workbench--job-schedule .workbench-search-tools .workbench-search {
     flex: 1 1 auto;
   }
+  .workbench--product-kpis .workbench-search-tools > .rv-search-action-bar__actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+  }
+  .workbench--product-kpis .workbench-search-tools > .rv-search-action-bar__actions > * {
+    flex: none;
+    white-space: nowrap;
+  }
   :is(.workbench--product-kpis, .workbench--service-visits, .workbench--sales-to-target, .workbench--project-budget) .workbench-toolbar {
     border-radius: 0;
   }
   .workbench--service-visits .workbench-toolbar {
     flex-wrap: wrap;
   }
-  .workbench--service-visits .workbench-toolbar button[data-icon='calendar-add'] {
+  .workbench--service-visits .workbench-toolbar button:is([data-icon='calendar-add'], [data-icon='calendar-check']) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: auto;
     padding-inline: 8px;
     font-size: 13px;
   }
-  .workbench--service-visits .workbench-toolbar button[data-icon='calendar-add']::before {
+  .workbench--service-visits .workbench-toolbar button:is([data-icon='calendar-add'], [data-icon='calendar-check'])::before {
     margin-inline-end: 6px;
   }
   .workbench--service-visits .workbench-search-tools {
-    flex-basis: 100%;
+    flex: 1 0 100%;
+    width: 100%;
   }
   :is(.workbench--service-visits, .workbench--project-budget) .workbench-search-tools .workbench-search input {
     font-size: 14px;

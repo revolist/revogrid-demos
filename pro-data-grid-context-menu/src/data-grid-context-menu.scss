@@ -24,6 +24,14 @@
   }
 }
 
+@media (max-width: 700px) {
+  .data-grid-context-menu-grid .rv-data-grid-formatting-panel__row {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+  }
+}
+
 .data-grid-context-menu-details-dialog {
   width: min(480px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);

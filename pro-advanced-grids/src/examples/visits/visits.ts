@@ -190,7 +190,7 @@ export const visitPlanner: Example = {
       selectionSummary.replaceChildren(make('strong', `${selectedKitchenIds.length} ${selectedKitchenIds.length === 1 ? 'site' : 'sites'} selected`), make('span', `  •  ${awaiting} awaiting  •  ${due} unbooked`));
       confirmSelected.disabled = awaiting === 0; bookSelected.disabled = due === 0;
     }
-    bookAll.dataset.icon = 'calendar-add';
+    bookAll.dataset.icon = 'calendar-check';
     bench.toolbar.append(
       service,
       statusGroup,

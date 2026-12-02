@@ -263,7 +263,7 @@ export const productKpis: Example = {
       control.classList.add('workbench-quick-filter');
       if (index === 3) control.title = 'Estimated from on-hand inventory and average weekly gross sales at list price over the last four weeks.';
       const count = make('strong');
-      count.className = badgeClassName({ variant: 'neutral', shape: 'rounded' });
+      count.className = (badgeClassName({ variant: 'neutral', shape: 'rounded' }) + ' demo-inline-badge');
       control.append(count);
       return { control, count, label };
     });

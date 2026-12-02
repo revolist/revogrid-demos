@@ -97,6 +97,9 @@
   .ai-view-demo__assistant {
     border-block-start: 1px solid var(--rv-ui-border);
   }
+  .ai-view-demo__assistant .rv-ai-chat-viewport {
+    overscroll-behavior-y: auto;
+  }
 }
 .ai-view-demo__surface,
 .ai-view-demo__chart {

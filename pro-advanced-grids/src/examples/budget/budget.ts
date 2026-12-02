@@ -284,7 +284,7 @@ export const projectBudget: Example = {
             if (model.total) return { kind: 'identity', label, interactive: false };
             const leading = (h: Parameters<NonNullable<import('@revolist/revogrid').ColumnRegular['cellTemplate']>>[0]) => h('span', { class: 'budget-line__icon', 'aria-hidden': 'true', innerHTML: String(model.mark ?? '') });
             return model.group
-              ? { kind: 'group', variant: 'tree', className: 'budget-line is-group', label, labelClassName: 'budget-line__name', actionClassName: 'cell-action', trailing: h => h('span', { class: badgeClassName({ variant: 'neutral', shape: 'rounded' }) }, String(model.count)), expanded: !!model.expanded, actionLabel: `${model.expanded ? 'Collapse' : 'Expand'} ${label}`, leading }
+              ? { kind: 'group', variant: 'tree', className: 'budget-line is-group', label, labelClassName: 'budget-line__name', actionClassName: 'cell-action', trailing: h => h('span', { class: (badgeClassName({ variant: 'neutral', shape: 'rounded' }) + ' demo-inline-badge') }, String(model.count)), expanded: !!model.expanded, actionLabel: `${model.expanded ? 'Collapse' : 'Expand'} ${label}`, leading }
               : { kind: 'identity', className: 'budget-line', label, actionLabel: `Open ${label}`, prefix: h => h('span', { class: 'budget-line__indent' }), leading };
           },
           onActivate: model => {
@@ -359,7 +359,7 @@ export const projectBudget: Example = {
       };
       statuses.forEach(({ control, value, label }) => {
         control.setAttribute('aria-pressed', String(filter.value === value));
-        const badge = make('span', String(counts[value]), badgeClassName({ variant: 'neutral', shape: 'rounded' }));
+        const badge = make('span', String(counts[value]), (badgeClassName({ variant: 'neutral', shape: 'rounded' }) + ' demo-inline-badge'));
         badge.setAttribute('aria-hidden', 'true');
         control.replaceChildren(document.createTextNode(label), badge);
         control.setAttribute('aria-label', `${label}, ${counts[value]} lines`);
