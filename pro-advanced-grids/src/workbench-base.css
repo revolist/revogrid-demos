@@ -1,6 +1,6 @@
 :root {
   color: var(--demo-palette-hex-171717);
-  font-family: 'Demo Inter', Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   background: var(--demo-palette-hex-ffffff);
   font-synthesis: none;
 }
@@ -264,15 +264,14 @@ body {
   padding: 0;
 }
 .workbench-grid {
-  --revo-grid-font: 'Demo Inter', Inter, ui-sans-serif, system-ui, sans-serif;
+  --revo-grid-font: Inter, ui-sans-serif, system-ui, sans-serif;
   --revo-grid-header-background: var(--demo-palette-hex-ffffff);
   display: block;
   width: 100%;
   height: 620px;
   border-radius: 0 0 16px 16px;
   font:
-    14px 'Demo Inter',
-    Inter,
+    14px Inter,
     ui-sans-serif,
     system-ui,
     sans-serif;
@@ -1466,7 +1465,7 @@ body {
 }
 .workbench-grid[theme='compact'] {
   --revo-grid-header-border: var(--demo-palette-hex-e4e4e4);
-  font-family: 'Demo Inter', Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   min-width: 0;
 }
 .workbench-grid[theme='compact'] revogr-header {

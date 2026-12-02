@@ -434,8 +434,7 @@
   box-shadow: 0 3px 8px var(--demo-palette-hex-00000022);
   color: var(--rv-ui-text, var(--demo-palette-hex-171717));
   font:
-    13px 'Demo Inter',
-    Inter,
+    13px Inter,
     sans-serif;
 }
 .visit-popover[hidden] {
@@ -839,8 +838,7 @@
   width: 100%;
   border-top: 1px solid var(--rv-ui-border);
   font:
-    14px 'Demo Inter',
-    Inter,
+    14px Inter,
     sans-serif;
   --revo-grid-background: var(--rv-ui-surface);
   --revo-grid-text: var(--rv-ui-text);
