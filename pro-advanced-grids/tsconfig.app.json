@@ -8,27 +8,24 @@
     "paths": {
       // Check the published UI declarations instead of compiling its Preact
       // source with this demo's React JSX settings.
-      "@revolist/ui/native": ["./node_modules/@revolist/ui/native.d.ts", "../../../packages/ui/dist/native.d.ts"],
-      "@revolist/ui/*": ["./node_modules/@revolist/ui/*", "../../../packages/ui/dist/*"],
+      "@revolist/ui/native": [
+        "./node_modules/@revolist/ui/native.d.ts",
+        "../../../packages/ui/dist/native.d.ts"
+      ],
+      "@revolist/ui/*": [
+        "./node_modules/@revolist/ui/*",
+        "../../../packages/ui/dist/*"
+      ],
       "@revolist/revogrid": ["./node_modules/@revolist/revogrid"],
       "react": ["./node_modules/@types/react"],
       "react/*": ["./node_modules/@types/react/*"]
     },
     "allowImportingTsExtensions": true,
-    "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "skipLibCheck": true,
     "jsx": "react-jsx",
-    "types": [
-      "vite/client"
-    ],
+    "types": ["vite/client"],
     "strict": true
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.tsx"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

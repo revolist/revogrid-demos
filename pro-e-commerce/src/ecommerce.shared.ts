@@ -7,10 +7,7 @@ import type {
   HyperFunc,
   VNode,
 } from '@revolist/revogrid';
-import {
-  getSourcePhysicalIndex,
-  isGrouping,
-} from '@revolist/revogrid';
+import { getSourcePhysicalIndex, isGrouping } from '@revolist/revogrid';
 import {
   createHistogramBrushStructuredFilterType,
   ColumnDropdown,
@@ -58,42 +55,70 @@ export const ecommerceAvatarProfiles = [
   { value: 'AN', label: 'Ari Novak' },
 ];
 
-const ecommerceAvatarCellTemplate: ColumnRegular['cellTemplate'] = (h, { model, value }) => {
-  const profileIndex = ecommerceAvatarProfiles.findIndex(item => item.label === value);
+const ecommerceAvatarCellTemplate: ColumnRegular['cellTemplate'] = (
+  h,
+  { model, value },
+) => {
+  const profileIndex = ecommerceAvatarProfiles.findIndex(
+    (item) => item.label === value,
+  );
   const profile = ecommerceAvatarProfiles[profileIndex];
   const label = String(value ?? model.Customer ?? profile?.label ?? '');
   const initials = String(model.avatar ?? profile?.value ?? '');
-  return h('span', { class: 'analytics-avatar-select analytics-avatar-option' }, [
-    avatarTemplate(h, {
-      className: 'analytics-avatar',
-      index: profileIndex,
-      initials,
-      label,
-      size: 32,
-      value: initials,
-    }),
-    h('span', null, label),
-  ]);
+  return h(
+    'span',
+    { class: 'analytics-avatar-select analytics-avatar-option' },
+    [
+      avatarTemplate(h, {
+        className: 'analytics-avatar',
+        index: profileIndex,
+        initials,
+        label,
+        size: 32,
+        value: initials,
+      }),
+      h('span', null, label),
+    ],
+  );
 };
 
-const ecommerceGenderCellTemplate: ColumnRegular['cellTemplate'] = (h, { value }) => {
+const ecommerceGenderCellTemplate: ColumnRegular['cellTemplate'] = (
+  h,
+  { value },
+) => {
   const label = String(value ?? '');
-  return h('span', { class: `analytics-pill analytics-pill--${label.toLowerCase()}` }, label);
+  return h(
+    'span',
+    { class: `analytics-pill analytics-pill--${label.toLowerCase()}` },
+    label,
+  );
 };
 
-const ecommerceMembershipCellTemplate: ColumnRegular['cellTemplate'] = (h, { value }) => {
+const ecommerceMembershipCellTemplate: ColumnRegular['cellTemplate'] = (
+  h,
+  { value },
+) => {
   const label = String(value ?? '');
-  return h('span', { class: `analytics-tier analytics-tier--${label.toLowerCase()}` }, label);
+  return h(
+    'span',
+    { class: `analytics-tier analytics-tier--${label.toLowerCase()}` },
+    label,
+  );
 };
 
-const ecommerceDiscountCellTemplate: ColumnRegular['cellTemplate'] = (h, { value }) => {
+const ecommerceDiscountCellTemplate: ColumnRegular['cellTemplate'] = (
+  h,
+  { value },
+) => {
   if (value === null || value === undefined || value === '') {
     return h('span', { class: 'analytics-blank' }, '—');
   }
   const enabled = value === true;
   return h(
     'span',
-    { class: `analytics-discount analytics-discount--${enabled ? 'yes' : 'no'}` },
+    {
+      class: `analytics-discount analytics-discount--${enabled ? 'yes' : 'no'}`,
+    },
     enabled ? 'Applied' : 'None',
   );
 };
@@ -171,9 +196,11 @@ export const ecommercePlugins = Array.from(
 export const ecommerceFilterConfig = {
   // The 4.0.1 trial bar renderer eagerly reads absent point coordinates.
   // Positioned charts keep the native histogram brush and range filtering usable.
-  structuredFilterTypes: [createHistogramBrushStructuredFilterType({
-    chart: { type: 'area', types: ['area', 'line'] },
-  })],
+  structuredFilterTypes: [
+    createHistogramBrushStructuredFilterType({
+      chart: { type: 'area', types: ['area', 'line'] },
+    }),
+  ],
   groupedFilter: {},
   selection: {
     syncCellTemplate: {
@@ -231,7 +258,12 @@ export function createEcommerceAnalyticsColumns(): (
   });
 }
 
-export { getEcommerceViewColumns, formatEcommerceAverageSpend, formatEcommerceCustomerCount, type EcommerceColumnView } from './ecommerce.filtering';
+export {
+  getEcommerceViewColumns,
+  formatEcommerceAverageSpend,
+  formatEcommerceCustomerCount,
+  type EcommerceColumnView,
+} from './ecommerce.filtering';
 
 /** Keep ZIP worker code in the public writer bundle, outside the obfuscated Pro trial. */
 export const ecommerceExcelExportProvider: ExcelExportProvider = {
@@ -245,8 +277,12 @@ export const ecommerceExcelExportProvider: ExcelExportProvider = {
     // Widths belong to sheets. A second-argument columns array selects object rows
     // in write-excel-file v4 and would reinterpret this already-formatted matrix.
     const sheets: Sheet<File | Blob | ArrayBuffer>[] = [
-      { ...sheetOptions, sheet: context.sheetName, data: context.cellRows as SheetData },
-      ...(context.additionalWorksheets ?? []).map(sheet => ({
+      {
+        ...sheetOptions,
+        sheet: context.sheetName,
+        data: context.cellRows as SheetData,
+      },
+      ...(context.additionalWorksheets ?? []).map((sheet) => ({
         ...sheetOptions,
         sheet: sheet.sheetName,
         data: sheet.cellRows as SheetData,
@@ -277,7 +313,10 @@ export function createEcommerceContextMenus(
 } {
   const rowContextMenu: ContextMenuConfig = {
     resolve: (context) => {
-      if (context.target !== 'row' || !resolveEcommerceRowFromOpenContext(context, controller)) {
+      if (
+        context.target !== 'row' ||
+        !resolveEcommerceRowFromOpenContext(context, controller)
+      ) {
         return null;
       }
     },
@@ -286,9 +325,17 @@ export function createEcommerceContextMenus(
         name: 'Copy customer',
         icon: copyIcon,
         action: (_, focused, __, ___, context) => {
-          const targets = resolveEcommerceRowTargetsFromActionContext(context, controller, focused);
+          const targets = resolveEcommerceRowTargetsFromActionContext(
+            context,
+            controller,
+            focused,
+          );
           if (!targets.length) return;
-          void copyText(targets.map((target) => createCustomerClipboardText(target.row)).join('\n\n'));
+          void copyText(
+            targets
+              .map((target) => createCustomerClipboardText(target.row))
+              .join('\n\n'),
+          );
         },
       },
       {
@@ -296,13 +343,23 @@ export function createEcommerceContextMenus(
         icon: copyIcon,
         class: 'project-context-section-start',
         action: (_, focused, __, ___, context) => {
-          const targets = resolveEcommerceRowTargetsFromActionContext(context, controller, focused);
+          const targets = resolveEcommerceRowTargetsFromActionContext(
+            context,
+            controller,
+            focused,
+          );
           if (!targets.length) return;
-          const targetIds = new Set(targets.map((target) => getEcommerceRowId(target.row)));
+          const targetIds = new Set(
+            targets.map((target) => getEcommerceRowId(target.row)),
+          );
           const rows = controller.getRows();
-          controller.setRows(rows.flatMap((row) =>
-            targetIds.has(getEcommerceRowId(row)) ? [row, duplicateEcommerceRow(row, rows)] : [row],
-          ));
+          controller.setRows(
+            rows.flatMap((row) =>
+              targetIds.has(getEcommerceRowId(row))
+                ? [row, duplicateEcommerceRow(row, rows)]
+                : [row],
+            ),
+          );
         },
       },
       {
@@ -336,10 +393,20 @@ export function createEcommerceContextMenus(
         icon: trashIcon,
         class: 'project-context-danger project-context-section-start',
         action: (_, focused, __, ___, context) => {
-          const targets = resolveEcommerceRowTargetsFromActionContext(context, controller, focused);
+          const targets = resolveEcommerceRowTargetsFromActionContext(
+            context,
+            controller,
+            focused,
+          );
           if (!targets.length) return;
-          const targetIds = new Set(targets.map((target) => getEcommerceRowId(target.row)));
-          controller.setRows(controller.getRows().filter((row) => !targetIds.has(getEcommerceRowId(row))));
+          const targetIds = new Set(
+            targets.map((target) => getEcommerceRowId(target.row)),
+          );
+          controller.setRows(
+            controller
+              .getRows()
+              .filter((row) => !targetIds.has(getEcommerceRowId(row))),
+          );
           controller.clearSelection?.();
         },
       },
@@ -349,11 +416,17 @@ export function createEcommerceContextMenus(
   const columnContextMenu: ContextMenuConfig = {
     anchorToTarget: true,
     resolve: (context) => {
-      if (context.target !== 'column' || !context.column || context.column.prop === '_checkbox') {
+      if (
+        context.target !== 'column' ||
+        !context.column ||
+        context.column.prop === '_checkbox'
+      ) {
         return null;
       }
       return {
-        items: closeColumnContextItemsOnAction(createEcommerceColumnContextItems(context, controller)),
+        items: closeColumnContextItemsOnAction(
+          createEcommerceColumnContextItems(context, controller),
+        ),
       };
     },
     items: [],
@@ -407,13 +480,16 @@ export function getSelectedEcommerceIndexes(
   event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>,
   rows: any[],
 ) {
-  const gridSource = ((event.target as HTMLRevoGridElement | null)?.source ?? []) as any[];
+  const gridSource = ((event.target as HTMLRevoGridElement | null)?.source ??
+    []) as any[];
   const indexes = new Set<number>();
 
   event.detail.selected.forEach((selectedIndexes) => {
     selectedIndexes.forEach((selectedIndex) => {
       const selectedRow = gridSource[selectedIndex];
-      const rowIndex = rows.findIndex((row) => getEcommerceRowId(row) === getEcommerceRowId(selectedRow));
+      const rowIndex = rows.findIndex(
+        (row) => getEcommerceRowId(row) === getEcommerceRowId(selectedRow),
+      );
       if (rowIndex >= 0) {
         indexes.add(rowIndex);
       }
@@ -423,12 +499,16 @@ export function getSelectedEcommerceIndexes(
   return indexes;
 }
 
-export function clearEcommerceSelection(grid: HTMLRevoGridElement | undefined | null) {
-  grid?.dispatchEvent(new CustomEvent('rowallselectclick', {
-    detail: { selected: false, type: 'rgCol' },
-    bubbles: true,
-    composed: true,
-  }));
+export function clearEcommerceSelection(
+  grid: HTMLRevoGridElement | undefined | null,
+) {
+  grid?.dispatchEvent(
+    new CustomEvent('rowallselectclick', {
+      detail: { selected: false, type: 'rgCol' },
+      bubbles: true,
+      composed: true,
+    }),
+  );
 }
 
 function createEcommerceColumnContextItems(
@@ -441,19 +521,29 @@ function createEcommerceColumnContextItems(
   const prop = column.prop;
   const isPinned = !!column.pin;
   const canHide = prop !== '_checkbox';
-  const columnName = typeof column.name === 'string' && column.name.trim()
-    ? column.name
-    : String(prop);
+  const columnName =
+    typeof column.name === 'string' && column.name.trim()
+      ? column.name
+      : String(prop);
 
   return [
     {
       name: columnName,
       class: 'project-context-column-title',
       keepOpen: true,
-      template: (h) => h('span', { class: 'project-context-column-title__inner' }, [
-        h('span', { class: 'project-context-column-title__eyebrow' }, 'Column'),
-        h('span', { class: 'project-context-column-title__name' }, columnName),
-      ]),
+      template: (h) =>
+        h('span', { class: 'project-context-column-title__inner' }, [
+          h(
+            'span',
+            { class: 'project-context-column-title__eyebrow' },
+            'Column',
+          ),
+          h(
+            'span',
+            { class: 'project-context-column-title__name' },
+            columnName,
+          ),
+        ]),
     },
     {
       name: 'Sort ascending',
@@ -461,7 +551,9 @@ function createEcommerceColumnContextItems(
       class: 'project-context-section-start',
       action: (_, __, ___, ____, context) => {
         const activeColumn = getColumnActionContext(context)?.column ?? column;
-        void controller.getGrid()?.updateColumnSorting(activeColumn, 'asc', false);
+        void controller
+          .getGrid()
+          ?.updateColumnSorting(activeColumn, 'asc', false);
       },
     },
     {
@@ -469,7 +561,9 @@ function createEcommerceColumnContextItems(
       icon: arrowDownZAIcon,
       action: (_, __, ___, ____, context) => {
         const activeColumn = getColumnActionContext(context)?.column ?? column;
-        void controller.getGrid()?.updateColumnSorting(activeColumn, 'desc', false);
+        void controller
+          .getGrid()
+          ?.updateColumnSorting(activeColumn, 'desc', false);
       },
     },
     {
@@ -479,34 +573,40 @@ function createEcommerceColumnContextItems(
         void controller.getGrid()?.clearSorting();
       },
     },
-    canHide ? {
-      name: 'Hide column',
-      icon: eyeSlashIcon,
-      class: 'project-context-section-start',
-      action: (_, __, ___, ____, context) => {
-        const activeColumn = getColumnActionContext(context)?.column ?? column;
-        controller.setHiddenColumns(Array.from(new Set([
-          ...controller.getHiddenColumns(),
-          activeColumn.prop,
-        ])));
-      },
-    } : undefined,
+    canHide
+      ? {
+          name: 'Hide column',
+          icon: eyeSlashIcon,
+          class: 'project-context-section-start',
+          action: (_, __, ___, ____, context) => {
+            const activeColumn =
+              getColumnActionContext(context)?.column ?? column;
+            controller.setHiddenColumns(
+              Array.from(
+                new Set([...controller.getHiddenColumns(), activeColumn.prop]),
+              ),
+            );
+          },
+        }
+      : undefined,
     {
       name: isPinned ? 'Unpin column' : 'Pin column left',
       icon: thumbtackIcon,
       action: (_, __, ___, ____, context) => {
         const activeColumn = getColumnActionContext(context)?.column ?? column;
-        controller.setColumns(updateEcommerceColumnsByProp(
-          controller.getColumns(),
-          activeColumn.prop,
-          (target) => {
-            if (isPinned) {
-              const { pin: _pin, ...rest } = target;
-              return rest;
-            }
-            return { ...target, pin: 'colPinStart' };
-          },
-        ));
+        controller.setColumns(
+          updateEcommerceColumnsByProp(
+            controller.getColumns(),
+            activeColumn.prop,
+            (target) => {
+              if (isPinned) {
+                const { pin: _pin, ...rest } = target;
+                return rest;
+              }
+              return { ...target, pin: 'colPinStart' };
+            },
+          ),
+        );
       },
     },
     {
@@ -520,7 +620,9 @@ function createEcommerceColumnContextItems(
   ].filter(Boolean) as ContextMenuItem[];
 }
 
-function closeColumnContextItemsOnAction(items: ContextMenuItem[]): ContextMenuItem[] {
+function closeColumnContextItemsOnAction(
+  items: ContextMenuItem[],
+): ContextMenuItem[] {
   return items.map((item) => {
     if (!item.action || item.keepOpen) {
       return item;
@@ -553,7 +655,11 @@ function updateEcommerceColumnsByProp(
     if ('children' in column) {
       return {
         ...column,
-        children: updateEcommerceColumnsByProp(column.children, prop, updater) as ColumnRegular[],
+        children: updateEcommerceColumnsByProp(
+          column.children,
+          prop,
+          updater,
+        ) as ColumnRegular[],
       };
     }
     return column.prop === prop ? updater({ ...column }) : column;
@@ -566,12 +672,22 @@ function updateEcommerceRowFromMenu(
   focused: { y: number } | null | undefined,
   updater: (row: any) => any,
 ) {
-  const targets = resolveEcommerceRowTargetsFromActionContext(context, controller, focused);
+  const targets = resolveEcommerceRowTargetsFromActionContext(
+    context,
+    controller,
+    focused,
+  );
   if (!targets.length) return;
-  const targetIds = new Set(targets.map((target) => getEcommerceRowId(target.row)));
-  controller.setRows(controller.getRows().map((row) =>
-    targetIds.has(getEcommerceRowId(row)) ? updater(row) : row,
-  ));
+  const targetIds = new Set(
+    targets.map((target) => getEcommerceRowId(target.row)),
+  );
+  controller.setRows(
+    controller
+      .getRows()
+      .map((row) =>
+        targetIds.has(getEcommerceRowId(row)) ? updater(row) : row,
+      ),
+  );
 }
 
 function resolveEcommerceRowTargetsFromActionContext(
@@ -579,10 +695,15 @@ function resolveEcommerceRowTargetsFromActionContext(
   controller: EcommerceContextMenuController,
   focused?: { y: number } | null,
 ) {
-  const clicked = resolveEcommerceRowFromActionContext(context, controller, focused);
+  const clicked = resolveEcommerceRowFromActionContext(
+    context,
+    controller,
+    focused,
+  );
   if (!clicked) return [];
 
-  const selectedIndexes = controller.getSelectedIndexes?.() ?? new Set<number>();
+  const selectedIndexes =
+    controller.getSelectedIndexes?.() ?? new Set<number>();
   if (!selectedIndexes.has(clicked.index)) {
     return [clicked];
   }
@@ -590,7 +711,7 @@ function resolveEcommerceRowTargetsFromActionContext(
   const rows = controller.getRows();
   return [...selectedIndexes]
     .sort((a, b) => a - b)
-    .map((index) => rows[index] ? { row: rows[index], index } : null)
+    .map((index) => (rows[index] ? { row: rows[index], index } : null))
     .filter((target): target is { row: any; index: number } => !!target);
 }
 
@@ -610,8 +731,11 @@ function resolveEcommerceRowFromOpenContext(
   context: RowContextMenuOpenContext,
   controller: EcommerceContextMenuController,
 ) {
-  const target = context.triggerElement.closest?.('.rgCell, .rgRow') ?? context.triggerElement;
-  const rawIndex = target.getAttribute?.('data-rgrow') ?? target.getAttribute?.('data-rgRow');
+  const target =
+    context.triggerElement.closest?.('.rgCell, .rgRow') ??
+    context.triggerElement;
+  const rawIndex =
+    target.getAttribute?.('data-rgrow') ?? target.getAttribute?.('data-rgRow');
   const virtualIndex = rawIndex == null ? undefined : Number(rawIndex);
   return resolveEcommerceRowFromVirtualIndex(
     virtualIndex,
@@ -626,13 +750,20 @@ function resolveEcommerceRowFromVirtualIndex(
   dataStore?: any,
 ) {
   if (virtualIndex === undefined || Number.isNaN(virtualIndex)) return null;
-  const physicalIndex = dataStore ? getSourcePhysicalIndex(dataStore, virtualIndex) : virtualIndex;
-  const source = dataStore?.get?.('source') ?? controller.getGrid()?.source ?? controller.getRows();
+  const physicalIndex = dataStore
+    ? getSourcePhysicalIndex(dataStore, virtualIndex)
+    : virtualIndex;
+  const source =
+    dataStore?.get?.('source') ??
+    controller.getGrid()?.source ??
+    controller.getRows();
   const sourceRow = source?.[physicalIndex];
   if (!sourceRow || isGrouping(sourceRow)) return null;
-  const index = controller.getRows().findIndex((row) =>
-    getEcommerceRowId(row) === getEcommerceRowId(sourceRow),
-  );
+  const index = controller
+    .getRows()
+    .findIndex(
+      (row) => getEcommerceRowId(row) === getEcommerceRowId(sourceRow),
+    );
   if (index < 0) return null;
   return { row: controller.getRows()[index], index };
 }
@@ -646,7 +777,9 @@ function duplicateEcommerceRow(row: any, rows: any[]) {
 
 function createDuplicateCustomerId(row: any, rows: any[]) {
   const base = String(row['Customer ID'] ?? 'CUSTOMER');
-  const existing = new Set(rows.map((item) => String(item['Customer ID'] ?? '')));
+  const existing = new Set(
+    rows.map((item) => String(item['Customer ID'] ?? '')),
+  );
   let index = 1;
   let next = `${base}-COPY`;
   while (existing.has(next)) {
@@ -677,10 +810,11 @@ function enhanceEcommerceColumn(column: ColumnRegular): ColumnRegular {
   if (column.prop === '_checkbox') return { ...column, size: 54 };
   column = {
     ...column,
-    columnTemplate: (h, data) => columnTypeRenderer(h, {
-      ...data,
-      columnType: getEcommerceHeaderType(column.prop),
-    }),
+    columnTemplate: (h, data) =>
+      columnTypeRenderer(h, {
+        ...data,
+        columnType: getEcommerceHeaderType(column.prop),
+      }),
   };
   const excelExport = createBaseExcelExport(column);
   if (column.prop === 'Customer ID') {
@@ -712,13 +846,19 @@ function enhanceEcommerceColumn(column: ColumnRegular): ColumnRegular {
       excelExport: {
         ...excelExport,
         cellProperties: ({ value, rowIndex }) => {
-          const profile = ecommerceAvatarProfiles.find((item) => item.label === value);
+          const profile = ecommerceAvatarProfiles.find(
+            (item) => item.label === value,
+          );
           const index = ecommerceAvatarProfiles.findIndex(
             (item) => item.label === value,
           );
           return createBadgeExcelCell({
-            value: profile ? `${profile.label} (${profile.value})` : String(value ?? ''),
-            ...(avatarExcelStyles[Math.max(index, rowIndex, 0) % avatarExcelStyles.length]),
+            value: profile
+              ? `${profile.label} (${profile.value})`
+              : String(value ?? ''),
+            ...avatarExcelStyles[
+              Math.max(index, rowIndex, 0) % avatarExcelStyles.length
+            ],
           });
         },
       },
@@ -736,7 +876,8 @@ function enhanceEcommerceColumn(column: ColumnRegular): ColumnRegular {
           const label = String(value ?? '');
           return createBadgeExcelCell({
             value: label,
-            ...(genderExcelStyles[label as keyof typeof genderExcelStyles] ?? {}),
+            ...(genderExcelStyles[label as keyof typeof genderExcelStyles] ??
+              {}),
           });
         },
       },
@@ -754,7 +895,12 @@ function enhanceEcommerceColumn(column: ColumnRegular): ColumnRegular {
       cellTemplate: (h, { value }) =>
         h(
           'span',
-          { class: value == null || value === '' ? 'analytics-blank' : 'analytics-city' },
+          {
+            class:
+              value == null || value === ''
+                ? 'analytics-blank'
+                : 'analytics-city',
+          },
           value == null || value === '' ? '—' : String(value),
         ),
     };
@@ -771,7 +917,9 @@ function enhanceEcommerceColumn(column: ColumnRegular): ColumnRegular {
           const label = String(value ?? '');
           return createBadgeExcelCell({
             value: label,
-            ...(membershipExcelStyles[label as keyof typeof membershipExcelStyles] ?? {}),
+            ...(membershipExcelStyles[
+              label as keyof typeof membershipExcelStyles
+            ] ?? {}),
           });
         },
       },
@@ -905,7 +1053,11 @@ function enhanceEcommerceColumn(column: ColumnRegular): ColumnRegular {
     Country: 170,
     Currency: 160,
   };
-  return { ...column, size: defaultWidths[String(column.prop)] ?? 160, excelExport };
+  return {
+    ...column,
+    size: defaultWidths[String(column.prop)] ?? 160,
+    excelExport,
+  };
 }
 
 function getEcommerceHeaderType(prop: ColumnRegular['prop']) {
@@ -994,9 +1146,10 @@ function styleEcommerceExcelHeaders(
     if (rowIndex >= context.headerRowsCount) {
       return row;
     }
-    const style = rowIndex === 0 && context.headerRowsCount > 1
-      ? EXCEL_GROUP_HEADER_STYLE
-      : EXCEL_HEADER_STYLE;
+    const style =
+      rowIndex === 0 && context.headerRowsCount > 1
+        ? EXCEL_GROUP_HEADER_STYLE
+        : EXCEL_HEADER_STYLE;
     return row.map((cell) => styleExcelHeaderCell(cell, style));
   });
 }
@@ -1005,7 +1158,12 @@ function styleExcelHeaderCell(
   cell: ExcelExportCellData,
   style: typeof EXCEL_HEADER_STYLE,
 ): ExcelExportCellData {
-  if (!cell || typeof cell !== 'object' || cell instanceof Date || Array.isArray(cell)) {
+  if (
+    !cell ||
+    typeof cell !== 'object' ||
+    cell instanceof Date ||
+    Array.isArray(cell)
+  ) {
     return cell;
   }
   return {
@@ -1063,7 +1221,11 @@ function renderAnalyticsChange(
           style: { width: `${Math.min(100, Math.abs(rawValue) * 100)}%` },
         }),
       ),
-      h('strong', null, `${positive ? '+' : ''}${(rawValue * 100).toFixed(1)}%`),
+      h(
+        'strong',
+        null,
+        `${positive ? '+' : ''}${(rawValue * 100).toFixed(1)}%`,
+      ),
     ],
   );
 }

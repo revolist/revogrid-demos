@@ -8,10 +8,13 @@ describe('construction framework entries', () => {
     ['React', reactSource, '@revolist/react-datagrid', '<RevoGrid'],
     ['Vue', vueSource, '@revolist/vue3-datagrid', '<RevoGrid'],
     ['Angular', angularSource, '@revolist/angular-datagrid', '<revo-grid'],
-  ])('renders RevoGrid through the %s wrapper', (_framework, source, packageName, usage) => {
-    expect(source).toContain(packageName);
-    expect(source).toContain(usage);
-    expect(source).not.toContain('mountConstructionFabricationWorkspace');
-    expect(source).not.toContain('initializeConstructionGantt');
-  });
+  ])(
+    'renders RevoGrid through the %s wrapper',
+    (_framework, source, packageName, usage) => {
+      expect(source).toContain(packageName);
+      expect(source).toContain(usage);
+      expect(source).not.toContain('mountConstructionFabricationWorkspace');
+      expect(source).not.toContain('initializeConstructionGantt');
+    },
+  );
 });

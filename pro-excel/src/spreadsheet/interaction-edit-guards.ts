@@ -23,7 +23,9 @@ export function preventReadonlySpreadsheetEdit(
 
   event.preventDefault();
   event.stopImmediatePropagation();
-  onPrevent?.(`${getColumnLabel(column)} is read-only. Edit the input cells that feed this value.`);
+  onPrevent?.(
+    `${getColumnLabel(column)} is read-only. Edit the input cells that feed this value.`,
+  );
   return true;
 }
 
@@ -47,7 +49,9 @@ export function installSpreadsheetReadonlyEditGuard(
 }
 
 function getColumnLabel(column: ColumnRegular) {
-  return typeof column.name === 'string' && column.name.trim() ? column.name : String(column.prop);
+  return typeof column.name === 'string' && column.name.trim()
+    ? column.name
+    : String(column.prop);
 }
 
 function resolveSpreadsheetEditColumn(
@@ -60,7 +64,9 @@ function resolveSpreadsheetEditColumn(
   if (detail?.prop === undefined) {
     return;
   }
-  return getSpreadsheetLeafColumns(columns).find(column => column.prop === detail.prop);
+  return getSpreadsheetLeafColumns(columns).find(
+    (column) => column.prop === detail.prop,
+  );
 }
 
 function isReadonlySpreadsheetColumn(

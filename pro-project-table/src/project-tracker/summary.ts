@@ -1,5 +1,9 @@
 import type { ProjectRow, ProjectSummary } from './types';
-import { projectOwnerProfiles, projectSections, projectSkillOptions } from './options';
+import {
+  projectOwnerProfiles,
+  projectSections,
+  projectSkillOptions,
+} from './options';
 import { unique } from './utils';
 
 export function getProjectFilterOptions(rows: ProjectRow[]) {
@@ -17,7 +21,9 @@ export function getProjectFilterOptions(rows: ProjectRow[]) {
 export function getProjectSummary(rows: ProjectRow[]): ProjectSummary {
   return {
     total: rows.length,
-    inProgress: rows.filter((row) => row.status === 'New' || row.status === 'In Review').length,
+    inProgress: rows.filter(
+      (row) => row.status === 'New' || row.status === 'In Review',
+    ).length,
     complete: rows.filter((row) => row.status === 'Ready').length,
     blocked: rows.filter((row) => row.status === 'Blocked').length,
     budget: rows.reduce((sum, row) => sum + Number(row.budget || 0), 0),

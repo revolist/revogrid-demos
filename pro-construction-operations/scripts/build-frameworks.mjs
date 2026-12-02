@@ -14,13 +14,23 @@ for (const framework of frameworks) {
   await new Promise((resolveRun, rejectRun) => {
     const child = spawn(
       'pnpm',
-      ['exec', 'vite', 'build', '--mode', framework, '--outDir', `.artifacts/frameworks/${framework}`],
+      [
+        'exec',
+        'vite',
+        'build',
+        '--mode',
+        framework,
+        '--outDir',
+        `.artifacts/frameworks/${framework}`,
+      ],
       { cwd: root, stdio: 'inherit' },
     );
     child.once('error', rejectRun);
-    child.once('exit', (code) => code === 0
-      ? resolveRun()
-      : rejectRun(new Error(`${framework} build failed with ${code}`)));
+    child.once('exit', (code) =>
+      code === 0
+        ? resolveRun()
+        : rejectRun(new Error(`${framework} build failed with ${code}`)),
+    );
   });
 }
 

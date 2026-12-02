@@ -10,7 +10,16 @@ import {
   type Line,
   type Reading,
 } from './forecast-data';
-import { renderColumnHeader, renderGroupCell, renderIdentityCell, renderCellAction, visualCellRenderer, bulletChartRenderer, cellActionRenderer, groupRailRenderer } from '@revolist/revogrid-pro';
+import {
+  renderColumnHeader,
+  renderGroupCell,
+  renderIdentityCell,
+  renderCellAction,
+  visualCellRenderer,
+  bulletChartRenderer,
+  cellActionRenderer,
+  groupRailRenderer,
+} from '@revolist/revogrid-pro';
 import { renderControl, renderScalarSlider } from '@revolist/ui/native';
 
 export interface ForecastRow {
@@ -62,7 +71,8 @@ export const forecastText = {
   scenarioBaseline: 'Saved outlook',
   scenarioRevised: 'Current outlook',
   scenarioChange: 'Change',
-  scenarioLines: (count: number) => `${count} affected ${count === 1 ? 'line' : 'lines'}`,
+  scenarioLines: (count: number) =>
+    `${count} affected ${count === 1 ? 'line' : 'lines'}`,
   planBar: 'Plan attainment',
   line: 'Line',
   actions: 'Actions',
@@ -159,11 +169,17 @@ export function createColumns(options: ColumnOptions): ColumnData {
     name: text.department,
     size: 200,
     pin: 'colPinStart',
-    columnTemplate: h => renderColumnHeader(h, {
-      className: 'forecast-department-header', label: text.department,
-      action: { label: options.allCollapsed() ? text.expandAll : text.collapseAll,
-        className: 'forecast-icon-button', content: h => renderExpandIcon(h, !options.allCollapsed()), onActivate: options.toggleAll },
-    }),
+    columnTemplate: (h) =>
+      renderColumnHeader(h, {
+        className: 'forecast-department-header',
+        label: text.department,
+        action: {
+          label: options.allCollapsed() ? text.expandAll : text.collapseAll,
+          className: 'forecast-icon-button',
+          content: (h) => renderExpandIcon(h, !options.allCollapsed()),
+          onActivate: options.toggleAll,
+        },
+      }),
     cellTemplate(h, props) {
       const row = props.model as ForecastRow;
       if (row.kind === 'total')
@@ -177,7 +193,9 @@ export function createColumns(options: ColumnOptions): ColumnData {
       format: (_value, model) => {
         const row = model as ForecastRow;
         if (row.kind !== 'department' || !row.department) return;
-        const department = departments.find(entry => entry.name === row.department)!;
+        const department = departments.find(
+          (entry) => entry.name === row.department,
+        )!;
         const growth = signed.format((row.growth ?? 0) / 100);
         const ratio = row.attainment;
         const face = personPortrait(department.planner);
@@ -188,8 +206,15 @@ export function createColumns(options: ColumnOptions): ColumnData {
           showDetailsWhenCollapsed: true,
           className: `forecast-department-card${row.collapsed ? ' is-collapsed' : ''}`,
           style: { '--tone': department.color, '--tint': department.tint },
-          parts: { rail: 'forecast-rail', railContent: 'forecast-rail-content', icon: 'forecast-rail-icon', label: 'forecast-rail-label', details: 'forecast-department-details' },
-          details: (h) => row.collapsed
+          parts: {
+            rail: 'forecast-rail',
+            railContent: 'forecast-rail-content',
+            icon: 'forecast-rail-icon',
+            label: 'forecast-rail-label',
+            details: 'forecast-department-details',
+          },
+          details: (h) =>
+            row.collapsed
               ? h('strong', { class: 'forecast-growth-number' }, growth)
               : [
                   h('span', { class: 'forecast-planner' }, [
@@ -197,14 +222,27 @@ export function createColumns(options: ColumnOptions): ColumnData {
                     h('span', {}, department.planner),
                   ]),
                   h('div', { class: 'forecast-growth' }, [
-                    h('span', { class: 'forecast-growth-label' }, text.growthShort),
+                    h(
+                      'span',
+                      { class: 'forecast-growth-label' },
+                      text.growthShort,
+                    ),
                     renderScalarSlider(h, {
-                      min: -20, max: 20, step: 1, value: Number(row.growth ?? 0),
-                      label: `${department.name} ${text.growth}`, hideValue: true,
-                      displayValue: growth, formatValue: (value: number) => signed.format(value / 100),
-                      onInput: (value: number) => options.setGrowth(department.name, value),
-                      onChange: (value: number) => options.setGrowth(department.name, value),
-                      onMouseDown: (event: MouseEvent) => event.stopPropagation(),
+                      min: -20,
+                      max: 20,
+                      step: 1,
+                      value: Number(row.growth ?? 0),
+                      label: `${department.name} ${text.growth}`,
+                      hideValue: true,
+                      displayValue: growth,
+                      formatValue: (value: number) =>
+                        signed.format(value / 100),
+                      onInput: (value: number) =>
+                        options.setGrowth(department.name, value),
+                      onChange: (value: number) =>
+                        options.setGrowth(department.name, value),
+                      onMouseDown: (event: MouseEvent) =>
+                        event.stopPropagation(),
                     }),
                     h('strong', { class: 'forecast-growth-number' }, growth),
                   ]),
@@ -223,23 +261,68 @@ export function createColumns(options: ColumnOptions): ColumnData {
                     h('dt', {}, text.pointOutlook),
                     h('dd', { class: 'forecast-ledger-outlook' }, [
                       h('span', {}, money.format(row.reading.outlook)),
-                      ratio === null ? null : h('span', {
-                        class: ratio >= 1 ? 'forecast-positive' : 'forecast-negative',
-                        title: text.planDelta,
-                        'aria-label': `${signedPrecise.format(ratio - 1)} ${text.planDelta}`,
-                      }, signedPrecise.format(ratio - 1)),
+                      ratio === null
+                        ? null
+                        : h(
+                            'span',
+                            {
+                              class:
+                                ratio >= 1
+                                  ? 'forecast-positive'
+                                  : 'forecast-negative',
+                              title: text.planDelta,
+                              'aria-label': `${signedPrecise.format(ratio - 1)} ${text.planDelta}`,
+                            },
+                            signedPrecise.format(ratio - 1),
+                          ),
                     ]),
                     h('dt', {}, text.pointPlan),
-                    h('dd', {}, ratio === null ? text.noPlan : money.format(row.reading.plan)),
+                    h(
+                      'dd',
+                      {},
+                      ratio === null
+                        ? text.noPlan
+                        : money.format(row.reading.plan),
+                    ),
                   ]),
-                  ...(options.hasGrowthDraft(department.name) ? [h('div', { class: 'forecast-growth-actions' }, [
-                    renderControl(h, 'button', { ...keyboardSafe, type: 'button', class: 'rv-btn-solid', 'aria-label': `${text.save} ${department.name} ${text.growth}`, onClick: () => options.saveGrowth(department.name) }, text.save),
-                    renderControl(h, 'button', { ...keyboardSafe, type: 'button', 'aria-label': `${text.revert} ${department.name} ${text.growth}`, onClick: () => options.revertGrowth(department.name) }, text.revert),
-                  ])] : []),
+                  ...(options.hasGrowthDraft(department.name)
+                    ? [
+                        h('div', { class: 'forecast-growth-actions' }, [
+                          renderControl(
+                            h,
+                            'button',
+                            {
+                              ...keyboardSafe,
+                              type: 'button',
+                              class: 'rv-btn-solid',
+                              'aria-label': `${text.save} ${department.name} ${text.growth}`,
+                              onClick: () =>
+                                options.saveGrowth(department.name),
+                            },
+                            text.save,
+                          ),
+                          renderControl(
+                            h,
+                            'button',
+                            {
+                              ...keyboardSafe,
+                              type: 'button',
+                              'aria-label': `${text.revert} ${department.name} ${text.growth}`,
+                              onClick: () =>
+                                options.revertGrowth(department.name),
+                            },
+                            text.revert,
+                          ),
+                        ]),
+                      ]
+                    : []),
                 ],
         };
       },
-      onToggle: model => { const row = model as ForecastRow; if (row.department) options.toggleDepartment(row.department); },
+      onToggle: (model) => {
+        const row = model as ForecastRow;
+        if (row.department) options.toggleDepartment(row.department);
+      },
     },
   };
   const lineColumn: ColumnRegular = {
@@ -252,23 +335,52 @@ export function createColumns(options: ColumnOptions): ColumnData {
       if (row.kind === 'line') {
         if (row.line && options.isEditingLine(row.line.id)) {
           const id = row.line.id;
-          return h('div', { class: 'forecast-name forecast-name--child' }, [renderControl(h, 'input', {
-            class: 'forecast-line-input', type: 'text', value: row.label, maxLength: 60,
-            'aria-label': text.name, ref: (element: HTMLInputElement | null) => options.focusNewLine(id, element),
-            onMouseDown: (event: MouseEvent) => event.stopPropagation(),
-            onKeyDown: (event: KeyboardEvent) => {
-              event.stopPropagation();
-              if (event.key === 'Enter') { event.preventDefault(); (event.currentTarget as HTMLInputElement).blur(); }
-              if (event.key === 'Escape') { event.preventDefault(); options.finishNewLine(id, '', true); }
-            },
-            onBlur: (event: FocusEvent) => options.finishNewLine(id, (event.currentTarget as HTMLInputElement).value, false),
-          })]);
+          return h('div', { class: 'forecast-name forecast-name--child' }, [
+            renderControl(h, 'input', {
+              class: 'forecast-line-input',
+              type: 'text',
+              value: row.label,
+              maxLength: 60,
+              'aria-label': text.name,
+              ref: (element: HTMLInputElement | null) =>
+                options.focusNewLine(id, element),
+              onMouseDown: (event: MouseEvent) => event.stopPropagation(),
+              onKeyDown: (event: KeyboardEvent) => {
+                event.stopPropagation();
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  (event.currentTarget as HTMLInputElement).blur();
+                }
+                if (event.key === 'Escape') {
+                  event.preventDefault();
+                  options.finishNewLine(id, '', true);
+                }
+              },
+              onBlur: (event: FocusEvent) =>
+                options.finishNewLine(
+                  id,
+                  (event.currentTarget as HTMLInputElement).value,
+                  false,
+                ),
+            }),
+          ]);
         }
         const status = row.line?.status;
         return renderIdentityCell(h, {
-          className: 'forecast-name forecast-name--child', label: row.label, actionClassName: 'forecast-line-link',
-          onActivate: () => { if (row.line) options.open(row.line); },
-          ...(status === 'New' || status === 'Exit' ? { badge: { text: status === 'Exit' ? text.exit : text.new, className: `forecast-new ${status === 'Exit' ? 'exit' : ''}` } } : {}),
+          className: 'forecast-name forecast-name--child',
+          label: row.label,
+          actionClassName: 'forecast-line-link',
+          onActivate: () => {
+            if (row.line) options.open(row.line);
+          },
+          ...(status === 'New' || status === 'Exit'
+            ? {
+                badge: {
+                  text: status === 'Exit' ? text.exit : text.new,
+                  className: `forecast-new ${status === 'Exit' ? 'exit' : ''}`,
+                },
+              }
+            : {}),
         });
       }
       if (!row.department)
@@ -280,55 +392,124 @@ export function createColumns(options: ColumnOptions): ColumnData {
           : undefined;
       const name = row.department;
       return renderGroupCell(h, {
-        variant: 'inline', className: 'forecast-name forecast-name--group', label: name, detail: String(row.count ?? 0),
-        trailing: h => [
-          renderCellAction(h, { label: compact ? `${name} ${text.growth}` : `${text.add} · ${name}`,
-            className: compact ? 'forecast-icon-button' : 'forecast-icon-button demo-cell-add',
+        variant: 'inline',
+        className: 'forecast-name forecast-name--group',
+        label: name,
+        detail: String(row.count ?? 0),
+        trailing: (h) => [
+          renderCellAction(h, {
+            label: compact ? `${name} ${text.growth}` : `${text.add} · ${name}`,
+            className: compact
+              ? 'forecast-icon-button'
+              : 'forecast-icon-button demo-cell-add',
             text: compact ? signed.format((row.growth ?? 0) / 100) : '+',
-            onActivate: () => compact ? options.adjust(name) : options.addLine(name) }),
-          renderCellAction(h, { label: compact ? `${row.collapsed ? text.expand : text.collapse} ${name}` : `Toggle ${name} lines`,
-            className: 'forecast-icon-button forecast-fold', expanded: !row.collapsed, content: h => renderExpandIcon(h, !row.collapsed),
-            onActivate: () => options.toggleDepartment(name) }),
+            onActivate: () =>
+              compact ? options.adjust(name) : options.addLine(name),
+          }),
+          renderCellAction(h, {
+            label: compact
+              ? `${row.collapsed ? text.expand : text.collapse} ${name}`
+              : `Toggle ${name} lines`,
+            className: 'forecast-icon-button forecast-fold',
+            expanded: !row.collapsed,
+            content: (h) => renderExpandIcon(h, !row.collapsed),
+            onActivate: () => options.toggleDepartment(name),
+          }),
         ],
       });
     },
   };
 
   const monthColumns: ColumnRegular = {
-    prop: 'forecast-months', size: 54, columnType: 'currency',
+    prop: 'forecast-months',
+    size: 54,
+    columnType: 'currency',
     dateRangeColumns: {
-      start: '2025-11-01', end: '2026-10-01', unit: 'month',
-      prop: slot => months[slot.index],
-      column: slot => ({ name: months[slot.index] }),
+      start: '2025-11-01',
+      end: '2026-10-01',
+      unit: 'month',
+      prop: (slot) => months[slot.index],
+      column: (slot) => ({ name: months[slot.index] }),
     },
     heatmap: {
-      color: demoColors.purple, opacity: 0.9,
-      max: ({ model }) => bands.get((heatByDepartment && (model as ForecastRow).department) || 'all') ?? 1,
-      enabled: ({ model, value }) => (model as ForecastRow).kind === 'line' && Number(value) > 0,
+      color: demoColors.purple,
+      opacity: 0.9,
+      max: ({ model }) =>
+        bands.get(
+          (heatByDepartment && (model as ForecastRow).department) || 'all',
+        ) ?? 1,
+      enabled: ({ model, value }) =>
+        (model as ForecastRow).kind === 'line' && Number(value) > 0,
     },
     columnTemplate: (h, column) => {
       const index = column.dateSlot!.index;
-      const period = index <= closeMonth ? text.monthActual : text.monthForecast;
-      return h('span', { class: 'forecast-month-header', 'aria-label': `${months[index]}: ${period}` }, [
-        h('span', {}, months[index]),
-        h('small', {}, period),
-      ]);
+      const period =
+        index <= closeMonth ? text.monthActual : text.monthForecast;
+      return h(
+        'span',
+        {
+          class: 'forecast-month-header',
+          'aria-label': `${months[index]}: ${period}`,
+        },
+        [h('span', {}, months[index]), h('small', {}, period)],
+      );
     },
     cellTemplate: visualCellRenderer,
-    visualCell: { format: (_value, model, column) => {
-      const index = column.dateSlot!.index;
-      const row = model as ForecastRow;
-      const value = row.reading.months[index];
-      if (row.kind === 'department') return { kind: 'text', className: 'forecast-share', text: `${Math.round((row.share?.[index] ?? 0) * 100)}%` };
-      if (row.kind === 'total') return { kind: 'text', element: 'strong', className: 'forecast-subtotal', text: money.format(value) };
-      if (!value) return { kind: 'text', className: 'forecast-missing', text: '', title: index > closeMonth ? 'No forecast' : 'No sales' };
-      return { kind: 'text', className: 'forecast-heat', text: money.format(value), title: money.format(value) };
-    } },
+    visualCell: {
+      format: (_value, model, column) => {
+        const index = column.dateSlot!.index;
+        const row = model as ForecastRow;
+        const value = row.reading.months[index];
+        if (row.kind === 'department')
+          return {
+            kind: 'text',
+            className: 'forecast-share',
+            text: `${Math.round((row.share?.[index] ?? 0) * 100)}%`,
+          };
+        if (row.kind === 'total')
+          return {
+            kind: 'text',
+            element: 'strong',
+            className: 'forecast-subtotal',
+            text: money.format(value),
+          };
+        if (!value)
+          return {
+            kind: 'text',
+            className: 'forecast-missing',
+            text: '',
+            title: index > closeMonth ? 'No forecast' : 'No sales',
+          };
+        return {
+          kind: 'text',
+          className: 'forecast-heat',
+          text: money.format(value),
+          title: money.format(value),
+        };
+      },
+    },
   };
-  const exactMoney = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-  const compactMoney = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2 });
-  const compactOutlook = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 });
-  const wholePercent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 0 });
+  const exactMoney = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  });
+  const compactMoney = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    notation: 'compact',
+    maximumFractionDigits: 2,
+  });
+  const compactOutlook = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  });
+  const wholePercent = new Intl.NumberFormat('en-US', {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  });
   const bullet: ColumnRegular = {
     prop: 'attainment',
     name: text.planBar,
@@ -344,13 +525,35 @@ export function createColumns(options: ColumnOptions): ColumnData {
         const row = model as ForecastRow;
         const reading = row.reading;
         const prior = reading.prior.reduce((total, value) => total + value, 0);
-        const share = (value: number, precision: number) => reading.plan > 0 ? `, ${(precision ? percent : wholePercent).format(value / reading.plan)}` : '';
-        return { title: `${row.label}, FY26 outlook`, subtitle: `Actual to ${months[closeMonth]}, then the forecast`, rows: [
-          { label: 'Plan', value: reading.plan > 0 ? exactMoney.format(reading.plan) : text.noPlan },
-          { label: 'Actual', value: `${compactMoney.format(reading.actual)}${share(reading.actual, 0)}` },
-          { label: 'Outlook', value: `${compactOutlook.format(reading.outlook)}${share(reading.outlook, 1)}` },
-          { label: 'FY25', value: `${compactMoney.format(prior)}${share(prior, 0)}` },
-        ] };
+        const share = (value: number, precision: number) =>
+          reading.plan > 0
+            ? `, ${(precision ? percent : wholePercent).format(value / reading.plan)}`
+            : '';
+        return {
+          title: `${row.label}, FY26 outlook`,
+          subtitle: `Actual to ${months[closeMonth]}, then the forecast`,
+          rows: [
+            {
+              label: 'Plan',
+              value:
+                reading.plan > 0
+                  ? exactMoney.format(reading.plan)
+                  : text.noPlan,
+            },
+            {
+              label: 'Actual',
+              value: `${compactMoney.format(reading.actual)}${share(reading.actual, 0)}`,
+            },
+            {
+              label: 'Outlook',
+              value: `${compactOutlook.format(reading.outlook)}${share(reading.outlook, 1)}`,
+            },
+            {
+              label: 'FY25',
+              value: `${compactMoney.format(prior)}${share(prior, 0)}`,
+            },
+          ],
+        };
       },
     },
     columnTemplate: (h) =>

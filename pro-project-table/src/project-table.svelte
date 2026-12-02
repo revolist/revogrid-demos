@@ -25,7 +25,7 @@
     source={DATA_COLOR}
     grouping={GROUPING_COLOR}
     {columnTypes}
-    plugins={plugins}
+    {plugins}
     filter={true}
     hideColumns={hiddenColumns}
     style="height: calc(100vh - 100px)"
@@ -34,4 +34,4 @@
     hideAttribution
     on:toggleHideColumn={toggleHideColumn}
   />
-</div> 
+</div>

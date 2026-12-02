@@ -13,7 +13,11 @@ export interface HRPerformanceState {
 }
 
 export interface HRPerformanceMonitor {
-  setPreparationResult(duration: number, rowCount: number, columnCount: number): void;
+  setPreparationResult(
+    duration: number,
+    rowCount: number,
+    columnCount: number,
+  ): void;
   measureGridUpdate(applyUpdate: () => void): Promise<number | null>;
   destroy(): void;
 }
@@ -21,23 +25,28 @@ export interface HRPerformanceMonitor {
 export const HR_PERFORMANCE_METRICS = {
   preparation: {
     label: 'Data preparation',
-    description: 'Time spent creating or retrieving the selected row array before assigning it to RevoGrid. Lower is faster. This does not include grid rendering.',
+    description:
+      'Time spent creating or retrieving the selected row array before assigning it to RevoGrid. Lower is faster. This does not include grid rendering.',
   },
   grid: {
     label: 'Grid apply to paint',
-    description: 'Time from assigning the new source and columns until RevoGrid finishes rendering and the browser reaches the next animation frame. Lower means the update became visible sooner.',
+    description:
+      'Time from assigning the new source and columns until RevoGrid finishes rendering and the browser reaches the next animation frame. Lower means the update became visible sooner.',
   },
   scroll: {
     label: 'Scroll FPS',
-    description: 'Animation frames delivered during a sufficiently long, active grid viewport scroll, normalized to a 60 Hz maximum for comparable results across displays. Lower values are reported as measured and can indicate delayed or dropped frames. Results depend on the device, browser, and page workload.',
+    description:
+      'Animation frames delivered during a sufficiently long, active grid viewport scroll, normalized to a 60 Hz maximum for comparable results across displays. Lower values are reported as measured and can indicate delayed or dropped frames. Results depend on the device, browser, and page workload.',
   },
   memory: {
     label: 'Page JS heap',
-    description: 'JavaScript heap currently used by the entire page, sampled about once per second while the tab is visible from Chromium performance.memory. It is not RevoGrid-only and displays N/A when the browser does not expose this API.',
+    description:
+      'JavaScript heap currently used by the entire page, sampled about once per second while the tab is visible from Chromium performance.memory. It is not RevoGrid-only and displays N/A when the browser does not expose this API.',
   },
   dataset: {
     label: 'Dataset',
-    description: 'Requested rows multiplied by visible data columns; row headers are excluded. This describes the data workload, not the number of DOM cells, because RevoGrid virtualizes rendering.',
+    description:
+      'Requested rows multiplied by visible data columns; row headers are excluded. This describes the data workload, not the number of DOM cells, because RevoGrid virtualizes rendering.',
   },
 } as const;
 
@@ -75,7 +84,9 @@ export function formatDuration(duration: number | null) {
 }
 
 export function formatFrameRate(fps: number | null) {
-  return fps === null ? 'Scroll to measure' : `${Math.round(Math.min(fps, 60))} FPS`;
+  return fps === null
+    ? 'Scroll to measure'
+    : `${Math.round(Math.min(fps, 60))} FPS`;
 }
 
 export function formatMemory(bytes: number | undefined) {
@@ -83,9 +94,11 @@ export function formatMemory(bytes: number | undefined) {
 }
 
 export function readPageMemory(): HRMemoryUsage | null {
-  const memory = (performance as Performance & {
-    memory?: HRMemoryUsage;
-  }).memory;
+  const memory = (
+    performance as Performance & {
+      memory?: HRMemoryUsage;
+    }
+  ).memory;
   return memory
     ? {
         usedJSHeapSize: memory.usedJSHeapSize,
@@ -133,7 +146,8 @@ export function createHRPerformanceMonitor(
   };
 
   const sampleScrollFrames = (timestamp: number) => {
-    if (!scrollActive || destroyed || document.visibilityState !== 'visible') return;
+    if (!scrollActive || destroyed || document.visibilityState !== 'visible')
+      return;
     if (performance.now() - lastScrollAt >= SCROLL_IDLE_MS) {
       publishFrameRate();
       stopScrollSampling();
@@ -176,7 +190,9 @@ export function createHRPerformanceMonitor(
   const startMemoryPolling = (publishImmediateSample = true) => {
     stopMemoryPolling();
     if (destroyed || document.visibilityState !== 'visible') return;
-    const supported = publishImmediateSample ? sampleMemory() : state.memoryUsage !== null;
+    const supported = publishImmediateSample
+      ? sampleMemory()
+      : state.memoryUsage !== null;
     if (!supported) return;
     memoryTimer = window.setInterval(sampleMemory, MEMORY_POLL_INTERVAL_MS);
   };
@@ -210,13 +226,17 @@ export function createHRPerformanceMonitor(
       return new Promise<number | null>((resolve, reject) => {
         let finished = false;
         let paintFrame = 0;
-        const timeout = window.setTimeout(() => finish(null), GRID_RENDER_TIMEOUT_MS);
+        const timeout = window.setTimeout(
+          () => finish(null),
+          GRID_RENDER_TIMEOUT_MS,
+        );
 
         const cleanup = () => {
           grid.removeEventListener('aftergridrender', onGridRender);
           window.clearTimeout(timeout);
           if (paintFrame) cancelAnimationFrame(paintFrame);
-          if (cancelGridMeasurement === cancel) cancelGridMeasurement = undefined;
+          if (cancelGridMeasurement === cancel)
+            cancelGridMeasurement = undefined;
         };
         const finish = (duration: number | null) => {
           if (finished) return;
@@ -232,7 +252,9 @@ export function createHRPerformanceMonitor(
         const cancel = () => finish(null);
         const onGridRender = () => {
           grid.removeEventListener('aftergridrender', onGridRender);
-          paintFrame = requestAnimationFrame(() => finish(performance.now() - startedAt));
+          paintFrame = requestAnimationFrame(() =>
+            finish(performance.now() - startedAt),
+          );
         };
 
         cancelGridMeasurement = cancel;

@@ -2,17 +2,21 @@ import '../../demo-host.css';
 import '@revolist/revogrid-pro/dist/revogrid-pro.css';
 import { ECOMMERCE_DATA } from './sys-data/ecommerce.data';
 
-const framework = import.meta.env.MODE === 'development' ? 'ts' : import.meta.env.MODE;
+const framework =
+  import.meta.env.MODE === 'development' ? 'ts' : import.meta.env.MODE;
 
 async function bootstrap() {
   switch (framework) {
     case 'react': {
-      const [{ createElement }, { createRoot }, { default: Demo }] = await Promise.all([
-        import('react'),
-        import('react-dom/client'),
-        import('./ecommerce.react'),
-      ]);
-      createRoot(document.querySelector('#app')!).render(createElement(Demo, { rows: ECOMMERCE_DATA }));
+      const [{ createElement }, { createRoot }, { default: Demo }] =
+        await Promise.all([
+          import('react'),
+          import('react-dom/client'),
+          import('./ecommerce.react'),
+        ]);
+      createRoot(document.querySelector('#app')!).render(
+        createElement(Demo, { rows: ECOMMERCE_DATA }),
+      );
       break;
     }
     case 'vue': {
@@ -27,11 +31,13 @@ async function bootstrap() {
       await import('zone.js');
       const { publishFacade } = await import('@angular/compiler');
       publishFacade(globalThis);
-      document.querySelector('#app')!.innerHTML = '<ecommerce-grid></ecommerce-grid>';
-      const [{ bootstrapApplication }, { ECommerceGridComponent }] = await Promise.all([
-        import('@angular/platform-browser'),
-        import('./ecommerce.angular'),
-      ]);
+      document.querySelector('#app')!.innerHTML =
+        '<ecommerce-grid></ecommerce-grid>';
+      const [{ bootstrapApplication }, { ECommerceGridComponent }] =
+        await Promise.all([
+          import('@angular/platform-browser'),
+          import('./ecommerce.angular'),
+        ]);
       const app = await bootstrapApplication(ECommerceGridComponent);
       app.components[0]?.setInput('rows', ECOMMERCE_DATA);
       break;

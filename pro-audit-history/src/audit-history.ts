@@ -5,7 +5,10 @@ import {
   EventManagerPlugin,
   defineAuditHistoryPanel,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createAuditColumns,
   createAuditHistoryConfig,
@@ -47,7 +50,11 @@ export function load(parentSelector: string, rows?: InvoiceRow[]) {
   workspace.append(grid, panel);
   showcase.appendChild(workspace);
   parent.appendChild(showcase);
-  const panelHandle = defineAuditHistoryPanel(panel, grid, createPanelOptions());
+  const panelHandle = defineAuditHistoryPanel(
+    panel,
+    grid,
+    createPanelOptions(),
+  );
   grid.source = source;
   const disconnectTheme = observeCurrentTheme((isDark) => {
     grid.theme = isDark ? 'darkMaterial' : 'material';

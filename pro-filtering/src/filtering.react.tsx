@@ -3,7 +3,10 @@ import { Button as UiButton, SearchInput } from '@revolist/ui/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ColumnFilterConfig, MultiFilterItem } from '@revolist/revogrid';
 import { RevoGrid } from '@revolist/react-datagrid';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createOrderExplorerColumns,
   createOrderExplorerColumnTypes,
@@ -23,7 +26,10 @@ import './filtering.scss';
 
 export default function Filtering({ rows }: { rows?: OrderExplorerRow[] }) {
   const gridRef = useRef<HTMLRevoGridElement>(null);
-  const source = useMemo(() => rows?.length ? rows : createOrderExplorerRows(), [rows]);
+  const source = useMemo(
+    () => (rows?.length ? rows : createOrderExplorerRows()),
+    [rows],
+  );
   const [columns, setColumns] = useState(() => createOrderExplorerColumns());
   const plugins = useMemo(() => [...orderExplorerPlugins], []);
   const columnTypes = useMemo(() => createOrderExplorerColumnTypes(), []);
@@ -59,20 +65,30 @@ export default function Filtering({ rows }: { rows?: OrderExplorerRow[] }) {
       setVisibleCount(await getOrderExplorerVisibleCount(grid, source.length));
     };
     grid.addEventListener('afterfilterapply', syncFilterState);
-    void getOrderExplorerVisibleCount(grid, source.length).then(setVisibleCount);
+    void getOrderExplorerVisibleCount(grid, source.length).then(
+      setVisibleCount,
+    );
     return () => {
       grid.removeEventListener('afterfilterapply', syncFilterState);
     };
   }, [source.length]);
 
   return (
-    <section className="order-explorer" aria-label="Advanced Filtering: Order Explorer">
+    <section
+      className="order-explorer"
+      aria-label="Advanced Filtering: Order Explorer"
+    >
       <div className="order-explorer__toolbar">
         <div className="order-explorer__presets" aria-label="Filter presets">
-
-          <UiButton onClick={() => applyPreset('high-value-europe')}>High-value Europe</UiButton>
-          <UiButton onClick={() => applyPreset('recent-expedited')}>Recent expedited</UiButton>
-          <UiButton onClick={() => applyPreset('review-queue')}>Review queue</UiButton>
+          <UiButton onClick={() => applyPreset('high-value-europe')}>
+            High-value Europe
+          </UiButton>
+          <UiButton onClick={() => applyPreset('recent-expedited')}>
+            Recent expedited
+          </UiButton>
+          <UiButton onClick={() => applyPreset('review-queue')}>
+            Review queue
+          </UiButton>
         </div>
         <div className="order-explorer__search">
           <SearchInput
@@ -82,11 +98,18 @@ export default function Filtering({ rows }: { rows?: OrderExplorerRow[] }) {
             aria-label="Search all visible columns"
             onValueChange={applyQuickFilter}
           />
-          <UiButton onClick={() => applyQuickFilter(ORDER_EXPLORER_QUICK_FILTER_EXAMPLE)}>Try example</UiButton>
+          <UiButton
+            onClick={() =>
+              applyQuickFilter(ORDER_EXPLORER_QUICK_FILTER_EXAMPLE)
+            }
+          >
+            Try example
+          </UiButton>
         </div>
         <div className="order-explorer__summary">
           <span className="order-explorer__count" aria-live="polite">
-            {visibleCount.toLocaleString()} of {source.length.toLocaleString()} orders
+            {visibleCount.toLocaleString()} of {source.length.toLocaleString()}{' '}
+            orders
           </span>
         </div>
       </div>

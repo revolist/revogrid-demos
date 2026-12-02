@@ -1,368 +1,381 @@
 .planning-demo {
-    --planning-accent: #6647f0;
-    --revo-grid-cell-disabled-bg: var(--rv-ui-surface-sunken);
-    --demo-focus-color: var(--planning-accent);
-    --demo-focus-ring: color-mix(in srgb, var(--planning-accent) 24%, transparent);
-    --rv-ui-focus-outline: var(--demo-focus-color);
-    --rv-ui-focus-ring: var(--demo-focus-ring);
-    --revo-row-select-checkbox-focus: var(--demo-focus-ring);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    height: 100%;
-    min-height: 0;
-    padding: 0 0 8px;
-    padding-inline: 4px;
-    font-size: 14px;
-    line-height: 20px;
-    position: relative;
+  --planning-accent: #6647f0;
+  --revo-grid-cell-disabled-bg: var(--rv-ui-surface-sunken);
+  --demo-focus-color: var(--planning-accent);
+  --demo-focus-ring: color-mix(
+    in srgb,
+    var(--planning-accent) 24%,
+    transparent
+  );
+  --rv-ui-focus-outline: var(--demo-focus-color);
+  --rv-ui-focus-ring: var(--demo-focus-ring);
+  --revo-row-select-checkbox-focus: var(--demo-focus-ring);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+  padding: 0 0 8px;
+  padding-inline: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  position: relative;
 }
 .dark .planning-demo,
 .planning-demo[data-theme='dark'] {
-    --planning-accent: #a997ff;
+  --planning-accent: #a997ff;
 }
 .planning-demo * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 .planning-demo .avatar-cell > .avatar-cell__image {
-    width: var(--avatar-cell-size);
-    height: var(--avatar-cell-size);
-    margin: 0;
-    max-width: none;
-    object-fit: cover;
-    object-position: center;
+  width: var(--avatar-cell-size);
+  height: var(--avatar-cell-size);
+  margin: 0;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
 }
 .planning-demo .event-scheduler-plugin {
-    .event-scheduler-timeline-header,
-    .event-scheduler-header-group,
-    .event-scheduler-event__title,
-    .event-scheduler-calendar-day__number,
-    .event-scheduler-calendar-day__more {
-        font-weight: 400;
-    }
+  .event-scheduler-timeline-header,
+  .event-scheduler-header-group,
+  .event-scheduler-event__title,
+  .event-scheduler-calendar-day__number,
+  .event-scheduler-calendar-day__more {
+    font-weight: 400;
+  }
 }
 .planning-demo__topbar {
-    position: relative;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    padding: 4px 0 8px;
-    border-bottom: 1px solid var(--rv-ui-border);
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 4px 0 8px;
+  border-bottom: 1px solid var(--rv-ui-border);
 }
 .planning-demo__topbar > .planning-demo__toolbar {
-    max-width: 100%;
-    padding: 0;
-    border-bottom: 0;
+  max-width: 100%;
+  padding: 0;
+  border-bottom: 0;
 }
 .planning-demo__topbar .planning-demo__switch {
-    flex-shrink: 1;
+  flex-shrink: 1;
 }
 .planning-demo__switch {
-    display: flex;
-    align-self: flex-start;
-    max-width: 100%;
-    min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
+  display: flex;
+  align-self: flex-start;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 .planning-demo__switch button {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    text-transform: capitalize;
-    white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-transform: capitalize;
+  white-space: nowrap;
 }
 .planning-demo__actions {
-    display: flex;
-    height: 52px;
-    align-items: center;
-    gap: 6px;
-    padding-right: 4px;
-    white-space: nowrap;
+  display: flex;
+  height: 52px;
+  align-items: center;
+  gap: 6px;
+  padding-right: 4px;
+  white-space: nowrap;
 }
 .planning-demo__grid {
-    height: 100%;
-    min-height: 0 !important;
-    overflow: hidden;
+  height: 100%;
+  min-height: 0 !important;
+  overflow: hidden;
 }
 .planning-demo__grid revogr-data .planning-demo__task-cell .cell-wrapper {
-    align-items: center;
-    position: relative;
-    padding-left: 20px;
+  align-items: center;
+  position: relative;
+  padding-left: 20px;
 }
 .planning-demo__grid revogr-data .planning-demo__task-cell .revo-draggable {
-    position: absolute;
-    inset: 0 auto 0 0;
+  position: absolute;
+  inset: 0 auto 0 0;
 }
 .planning-demo__grid-stage {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
 .planning-demo > .planning-demo__grid {
-    flex: 1 1 auto;
-    height: auto;
+  flex: 1 1 auto;
+  height: auto;
 }
 .planning-demo__filter-row {
-    display: flex;
-    min-height: 30px;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding-left: 3px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--rv-ui-border);
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-left: 3px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rv-ui-border);
 }
 .planning-demo__grid-stage > .planning-demo__grid {
-    flex: 1;
-    width: 100%;
+  flex: 1;
+  width: 100%;
 }
 .planning-demo__grid--timeline {
-    margin-top: -8px;
+  margin-top: -8px;
 }
 .planning-demo__bar-avatars {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    gap: 2px;
-    pointer-events: none;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 2px;
+  pointer-events: none;
 }
 .planning-demo__grid--kanban {
-    overflow-x: auto;
+  overflow-x: auto;
 }
 .planning-demo__grid--kanban .kanban-card {
-    padding: 14px 14px 12px;
-    border: 1px solid var(--rv-ui-border) !important;
-    border-radius: 7px !important;
-    box-shadow: none !important;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--rv-ui-border) !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
 }
 .planning-card {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: 7px;
-    height: 100%;
-    min-width: 0;
-    padding: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 7px;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
 }
 .planning-card__title {
-    font-weight: 400;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    line-height: 20px;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 20px;
 }
 .planning-card__meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    align-self: end;
-    font-size: 11px;
-    line-height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  align-self: end;
+  font-size: 11px;
+  line-height: 16px;
 }
 .planning-card__owner {
-    display: inline-flex;
-    min-width: 0;
-    align-items: center;
-    gap: 6px;
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
 }
 .planning-card__avatar-stack {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    height: 28px;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: 28px;
 }
 .planning-card__avatar-stack > * + * {
-    margin-left: -5px;
+  margin-left: -5px;
 }
 .planning-card__avatar {
-    border: 1px solid var(--rv-ui-surface);
+  border: 1px solid var(--rv-ui-surface);
 }
 .planning-card__owner-label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .planning-status {
-    display: inline-flex;
-    max-width: calc(100% - 14px);
-    height: 24px;
-    align-items: center;
-    gap: 5px;
-    margin-left: 7px;
-    padding: 0 8px;
-    border: 1px solid currentColor;
-    border-radius: 5px;
-    font-size: 11px;
-    font-weight: 550;
-    line-height: 1;
-    white-space: nowrap;
+  display: inline-flex;
+  max-width: calc(100% - 14px);
+  height: 24px;
+  align-items: center;
+  gap: 5px;
+  margin-left: 7px;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
 }
 .planning-status:before {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: currentColor;
-    content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
 }
 .planning-demo__filter-search {
-    position: relative;
-    display: flex;
-    width: min(280px, 32vw);
-    height: 30px;
-    align-items: center;
-    flex: 0 1 min(280px, 32vw);
-    padding: 0 10px 0 31px;
-    border: 1px solid var(--rv-ui-border);
-    border-radius: 5px;
-    background: transparent;
-    color: inherit;
+  position: relative;
+  display: flex;
+  width: min(280px, 32vw);
+  height: 30px;
+  align-items: center;
+  flex: 0 1 min(280px, 32vw);
+  padding: 0 10px 0 31px;
+  border: 1px solid var(--rv-ui-border);
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
 }
 .planning-demo__filter-search:before {
-    position: absolute;
-    left: 11px;
-    width: 11px;
-    height: 11px;
-    border: 1.5px solid currentColor;
-    border-radius: 50%;
-    content: '';
+  position: absolute;
+  left: 11px;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  content: '';
 }
 .planning-demo__filter-search:after {
-    position: absolute;
-    left: 21px;
-    top: 19px;
-    width: 5px;
-    height: 1.5px;
-    transform: rotate(45deg);
-    background: currentColor;
-    content: '';
+  position: absolute;
+  left: 21px;
+  top: 19px;
+  width: 5px;
+  height: 1.5px;
+  transform: rotate(45deg);
+  background: currentColor;
+  content: '';
 }
 .planning-demo__filter-search input {
-    width: 100%;
-    min-width: 0;
+  width: 100%;
+  min-width: 0;
 }
 .planning-demo__filter-search:focus-within {
-    border-color: var(--demo-focus-color);
-    outline: 0;
-    box-shadow: 0 0 0 3px var(--demo-focus-ring);
+  border-color: var(--demo-focus-color);
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--demo-focus-ring);
 }
 @media (prefers-reduced-motion: reduce) {
-    .planning-demo * {
-        scroll-behavior: auto !important;
-        transition: none !important;
-    }
+  .planning-demo * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
 }
 
 // Layout only: field, search, button and focus presentation come from @revolist/ui.
 .planning-demo__toolbar {
-    --rv-control-height: 32px;
-    --rv-control-padding: 5px 10px;
-    --rv-search-input-height: 32px;
-    --rv-search-input-bg: var(--rv-ui-surface);
-    --rv-ui-accent: var(--planning-accent);
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    flex: 0 0 auto;
-    gap: 8px;
-    min-width: 0;
-    padding: 4px 0 8px;
-    border-bottom: 1px solid var(--rv-ui-border);
-    font-size: 13px;
+  --rv-control-height: 32px;
+  --rv-control-padding: 5px 10px;
+  --rv-search-input-height: 32px;
+  --rv-search-input-bg: var(--rv-ui-surface);
+  --rv-ui-accent: var(--planning-accent);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 0 8px;
+  border-bottom: 1px solid var(--rv-ui-border);
+  font-size: 13px;
 }
 .planning-demo__search {
-    flex: 0 1 196px;
-    width: 196px;
-    min-width: 160px;
-    max-width: 100%;
+  flex: 0 1 196px;
+  width: 196px;
+  min-width: 160px;
+  max-width: 100%;
 }
 .planning-demo__search .rv-search-input-icon :is(img, svg) {
-    display: block;
-    width: 14px;
-    height: 14px;
-    opacity: .55;
-    fill: currentColor;
+  display: block;
+  width: 14px;
+  height: 14px;
+  opacity: 0.55;
+  fill: currentColor;
 }
 .planning-demo[data-theme='dark'] .rv-search-input-icon img {
-    filter: invert(1);
+  filter: invert(1);
 }
 .planning-demo__filters {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    min-width: 0;
-    padding-inline-end: 12px;
-    border-inline-end: 1px solid var(--rv-ui-border);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  padding-inline-end: 12px;
+  border-inline-end: 1px solid var(--rv-ui-border);
 }
 .planning-demo__filter {
-    --rv-control-height: 32px;
-    --rv-control-padding: 5px 10px;
-    width: 150px;
-    height: 32px;
-    --rv-control-font-size: 13px;
+  --rv-control-height: 32px;
+  --rv-control-padding: 5px 10px;
+  width: 150px;
+  height: 32px;
+  --rv-control-font-size: 13px;
 }
 .planning-demo__filter:first-child {
-    width: 170px;
+  width: 170px;
 }
 .planning-demo__toolbar .planning-demo__active {
-    height: 32px;
-    min-height: 32px;
-    margin-inline-start: 4px;
-    padding-inline: 12px;
-    border: 1px solid var(--rv-ui-border);
-    border-radius: 6px;
-    font-size: 13px;
+  height: 32px;
+  min-height: 32px;
+  margin-inline-start: 4px;
+  padding-inline: 12px;
+  border: 1px solid var(--rv-ui-border);
+  border-radius: 6px;
+  font-size: 13px;
 }
 .planning-demo__switch {
-    flex-shrink: 0;
+  flex-shrink: 0;
 }
 @media (max-width: 700px) {
-    .planning-demo__search { flex: 1 1 100%; width: 100%; }
-    .planning-demo__filters { flex: 1 1 100%; padding-inline-end: 0; border-inline-end: 0; }
-    .planning-demo__filter,
-    .planning-demo__filter:first-child {
-        flex: 1 1 110px;
-        width: 110px;
-    }
-    .planning-demo__toolbar .planning-demo__active { margin-inline-start: 0; }
+  .planning-demo__search {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .planning-demo__filters {
+    flex: 1 1 100%;
+    padding-inline-end: 0;
+    border-inline-end: 0;
+  }
+  .planning-demo__filter,
+  .planning-demo__filter:first-child {
+    flex: 1 1 110px;
+    width: 110px;
+  }
+  .planning-demo__toolbar .planning-demo__active {
+    margin-inline-start: 0;
+  }
 }
 
 .planning-demo .planning-progress-editor {
-    .revo-slider {
-        --slider-track-height: 8px;
-        --slider-thumb-size: 14px;
-        --slider-track-bg: #e9edf5;
-        --slider-value-color: #4a5870;
-        --slider-value-size: 11px;
-        padding-inline: 8px 6px;
-        gap: 6px;
-    }
+  .revo-slider {
+    --slider-track-height: 8px;
+    --slider-thumb-size: 14px;
+    --slider-track-bg: #e9edf5;
+    --slider-value-color: #4a5870;
+    --slider-value-size: 11px;
+    padding-inline: 8px 6px;
+    gap: 6px;
+  }
 
-    .revo-slider-value {
-        min-width: 34px;
-        font-weight: 500;
-    }
+  .revo-slider-value {
+    min-width: 34px;
+    font-weight: 500;
+  }
 
-    .revo-slider-threshold {
-        display: none;
-    }
+  .revo-slider-threshold {
+    display: none;
+  }
 
-    &:not(:hover):not(:focus-within) .revo-slider-input::-webkit-slider-thumb {
-        opacity: 0;
-    }
+  &:not(:hover):not(:focus-within) .revo-slider-input::-webkit-slider-thumb {
+    opacity: 0;
+  }
 
-    &:not(:hover):not(:focus-within) .revo-slider-input::-moz-range-thumb {
-        opacity: 0;
-    }
+  &:not(:hover):not(:focus-within) .revo-slider-input::-moz-range-thumb {
+    opacity: 0;
+  }
 }
 
 .planning-demo[data-theme='dark'] .planning-progress-editor .revo-slider {
-    --slider-track-bg: #20283a;
-    --slider-value-color: #aeb9cd;
+  --slider-track-bg: #20283a;
+  --slider-value-color: #aeb9cd;
 }

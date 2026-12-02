@@ -24,27 +24,58 @@ function response() {
 
 describe('AI reference HTTP body', () => {
   it('enforces environment-configured body bytes and prompt length before interpretation', async () => {
-    const interpret = vi.fn(async () => ({ kind: 'answer' as const, message: 'Done' }));
+    const interpret = vi.fn(async () => ({
+      kind: 'answer' as const,
+      message: 'Done',
+    }));
     for (const [env, input, status] of [
-      [{ AI_MAX_BODY_BYTES: '10' }, JSON.stringify({ prompt: 'Hi', view: { sort: [] } }), 413],
-      [{ AI_MAX_PROMPT_CHARS: '3' }, JSON.stringify({ prompt: 'four', view: { sort: [] } }), 422],
+      [
+        { AI_MAX_BODY_BYTES: '10' },
+        JSON.stringify({ prompt: 'Hi', view: { sort: [] } }),
+        413,
+      ],
+      [
+        { AI_MAX_PROMPT_CHARS: '3' },
+        JSON.stringify({ prompt: 'four', view: { sort: [] } }),
+        422,
+      ],
     ] as const) {
       const res = response();
-      await createAiReferenceHandler(interpret, undefined, undefined, undefined, [], readBackendConfig(env).httpLimits)(
-        request([Buffer.from(input)]), res as unknown as ServerResponse,
-      );
+      await createAiReferenceHandler(
+        interpret,
+        undefined,
+        undefined,
+        undefined,
+        [],
+        readBackendConfig(env).httpLimits,
+      )(request([Buffer.from(input)]), res as unknown as ServerResponse);
       expect(res.writeHead).toHaveBeenCalledWith(status);
     }
     expect(interpret).not.toHaveBeenCalled();
   });
 
   it('aborts interpretation using the environment-configured processing deadline', async () => {
-    const interpret = vi.fn(async (_request: unknown, { signal }: { signal: AbortSignal }) => new Promise<never>((_resolve, reject) => {
-      signal.addEventListener('abort', () => reject(signal.reason), { once: true });
-    }));
+    const interpret = vi.fn(
+      async (_request: unknown, { signal }: { signal: AbortSignal }) =>
+        new Promise<never>((_resolve, reject) => {
+          signal.addEventListener('abort', () => reject(signal.reason), {
+            once: true,
+          });
+        }),
+    );
     const res = response();
-    await createAiReferenceHandler(interpret, undefined, undefined, undefined, [], readBackendConfig({ AI_INTERPRET_TIMEOUT_MS: '10' }).httpLimits)(
-      request([Buffer.from(JSON.stringify({ prompt: 'Hi', view: { sort: [] } }))]), res as unknown as ServerResponse,
+    await createAiReferenceHandler(
+      interpret,
+      undefined,
+      undefined,
+      undefined,
+      [],
+      readBackendConfig({ AI_INTERPRET_TIMEOUT_MS: '10' }).httpLimits,
+    )(
+      request([
+        Buffer.from(JSON.stringify({ prompt: 'Hi', view: { sort: [] } })),
+      ]),
+      res as unknown as ServerResponse,
     );
     expect(interpret).toHaveBeenCalledOnce();
     expect(res.writeHead).toHaveBeenCalledWith(408);

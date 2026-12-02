@@ -1,4 +1,10 @@
-import { Component, Input, NO_ERRORS_SCHEMA, OnDestroy, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  Input,
+  NO_ERRORS_SCHEMA,
+  OnDestroy,
+  ViewEncapsulation,
+} from '@angular/core';
 import { defineCustomElements } from '@revolist/revogrid/loader';
 import {
   AutoSizeColumnPlugin,
@@ -11,7 +17,10 @@ import {
   MultiRangeSelectionPlugin,
   RowSelectPlugin,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   DATA_GRID_CONTEXT_MENU_ROW_SIZE,
   createContextMenuColumns,
@@ -34,7 +43,10 @@ defineCustomElements();
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['./data-grid-context-menu.scss'],
   template: `
-    <section class="data-grid-context-menu-showcase" aria-label="Data Grid Context Menu & Formatting workspace">
+    <section
+      class="data-grid-context-menu-showcase"
+      aria-label="Data Grid Context Menu & Formatting workspace"
+    >
       <revo-grid
         class="data-grid-context-menu-grid"
         [theme]="theme"
@@ -68,7 +80,9 @@ export class DataGridContextMenuGridComponent implements OnDestroy {
     return this.providedRows;
   }
 
-  theme: HTMLRevoGridElement['theme'] = getDataGridContextMenuTheme(currentTheme().isDark());
+  theme: HTMLRevoGridElement['theme'] = getDataGridContextMenuTheme(
+    currentTheme().isDark(),
+  );
   private readonly disconnectTheme = observeCurrentTheme((isDark) => {
     this.theme = getDataGridContextMenuTheme(isDark);
   });

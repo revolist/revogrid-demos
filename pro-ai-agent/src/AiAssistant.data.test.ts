@@ -85,15 +85,25 @@ it('does not apply a local suggestion when its backend request was cancelled', a
   ).rejects.toMatchObject({ name: 'AbortError' });
 });
 
-
 it('keeps a small set of useful business-labelled suggestions with executable aliases', async () => {
-  expect(aiDemoStages.map(stage => stage.suggestions.length)).toEqual([10, 3, 3]);
-  const actions = [...new Set(aiDemoStages.flatMap(stage => stage.examples)
-    .flatMap(item => item.response.kind === 'action' ? [item.response.name] : []))]
-    .map(name => ({ name, description: '', inputSchema: {} }));
-  for (const prompt of aiDemoStages.flatMap(stage => stage.suggestions)) {
+  expect(aiDemoStages.map((stage) => stage.suggestions.length)).toEqual([
+    10, 3, 3,
+  ]);
+  const actions = [
+    ...new Set(
+      aiDemoStages
+        .flatMap((stage) => stage.examples)
+        .flatMap((item) =>
+          item.response.kind === 'action' ? [item.response.name] : [],
+        ),
+    ),
+  ].map((name) => ({ name, description: '', inputSchema: {} }));
+  for (const prompt of aiDemoStages.flatMap((stage) => stage.suggestions)) {
     expect(prompt).not.toMatch(/show|configurator|settings|pivot/i);
-    const response = await scriptedAiViewInterpreter({ prompt, actions } as any, { signal: new AbortController().signal });
+    const response = await scriptedAiViewInterpreter(
+      { prompt, actions } as any,
+      { signal: new AbortController().signal },
+    );
     expect(response).toHaveProperty('kind');
     expect(response).not.toMatchObject({ kind: 'unsupported' });
   }

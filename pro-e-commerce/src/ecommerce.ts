@@ -2,7 +2,10 @@ import exportIcon from '@fortawesome/fontawesome-free/svgs/solid/download.svg?ur
 import { applyControlPresentation } from '@revolist/ui';
 import { createDropdownControl } from '@revolist/ui/dropdown/control';
 import { SearchInput } from '@revolist/ui/search-input/index';
-import { createPreactElement, releasePreactElement } from '@revolist/ui/preact-mount';
+import {
+  createPreactElement,
+  releasePreactElement,
+} from '@revolist/ui/preact-mount';
 import { h } from 'preact';
 import '@revolist/ui/styles.css';
 import './ecommerce.scss';
@@ -71,22 +74,31 @@ export function load(parentSelector: string, data: any[] = []) {
   grid.canMoveColumns = true;
   parent.appendChild(container);
   const shell = container.querySelector<HTMLElement>('.ecommerce-shell')!;
-  const search = createPreactElement<HTMLElement>(document, h(SearchInput, {
-    rootClassName: 'ecommerce-search',
-    'aria-label': 'Search customers',
-    placeholder: 'Search customers, cities, products…',
-    onValueChange: (value: string) => setEcommerceQuickFilter(grid, value),
-  }));
+  const search = createPreactElement<HTMLElement>(
+    document,
+    h(SearchInput, {
+      rootClassName: 'ecommerce-search',
+      'aria-label': 'Search customers',
+      placeholder: 'Search customers, cities, products…',
+      onValueChange: (value: string) => setEcommerceQuickFilter(grid, value),
+    }),
+  );
   const presetControl = createDropdownControl<string>(document, {
     source: [
       { value: '', label: 'Saved segments' },
-      ...Object.entries(ECOMMERCE_FILTER_PRESETS).map(([value, preset]) => ({ value, label: preset.label })),
+      ...Object.entries(ECOMMERCE_FILTER_PRESETS).map(([value, preset]) => ({
+        value,
+        label: preset.label,
+      })),
     ],
     value: '',
     placeholder: 'Saved segments',
     config: { ariaLabel: 'Saved segments' },
-    onChange: value => {
-      void applyEcommerceFilterPreset(grid, (value || undefined) as EcommerceFilterPresetId | undefined);
+    onChange: (value) => {
+      void applyEcommerceFilterPreset(
+        grid,
+        (value || undefined) as EcommerceFilterPresetId | undefined,
+      );
     },
   });
   presetControl.element.classList.add('ecommerce-preset');
@@ -97,15 +109,19 @@ export function load(parentSelector: string, data: any[] = []) {
     ],
     value: columnView,
     config: { ariaLabel: 'Column view' },
-    onChange: value => {
+    onChange: (value) => {
       columnView = value as EcommerceColumnView;
       updateColumns();
     },
   });
   viewControl.element.classList.add('ecommerce-view');
   container.querySelector('[data-control="search"]')!.replaceWith(search);
-  container.querySelector('[data-control="preset"]')!.replaceWith(presetControl.element);
-  container.querySelector('[data-control="view"]')!.replaceWith(viewControl.element);
+  container
+    .querySelector('[data-control="preset"]')!
+    .replaceWith(presetControl.element);
+  container
+    .querySelector('[data-control="view"]')!
+    .replaceWith(viewControl.element);
   const emptyState = container.querySelector<HTMLElement>('.ecommerce-empty')!;
   const updateResults = () => {
     emptyState.hidden = !empty;
@@ -116,26 +132,48 @@ export function load(parentSelector: string, data: any[] = []) {
     updateResults();
   };
   const updateColumns = () => {
-    grid.columns = getVisibleEcommerceColumns(getEcommerceViewColumns(columns, columnView), hiddenColumns);
+    grid.columns = getVisibleEcommerceColumns(
+      getEcommerceViewColumns(columns, columnView),
+      hiddenColumns,
+    );
     grid.hideColumns = hiddenColumns;
     shell.dataset.view = columnView;
   };
-  const syncVisibleSource = createEcommerceVisibleSourceSync(grid, (state) => {
-    empty = state.empty;
-    updateResults();
-  }, () => new Set([...selectedIndexes].map(index => getEcommerceRowId(source[index]))));
+  const syncVisibleSource = createEcommerceVisibleSourceSync(
+    grid,
+    (state) => {
+      empty = state.empty;
+      updateResults();
+    },
+    () =>
+      new Set(
+        [...selectedIndexes].map((index) => getEcommerceRowId(source[index])),
+      ),
+  );
   const exportToExcel = async () => {
     const plugins = await grid.getPlugins();
-    const plugin = plugins.find(plugin => plugin instanceof ExportExcelPlugin) as ExportExcelPlugin | undefined;
+    const plugin = plugins.find(
+      (plugin) => plugin instanceof ExportExcelPlugin,
+    ) as ExportExcelPlugin | undefined;
     await plugin?.export(createEcommerceExcelExportConfig());
   };
   const contextMenus = createEcommerceContextMenus({
     getRows: () => source,
-    setRows: rows => { source = rows; grid.source = source; void syncVisibleSource(); },
+    setRows: (rows) => {
+      source = rows;
+      grid.source = source;
+      void syncVisibleSource();
+    },
     getColumns: () => columns,
-    setColumns: nextColumns => { columns = nextColumns; updateColumns(); },
+    setColumns: (nextColumns) => {
+      columns = nextColumns;
+      updateColumns();
+    },
     getHiddenColumns: () => hiddenColumns,
-    setHiddenColumns: nextHiddenColumns => { hiddenColumns = nextHiddenColumns; updateColumns(); },
+    setHiddenColumns: (nextHiddenColumns) => {
+      hiddenColumns = nextHiddenColumns;
+      updateColumns();
+    },
     getGrid: () => grid,
     getSelectedIndexes: () => selectedIndexes,
     clearSelection: resetSelection,
@@ -154,12 +192,22 @@ export function load(parentSelector: string, data: any[] = []) {
   for (const name of ['afterfilterapply', 'aftertrimmed', 'aftersourceset']) {
     grid.addEventListener(name, syncVisibleSource, { signal: events.signal });
   }
-  grid.addEventListener('rowselected', (event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>) => {
-    selectedIndexes = getSelectedEcommerceIndexes(event, source);
-    updateResults();
-    void syncVisibleSource();
-  }, { signal: events.signal });
-  container.querySelector('[data-action="export"]')!.addEventListener('click', () => { void exportToExcel(); }, { signal: events.signal });
+  grid.addEventListener(
+    'rowselected',
+    (event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>) => {
+      selectedIndexes = getSelectedEcommerceIndexes(event, source);
+      updateResults();
+      void syncVisibleSource();
+    },
+    { signal: events.signal },
+  );
+  container.querySelector('[data-action="export"]')!.addEventListener(
+    'click',
+    () => {
+      void exportToExcel();
+    },
+    { signal: events.signal },
+  );
   grid.source = source;
   updateResults();
 

@@ -8,7 +8,11 @@ interface ButtonOptions {
   title?: string;
 }
 
-export function createText(tag: string, className: string, value: string): HTMLElement {
+export function createText(
+  tag: string,
+  className: string,
+  value: string,
+): HTMLElement {
   const element = document.createElement(tag);
   element.className = className;
   element.textContent = value;
@@ -33,10 +37,13 @@ export function createButton(
 ): HTMLButtonElement {
   const element = createControl(document, 'button', { type: 'button' });
   element.type = 'button';
-  element.className = controlAttributes('button', { class: `construction-fabrication__button construction-fabrication__button--${options.kind ?? 'default'}` }).class;
+  element.className = controlAttributes('button', {
+    class: `construction-fabrication__button construction-fabrication__button--${options.kind ?? 'default'}`,
+  }).class;
 
   if (options.active !== undefined) {
-    element.classList.add('rv-choice-chip'); element.setAttribute('aria-pressed', String(options.active));
+    element.classList.add('rv-choice-chip');
+    element.setAttribute('aria-pressed', String(options.active));
   }
   if (options.title) element.title = options.title;
   if (options.iconOnly) {
@@ -65,9 +72,15 @@ export function createControlGroup(
   const group = document.createElement('div');
   group.className = 'construction-fabrication__control-group';
 
-  const groupLabel = createText('span', 'construction-fabrication__toolbar-label', label);
+  const groupLabel = createText(
+    'span',
+    'construction-fabrication__toolbar-label',
+    label,
+  );
   if (groupIcon) {
-    groupLabel.prepend(createIcon(groupIcon, 'construction-fabrication__label-icon'));
+    groupLabel.prepend(
+      createIcon(groupIcon, 'construction-fabrication__label-icon'),
+    );
   }
 
   group.append(groupLabel, createControlSet(items));

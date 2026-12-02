@@ -86,7 +86,10 @@ function projectFromUrl(url, fallbackProject) {
   const [, project, ...segments] = pathname.split('/');
   const knownProject = demos.find((demo) => demo.id === project);
   if (!knownProject && fallbackProject) {
-    return { project: fallbackProject, segments: pathname.split('/').filter(Boolean) };
+    return {
+      project: fallbackProject,
+      segments: pathname.split('/').filter(Boolean),
+    };
   }
   if (!knownProject) return null;
   return { project, segments };
@@ -115,7 +118,8 @@ function startServer() {
         return;
       }
       try {
-        if ((await stat(filePath)).isDirectory()) filePath = join(filePath, 'index.html');
+        if ((await stat(filePath)).isDirectory())
+          filePath = join(filePath, 'index.html');
       } catch {
         filePath = join(distRoot, 'index.html');
       }
@@ -123,7 +127,8 @@ function startServer() {
       const body = await readFile(filePath);
       response.writeHead(200, {
         'Cache-Control': 'no-store',
-        'Content-Type': mimeTypes[extname(filePath)] ?? 'application/octet-stream',
+        'Content-Type':
+          mimeTypes[extname(filePath)] ?? 'application/octet-stream',
       });
       response.end(body);
     } catch (error) {
@@ -179,26 +184,29 @@ async function installPresentation(page, demo) {
     `,
   });
 
-  await page.evaluate(({ title, subtitle }) => {
-    const brand = document.createElement('div');
-    brand.id = 'rv-media-brand';
-    brand.innerHTML = `
+  await page.evaluate(
+    ({ title, subtitle }) => {
+      const brand = document.createElement('div');
+      brand.id = 'rv-media-brand';
+      brand.innerHTML = `
       <span id="rv-media-brand-mark">R</span>
       <span id="rv-media-brand-copy">
         <span id="rv-media-brand-title"></span>
         <span id="rv-media-brand-subtitle"></span>
       </span>`;
-    brand.querySelector('#rv-media-brand-title').textContent = title;
-    brand.querySelector('#rv-media-brand-subtitle').textContent = subtitle;
-    const caption = document.createElement('div');
-    caption.id = 'rv-media-caption';
-    const cursor = document.createElement('div');
-    cursor.id = 'rv-media-cursor';
-    cursor.style.left = '720px';
-    cursor.style.top = '450px';
-    document.body.append(brand, caption, cursor);
-    requestAnimationFrame(() => brand.classList.add('is-visible'));
-  }, { title: demo.title, subtitle: demo.subtitle });
+      brand.querySelector('#rv-media-brand-title').textContent = title;
+      brand.querySelector('#rv-media-brand-subtitle').textContent = subtitle;
+      const caption = document.createElement('div');
+      caption.id = 'rv-media-caption';
+      const cursor = document.createElement('div');
+      cursor.id = 'rv-media-cursor';
+      cursor.style.left = '720px';
+      cursor.style.top = '450px';
+      document.body.append(brand, caption, cursor);
+      requestAnimationFrame(() => brand.classList.add('is-visible'));
+    },
+    { title: demo.title, subtitle: demo.subtitle },
+  );
 }
 
 async function caption(page, message, duration = 1250) {
@@ -232,11 +240,14 @@ async function moveCursor(page, x, y, duration = 420) {
     const nextX = start.x + (x - start.x) * eased;
     const nextY = start.y + (y - start.y) * eased;
     await page.mouse.move(nextX, nextY);
-    await page.evaluate(({ left, top }) => {
-      const cursor = document.querySelector('#rv-media-cursor');
-      cursor.style.left = `${left}px`;
-      cursor.style.top = `${top}px`;
-    }, { left: nextX, top: nextY });
+    await page.evaluate(
+      ({ left, top }) => {
+        const cursor = document.querySelector('#rv-media-cursor');
+        cursor.style.left = `${left}px`;
+        cursor.style.top = `${top}px`;
+      },
+      { left: nextX, top: nextY },
+    );
     await page.waitForTimeout(duration / steps);
   }
 }
@@ -255,10 +266,14 @@ async function pointAt(page, locator) {
 
 async function click(page, locator, settle = 850) {
   const { target } = await pointAt(page, locator);
-  await page.evaluate(() => document.querySelector('#rv-media-cursor')?.classList.add('is-clicking'));
+  await page.evaluate(() =>
+    document.querySelector('#rv-media-cursor')?.classList.add('is-clicking'),
+  );
   await target.click();
   await page.waitForTimeout(120);
-  await page.evaluate(() => document.querySelector('#rv-media-cursor')?.classList.remove('is-clicking'));
+  await page.evaluate(() =>
+    document.querySelector('#rv-media-cursor')?.classList.remove('is-clicking'),
+  );
   await page.waitForTimeout(settle);
 }
 
@@ -266,13 +281,20 @@ async function drag(page, source, target, settle = 1000) {
   const from = await pointAt(page, source);
   const toBox = await target.first().boundingBox();
   if (!toBox) throw new Error('Drag target has no bounding box');
-  const to = { x: toBox.x + toBox.width / 2, y: toBox.y + Math.min(70, toBox.height / 2) };
+  const to = {
+    x: toBox.x + toBox.width / 2,
+    y: toBox.y + Math.min(70, toBox.height / 2),
+  };
   await page.mouse.down();
-  await page.evaluate(() => document.querySelector('#rv-media-cursor')?.classList.add('is-clicking'));
+  await page.evaluate(() =>
+    document.querySelector('#rv-media-cursor')?.classList.add('is-clicking'),
+  );
   await moveCursor(page, to.x, to.y, 850);
   await page.waitForTimeout(300);
   await page.mouse.up();
-  await page.evaluate(() => document.querySelector('#rv-media-cursor')?.classList.remove('is-clicking'));
+  await page.evaluate(() =>
+    document.querySelector('#rv-media-cursor')?.classList.remove('is-clicking'),
+  );
   await page.waitForTimeout(settle);
 }
 
@@ -289,32 +311,56 @@ async function storyCore(page) {
 }
 
 async function storyExcel(page) {
-  await caption(page, 'Formula-driven cells stay connected to live workbook data');
+  await caption(
+    page,
+    'Formula-driven cells stay connected to live workbook data',
+  );
   await click(page, page.getByText(/218,000/).first(), 900);
   await pointAt(page, page.getByLabel('Formula bar'));
   await page.waitForTimeout(900);
   await caption(page, 'Collapse complex column groups to focus the workbook');
   await click(page, page.getByLabel('Collapse Actuals'), 750);
   await click(page, page.getByLabel('Expand Actuals'), 750);
-  await caption(page, 'Apply formatting while history and collaborators remain visible');
+  await caption(
+    page,
+    'Apply formatting while history and collaborators remain visible',
+  );
   await click(page, page.getByRole('button', { name: 'Format cell' }), 1000);
 }
 
 async function storyPivot(page) {
   await caption(page, 'Switch complete financial models with one preset');
-  await click(page, page.getByRole('tab', { name: 'Profitability', exact: true }), 1000);
+  await click(
+    page,
+    page.getByRole('tab', { name: 'Profitability', exact: true }),
+    1000,
+  );
   await caption(page, 'Drill into generated year and dimension hierarchies');
   const expand2024 = page.getByLabel('Expand 2024');
   if (await expand2024.count()) await click(page, expand2024, 900);
-  await caption(page, 'Expand the analytical workspace for presentation-ready reporting');
-  await click(page, page.getByRole('button', { name: 'Expand workspace' }), 1100);
+  await caption(
+    page,
+    'Expand the analytical workspace for presentation-ready reporting',
+  );
+  await click(
+    page,
+    page.getByRole('button', { name: 'Expand workspace' }),
+    1100,
+  );
 }
 
 async function storyKanban(page) {
-  await caption(page, 'Cards are projected into workflow columns and team swimlanes');
-  const source = page.locator('article[aria-label^="Customer interview synthesis"]');
-  const target = page.locator('[aria-label="In progress, Product team"]').first();
-  if (await source.count() && await target.count()) {
+  await caption(
+    page,
+    'Cards are projected into workflow columns and team swimlanes',
+  );
+  const source = page.locator(
+    'article[aria-label^="Customer interview synthesis"]',
+  );
+  const target = page
+    .locator('[aria-label="In progress, Product team"]')
+    .first();
+  if ((await source.count()) && (await target.count())) {
     await caption(page, 'Move work across stages with synchronized ordering');
     await drag(page, source, target, 1200);
   }
@@ -329,16 +375,35 @@ async function storyKanban(page) {
 
 async function storyScheduler(page) {
   await caption(page, 'Plan shifts in a polished calendar workspace');
-  await click(page, page.getByRole('tab', { name: 'Resource', exact: true }), 1150);
+  await click(
+    page,
+    page.getByRole('tab', { name: 'Resource', exact: true }),
+    1150,
+  );
   await caption(page, 'Move from calendar time to resource capacity instantly');
-  await click(page, page.getByRole('tab', { name: 'Table', exact: true }), 1050);
+  await click(
+    page,
+    page.getByRole('tab', { name: 'Table', exact: true }),
+    1050,
+  );
   await caption(page, 'Use the synchronized table for operational detail');
-  await click(page, page.getByRole('tab', { name: 'Calendar', exact: true }), 900);
-  await click(page, page.getByRole('button', { name: 'Month', exact: true }), 1050);
+  await click(
+    page,
+    page.getByRole('tab', { name: 'Calendar', exact: true }),
+    900,
+  );
+  await click(
+    page,
+    page.getByRole('button', { name: 'Month', exact: true }),
+    1050,
+  );
 }
 
 async function storyGantt(page) {
-  await caption(page, 'See hierarchy, ownership, dependencies, and schedule together');
+  await caption(
+    page,
+    'See hierarchy, ownership, dependencies, and schedule together',
+  );
   await click(page, page.getByText('Baselines', { exact: true }), 1000);
   await caption(page, 'Compare the active schedule with its approved baseline');
   const resize = page.getByLabel('Resize gantt panel');
@@ -352,7 +417,10 @@ async function storyGantt(page) {
       await page.waitForTimeout(900);
     }
   }
-  await caption(page, 'Resize the task table and timeline around the planning task');
+  await caption(
+    page,
+    'Resize the task table and timeline around the planning task',
+  );
   await click(page, page.getByText('Critical path', { exact: true }), 800);
 }
 
@@ -371,7 +439,10 @@ async function storyPlanning(page) {
 }
 
 async function storyEcommerce(page) {
-  await caption(page, 'Scan customer value, membership, ratings, and spend at a glance');
+  await caption(
+    page,
+    'Scan customer value, membership, ratings, and spend at a glance',
+  );
   const filter = page.locator('#filterExpression');
   await pointAt(page, filter);
   await filter.fill('Gender eq "Female" and City eq "Chicago"');
@@ -381,21 +452,37 @@ async function storyEcommerce(page) {
   await page.waitForTimeout(900);
   const firstCheckbox = page.locator('input[type="checkbox"]').first();
   if (await firstCheckbox.count()) await click(page, firstCheckbox, 800);
-  await caption(page, 'Selection and rich header filters support focused analysis');
+  await caption(
+    page,
+    'Selection and rich header filters support focused analysis',
+  );
 }
 
 async function storyProject(page) {
-  await caption(page, 'Group a colorful project portfolio around the question at hand');
+  await caption(
+    page,
+    'Group a colorful project portfolio around the question at hand',
+  );
   await click(page, page.locator('summary').filter({ hasText: 'Group' }), 350);
   await click(page, page.locator('button[data-menu-value="status"]'), 1100);
-  await caption(page, 'Portfolio metrics and group summaries update immediately');
+  await caption(
+    page,
+    'Portfolio metrics and group summaries update immediately',
+  );
   const toggle = page.getByLabel('Collapse all groups');
   if (await toggle.count()) await click(page, toggle, 900);
-  await caption(page, 'Collapse the portfolio for a concise executive overview');
+  await caption(
+    page,
+    'Collapse the portfolio for a concise executive overview',
+  );
   const expand = page.getByLabel('Expand all groups');
   if (await expand.count()) await click(page, expand, 750);
   await click(page, page.locator('summary').filter({ hasText: 'Sort' }), 350);
-  await click(page, page.locator('button[data-menu-value="budget:desc"]'), 1000);
+  await click(
+    page,
+    page.locator('button[data-menu-value="budget:desc"]'),
+    1000,
+  );
 }
 
 async function encodeMedia(rawVideo, demo) {
@@ -406,26 +493,51 @@ async function encodeMedia(rawVideo, demo) {
   await mkdir(assetDir, { recursive: true });
 
   await execFileAsync('ffmpeg', [
-    '-y', '-i', rawVideo,
-    '-vf', 'fps=30,scale=1440:900:flags=lanczos,format=yuv420p',
-    '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20',
-    '-movflags', '+faststart', mp4,
+    '-y',
+    '-i',
+    rawVideo,
+    '-vf',
+    'fps=30,scale=1440:900:flags=lanczos,format=yuv420p',
+    '-an',
+    '-c:v',
+    'libx264',
+    '-preset',
+    'slow',
+    '-crf',
+    '20',
+    '-movflags',
+    '+faststart',
+    mp4,
   ]);
   await execFileAsync('ffmpeg', [
-    '-y', '-i', mp4,
+    '-y',
+    '-i',
+    mp4,
     '-filter_complex',
     'fps=8,scale=900:-2:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=144:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle',
-    '-loop', '0', gif,
+    '-loop',
+    '0',
+    gif,
   ]);
   await execFileAsync('ffmpeg', [
-    '-y', '-ss', '1.2', '-i', mp4, '-frames:v', '1',
-    '-vf', 'scale=1440:900:flags=lanczos', poster,
+    '-y',
+    '-ss',
+    '1.2',
+    '-i',
+    mp4,
+    '-frames:v',
+    '1',
+    '-vf',
+    'scale=1440:900:flags=lanczos',
+    poster,
   ]);
 }
 
 async function inspectDemo(page, demo) {
   activeProject = demo.id;
-  await page.goto(`http://${HOST}:${PORT}/${demo.id}/`, { waitUntil: 'networkidle' });
+  await page.goto(`http://${HOST}:${PORT}/${demo.id}/`, {
+    waitUntil: 'networkidle',
+  });
   await page.waitForTimeout(2200);
   await page.screenshot({ path: `/tmp/revogrid-demo-${demo.id}.png` });
   console.log(`${demo.id}: /tmp/revogrid-demo-${demo.id}.png`);
@@ -445,10 +557,13 @@ async function recordDemo(browser, demo, temporaryRoot) {
   const page = await context.newPage();
   const video = page.video();
   page.on('console', (message) => {
-    if (message.type() === 'error') console.warn(`[${demo.id}] ${message.text()}`);
+    if (message.type() === 'error')
+      console.warn(`[${demo.id}] ${message.text()}`);
   });
 
-  await page.goto(`http://${HOST}:${PORT}/${demo.id}/`, { waitUntil: 'networkidle' });
+  await page.goto(`http://${HOST}:${PORT}/${demo.id}/`, {
+    waitUntil: 'networkidle',
+  });
   await page.waitForTimeout(1800);
   await installPresentation(page, demo);
   await page.waitForTimeout(1600);
@@ -456,7 +571,9 @@ async function recordDemo(browser, demo, temporaryRoot) {
   await demo.story(page);
   await caption(page, 'Built with RevoGrid', 1100);
   await hideCaption(page, 350);
-  await page.evaluate(() => document.querySelector('#rv-media-brand')?.classList.remove('is-visible'));
+  await page.evaluate(() =>
+    document.querySelector('#rv-media-brand')?.classList.remove('is-visible'),
+  );
   await page.waitForTimeout(500);
 
   await context.close();
@@ -469,9 +586,13 @@ async function recordDemo(browser, demo, temporaryRoot) {
 
 async function main() {
   const inspect = process.argv.includes('--inspect');
-  const selectedArg = process.argv.find((argument) => argument.startsWith('--demo='));
+  const selectedArg = process.argv.find((argument) =>
+    argument.startsWith('--demo='),
+  );
   const selectedId = selectedArg?.slice('--demo='.length);
-  const fromArg = process.argv.find((argument) => argument.startsWith('--from='));
+  const fromArg = process.argv.find((argument) =>
+    argument.startsWith('--from='),
+  );
   const fromId = fromArg?.slice('--from='.length);
   const fromIndex = fromId ? demos.findIndex((demo) => demo.id === fromId) : -1;
   const selectedDemos = selectedId
@@ -498,7 +619,8 @@ async function main() {
       for (const demo of selectedDemos) await inspectDemo(page, demo);
       await page.close();
     } else {
-      for (const demo of selectedDemos) await recordDemo(browser, demo, temporaryRoot);
+      for (const demo of selectedDemos)
+        await recordDemo(browser, demo, temporaryRoot);
     }
   } finally {
     await browser.close();

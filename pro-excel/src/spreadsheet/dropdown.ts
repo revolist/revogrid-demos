@@ -14,9 +14,12 @@ export type SpreadsheetDropdown = {
  * Deduplicates named-range options and appends missing fallback values.
  * The first option object for a value is retained so renderer metadata survives.
  */
-export function mergeDropdownOptions(dropdown: SpreadsheetDropdown, values: string[]): SpreadsheetDropdown {
+export function mergeDropdownOptions(
+  dropdown: SpreadsheetDropdown,
+  values: string[],
+): SpreadsheetDropdown {
   const seen = new Set<string>();
-  const source = dropdown.source.filter(option => {
+  const source = dropdown.source.filter((option) => {
     const key = String(option.value);
     if (seen.has(key)) {
       return false;
@@ -25,7 +28,7 @@ export function mergeDropdownOptions(dropdown: SpreadsheetDropdown, values: stri
     return true;
   });
 
-  values.forEach(value => {
+  values.forEach((value) => {
     const key = String(value);
     if (!seen.has(key)) {
       seen.add(key);

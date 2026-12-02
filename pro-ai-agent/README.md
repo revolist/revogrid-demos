@@ -2,12 +2,12 @@
 
 Start with the shared grid demo, then connect the optional backend for model interpretation.
 
-| Example | Source |
-| --- | --- |
-| TypeScript | [AiAssistant.ts](src/AiAssistant.ts) |
-| Vue | [AiAssistant.vue](src/AiAssistant.vue) |
-| React | [AiAssistant.react.tsx](src/AiAssistant.react.tsx) |
-| Angular | [AiAssistantAngular.ts](src/AiAssistantAngular.ts) |
+| Example      | Source                                                          |
+| ------------ | --------------------------------------------------------------- |
+| TypeScript   | [AiAssistant.ts](src/AiAssistant.ts)                            |
+| Vue          | [AiAssistant.vue](src/AiAssistant.vue)                          |
+| React        | [AiAssistant.react.tsx](src/AiAssistant.react.tsx)              |
+| Angular      | [AiAssistantAngular.ts](src/AiAssistantAngular.ts)              |
 | Node backend | [Setup, authentication and usage limits](src/backend/README.md) |
 
 The framework demos share the same configuration and UI. Chat mounts in a right sidebar through `mountTo`, while `ui.controlsMountTo` places undo/redo and view controls above the grid. `New conversation` is a separate icon that clears messages, draft, request bookkeeping and AI context while preserving the current workspace. `ui.showNewConversation: false` hides it. Drag the shared resize divider or use its arrow keys to set the sidebar width. On narrow screens the assistant stacks below the grid; its conversation scrolls above the bottom composer. Typed requests try the same-origin AI backend without URL flags. If it is unavailable, the demo shows a clear message for free-form requests; scripted suggestions still work without a provider key. The backend is a separate workspace package, `@revolist/ai-backend-example`; provider credentials stay on the server.
@@ -44,6 +44,7 @@ The regular grid also uses native advanced filter controls: numeric Amount with 
 
 Amount remains a JavaScript number and is right-aligned in source and report grids.
 The demo registers application-owned native tools in `AiAssistant.formatting.ts`:
+
 - **Amounts above 100** installs a reactive highlight on the Amount column.
 - **Highlight invalid Amounts** uses the existing column validator; **Check Amounts** reports invalid order IDs.
 - **Format Amount as currency** changes display formatting through `DataGridFormattingPlugin`, preserving source values. The tool also accepts explicit order IDs for individual cells. Formatting and highlights share the column's native `dataGridFormat` definition, so they combine and survive a Pivot round trip.

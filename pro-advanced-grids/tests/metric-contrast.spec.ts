@@ -27,15 +27,28 @@ for (const [demo, selector] of targets) {
         context.fillStyle = background;
         context.fillRect(0, 0, 1, 1);
       }
-      const background = Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3);
+      const background = Array.from(
+        context.getImageData(0, 0, 1, 1).data,
+      ).slice(0, 3);
       context.clearRect(0, 0, 1, 1);
       context.fillStyle = getComputedStyle(element).color;
       context.fillRect(0, 0, 1, 1);
-      const foreground = Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3);
-      const luminance = (rgb: number[]) => rgb.map(value => value / 255)
-        .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
-        .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
-      const a = luminance(background), b = luminance(foreground);
+      const foreground = Array.from(
+        context.getImageData(0, 0, 1, 1).data,
+      ).slice(0, 3);
+      const luminance = (rgb: number[]) =>
+        rgb
+          .map((value) => value / 255)
+          .map((value) =>
+            value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+          )
+          .reduce(
+            (sum, value, index) =>
+              sum + value * [0.2126, 0.7152, 0.0722][index],
+            0,
+          );
+      const a = luminance(background),
+        b = luminance(foreground);
       return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     });
     expect(contrast).toBeGreaterThanOrEqual(4.5);

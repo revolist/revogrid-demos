@@ -113,10 +113,16 @@ export function load(parentSelector: string) {
   grid.rowSelect = SPREADSHEET_ROW_SELECT_CONFIG;
   grid.resize = true;
   grid.hideAttribution = true;
-  grid.columnTypes = { statusDropdown: ColumnDropdown, departmentDropdown: ColumnDropdown };
+  grid.columnTypes = {
+    statusDropdown: ColumnDropdown,
+    departmentDropdown: ColumnDropdown,
+  };
   grid.filter = SPREADSHEET_FILTER_CONFIG;
 
-  const exportButton = createControl(document, 'button', { type: 'button', class: 'rv-btn-icon rv-btn-ghost' });
+  const exportButton = createControl(document, 'button', {
+    type: 'button',
+    class: 'rv-btn-icon rv-btn-ghost',
+  });
   exportButton.setAttribute('aria-label', 'Export XLSX');
   exportButton.title = 'Export XLSX';
   appendActionIcon(exportButton, SPREADSHEET_ACTION_ICONS.export);
@@ -124,10 +130,7 @@ export function load(parentSelector: string) {
   exportButton.dataset.testid = 'spreadsheet-export';
   const historyHost = document.createElement('div');
   historyHost.className = 'spreadsheet-ribbon-group';
-  ribbon.append(
-    group(exportButton),
-    historyHost,
-  );
+  ribbon.append(group(exportButton), historyHost);
 
   const collab = document.createElement('span');
   collab.className = 'spreadsheet-collab';
@@ -152,7 +155,12 @@ export function load(parentSelector: string) {
   const selectionStatus = document.createElement('span');
   const clipboardStatus = document.createElement('span');
   const previewStatus = document.createElement('span');
-  statusRow.append(workbookStatus, selectionStatus, clipboardStatus, previewStatus);
+  statusRow.append(
+    workbookStatus,
+    selectionStatus,
+    clipboardStatus,
+    previewStatus,
+  );
 
   gridWrap.append(grid);
   main.append(gridWrap);
@@ -160,7 +168,10 @@ export function load(parentSelector: string) {
   parent.appendChild(shell);
 
   const disposeHistory: unknown = defineHistoryControls(historyHost, grid);
-  grid.addEventListener('multirangeselectionchange', onSelectionChange as EventListener);
+  grid.addEventListener(
+    'multirangeselectionchange',
+    onSelectionChange as EventListener,
+  );
   grid.addEventListener('beforecopyapply', onClipboardCopy as EventListener);
   grid.addEventListener('beforepasteapply', onClipboardPaste as EventListener);
   grid.addEventListener('rowfocus', onRowHeaderFocus as EventListener);
@@ -217,7 +228,10 @@ export function load(parentSelector: string) {
     renderCollaborators();
   }
 
-  function getRowsForSimulation(gridInstance: HTMLRevoGridElement | null, fallbackRows: DataType[] = []): DataType[] {
+  function getRowsForSimulation(
+    gridInstance: HTMLRevoGridElement | null,
+    fallbackRows: DataType[] = [],
+  ): DataType[] {
     if (typeof getSpreadsheetGridRowsForSimulation === 'function') {
       return getSpreadsheetGridRowsForSimulation(gridInstance, fallbackRows);
     }
@@ -225,8 +239,13 @@ export function load(parentSelector: string) {
     return Array.isArray(rows) ? [...rows] : [...fallbackRows];
   }
 
-  function getGridSourceWorkbook(targetWorkbook = workbook): SpreadsheetWorkbook {
-    return createSpreadsheetWorkbookFromGridSource(targetWorkbook, getRowsForSimulation(grid, targetWorkbook.rows));
+  function getGridSourceWorkbook(
+    targetWorkbook = workbook,
+  ): SpreadsheetWorkbook {
+    return createSpreadsheetWorkbookFromGridSource(
+      targetWorkbook,
+      getRowsForSimulation(grid, targetWorkbook.rows),
+    );
   }
 
   async function syncWorkbookSource(targetWorkbook: SpreadsheetWorkbook) {
@@ -237,7 +256,12 @@ export function load(parentSelector: string) {
       applyWorkbook();
       return;
     }
-    workbook = await syncSpreadsheetSimulationResultToGrid(grid, sourceWorkbook, targetWorkbook, { rowType: 'rgRow' });
+    workbook = await syncSpreadsheetSimulationResultToGrid(
+      grid,
+      sourceWorkbook,
+      targetWorkbook,
+      { rowType: 'rgRow' },
+    );
     applyWorkbook();
   }
 
@@ -276,17 +300,27 @@ export function load(parentSelector: string) {
     grid.eventManager = createSpreadsheetEventManagerConfig();
     grid.history = createSpreadsheetHistoryConfig();
     grid.cellFlash = createSpreadsheetCellFlashConfig();
-    grid.collaborativePresence = createSpreadsheetCollaborativePresence(presenceUsers);
-    grid.formulaBar = { host: formulaEditor, badgeEl: formulaBadge, showCellBadge: true };
-    grid.formulaDependencyHighlight = createSpreadsheetFormulaDependencyHighlightConfig();
+    grid.collaborativePresence =
+      createSpreadsheetCollaborativePresence(presenceUsers);
+    grid.formulaBar = {
+      host: formulaEditor,
+      badgeEl: formulaBadge,
+      showCellBadge: true,
+    };
+    grid.formulaDependencyHighlight =
+      createSpreadsheetFormulaDependencyHighlightConfig();
     grid.exportExcel = createSpreadsheetExportExcelConfig();
     void installSpreadsheetAutofillStrategy(grid);
     syncToolbar();
   }
 
-  async function getPlugin<T>(pluginClass: new (...args: any[]) => T): Promise<T | undefined> {
+  async function getPlugin<T>(
+    pluginClass: new (...args: any[]) => T,
+  ): Promise<T | undefined> {
     const plugins = await grid.getPlugins?.();
-    return plugins?.find(plugin => plugin instanceof pluginClass) as T | undefined;
+    return plugins?.find((plugin) => plugin instanceof pluginClass) as
+      | T
+      | undefined;
   }
 
   async function exportWorkbook() {
@@ -303,7 +337,8 @@ export function load(parentSelector: string) {
 
   async function runFeedFlashStep() {
     if (shouldDeferSpreadsheetSimulationDataUpdate(grid, shell)) {
-      clipboardStatus.textContent = 'Local row interaction in progress; feed simulation paused.';
+      clipboardStatus.textContent =
+        'Local row interaction in progress; feed simulation paused.';
       return;
     }
     feedStep += 1;
@@ -323,7 +358,10 @@ export function load(parentSelector: string) {
     clipboardStatus.textContent = result.message;
     syncToolbar();
     const plugin = await getPlugin(CellFlashPlugin);
-    flashSpreadsheetFeedEdit(plugin as SpreadsheetFlashPlugin | undefined, result);
+    flashSpreadsheetFeedEdit(
+      plugin as SpreadsheetFlashPlugin | undefined,
+      result,
+    );
   }
 
   function toggleFeedFlash() {
@@ -344,14 +382,19 @@ export function load(parentSelector: string) {
 
   async function runPresenceSimulation() {
     if (shouldDeferSpreadsheetSimulationDataUpdate(grid, shell)) {
-      clipboardStatus.textContent = 'Local row interaction in progress; collaborator simulation paused.';
+      clipboardStatus.textContent =
+        'Local row interaction in progress; collaborator simulation paused.';
       return;
     }
     presenceStep += 1;
     const sourceWorkbook = getGridSourceWorkbook(workbook);
-    const result = applySpreadsheetPresenceSimulationStep(sourceWorkbook, presenceStep);
+    const result = applySpreadsheetPresenceSimulationStep(
+      sourceWorkbook,
+      presenceStep,
+    );
     presenceUsers = result.users;
-    grid.collaborativePresence = createSpreadsheetCollaborativePresence(presenceUsers);
+    grid.collaborativePresence =
+      createSpreadsheetCollaborativePresence(presenceUsers);
     renderCollaborators();
     if (!hasSpreadsheetSimulationDataChange(result)) {
       clipboardStatus.textContent = result.message;
@@ -370,15 +413,27 @@ export function load(parentSelector: string) {
     clipboardStatus.textContent = result.message;
     syncToolbar();
     const plugin = await getPlugin(CellFlashPlugin);
-    flashSpreadsheetPresenceEdit(plugin as SpreadsheetFlashPlugin | undefined, result);
+    flashSpreadsheetPresenceEdit(
+      plugin as SpreadsheetFlashPlugin | undefined,
+      result,
+    );
   }
 
-  function onSelectionChange(event: CustomEvent<{ ranges?: Array<{ x: number; y: number; x1: number; y1: number }> }>) {
-    selectionStatus.textContent = summarizeSelection(event.detail?.ranges ?? []);
+  function onSelectionChange(
+    event: CustomEvent<{
+      ranges?: Array<{ x: number; y: number; x1: number; y1: number }>;
+    }>,
+  ) {
+    selectionStatus.textContent = summarizeSelection(
+      event.detail?.ranges ?? [],
+    );
   }
 
   function onRowHeaderFocus(event: Event) {
-    const summary = summarizeSpreadsheetRowHeaderFocus(event, grid.columns ?? []);
+    const summary = summarizeSpreadsheetRowHeaderFocus(
+      event,
+      grid.columns ?? [],
+    );
     if (summary) {
       selectionStatus.textContent = summary;
     }
@@ -396,7 +451,10 @@ export function load(parentSelector: string) {
     const avatars = presenceUsers.map((user) => {
       const avatar = document.createElement('span');
       avatar.className = 'spreadsheet-avatar spreadsheet-avatar-presence';
-      avatar.style.setProperty('--spreadsheet-avatar-color', user.color ?? '#2563eb');
+      avatar.style.setProperty(
+        '--spreadsheet-avatar-color',
+        user.color ?? '#2563eb',
+      );
       avatar.title = `${user.name} - ${user.activity ?? 'viewing'}`;
       const photo = getSpreadsheetCollaboratorPhoto(user.id);
       if (photo) {
@@ -404,10 +462,11 @@ export function load(parentSelector: string) {
         image.src = photo;
         image.alt = user.name;
         avatar.append(image);
-      } else avatar.textContent = user.initials ?? user.name.slice(0, 2).toUpperCase();
+      } else
+        avatar.textContent =
+          user.initials ?? user.name.slice(0, 2).toUpperCase();
       return avatar;
     });
     collab.replaceChildren(liveDot, ...avatars);
   }
-
 }

@@ -1,15 +1,19 @@
 import { expect, test } from '@playwright/test';
 
-test('core demo separates preparation, grid paint, and scroll measurements', async ({ page }) => {
+test('core demo separates preparation, grid paint, and scroll measurements', async ({
+  page,
+}) => {
   const errors: string[] = [];
-  page.on('console', message => {
+  page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', (error) => errors.push(error.message));
 
   await page.goto(process.env.CORE_DEMO_PATH ?? '/core/demo/');
 
-  const metrics = page.getByRole('region', { name: 'Browser performance metrics' });
+  const metrics = page.getByRole('region', {
+    name: 'Browser performance metrics',
+  });
   await expect(metrics).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Reset view' }).click();
   const rowCountSelect = page.locator('.hr-select').first();
@@ -20,10 +24,24 @@ test('core demo separates preparation, grid paint, and scroll measurements', asy
     '100,000 rows × 100 columns',
     '1,000,000 rows × 100 columns',
   ]);
-  await expect(metrics.locator('.hr-performance-metric', { hasText: 'Data preparation' }).locator('strong')).not.toHaveText('N/A');
-  await expect(metrics.locator('.hr-performance-metric', { hasText: 'Grid apply to paint' }).locator('strong')).not.toHaveText('N/A');
-  await expect(metrics.locator('.hr-performance-metric', { hasText: 'Dataset' }).locator('strong')).toHaveText('100,000 × 100');
-  const scrollMetric = metrics.locator('.hr-performance-metric', { hasText: 'Scroll' }).locator('strong');
+  await expect(
+    metrics
+      .locator('.hr-performance-metric', { hasText: 'Data preparation' })
+      .locator('strong'),
+  ).not.toHaveText('N/A');
+  await expect(
+    metrics
+      .locator('.hr-performance-metric', { hasText: 'Grid apply to paint' })
+      .locator('strong'),
+  ).not.toHaveText('N/A');
+  await expect(
+    metrics
+      .locator('.hr-performance-metric', { hasText: 'Dataset' })
+      .locator('strong'),
+  ).toHaveText('100,000 × 100');
+  const scrollMetric = metrics
+    .locator('.hr-performance-metric', { hasText: 'Scroll' })
+    .locator('strong');
   await expect(scrollMetric).toHaveText('Scroll to measure');
 
   const metricHelp = metrics.getByRole('button', { name: /^About / });
@@ -32,7 +50,11 @@ test('core demo separates preparation, grid paint, and scroll measurements', asy
   await expect(metrics.getByRole('tooltip').first()).toBeVisible();
 
   await page.locator('.hr-select').first().selectOption('1000');
-  await expect(metrics.locator('.hr-performance-metric', { hasText: 'Dataset' }).locator('strong')).toHaveText('1,000 × 100');
+  await expect(
+    metrics
+      .locator('.hr-performance-metric', { hasText: 'Dataset' })
+      .locator('strong'),
+  ).toHaveText('1,000 × 100');
 
   await page.getByRole('button', { name: 'Save view' }).click();
   await expect(page.getByText('Saved locally')).toBeVisible();
@@ -63,7 +85,9 @@ test('core demo keeps the grid usable on mobile', async ({ page }) => {
 
   const grid = page.locator('revo-grid').first();
   const gridWrapper = page.locator('.hr-grid-wrapper').first();
-  const performance = page.getByRole('region', { name: 'Browser performance metrics' });
+  const performance = page.getByRole('region', {
+    name: 'Browser performance metrics',
+  });
   await expect(grid).toBeVisible({ timeout: 15_000 });
   await expect(performance).toBeAttached();
 
@@ -71,14 +95,20 @@ test('core demo keeps the grid usable on mobile', async ({ page }) => {
   const performanceBox = await performance.boundingBox();
 
   expect(gridBox?.height).toBeGreaterThanOrEqual(300);
-  expect(performanceBox?.y).toBeGreaterThanOrEqual((gridBox?.y ?? 0) + (gridBox?.height ?? 0));
+  expect(performanceBox?.y).toBeGreaterThanOrEqual(
+    (gridBox?.y ?? 0) + (gridBox?.height ?? 0),
+  );
 });
 
-test('saving a sorted view remains saved after sorting settles', async ({ page }) => {
+test('saving a sorted view remains saved after sorting settles', async ({
+  page,
+}) => {
   await page.goto(process.env.CORE_DEMO_PATH ?? '/core/demo/');
   const grid = page.locator('revo-grid').first();
   await expect(grid).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('.hr-loading-overlay')).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.locator('.hr-loading-overlay')).toHaveCount(0, {
+    timeout: 30_000,
+  });
   await grid.getByRole('columnheader', { name: /^Name/ }).first().click();
   await page.getByRole('button', { name: 'Save view' }).click();
   await expect(page.getByText('Saved locally')).toBeVisible();

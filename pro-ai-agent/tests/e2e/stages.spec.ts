@@ -8,10 +8,9 @@ for (const framework of ['ts', 'vue', 'react', 'angular']) {
     await page.route('**/api/ai-view/interpret', (route) =>
       route.fulfill({ status: 503, body: '' }),
     );
-    await page.goto(
-      `/?framework=${framework}`,
-      { waitUntil: 'domcontentloaded' },
-    );
+    await page.goto(`/?framework=${framework}`, {
+      waitUntil: 'domcontentloaded',
+    });
     let demo: Frame | undefined;
     await expect
       .poll(
@@ -316,12 +315,14 @@ test('unavailable AI backend explains free-form requests and keeps suggestions w
     .click();
   await expect
     .poll(() =>
-      page.locator('.ai-view-demo__grid revo-grid').evaluate(async (grid: HTMLRevoGridElement) => {
-        const rows = await grid.getVisibleSource();
-        return (
-          rows.length > 0 && rows.every((row) => Number(row.amount) > 1000)
-        );
-      }),
+      page
+        .locator('.ai-view-demo__grid revo-grid')
+        .evaluate(async (grid: HTMLRevoGridElement) => {
+          const rows = await grid.getVisibleSource();
+          return (
+            rows.length > 0 && rows.every((row) => Number(row.amount) > 1000)
+          );
+        }),
     )
     .toBe(true);
 });

@@ -1,16 +1,18 @@
 import '../../demo-host.css';
 import '@revolist/revogrid-pro/dist/revogrid-pro.css';
 
-const framework = import.meta.env.MODE === 'development' ? 'ts' : import.meta.env.MODE;
+const framework =
+  import.meta.env.MODE === 'development' ? 'ts' : import.meta.env.MODE;
 
 async function bootstrap() {
   switch (framework) {
     case 'react': {
-      const [{ createElement }, { createRoot }, { default: Demo }] = await Promise.all([
-        import('react'),
-        import('react-dom/client'),
-        import('./filtering.react'),
-      ]);
+      const [{ createElement }, { createRoot }, { default: Demo }] =
+        await Promise.all([
+          import('react'),
+          import('react-dom/client'),
+          import('./filtering.react'),
+        ]);
       createRoot(document.querySelector('#app')!).render(createElement(Demo));
       break;
     }
@@ -26,11 +28,13 @@ async function bootstrap() {
       await import('zone.js');
       const { publishFacade } = await import('@angular/compiler');
       publishFacade(globalThis);
-      document.querySelector('#app')!.innerHTML = '<filtering-grid></filtering-grid>';
-      const [{ bootstrapApplication }, { FilteringGridComponent }] = await Promise.all([
-        import('@angular/platform-browser'),
-        import('./filtering.angular'),
-      ]);
+      document.querySelector('#app')!.innerHTML =
+        '<filtering-grid></filtering-grid>';
+      const [{ bootstrapApplication }, { FilteringGridComponent }] =
+        await Promise.all([
+          import('@angular/platform-browser'),
+          import('./filtering.angular'),
+        ]);
       await bootstrapApplication(FilteringGridComponent);
       break;
     }

@@ -8,10 +8,11 @@
   justify-content: center;
   gap: 6px;
   padding: 0 14px;
-  border: 1px solid var(
-    --demo-toolbar-control-border,
-    color-mix(in srgb, currentColor 22%, transparent)
-  );
+  border: 1px solid
+    var(
+      --demo-toolbar-control-border,
+      color-mix(in srgb, currentColor 22%, transparent)
+    );
   border-radius: 8px;
   background: var(--demo-toolbar-control-bg, transparent);
   color: var(--demo-toolbar-control-text, inherit);
@@ -47,10 +48,11 @@
 
   &:focus-visible {
     outline: 2px solid var(--demo-toolbar-control-focus-surface, transparent);
-    box-shadow: 0 0 0 4px var(
-      --demo-toolbar-control-focus-ring,
-      color-mix(in srgb, #2563eb 28%, transparent)
-    );
+    box-shadow: 0 0 0 4px
+      var(
+        --demo-toolbar-control-focus-ring,
+        color-mix(in srgb, #2563eb 28%, transparent)
+      );
   }
 
   &:disabled {

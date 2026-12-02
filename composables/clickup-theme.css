@@ -22,7 +22,10 @@
   background: var(--demo-accent);
   color: var(--rv-ui-accent-fg);
 }
-.workbench-nav.workbench-nav a:not([aria-current]):hover { background: var(--demo-accent-soft); color: var(--rv-ui-accent-text); }
+.workbench-nav.workbench-nav a:not([aria-current]):hover {
+  background: var(--demo-accent-soft);
+  color: var(--rv-ui-accent-text);
+}
 
 /* Shared status and chart tokens, scoped to the demo. */
 :where(.workbench, .forecast) {
@@ -54,35 +57,96 @@
   --rv-heat-negative-color: #922143;
   --rv-heat-very-negative-color: #861b3c;
 }
-.workbench .reliability-value.is-healthy { color: var(--demo-positive-text); }
-.workbench .reliability-value.is-at-risk { color: var(--demo-warning-text); }
-.workbench .reliability-value.is-exhausted { color: var(--demo-negative-text); }
-.workbench .reliability-chart__legend span:before { background: var(--demo-positive); }
-.workbench .reliability-chart__legend .is-at-risk:before { background: var(--demo-warning); }
-.workbench .reliability-chart__legend .is-exhausted:before { background: var(--demo-negative); }
+.workbench .reliability-value.is-healthy {
+  color: var(--demo-positive-text);
+}
+.workbench .reliability-value.is-at-risk {
+  color: var(--demo-warning-text);
+}
+.workbench .reliability-value.is-exhausted {
+  color: var(--demo-negative-text);
+}
+.workbench .reliability-chart__legend span:before {
+  background: var(--demo-positive);
+}
+.workbench .reliability-chart__legend .is-at-risk:before {
+  background: var(--demo-warning);
+}
+.workbench .reliability-chart__legend .is-exhausted:before {
+  background: var(--demo-negative);
+}
 
-.workbench.workbench .cohort-heat.high { background: #86ded0; }
-.workbench.workbench .cohort-heat.medium { background: #b9eee4; }
-.workbench.workbench .cohort-heat.low { background: #d7f4ed; }
-.workbench.workbench .cohort-heat.very-low { background: #edf9f6; }
-.workbench.workbench .cohort-heat.risk-low { background: #fff7ed; color: #944309; }
-.workbench.workbench .cohort-heat.risk-caution { background: #ffe5ce; color: #944309; }
-.workbench.workbench .cohort-heat.risk-watch { background: #ffe4eb; color: #9a2346; }
-.workbench.workbench .cohort-heat.risk-high { background: #ffc5d4; color: #9a2346; }
-.workbench.workbench--job-schedule .job-schedule__identity.is-on-hold small { color: #944309; background: #fff2e7; border-color: #ffdbbb; }
-.workbench.workbench--job-schedule .job-schedule__identity.is-late small { color: #9a2346; background: #fff0f3; border-color: #ffd1dd; }
-.workbench.workbench--job-schedule .job-schedule__identity.is-complete small { color: #087d6e; background: #e8f8f4; border-color: #c5eee7; }
+.workbench.workbench .cohort-heat.high {
+  background: #86ded0;
+}
+.workbench.workbench .cohort-heat.medium {
+  background: #b9eee4;
+}
+.workbench.workbench .cohort-heat.low {
+  background: #d7f4ed;
+}
+.workbench.workbench .cohort-heat.very-low {
+  background: #edf9f6;
+}
+.workbench.workbench .cohort-heat.risk-low {
+  background: #fff7ed;
+  color: #944309;
+}
+.workbench.workbench .cohort-heat.risk-caution {
+  background: #ffe5ce;
+  color: #944309;
+}
+.workbench.workbench .cohort-heat.risk-watch {
+  background: #ffe4eb;
+  color: #9a2346;
+}
+.workbench.workbench .cohort-heat.risk-high {
+  background: #ffc5d4;
+  color: #9a2346;
+}
+.workbench.workbench--job-schedule .job-schedule__identity.is-on-hold small {
+  color: #944309;
+  background: #fff2e7;
+  border-color: #ffdbbb;
+}
+.workbench.workbench--job-schedule .job-schedule__identity.is-late small {
+  color: #9a2346;
+  background: #fff0f3;
+  border-color: #ffd1dd;
+}
+.workbench.workbench--job-schedule .job-schedule__identity.is-complete small {
+  color: #087d6e;
+  background: #e8f8f4;
+  border-color: #c5eee7;
+}
 
 /* Keep emphasis at medium weight inside demo surfaces, including shared UI. */
-:is(.workbench, .forecast) :is(strong, b, h1, h2, h3, h4, h5, h6,
-  .rv-metric-tile__label, .rv-metric-tile__value, .rv-btn,
-  .rv-segmented-switch-label, .rv-identity-cell__action,
-  .rv-visual-section__title, .rv-metric-stack__value,
-  .rv-group-cell__action-label, .rv-split-value__badge) {
+:is(.workbench, .forecast)
+  :is(
+    strong,
+    b,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .rv-metric-tile__label,
+    .rv-metric-tile__value,
+    .rv-btn,
+    .rv-segmented-switch-label,
+    .rv-identity-cell__action,
+    .rv-visual-section__title,
+    .rv-metric-stack__value,
+    .rv-group-cell__action-label,
+    .rv-split-value__badge
+  ) {
   font-weight: 500 !important;
 }
 
 /* Chart tooltips are mounted on the document body rather than inside the demo. */
-body:has(:is(.workbench, .forecast)) :is(.rv-tooltip, .grid-tooltip) :is(strong, b) {
+body:has(:is(.workbench, .forecast))
+  :is(.rv-tooltip, .grid-tooltip)
+  :is(strong, b) {
   font-weight: 500;
 }

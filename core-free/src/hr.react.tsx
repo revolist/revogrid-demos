@@ -1,16 +1,34 @@
 import questionIcon from '@fortawesome/fontawesome-free/svgs/solid/question.svg?raw';
 import '@revolist/ui/styles.css';
-import { Button as UiButton, Dropdown as UiDropdown, IconButton } from '@revolist/ui/react';
+import {
+  Button as UiButton,
+  Dropdown as UiDropdown,
+  IconButton,
+} from '@revolist/ui/react';
 import './hr.css';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
-import { getHRColumnsCount, getHRData, getHRVisibleColumnsCount, HR_COMPANY_OPTIONS, HR_OPTIONS } from './sys-data/hr.data';
-import { getBaseHRColumns, getExtraHRColumns, withHRShortDate } from './sys-data/hr.columns';
+import {
+  getHRColumnsCount,
+  getHRData,
+  getHRVisibleColumnsCount,
+  HR_COMPANY_OPTIONS,
+  HR_OPTIONS,
+} from './sys-data/hr.data';
+import {
+  getBaseHRColumns,
+  getExtraHRColumns,
+  withHRShortDate,
+} from './sys-data/hr.columns';
 import { renderHrColorPill } from './hr-color-select';
 import { renderHrCompanyCell } from './hr-company-avatar';
 import { renderHrAgeCell } from './hr-age-indicator';
-import { getInitialHRTheme, HR_THEME_DEFINITIONS, HR_THEME_OPTIONS } from './hr-themes';
+import {
+  getInitialHRTheme,
+  HR_THEME_DEFINITIONS,
+  HR_THEME_OPTIONS,
+} from './hr-themes';
 import DateCol from '@revolist/revogrid-column-date';
 import NumeralCol from '@revolist/revogrid-column-numeral';
 import SelectCol from '@revolist/revogrid-column-select';
@@ -43,24 +61,41 @@ function HRMetricLabel({ metric }: { metric: HRPerformanceMetricKey }) {
   return (
     <div className="hr-performance-label">
       <span>{definition.label}</span>
-      <IconButton label={`About ${definition.label}`} title={definition.description} icon={questionIcon} />
+      <IconButton
+        label={`About ${definition.label}`}
+        title={definition.description}
+        icon={questionIcon}
+      />
     </div>
   );
 }
 
 export const HRDemo: React.FC<HRDemoProps> = ({ isDark }) => {
-  const [workspaceState, setWorkspaceState] = useState<HRWorkspaceState>(() => loadHRWorkspace());
-  const [workspaceStatus, setWorkspaceStatus] = useState(() => Object.keys(loadHRWorkspace()).length ? 'Saved locally' : 'View not saved');
+  const [workspaceState, setWorkspaceState] = useState<HRWorkspaceState>(() =>
+    loadHRWorkspace(),
+  );
+  const [workspaceStatus, setWorkspaceStatus] = useState(() =>
+    Object.keys(loadHRWorkspace()).length ? 'Saved locally' : 'View not saved',
+  );
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const loadingLabel = 'Preparing rows…';
-  const [currentSize, setCurrentSize] = useState(() => getHRWorkspaceRowCount(loadHRWorkspace(), HR_OPTIONS.map(option => option.value)));
+  const [currentSize, setCurrentSize] = useState(() =>
+    getHRWorkspaceRowCount(
+      loadHRWorkspace(),
+      HR_OPTIONS.map((option) => option.value),
+    ),
+  );
   const [selectedTheme, setSelectedTheme] = useState(() => {
     const saved = loadHRWorkspace().theme;
-    return HR_THEME_OPTIONS.some(option => option.value === saved) ? saved! : getInitialHRTheme(isDark);
+    return HR_THEME_OPTIONS.some((option) => option.value === saved)
+      ? saved!
+      : getInitialHRTheme(isDark);
   });
   const [columnTypes, setColumnTypes] = useState<any>({});
-  const [performanceState, setPerformanceState] = useState(createInitialHRPerformanceState);
+  const [performanceState, setPerformanceState] = useState(
+    createInitialHRPerformanceState,
+  );
   const activeController = useRef<AbortController | null>(null);
   const gridRef = useRef<HTMLRevoGridElement>(null);
   const performanceMonitor = useRef<HRPerformanceMonitor | null>(null);
@@ -98,7 +133,10 @@ export const HRDemo: React.FC<HRDemoProps> = ({ isDark }) => {
 
   useEffect(() => {
     if (gridRef.current) {
-      performanceMonitor.current = createHRPerformanceMonitor(gridRef.current, setPerformanceState);
+      performanceMonitor.current = createHRPerformanceMonitor(
+        gridRef.current,
+        setPerformanceState,
+      );
       workspaceController.current = createHRWorkspaceController(
         gridRef.current,
         workspaceState,
@@ -110,9 +148,9 @@ export const HRDemo: React.FC<HRDemoProps> = ({ isDark }) => {
         date: withHRShortDate(new DateCol()),
         number: new NumeralCol(),
         select: new SelectCol(),
-        colorSelect: new SelectCol()
+        colorSelect: new SelectCol(),
       });
-      
+
       loadData(currentSize);
     };
     init();
@@ -161,7 +199,10 @@ export const HRDemo: React.FC<HRDemoProps> = ({ isDark }) => {
 
   const saveView = async () => {
     if (!workspaceController.current) return;
-    const saved = await workspaceController.current.save({ rowCount: currentSize, theme: selectedTheme });
+    const saved = await workspaceController.current.save({
+      rowCount: currentSize,
+      theme: selectedTheme,
+    });
     setWorkspaceState(saved);
     setWorkspaceStatus('Saved locally');
   };
@@ -186,7 +227,11 @@ export const HRDemo: React.FC<HRDemoProps> = ({ isDark }) => {
             onChange={onSizeChange}
             disabled={loading}
             source={HR_OPTIONS}
-            config={{ nativeTabNavigation: true, topLayer: true, ariaLabel: 'Data Source' }}
+            config={{
+              nativeTabNavigation: true,
+              topLayer: true,
+              ariaLabel: 'Data Source',
+            }}
           />
         </div>
         <div className="hr-field">
@@ -194,18 +239,30 @@ export const HRDemo: React.FC<HRDemoProps> = ({ isDark }) => {
           <UiDropdown
             className="rv-select"
             value={selectedTheme}
-            onChange={nextValue => {
+            onChange={(nextValue) => {
               setSelectedTheme(String(nextValue));
               setWorkspaceStatus('Unsaved changes');
             }}
             source={HR_THEME_OPTIONS}
-            config={{ nativeTabNavigation: true, topLayer: true, ariaLabel: 'Theme' }}
+            config={{
+              nativeTabNavigation: true,
+              topLayer: true,
+              ariaLabel: 'Theme',
+            }}
           />
         </div>
-        <UiButton type="button" onClick={saveView}>Save view</UiButton>
-        <UiButton type="button" onClick={resetView}>Reset view</UiButton>
+        <UiButton type="button" onClick={saveView}>
+          Save view
+        </UiButton>
+        <UiButton type="button" onClick={resetView}>
+          Reset view
+        </UiButton>
         <span className="hr-workspace-status">{workspaceStatus}</span>
-        {loading && <div className="text-sm opacity-50 animate-pulse ml-2">{loadingLabel}</div>}
+        {loading && (
+          <div className="text-sm opacity-50 animate-pulse ml-2">
+            {loadingLabel}
+          </div>
+        )}
       </div>
 
       <div className="hr-grid-wrapper flex-1 min-h-0">
@@ -234,7 +291,10 @@ export const HRDemo: React.FC<HRDemoProps> = ({ isDark }) => {
         )}
       </div>
 
-      <section className="hr-performance" aria-label="Browser performance metrics">
+      <section
+        className="hr-performance"
+        aria-label="Browser performance metrics"
+      >
         <div className="hr-performance-heading">
           <strong>Performance</strong>
           <span>Measured live in this browser</span>
@@ -253,11 +313,16 @@ export const HRDemo: React.FC<HRDemoProps> = ({ isDark }) => {
         </div>
         <div className="hr-performance-metric">
           <HRMetricLabel metric="memory" />
-          <strong>{formatMemory(performanceState.memoryUsage?.usedJSHeapSize)}</strong>
+          <strong>
+            {formatMemory(performanceState.memoryUsage?.usedJSHeapSize)}
+          </strong>
         </div>
         <div className="hr-performance-metric">
           <HRMetricLabel metric="dataset" />
-          <strong>{performanceState.rowCount.toLocaleString()} × {performanceState.columnCount}</strong>
+          <strong>
+            {performanceState.rowCount.toLocaleString()} ×{' '}
+            {performanceState.columnCount}
+          </strong>
         </div>
       </section>
     </div>

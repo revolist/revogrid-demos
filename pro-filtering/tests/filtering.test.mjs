@@ -5,7 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../src');
-const readSource = file => readFile(join(root, file), 'utf8');
+const readSource = (file) => readFile(join(root, file), 'utf8');
 
 test('advanced filtering showcase exposes every requested behavior', async () => {
   const [columns, config] = await Promise.all([
@@ -13,7 +13,10 @@ test('advanced filtering showcase exposes every requested behavior', async () =>
     readSource('filtering.config.ts'),
   ]);
 
-  assert.equal((columns.match(/columnTemplate: columnTypeRenderer/g) ?? []).length, 17);
+  assert.equal(
+    (columns.match(/columnTemplate: columnTypeRenderer/g) ?? []).length,
+    17,
+  );
   assert.match(columns, /name: 'Order date',[\s\S]*?size: 180/);
   assert.match(config, /case 'high-value-europe'/);
   assert.match(config, /case 'recent-expedited'/);
@@ -21,9 +24,15 @@ test('advanced filtering showcase exposes every requested behavior', async () =>
   assert.equal((config.match(/HISTOGRAM_BRUSH_BETWEEN/g) ?? []).length, 3);
   assert.doesNotMatch(config, /FIlTER_SLIDER/);
   assert.match(config, /value: \{ min: 0, max: 50_000, inclusive: true \}/);
-  assert.match(config, /cascadeOptions:\s*{\s*enabled: true,\s*showDependencyNumbers: true/);
+  assert.match(
+    config,
+    /cascadeOptions:\s*{\s*enabled: true,\s*showDependencyNumbers: true/,
+  );
   assert.match(config, /groupedFilter:\s*{}/);
-  assert.match(config, /ORDER_EXPLORER_QUICK_FILTER_EXAMPLE = 'Lisbon pending'/);
+  assert.match(
+    config,
+    /ORDER_EXPLORER_QUICK_FILTER_EXAMPLE = 'Lisbon pending'/,
+  );
   assert.match(config, /quickFilter = \{/);
 });
 
@@ -51,10 +60,15 @@ test('order explorer uses the requested column order and widths', async () => {
 
   let previousIndex = -1;
   for (const [name, size] of expectedColumns) {
-    const columnPattern = new RegExp(`name: '${name}',[\\s\\S]*?size: ${size},`);
+    const columnPattern = new RegExp(
+      `name: '${name}',[\\s\\S]*?size: ${size},`,
+    );
     const match = columnPattern.exec(columnsSource);
     assert.ok(match, `${name} should use a ${size}px width`);
-    assert.ok(match.index > previousIndex, `${name} should follow the previous column`);
+    assert.ok(
+      match.index > previousIndex,
+      `${name} should follow the previous column`,
+    );
     previousIndex = match.index;
   }
 });
@@ -91,7 +105,10 @@ test('all framework examples bind filter badges declaratively', async () => {
 
   for (const source of sources) {
     assert.match(source, /filterBadges|filter-badges/);
-    assert.doesNotMatch(source, /mountAdvancedFilterBadges|AdvancedFilterBadgesController|badgesRef/);
+    assert.doesNotMatch(
+      source,
+      /mountAdvancedFilterBadges|AdvancedFilterBadgesController|badgesRef/,
+    );
   }
 
   const config = await readSource('filtering.config.ts');
@@ -106,7 +123,10 @@ test('all framework examples bind filter badges declaratively', async () => {
 
   const styles = await readSource('filtering.scss');
   assert.match(config, /badgeClassName: 'order-explorer__filter-badge'/);
-  assert.match(styles, /\.order-explorer__active-filters[\s\S]*?padding-bottom:\s*8px/);
+  assert.match(
+    styles,
+    /\.order-explorer__active-filters[\s\S]*?padding-bottom:\s*8px/,
+  );
 });
 
 test('frameworks configure advanced filters without custom-element readiness workarounds', async () => {
@@ -118,12 +138,27 @@ test('frameworks configure advanced filters without custom-element readiness wor
   ]);
 
   for (const source of [typescript, react, vue, angular]) {
-    assert.doesNotMatch(source, /customElements\.whenDefined|componentOnReady|requestAnimationFrame/);
+    assert.doesNotMatch(
+      source,
+      /customElements\.whenDefined|componentOnReady|requestAnimationFrame/,
+    );
   }
-  assert.match(typescript, /grid\.filter = createOrderExplorerFilter\(createOrderExplorerInitialFilters\(\)\)/);
-  assert.match(react, /useState<ColumnFilterConfig>\(\(\) =>[\s\S]*?createOrderExplorerInitialFilters/);
-  assert.match(vue, /const filter = ref<ColumnFilterConfig>\([\s\S]*?createOrderExplorerInitialFilters/);
-  assert.match(angular, /filter: ColumnFilterConfig = createOrderExplorerFilter\(createOrderExplorerInitialFilters\(\)\)/);
+  assert.match(
+    typescript,
+    /grid\.filter = createOrderExplorerFilter\(createOrderExplorerInitialFilters\(\)\)/,
+  );
+  assert.match(
+    react,
+    /useState<ColumnFilterConfig>\(\(\) =>[\s\S]*?createOrderExplorerInitialFilters/,
+  );
+  assert.match(
+    vue,
+    /const filter = ref<ColumnFilterConfig>\([\s\S]*?createOrderExplorerInitialFilters/,
+  );
+  assert.match(
+    angular,
+    /filter: ColumnFilterConfig = createOrderExplorerFilter\(createOrderExplorerInitialFilters\(\)\)/,
+  );
 });
 
 test('all frameworks configure the default preset with declarative badges', async () => {
@@ -135,12 +170,27 @@ test('all frameworks configure the default preset with declarative badges', asyn
     readSource('filtering.angular.ts'),
   ]);
 
-  assert.match(config, /createOrderExplorerInitialFilters[\s\S]*?createOrderExplorerPreset\('high-value-europe'\)/);
-  assert.ok(typescript.indexOf('grid.filter = createOrderExplorerFilter') < typescript.indexOf('grid.filterBadges ='));
+  assert.match(
+    config,
+    /createOrderExplorerInitialFilters[\s\S]*?createOrderExplorerPreset\('high-value-europe'\)/,
+  );
+  assert.ok(
+    typescript.indexOf('grid.filter = createOrderExplorerFilter') <
+      typescript.indexOf('grid.filterBadges ='),
+  );
   for (const source of [typescript, react, vue, angular]) {
-    const initialFilterIndex = source.indexOf('createOrderExplorerInitialFilters()');
-    assert.notEqual(initialFilterIndex, -1, 'a default filter should be created');
-    assert.doesNotMatch(source, /componentOnReady|getPlugins\(\).*AdvanceFilterPlugin/);
+    const initialFilterIndex = source.indexOf(
+      'createOrderExplorerInitialFilters()',
+    );
+    assert.notEqual(
+      initialFilterIndex,
+      -1,
+      'a default filter should be created',
+    );
+    assert.doesNotMatch(
+      source,
+      /componentOnReady|getPlugins\(\).*AdvanceFilterPlugin/,
+    );
   }
 });
 
@@ -151,32 +201,51 @@ test('Vite uses monorepo-local Core and Pro aliases only when explicitly enabled
     readSource('../tsconfig.app.json'),
   ]);
 
-  assert.match(config, /\.\.\/\.\.\/\.\.\/packages\/pro\/dist\/revogrid-pro\.js/);
-  assert.match(config, /\.\.\/\.\.\/\.\.\/packages\/pro\/dist\/revogrid-pro\.css/);
-  assert.match(config, /\.\.\/\.\.\/\.\.\/node_modules\/@revolist\/revogrid\/dist\/index\.js/);
+  assert.match(
+    config,
+    /\.\.\/\.\.\/\.\.\/packages\/pro\/dist\/revogrid-pro\.js/,
+  );
+  assert.match(
+    config,
+    /\.\.\/\.\.\/\.\.\/packages\/pro\/dist\/revogrid-pro\.css/,
+  );
+  assert.match(
+    config,
+    /\.\.\/\.\.\/\.\.\/node_modules\/@revolist\/revogrid\/dist\/index\.js/,
+  );
   assert.match(
     config,
     /const aliases = process\.env\.LOCAL_PACKAGES === 'true' && existsSync\(localProEntry\)[\s\S]*?\? \[[\s\S]*?localCoreLoader[\s\S]*?localCoreEntry[\s\S]*?localProCss[\s\S]*?localProEntry[\s\S]*?: Object\.entries\(trialCssAliases\)/,
   );
   assert.match(config, /alias: aliases/);
   assert.match(tsconfig, /\.\.\/\.\.\/\.\.\/packages\/pro\/dist\/index\.d\.ts/);
-  assert.match(tsconfig, /\.\.\/\.\.\/\.\.\/node_modules\/@revolist\/revogrid\/dist\/types\/index\.d\.ts/);
+  assert.match(
+    tsconfig,
+    /\.\.\/\.\.\/\.\.\/node_modules\/@revolist\/revogrid\/dist\/types\/index\.d\.ts/,
+  );
   assert.match(angular, /type AfterViewInit/);
   assert.match(angular, /type OnDestroy/);
 });
 
 test('shared filtering modules stay small and focused', async () => {
-  const sourceFiles = (await readdir(root))
-    .filter(file => /\.(?:ts|tsx|vue|scss)$/.test(file));
+  const sourceFiles = (await readdir(root)).filter((file) =>
+    /\.(?:ts|tsx|vue|scss)$/.test(file),
+  );
 
   for (const file of sourceFiles) {
     const lineCount = (await readSource(file)).split('\n').length;
-    assert.ok(lineCount <= 250, `${file} should stay at or below 250 lines; found ${lineCount}`);
+    assert.ok(
+      lineCount <= 250,
+      `${file} should stay at or below 250 lines; found ${lineCount}`,
+    );
   }
 
   const facade = await readSource('filtering.shared.ts');
   for (const module of ['columns', 'config', 'data', 'structured']) {
-    assert.match(facade, new RegExp(`export \\* from './filtering\\.${module}'`));
+    assert.match(
+      facade,
+      new RegExp(`export \\* from './filtering\\.${module}'`),
+    );
   }
 });
 
@@ -221,7 +290,10 @@ test('order columns expose every structured filter through the shared config', a
   assert.match(config, /valueProp: 'count'/);
   assert.match(config, /getMax: \(\{ values \}\)/);
   assert.match(config, /count: 200/);
-  assert.match(config, /structuredFilterTypes: orderExplorerStructuredFilterTypes/);
+  assert.match(
+    config,
+    /structuredFilterTypes: orderExplorerStructuredFilterTypes/,
+  );
   assert.match(structured, /BUILT_IN_STRUCTURED_FILTER_TYPES\.map/);
   assert.match(structured, /FILTER_HISTOGRAM_BRUSH[\s\S]*?scale: 'log'/);
 });
@@ -240,7 +312,8 @@ test('showcase stays focused on local filtering', async () => {
     assert.doesNotMatch(source, /remote/i);
   }
   assert.match(typescript, /createSearchInput/);
-  for (const source of [react, vue, angular]) assert.match(source, /SearchInput/);
+  for (const source of [react, vue, angular])
+    assert.match(source, /SearchInput/);
   assert.match(styles, /\.order-explorer__search-field[\s\S]*?min-width:\s*0/);
 });
 
@@ -252,7 +325,10 @@ test('framework examples follow their lifecycle conventions', async () => {
     readSource('filtering.angular.ts'),
   ]);
 
-  assert.ok(typescript.indexOf('parent.appendChild(container)') < typescript.indexOf('grid.source = source'));
+  assert.ok(
+    typescript.indexOf('parent.appendChild(container)') <
+      typescript.indexOf('grid.source = source'),
+  );
   assert.match(react, /const plugins = useMemo/);
   assert.match(react, /const columnTypes = useMemo/);
   assert.match(vue, /const source = ref/);
@@ -264,7 +340,12 @@ test('framework examples follow their lifecycle conventions', async () => {
 });
 
 test('all framework variants reactively apply the native RevoGrid theme', async () => {
-  const files = ['filtering.ts', 'filtering.react.tsx', 'filtering.vue', 'filtering.angular.ts'];
+  const files = [
+    'filtering.ts',
+    'filtering.react.tsx',
+    'filtering.vue',
+    'filtering.angular.ts',
+  ];
   const sources = await Promise.all(files.map(readSource));
   const styles = await readSource('filtering.scss');
 

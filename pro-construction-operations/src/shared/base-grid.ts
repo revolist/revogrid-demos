@@ -13,7 +13,12 @@ export function createBaseGridBindings() {
       selection: {
         sourceRowTypes: ['rgRow'],
         sortDirection: 'none',
-        syncCellTemplate: { departmentLabel: true, workArea: true, resourceName: true, statusLabel: true },
+        syncCellTemplate: {
+          departmentLabel: true,
+          workArea: true,
+          resourceName: true,
+          statusLabel: true,
+        },
       },
     },
   };

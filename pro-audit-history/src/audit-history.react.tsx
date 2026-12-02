@@ -6,7 +6,10 @@ import {
   EventManagerPlugin,
   defineAuditHistoryPanel,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createAuditColumns,
   createAuditHistoryConfig,
@@ -20,9 +23,15 @@ import './audit-history.scss';
 export default function AuditHistory({ rows }: { rows?: InvoiceRow[] }) {
   const gridRef = useRef<HTMLRevoGridElement>(null);
   const panelRef = useRef<HTMLElement>(null);
-  const source = useMemo(() => rows?.length ? rows : createInvoiceRows(), [rows]);
+  const source = useMemo(
+    () => (rows?.length ? rows : createInvoiceRows()),
+    [rows],
+  );
   const columns = useMemo(() => createAuditColumns(), []);
-  const plugins = useMemo(() => [EventManagerPlugin, AuditHistoryPlugin, CellFlashPlugin], []);
+  const plugins = useMemo(
+    () => [EventManagerPlugin, AuditHistoryPlugin, CellFlashPlugin],
+    [],
+  );
   const auditHistory = useMemo(() => createAuditHistoryConfig(), []);
   const cellFlash = useMemo(() => createCellFlashConfig(), []);
   const [darkTheme, setDarkTheme] = useState(() => currentTheme().isDark());
@@ -38,7 +47,10 @@ export default function AuditHistory({ rows }: { rows?: InvoiceRow[] }) {
   }, []);
 
   return (
-    <section className="audit-showcase" aria-label="Invoice audit history workspace">
+    <section
+      className="audit-showcase"
+      aria-label="Invoice audit history workspace"
+    >
       <div className="audit-workspace">
         <RevoGrid
           ref={gridRef}

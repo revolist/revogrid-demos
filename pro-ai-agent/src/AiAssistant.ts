@@ -67,11 +67,18 @@ export function load(
   gridSurface.className = 'ai-view-demo__surface';
   gridSurface.append(grid);
   const chartSurface = document.createElement('div');
-  chartSurface.className = 'ai-view-demo__chart'; chartSurface.hidden = true;
+  chartSurface.className = 'ai-view-demo__chart';
+  chartSurface.hidden = true;
   grid.pivotCharts = aiDemoCharts;
   if (!options.rowsEndpoint) {
     grid.viewSwitcher = createAiDemoViewSwitcher(gridSurface, chartSurface);
-    grid.addEventListener('aftergridinit', () => { void mountAiDemoViewControls(grid, viewControls); }, { once: true });
+    grid.addEventListener(
+      'aftergridinit',
+      () => {
+        void mountAiDemoViewControls(grid, viewControls);
+      },
+      { once: true },
+    );
   }
   gridHost.append(toolbar, gridSurface, chartSurface);
   const resizeHandle = document.createElement('div');

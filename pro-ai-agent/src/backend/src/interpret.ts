@@ -18,7 +18,12 @@ import {
   validateAiActionEvidence,
   validateAiActionAnswer,
 } from '@revolist/revogrid-pro';
-import { createGridScopeSchema, GRID_ONLY_MESSAGE, GRID_ONLY_POLICY, readGridScope } from './scope';
+import {
+  createGridScopeSchema,
+  GRID_ONLY_MESSAGE,
+  GRID_ONLY_POLICY,
+  readGridScope,
+} from './scope';
 
 /** Model interpretation only. This tool never changes application/grid data. */
 export function createTanStackViewInterpreter(
@@ -67,7 +72,9 @@ export function createTanStackViewInterpreter(
       description: gridOnly
         ? 'Classify request scope. Return only scope off_topic for unrelated requests; otherwise return scope grid with one approved nested response. Nothing is executed here.'
         : 'Return exactly one typed answer, view command, enabled action, clarification, or unsupported result. This does not execute it.',
-      inputSchema: gridOnly ? createGridScopeSchema(responseSchema) : responseSchema,
+      inputSchema: gridOnly
+        ? createGridScopeSchema(responseSchema)
+        : responseSchema,
     }).server((input) => {
       if (response) throw new Error('Only one view response is allowed.');
       let candidate: unknown = input;
@@ -83,7 +90,11 @@ export function createTanStackViewInterpreter(
         const message = validateAiActionAnswer(candidate);
         response = { kind: 'answer', message };
       } else
-        response = validateAiViewResponse(candidate, enabledFields, enabledActions);
+        response = validateAiViewResponse(
+          candidate,
+          enabledFields,
+          enabledActions,
+        );
       return response;
     });
     try {

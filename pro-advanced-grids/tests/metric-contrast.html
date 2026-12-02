@@ -1,6 +1,24 @@
 <!doctype html>
-<html class="dark"><head><meta charset="utf-8"><style>html, body, #app { height: 100%; margin: 0; }</style></head>
-<body><main id="app"></main><script type="module">
-import { mountAdvancedGrid } from '../src/demo-entry';
-mountAdvancedGrid(document.querySelector('#app'), new URLSearchParams(location.search).get('demo'));
-</script></body></html>
+<html class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body,
+      #app {
+        height: 100%;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module">
+      import { mountAdvancedGrid } from '../src/demo-entry';
+      mountAdvancedGrid(
+        document.querySelector('#app'),
+        new URLSearchParams(location.search).get('demo'),
+      );
+    </script>
+  </body>
+</html>

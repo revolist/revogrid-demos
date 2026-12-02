@@ -1,4 +1,10 @@
-import { Component, Input, NO_ERRORS_SCHEMA, OnDestroy, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  Input,
+  NO_ERRORS_SCHEMA,
+  OnDestroy,
+  ViewEncapsulation,
+} from '@angular/core';
 import { RevoGrid } from '@revolist/angular-datagrid';
 import {
   AdvanceFilterPlugin,
@@ -8,7 +14,10 @@ import {
   RowOddPlugin,
   RowSelectPlugin,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createColumnCollapseColumns,
   createColumnCollapseRows,
@@ -23,7 +32,10 @@ import './column-collapse.scss';
   encapsulation: ViewEncapsulation.None,
   schemas: [NO_ERRORS_SCHEMA],
   template: `
-    <section class="column-collapse-showcase" aria-label="Column Collapse contact workspace">
+    <section
+      class="column-collapse-showcase"
+      aria-label="Column Collapse contact workspace"
+    >
       <revo-grid
         class="column-collapse-grid"
         [theme]="theme"
@@ -50,7 +62,9 @@ export class ColumnCollapseGridComponent implements OnDestroy {
     return this.providedRows;
   }
 
-  theme: HTMLRevoGridElement['theme'] = currentTheme().isDark() ? 'darkMaterial' : 'material';
+  theme: HTMLRevoGridElement['theme'] = currentTheme().isDark()
+    ? 'darkMaterial'
+    : 'material';
   private readonly disconnectTheme = observeCurrentTheme((isDark) => {
     this.theme = isDark ? 'darkMaterial' : 'material';
   });

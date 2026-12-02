@@ -39,12 +39,14 @@ export function createContextMenuDetailsItems(
   const spec = createContextMenuDetailsSpec(context);
   if (!spec) return [];
 
-  return [{
-    id: `demo.${context.surface}.summary`,
-    name: spec.actionLabel,
-    icon: DETAILS_ICON,
-    action: () => openContextMenuDetailsDialog(context, spec),
-  }];
+  return [
+    {
+      id: `demo.${context.surface}.summary`,
+      name: spec.actionLabel,
+      icon: DETAILS_ICON,
+      action: () => openContextMenuDetailsDialog(context, spec),
+    },
+  ];
 }
 
 export function createContextMenuDetailsSpec(
@@ -81,9 +83,12 @@ function createEmployeeProfileSpec(
       detail('Score', formatScore(row.score)),
       detail('Owner', row.owner),
       detail('Selected field', selectedColumn ?? '—'),
-      detail('Current value', context.menu.target === 'row'
-        ? formatValue(context.menu.cell?.value)
-        : '—'),
+      detail(
+        'Current value',
+        context.menu.target === 'row'
+          ? formatValue(context.menu.cell?.value)
+          : '—',
+      ),
     ],
   };
 }
@@ -110,18 +115,18 @@ function createRowDetailsSpec(
     };
   }
 
-  const models = rows.map(row => row.model);
+  const models = rows.map((row) => row.model);
   return {
     actionLabel: 'View row details',
     title: 'Selected row details',
     kicker: `${rows.length} selected rows`,
-    description: models.map(row => row.name).join(', '),
+    description: models.map((row) => row.name).join(', '),
     entries: [
-      detail('Teams', unique(models.map(row => row.team)).join(', ')),
+      detail('Teams', unique(models.map((row) => row.team)).join(', ')),
       detail('Active', countStatus(models, 'Active')),
       detail('In review', countStatus(models, 'Review')),
       detail('Archived', countStatus(models, 'Archived')),
-      detail('Average score', average(models.map(row => row.score))),
+      detail('Average score', average(models.map((row) => row.score))),
     ],
   };
 }
@@ -129,10 +134,9 @@ function createRowDetailsSpec(
 function createTeamSummarySpec(
   context: DataGridContextMenuContext<TeamRow>,
 ): ContextMenuDetailsSpec | undefined {
-  const rows = getResolvedRows(context).map(row => row.model);
-  const groupModel = context.menu.target === 'row'
-    ? context.menu.cell?.model
-    : undefined;
+  const rows = getResolvedRows(context).map((row) => row.model);
+  const groupModel =
+    context.menu.target === 'row' ? context.menu.cell?.model : undefined;
   const team = formatValue(getGroupingName(groupModel) ?? rows[0]?.team);
   if (!rows.length && team === '—') return;
 
@@ -145,8 +149,8 @@ function createTeamSummarySpec(
       detail('Active', countStatus(rows, 'Active')),
       detail('In review', countStatus(rows, 'Review')),
       detail('Archived', countStatus(rows, 'Archived')),
-      detail('Average score', average(rows.map(row => row.score))),
-      detail('Owners', unique(rows.map(row => row.owner)).join(', ') || '—'),
+      detail('Average score', average(rows.map((row) => row.score))),
+      detail('Owners', unique(rows.map((row) => row.owner)).join(', ') || '—'),
     ],
   };
 }
@@ -157,11 +161,14 @@ function createColumnSummarySpec(
   const column = context.column;
   if (!column) return;
   const rows = getVisibleRows(context);
-  const values = rows.map(row => row[column.prop]);
-  const populated = values.filter(value => value !== null && value !== undefined && value !== '');
-  const numeric = populated.filter((value): value is number => (
-    typeof value === 'number' && Number.isFinite(value)
-  ));
+  const values = rows.map((row) => row[column.prop]);
+  const populated = values.filter(
+    (value) => value !== null && value !== undefined && value !== '',
+  );
+  const numeric = populated.filter(
+    (value): value is number =>
+      typeof value === 'number' && Number.isFinite(value),
+  );
   const entries: DetailEntry[] = [
     detail('Property', column.prop),
     detail('Visible rows', rows.length),
@@ -175,7 +182,12 @@ function createColumnSummarySpec(
       detail('Average', average(numeric)),
     );
   } else {
-    entries.push(detail('Sample', unique(populated.map(formatValue)).slice(0, 3).join(', ') || '—'));
+    entries.push(
+      detail(
+        'Sample',
+        unique(populated.map(formatValue)).slice(0, 3).join(', ') || '—',
+      ),
+    );
   }
 
   return {
@@ -193,7 +205,9 @@ function createColumnGroupSummarySpec(
   const columns = context.columns;
   if (!columns.length) return;
   const rows = getVisibleRows(context);
-  const names = columns.map(column => formatValue(column.name ?? column.prop));
+  const names = columns.map((column) =>
+    formatValue(column.name ?? column.prop),
+  );
 
   return {
     actionLabel: 'View column-group summary',
@@ -202,9 +216,15 @@ function createColumnGroupSummarySpec(
     description: names.join(', '),
     entries: [
       detail('Child columns', columns.length),
-      detail('Properties', columns.map(column => String(column.prop)).join(', ')),
+      detail(
+        'Properties',
+        columns.map((column) => String(column.prop)).join(', '),
+      ),
       detail('Visible rows', rows.length),
-      detail('Readonly fields', columns.filter(column => column.readonly === true).length),
+      detail(
+        'Readonly fields',
+        columns.filter((column) => column.readonly === true).length,
+      ),
     ],
   };
 }
@@ -224,12 +244,9 @@ function openContextMenuDetailsDialog(
     returnFocus: context.menu.triggerElement,
   });
   handle.body.append(createDetailsView(document, spec));
-  handle.actions.append(createDialogButton(
-    document,
-    'Done',
-    () => handle.close(),
-    'primary',
-  ));
+  handle.actions.append(
+    createDialogButton(document, 'Done', () => handle.close(), 'primary'),
+  );
 }
 
 function createDetailsView(
@@ -250,7 +267,7 @@ function createDetailsView(
 
   const details = document.createElement('dl');
   details.className = 'data-grid-context-menu-details__list';
-  spec.entries.forEach(entry => {
+  spec.entries.forEach((entry) => {
     const term = document.createElement('dt');
     term.textContent = entry.label;
     const value = document.createElement('dd');
@@ -265,11 +282,10 @@ function createDetailsView(
 function getInvokedRow(
   context: DataGridContextMenuContext<TeamRow>,
 ): TeamRow | undefined {
-  const model = context.menu.target === 'row'
-    ? context.menu.cell?.model
-    : undefined;
+  const model =
+    context.menu.target === 'row' ? context.menu.cell?.model : undefined;
   if (isTeamRow(model)) return model;
-  const resolved = context.rows.find(row => isTeamRow(row.model))?.model;
+  const resolved = context.rows.find((row) => isTeamRow(row.model))?.model;
   if (resolved) return resolved;
   return getInvokedStoreRow(context)?.model;
 }
@@ -277,7 +293,9 @@ function getInvokedRow(
 function getResolvedRows(
   context: DataGridContextMenuContext<TeamRow>,
 ): Array<{ readonly model: TeamRow; readonly sourceIndex: number }> {
-  const rows = context.rows.flatMap(row => isTeamRow(row.model) ? [row] : []);
+  const rows = context.rows.flatMap((row) =>
+    isTeamRow(row.model) ? [row] : [],
+  );
   if (rows.length) return rows;
   const fallback = getInvokedStoreRow(context);
   return fallback ? [fallback] : [];
@@ -301,27 +319,32 @@ function getInvokedStoreRow(
   return isTeamRow(model) ? { model, sourceIndex: physicalIndex } : undefined;
 }
 
-function getVisibleRows(context: DataGridContextMenuContext<TeamRow>): TeamRow[] {
+function getVisibleRows(
+  context: DataGridContextMenuContext<TeamRow>,
+): TeamRow[] {
   if (context.rows.length) {
-    return context.rows.map(row => row.model).filter(isTeamRow);
+    return context.rows.map((row) => row.model).filter(isTeamRow);
   }
   const providers = context.menu.providers;
   if (!providers) return [];
-  return rowTypes.flatMap(type => {
+  return rowTypes.flatMap((type) => {
     const store = providers.data.stores[type]?.store;
     if (!store) return [];
     const source = store.get('source');
-    return store.get('items')
-      .map(index => source[index])
+    return store
+      .get('items')
+      .map((index) => source[index])
       .filter(isTeamRow);
   });
 }
 
 function isTeamRow(model: DataType | undefined): model is TeamRow {
-  return !!model
-    && !isGrouping(model)
-    && typeof model.id === 'number'
-    && typeof model.name === 'string';
+  return (
+    !!model &&
+    !isGrouping(model) &&
+    typeof model.id === 'number' &&
+    typeof model.name === 'string'
+  );
 }
 
 function detail(label: string, value: unknown): DetailEntry {
@@ -337,8 +360,11 @@ function unique(values: readonly string[]): string[] {
   return [...new Set(values)];
 }
 
-function countStatus(rows: readonly TeamRow[], status: TeamRow['status']): number {
-  return rows.filter(row => row.status === status).length;
+function countStatus(
+  rows: readonly TeamRow[],
+  status: TeamRow['status'],
+): number {
+  return rows.filter((row) => row.status === status).length;
 }
 
 function formatScore(value: TeamRow['score']): string {
@@ -348,6 +374,7 @@ function formatScore(value: TeamRow['score']): string {
 function average(values: readonly TeamRow['score'][]): string {
   const populated = values.filter((value): value is number => value !== null);
   if (!populated.length) return '—';
-  return (populated.reduce((sum, value) => sum + value, 0) / populated.length)
-    .toFixed(1);
+  return (
+    populated.reduce((sum, value) => sum + value, 0) / populated.length
+  ).toFixed(1);
 }

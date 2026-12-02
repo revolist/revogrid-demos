@@ -44,8 +44,7 @@ export function createLocalAiDemoActions(
       ...dataActions,
       allowedColumns: () =>
         providers.column.getColumns().filter((column) => column.prop !== 'id'),
-      fields: () =>
-        createAiViewFields(providers.column.getColumns()),
+      fields: () => createAiViewFields(providers.column.getColumns()),
     });
     const action = actions.find((action) => action.name === name);
     if (!action?.prepare)

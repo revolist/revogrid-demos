@@ -19,8 +19,15 @@
   border: 1px solid var(--cf-line);
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
   font-size: 13px;
 }
 
@@ -157,7 +164,9 @@
   border-radius: 7px;
   color: var(--cf-ink);
   background: var(--cf-surface-raised);
-  box-shadow: 0 12px 30px rgba(15, 23, 42, .16), 0 2px 8px rgba(15, 23, 42, .08);
+  box-shadow:
+    0 12px 30px rgba(15, 23, 42, 0.16),
+    0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
 .construction-fabrication__filter-popover::backdrop {
@@ -189,7 +198,8 @@
   padding: 10px;
 }
 
-.construction-fabrication__filter-body .construction-fabrication__control-group {
+.construction-fabrication__filter-body
+  .construction-fabrication__control-group {
   display: grid;
   gap: 6px;
 }
@@ -219,10 +229,17 @@
   align-items: center;
 }
 
-.construction-fabrication__control-group { gap: 6px; }
-.construction-fabrication__control-set { gap: 3px; }
-.construction-fabrication__control-set .construction-fabrication__button { min-width: 46px; }
-.construction-fabrication__control-set .construction-fabrication__button--icon-only {
+.construction-fabrication__control-group {
+  gap: 6px;
+}
+.construction-fabrication__control-set {
+  gap: 3px;
+}
+.construction-fabrication__control-set .construction-fabrication__button {
+  min-width: 46px;
+}
+.construction-fabrication__control-set
+  .construction-fabrication__button--icon-only {
   width: 32px;
   min-width: 32px;
 }
@@ -234,7 +251,7 @@
   color: var(--cf-muted);
   font-size: 9.5px;
   font-weight: 650;
-  letter-spacing: .035em;
+  letter-spacing: 0.035em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -258,7 +275,7 @@
   color: var(--cf-muted);
   font-size: 8.5px;
   font-weight: 650;
-  letter-spacing: .035em;
+  letter-spacing: 0.035em;
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -281,8 +298,16 @@
   max-width: 100%;
   gap: 6px;
 }
-.construction-fabrication__project-link:hover .construction-fabrication__project-name { text-decoration: underline; text-underline-offset: 2px; }
-.construction-fabrication__project-icon { width: 15px; height: 15px; color: var(--cf-accent); }
+.construction-fabrication__project-link:hover
+  .construction-fabrication__project-name {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.construction-fabrication__project-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--cf-accent);
+}
 
 .construction-fabrication__activity {
   display: inline-flex;
@@ -291,7 +316,9 @@
   max-width: 100%;
 }
 
-.construction-fabrication .rgHeaderCell.construction-fabrication__activity-header .header-content {
+.construction-fabrication
+  .rgHeaderCell.construction-fabrication__activity-header
+  .header-content {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -347,8 +374,12 @@
   font-weight: 400;
 }
 
-.construction-fabrication .rgCell:has(.tree-toggle[expanded]) .construction-fabrication__activity,
-.construction-fabrication .rgCell:has(.tree-toggle[expanded]) .construction-fabrication__project-root {
+.construction-fabrication
+  .rgCell:has(.tree-toggle[expanded])
+  .construction-fabrication__activity,
+.construction-fabrication
+  .rgCell:has(.tree-toggle[expanded])
+  .construction-fabrication__project-root {
   font-weight: 500;
 }
 
@@ -374,24 +405,32 @@
 
 .construction-fabrication .construction-gantt-bar--project .gantt-bar__cap,
 .construction-fabrication .construction-gantt-bar--summary .gantt-bar__cap,
-.construction-fabrication .construction-gantt-bar--project.gantt-bar--summary::before,
-.construction-fabrication .construction-gantt-bar--summary.gantt-bar--summary::before {
+.construction-fabrication
+  .construction-gantt-bar--project.gantt-bar--summary::before,
+.construction-fabrication
+  .construction-gantt-bar--summary.gantt-bar--summary::before {
   display: none;
 }
 
-.construction-fabrication .gantt-bar.gantt-bar--task.construction-gantt-bar--task {
+.construction-fabrication
+  .gantt-bar.gantt-bar--task.construction-gantt-bar--task {
   --gantt-task-height: 12px;
   border-radius: 2px;
 }
 
-.construction-fabrication .gantt-bar.gantt-bar--task.construction-gantt-bar--subtask {
+.construction-fabrication
+  .gantt-bar.gantt-bar--task.construction-gantt-bar--subtask {
   --gantt-task-height: 10px;
   border-radius: 2px;
-  opacity: .9;
+  opacity: 0.9;
 }
 
-.construction-fabrication .gantt-bar.gantt-bar--task.construction-gantt-bar--task .gantt-bar__progress,
-.construction-fabrication .gantt-bar.gantt-bar--task.construction-gantt-bar--subtask .gantt-bar__progress {
+.construction-fabrication
+  .gantt-bar.gantt-bar--task.construction-gantt-bar--task
+  .gantt-bar__progress,
+.construction-fabrication
+  .gantt-bar.gantt-bar--task.construction-gantt-bar--subtask
+  .gantt-bar__progress {
   border-radius: 2px;
 }
 
@@ -406,7 +445,10 @@
   --gantt-bar-size: 13px;
 }
 
-.construction-fabrication__grid .rowHeaders .row-header-drag-surface > .cell-wrapper {
+.construction-fabrication__grid
+  .rowHeaders
+  .row-header-drag-surface
+  > .cell-wrapper {
   align-items: center;
   justify-content: center;
   pointer-events: none;
@@ -419,7 +461,10 @@
   font-weight: 500;
 }
 
-.construction-fabrication__grid .rowHeaders .row-header-drag-surface .revo-draggable {
+.construction-fabrication__grid
+  .rowHeaders
+  .row-header-drag-surface
+  .revo-draggable {
   box-sizing: border-box;
   inset: 0;
   justify-content: flex-end;
@@ -428,7 +473,11 @@
   width: 100%;
 }
 
-.construction-fabrication__grid .rowHeaders .row-header-drag-surface .revo-draggable > .revo-drag-icon {
+.construction-fabrication__grid
+  .rowHeaders
+  .row-header-drag-surface
+  .revo-draggable
+  > .revo-drag-icon {
   display: none;
 }
 
@@ -457,9 +506,21 @@
   white-space: nowrap;
 }
 
-.construction-fabrication__status--progress { color: #285f73; border-color: #afcad3; background: #eaf2f4; }
-.construction-fabrication__status--complete { color: #33644c; border-color: #bad1c5; background: #edf4f0; }
-.construction-fabrication__status--remaining { color: #5e5875; border-color: #cbc5db; background: #f0eef5; }
+.construction-fabrication__status--progress {
+  color: #285f73;
+  border-color: #afcad3;
+  background: #eaf2f4;
+}
+.construction-fabrication__status--complete {
+  color: #33644c;
+  border-color: #bad1c5;
+  background: #edf4f0;
+}
+.construction-fabrication__status--remaining {
+  color: #5e5875;
+  border-color: #cbc5db;
+  background: #f0eef5;
+}
 
 .construction-fabrication__department {
   display: inline-flex;
@@ -485,10 +546,22 @@
   white-space: nowrap;
 }
 
-.construction-fabrication__department--fabrication .construction-fabrication__department-dot { background: var(--cf-teal); }
-.construction-fabrication__department--installation .construction-fabrication__department-dot { background: var(--cf-accent); }
-.construction-fabrication__department--procurement .construction-fabrication__department-dot { background: #7c3aed; }
-.construction-fabrication__department--external .construction-fabrication__department-dot { background: #c2410c; }
+.construction-fabrication__department--fabrication
+  .construction-fabrication__department-dot {
+  background: var(--cf-teal);
+}
+.construction-fabrication__department--installation
+  .construction-fabrication__department-dot {
+  background: var(--cf-accent);
+}
+.construction-fabrication__department--procurement
+  .construction-fabrication__department-dot {
+  background: #7c3aed;
+}
+.construction-fabrication__department--external
+  .construction-fabrication__department-dot {
+  background: #c2410c;
+}
 
 .construction-fabrication__resources-panel {
   display: grid;
@@ -519,8 +592,15 @@
   background: var(--cf-surface);
 }
 
-.construction-fabrication__resources-heading span:last-child { color: var(--cf-muted); font-size: 10px; }
-.construction-fabrication__resources-icon { width: 15px; height: 15px; color: var(--cf-accent); }
+.construction-fabrication__resources-heading span:last-child {
+  color: var(--cf-muted);
+  font-size: 10px;
+}
+.construction-fabrication__resources-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--cf-accent);
+}
 
 .construction-fabrication__resource-monogram {
   display: inline-flex;
@@ -536,9 +616,21 @@
   font-weight: 800;
 }
 
-.construction-fabrication__resource-details { display: grid; gap: 2px; min-width: 0; }
-.construction-fabrication__resource-details strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
-.construction-fabrication__resource-details small { color: var(--cf-muted); font-size: 9.5px; }
+.construction-fabrication__resource-details {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.construction-fabrication__resource-details strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.construction-fabrication__resource-details small {
+  color: var(--cf-muted);
+  font-size: 9.5px;
+}
 
 .construction-fabrication__grid {
   display: block;
@@ -557,47 +649,75 @@
 // Compatibility styling keeps the published trial package aligned with the
 // local Scheduler fill API until the next trial release is consumed here.
 .construction-fabrication__scheduler-conflict-fill.event-scheduler-event--conflict-warning {
-  --construction-fabrication-scheduler-conflict-bg: var(--event-scheduler-conflict-warning-bg, rgb(190, 91, 0));
-  --event-scheduler-event-color: var(--event-scheduler-conflict-warning-color, rgb(230, 43, 52));
-  --event-scheduler-event-bg: var(--event-scheduler-conflict-warning-bg, rgb(190, 91, 0));
+  --construction-fabrication-scheduler-conflict-bg: var(
+    --event-scheduler-conflict-warning-bg,
+    rgb(190, 91, 0)
+  );
+  --event-scheduler-event-color: var(
+    --event-scheduler-conflict-warning-color,
+    rgb(230, 43, 52)
+  );
+  --event-scheduler-event-bg: var(
+    --event-scheduler-conflict-warning-bg,
+    rgb(190, 91, 0)
+  );
   --event-scheduler-text: var(--event-scheduler-conflict-warning-text, #fff);
 }
 
 .construction-fabrication__scheduler-conflict-fill.event-scheduler-event--conflict-confirm {
-  --construction-fabrication-scheduler-conflict-bg: var(--event-scheduler-conflict-confirm-bg, rgb(139, 93, 206));
-  --event-scheduler-event-color: var(--event-scheduler-conflict-confirm-color, rgb(82, 94, 227));
-  --event-scheduler-event-bg: var(--event-scheduler-conflict-confirm-bg, rgb(139, 93, 206));
+  --construction-fabrication-scheduler-conflict-bg: var(
+    --event-scheduler-conflict-confirm-bg,
+    rgb(139, 93, 206)
+  );
+  --event-scheduler-event-color: var(
+    --event-scheduler-conflict-confirm-color,
+    rgb(82, 94, 227)
+  );
+  --event-scheduler-event-bg: var(
+    --event-scheduler-conflict-confirm-bg,
+    rgb(139, 93, 206)
+  );
   --event-scheduler-text: var(--event-scheduler-conflict-confirm-text, #fff);
 }
 
 .construction-fabrication__scheduler-conflict-fill.event-scheduler-event--conflict-error {
-  --construction-fabrication-scheduler-conflict-bg: var(--event-scheduler-conflict-error-bg, rgb(202, 68, 91));
-  --event-scheduler-event-color: var(--event-scheduler-conflict-error-color, rgb(230, 43, 52));
-  --event-scheduler-event-bg: var(--event-scheduler-conflict-error-bg, rgb(202, 68, 91));
+  --construction-fabrication-scheduler-conflict-bg: var(
+    --event-scheduler-conflict-error-bg,
+    rgb(202, 68, 91)
+  );
+  --event-scheduler-event-color: var(
+    --event-scheduler-conflict-error-color,
+    rgb(230, 43, 52)
+  );
+  --event-scheduler-event-bg: var(
+    --event-scheduler-conflict-error-bg,
+    rgb(202, 68, 91)
+  );
   --event-scheduler-text: var(--event-scheduler-conflict-error-text, #fff);
 }
 
-.construction-fabrication__scheduler-conflict-fill .event-scheduler-event__button {
+.construction-fabrication__scheduler-conflict-fill
+  .event-scheduler-event__button {
   border-color: var(--event-scheduler-conflict-color);
   border-left-color: var(--event-scheduler-conflict-color);
   background: var(--construction-fabrication-scheduler-conflict-bg);
-  box-shadow: 0 3px 9px rgba(20, 18, 45, .16);
+  box-shadow: 0 3px 9px rgba(20, 18, 45, 0.16);
 }
 
 .construction-fabrication__scheduler-conflict-fill:not(
     .event-scheduler-event--selected
-  ):not(
-    .event-scheduler-event--slice
-  ):not(
+  ):not(.event-scheduler-event--slice):not(
     .event-scheduler-event--timeline-slice
-  ) .event-scheduler-event__button {
-  box-shadow: 0 3px 9px rgba(20, 18, 45, .16);
+  )
+  .event-scheduler-event__button {
+  box-shadow: 0 3px 9px rgba(20, 18, 45, 0.16);
 }
 
 .construction-fabrication__grid
   .event-scheduler-event--horizontal.event-scheduler-event--clipped-start
   .event-scheduler-event__button {
-  border-top: 1px solid var(--event-scheduler-event-border, var(--event-scheduler-event-color));
+  border-top: 1px solid
+    var(--event-scheduler-event-border, var(--event-scheduler-event-color));
   border-top-left-radius: 11px;
   border-top-right-radius: 11px;
 }
@@ -605,18 +725,31 @@
 .construction-fabrication__grid
   .event-scheduler-event--horizontal.event-scheduler-event--clipped-end
   .event-scheduler-event__button {
-  border-bottom: 1px solid var(--event-scheduler-event-border, var(--event-scheduler-event-color));
+  border-bottom: 1px solid
+    var(--event-scheduler-event-border, var(--event-scheduler-event-color));
   border-bottom-left-radius: 11px;
   border-bottom-right-radius: 11px;
 }
 
 @media (max-width: 1180px) {
-  .construction-fabrication__command-deck { flex-wrap: wrap; }
+  .construction-fabrication__command-deck {
+    flex-wrap: wrap;
+  }
 }
 
 @media (max-width: 780px) {
-  .construction-fabrication__command-deck { padding-inline: 8px; }
-  .construction-fabrication__control-group { align-items: flex-start; flex-direction: column; gap: 4px; }
-  .construction-fabrication__control-set { flex-wrap: wrap; }
-  .construction-fabrication__period-summary { flex: 1 0 100%; }
+  .construction-fabrication__command-deck {
+    padding-inline: 8px;
+  }
+  .construction-fabrication__control-group {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .construction-fabrication__control-set {
+    flex-wrap: wrap;
+  }
+  .construction-fabrication__period-summary {
+    flex: 1 0 100%;
+  }
 }

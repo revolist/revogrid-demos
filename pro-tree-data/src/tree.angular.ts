@@ -1,12 +1,25 @@
 import '@revolist/ui/styles.css';
-import { ChangeDetectorRef, Component, ElementRef, inject, NO_ERRORS_SCHEMA, type AfterViewInit, type OnDestroy, ViewChild, ViewEncapsulation } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  inject,
+  NO_ERRORS_SCHEMA,
+  type AfterViewInit,
+  type OnDestroy,
+  ViewChild,
+  ViewEncapsulation,
+} from '@angular/core';
 import { RevoGrid } from '@revolist/angular-datagrid';
 import {
   ExportExcelPlugin,
   TREE_COLLAPSE_ALL_EVENT,
   TREE_EXPAND_ALL_EVENT,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createTreeColumns,
   createTreeConfig,
@@ -59,13 +72,17 @@ import { mountTreeToolbar } from './tree.toolbar';
   `,
 })
 export class TreeDataGridComponent implements AfterViewInit, OnDestroy {
-  @ViewChild('grid', { read: ElementRef }) gridElement?: ElementRef<HTMLRevoGridElement>;
+  @ViewChild('grid', { read: ElementRef })
+  gridElement?: ElementRef<HTMLRevoGridElement>;
 
-  @ViewChild('toolbar', { read: ElementRef, static: true }) toolbar!: ElementRef<HTMLElement>;
+  @ViewChild('toolbar', { read: ElementRef, static: true })
+  toolbar!: ElementRef<HTMLElement>;
   private readonly changeDetector = inject(ChangeDetectorRef);
   private unmountToolbar?: () => void;
 
-  theme: HTMLRevoGridElement['theme'] = currentTheme().isDark() ? 'darkMaterial' : 'material';
+  theme: HTMLRevoGridElement['theme'] = currentTheme().isDark()
+    ? 'darkMaterial'
+    : 'material';
   private readonly disconnectTheme = observeCurrentTheme((isDark) => {
     this.theme = isDark ? 'darkMaterial' : 'material';
   });
@@ -88,7 +105,7 @@ export class TreeDataGridComponent implements AfterViewInit, OnDestroy {
       expandAll: () => this.expandAll(),
       collapseAll: () => this.collapseAll(),
       exportToExcel: () => this.exportToExcel(),
-      setStickyParents: checked => this.setStickyParents(checked),
+      setStickyParents: (checked) => this.setStickyParents(checked),
     });
   }
 
@@ -98,11 +115,15 @@ export class TreeDataGridComponent implements AfterViewInit, OnDestroy {
   }
 
   expandAll() {
-    this.gridElement?.nativeElement.dispatchEvent(new CustomEvent(TREE_EXPAND_ALL_EVENT));
+    this.gridElement?.nativeElement.dispatchEvent(
+      new CustomEvent(TREE_EXPAND_ALL_EVENT),
+    );
   }
 
   collapseAll() {
-    this.gridElement?.nativeElement.dispatchEvent(new CustomEvent(TREE_COLLAPSE_ALL_EVENT));
+    this.gridElement?.nativeElement.dispatchEvent(
+      new CustomEvent(TREE_COLLAPSE_ALL_EVENT),
+    );
   }
 
   setStickyParents(checked: boolean) {
@@ -127,7 +148,9 @@ export class TreeDataGridComponent implements AfterViewInit, OnDestroy {
     const grid = this.gridElement?.nativeElement;
     if (!grid) return;
     const gridPlugins = await grid.getPlugins();
-    const exportPlugin = gridPlugins.find((plugin) => plugin instanceof ExportExcelPlugin) as ExportExcelPlugin | undefined;
+    const exportPlugin = gridPlugins.find(
+      (plugin) => plugin instanceof ExportExcelPlugin,
+    ) as ExportExcelPlugin | undefined;
     await exportPlugin?.export(TREE_EXPORT_CONFIG);
   }
 }

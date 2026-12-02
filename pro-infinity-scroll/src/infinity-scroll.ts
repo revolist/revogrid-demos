@@ -4,7 +4,11 @@ import { renderPreactInto } from '@revolist/ui/preact-mount';
 import { IconButton } from '@revolist/ui/preact';
 import '@revolist/ui/styles.css';
 import { defineCustomElements } from '@revolist/revogrid/loader';
-import type { ColumnProp, FilterCollectionItem, MultiFilterItem } from '@revolist/revogrid';
+import type {
+  ColumnProp,
+  FilterCollectionItem,
+  MultiFilterItem,
+} from '@revolist/revogrid';
 import {
   AdvanceFilterPlugin,
   ColumnStretchPlugin,
@@ -14,7 +18,10 @@ import {
   RowSelectPlugin,
   type InfinityScrollConfig,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import { exportInfinityScrollRows } from './infinity-scroll.export';
 import {
   createInfinityScrollColumns,
@@ -84,7 +91,14 @@ export function load(parentSelector: string, rows?: InfinityScrollUser[]) {
     quickFilter?: InfinityScrollQuickFilter,
   ) => {
     status.textContent = `Fetching rows ${skip + 1}–${Math.min(skip + limit, dataset.length)}…`;
-    const result = await serverLoader(skip, limit, order, singleFilters, multiFilters, quickFilter);
+    const result = await serverLoader(
+      skip,
+      limit,
+      order,
+      singleFilters,
+      multiFilters,
+      quickFilter,
+    );
     status.textContent = `Loaded ${result.total.toLocaleString()} matching records`;
     return result;
   };
@@ -107,14 +121,24 @@ export function load(parentSelector: string, rows?: InfinityScrollUser[]) {
         total: dataset.length,
         loadData: serverLoader,
         theme: grid.theme,
-        setStatus: (message) => { status.textContent = message; },
+        setStatus: (message) => {
+          status.textContent = message;
+        },
       });
     } finally {
       renderExportButton(false);
     }
   };
   const renderExportButton = (disabled: boolean) => {
-    renderPreactInto(exportHost, h(IconButton, { label: 'Export all to Excel', icon: exportIcon, disabled, onClick: exportAll }));
+    renderPreactInto(
+      exportHost,
+      h(IconButton, {
+        label: 'Export all to Excel',
+        icon: exportIcon,
+        disabled,
+        onClick: exportAll,
+      }),
+    );
   };
   renderExportButton(false);
 

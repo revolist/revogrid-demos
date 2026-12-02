@@ -22,7 +22,9 @@ export function readGridScope(input: unknown) {
 }
 
 /** Keep root schema references valid when nesting the existing response schema. */
-export function createGridScopeSchema(schema: AiViewJsonSchema): AiViewJsonSchema {
+export function createGridScopeSchema(
+  schema: AiViewJsonSchema,
+): AiViewJsonSchema {
   const { $schema, $defs, ...response } = schema;
   return {
     ...($schema ? { $schema } : {}),

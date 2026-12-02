@@ -8,7 +8,10 @@ export function comparablePeriods(
   month: number,
 ) {
   const read = (from: number) => {
-    let actual = 0, comparableActual = 0, target = 0, hasActual = false;
+    let actual = 0,
+      comparableActual = 0,
+      target = 0,
+      hasActual = false;
     for (const store of stores) {
       for (let index = from; index <= month; index++) {
         if (store.missingSales[index]) continue;
@@ -20,13 +23,37 @@ export function comparablePeriods(
         }
       }
     }
-    return { actual, hasActual, comparableActual, target, variance: comparableActual - target, ratio: attainment(comparableActual, target) };
+    return {
+      actual,
+      hasActual,
+      comparableActual,
+      target,
+      variance: comparableActual - target,
+      ratio: attainment(comparableActual, target),
+    };
   };
-  const current = read(month), lastThree = read(Math.max(0, month - 2)), year = read(0);
+  const current = read(month),
+    lastThree = read(Math.max(0, month - 2)),
+    year = read(0);
   return {
-    actual0: current.actual, hasActual0: current.hasActual, comparableActual0: current.comparableActual, target0: current.target, variance0: current.variance, ratio0: current.ratio,
-    actual1: lastThree.actual, hasActual1: lastThree.hasActual, comparableActual1: lastThree.comparableActual, target1: lastThree.target, variance1: lastThree.variance, ratio1: lastThree.ratio,
-    actual2: year.actual, hasActual2: year.hasActual, comparableActual2: year.comparableActual, target2: year.target, variance2: year.variance, ratio2: year.ratio,
+    actual0: current.actual,
+    hasActual0: current.hasActual,
+    comparableActual0: current.comparableActual,
+    target0: current.target,
+    variance0: current.variance,
+    ratio0: current.ratio,
+    actual1: lastThree.actual,
+    hasActual1: lastThree.hasActual,
+    comparableActual1: lastThree.comparableActual,
+    target1: lastThree.target,
+    variance1: lastThree.variance,
+    ratio1: lastThree.ratio,
+    actual2: year.actual,
+    hasActual2: year.hasActual,
+    comparableActual2: year.comparableActual,
+    target2: year.target,
+    variance2: year.variance,
+    ratio2: year.ratio,
   };
 }
 

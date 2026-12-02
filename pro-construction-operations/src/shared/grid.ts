@@ -2,7 +2,13 @@ import { createGanttBindings } from './gantt/bindings';
 import { createSchedulerBindings } from './scheduler/bindings';
 import { applySchedulerTaskChanges } from './scheduler/updates';
 import { applyConstructionTaskChange } from './services/task-change';
-import type { ConstructionScale, ConstructionTask, ConstructionView, LookAheadPeriod, ProjectDepartmentFilter } from './types';
+import type {
+  ConstructionScale,
+  ConstructionTask,
+  ConstructionView,
+  LookAheadPeriod,
+  ProjectDepartmentFilter,
+} from './types';
 
 export interface ConstructionGridOptions {
   view: ConstructionView;
@@ -21,33 +27,55 @@ export interface ConstructionGridOptions {
   refreshProjection?: () => void;
 }
 
-export type ConstructionGridMount = (container: HTMLElement, options: ConstructionGridOptions) => void | (() => void);
-export interface ConstructionGridBindings { source: ConstructionTask[]; [property: string]: any; }
+export type ConstructionGridMount = (
+  container: HTMLElement,
+  options: ConstructionGridOptions,
+) => void | (() => void);
+export interface ConstructionGridBindings {
+  source: ConstructionTask[];
+  [property: string]: any;
+}
 
-export function createConstructionGridBindings(options: ConstructionGridOptions): ConstructionGridBindings {
+export function createConstructionGridBindings(
+  options: ConstructionGridOptions,
+): ConstructionGridBindings {
   return options.resourcesOpen && options.view !== 'master'
     ? createSchedulerBindings(options.sourceForView(), options)
     : createGanttBindings(options);
 }
 
-export function configureConstructionGrid(grid: HTMLRevoGridElement, options: ConstructionGridOptions): () => void {
+export function configureConstructionGrid(
+  grid: HTMLRevoGridElement,
+  options: ConstructionGridOptions,
+): () => void {
   grid.className = 'construction-fabrication__grid skip-style cell-border';
   const { source, ...properties } = createConstructionGridBindings(options);
   Object.assign(grid, properties);
 
   if (options.resourcesOpen && options.view !== 'master') {
     const handleSchedulerChange = (event: Event) => {
-      const nextTasks = applySchedulerTaskChanges(options.tasks, (event as CustomEvent).detail);
+      const nextTasks = applySchedulerTaskChanges(
+        options.tasks,
+        (event as CustomEvent).detail,
+      );
       options.tasks = nextTasks;
       options.setTasks(nextTasks);
     };
-    grid.addEventListener('event-scheduler-event-changed', handleSchedulerChange);
+    grid.addEventListener(
+      'event-scheduler-event-changed',
+      handleSchedulerChange,
+    );
     grid.source = source;
-    return () => grid.removeEventListener('event-scheduler-event-changed', handleSchedulerChange);
+    return () =>
+      grid.removeEventListener(
+        'event-scheduler-event-changed',
+        handleSchedulerChange,
+      );
   }
 
   const handleTreeStateChange = (event: Event) => {
-    const nextIds = (event as CustomEvent<{ expandedRowIds: Set<string> }>).detail.expandedRowIds;
+    const nextIds = (event as CustomEvent<{ expandedRowIds: Set<string> }>)
+      .detail.expandedRowIds;
     const controlledIds = options.expandedRowIds as Set<string>;
     controlledIds.clear();
     nextIds.forEach((id) => controlledIds.add(id));
@@ -55,7 +83,11 @@ export function configureConstructionGrid(grid: HTMLRevoGridElement, options: Co
   };
   const handleTaskChange = (event: Event) => {
     const change = (event as CustomEvent).detail;
-    const result = applyConstructionTaskChange(change, options.tasks, options.view === 'master');
+    const result = applyConstructionTaskChange(
+      change,
+      options.tasks,
+      options.view === 'master',
+    );
     if (!result.accepted) {
       event.preventDefault();
       return;
@@ -64,7 +96,8 @@ export function configureConstructionGrid(grid: HTMLRevoGridElement, options: Co
       options.tasks = result.tasks;
       options.setTasks(result.tasks);
     }
-    if (result.refreshProjection) queueMicrotask(() => options.refreshProjection?.());
+    if (result.refreshProjection)
+      queueMicrotask(() => options.refreshProjection?.());
   };
   grid.addEventListener('tree-state-changed', handleTreeStateChange);
   grid.addEventListener('gantt-before-task-change', handleTaskChange);
@@ -75,7 +108,10 @@ export function configureConstructionGrid(grid: HTMLRevoGridElement, options: Co
   };
 }
 
-export const mountConstructionGrid: ConstructionGridMount = (container, options) => {
+export const mountConstructionGrid: ConstructionGridMount = (
+  container,
+  options,
+) => {
   const grid = document.createElement('revo-grid') as HTMLRevoGridElement;
   container.appendChild(grid);
   return configureConstructionGrid(grid, options);

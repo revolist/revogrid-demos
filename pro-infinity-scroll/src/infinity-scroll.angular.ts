@@ -1,9 +1,20 @@
 import '@revolist/ui/styles.css';
 import exportIcon from '@fortawesome/fontawesome-free/svgs/solid/download.svg?raw';
 import { UiComponent } from '@revolist/ui/angular';
-import { ChangeDetectorRef, Component, Input, NO_ERRORS_SCHEMA, OnDestroy, ViewEncapsulation } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  Input,
+  NO_ERRORS_SCHEMA,
+  OnDestroy,
+  ViewEncapsulation,
+} from '@angular/core';
 import { RevoGrid } from '@revolist/angular-datagrid';
-import type { ColumnProp, FilterCollectionItem, MultiFilterItem } from '@revolist/revogrid';
+import type {
+  ColumnProp,
+  FilterCollectionItem,
+  MultiFilterItem,
+} from '@revolist/revogrid';
 import {
   AdvanceFilterPlugin,
   ColumnStretchPlugin,
@@ -13,7 +24,10 @@ import {
   RowSelectPlugin,
   type InfinityScrollConfig,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import { exportInfinityScrollRows } from './infinity-scroll.export';
 import {
   createInfinityScrollColumns,
@@ -33,15 +47,24 @@ import './infinity-scroll.scss';
   encapsulation: ViewEncapsulation.None,
   schemas: [NO_ERRORS_SCHEMA],
   template: `
-    <section class="infinity-showcase" aria-label="Infinity Scroll remote directory">
+    <section
+      class="infinity-showcase"
+      aria-label="Infinity Scroll remote directory"
+    >
       <div class="infinity-toolbar">
         <div class="infinity-toolbar__copy">
           <strong>Remote user directory</strong>
           <span class="infinity-status">{{ status }}</span>
         </div>
-        <rv-ui component="IconButton"
-          [props]="{ label: 'Export all to Excel', icon: exportIcon, disabled: exporting }"
-          (click)="exportAll()" />
+        <rv-ui
+          component="IconButton"
+          [props]="{
+            label: 'Export all to Excel',
+            icon: exportIcon,
+            disabled: exporting,
+          }"
+          (click)="exportAll()"
+        />
       </div>
       <revo-grid
         class="infinity-grid"
@@ -62,14 +85,22 @@ import './infinity-scroll.scss';
 export class InfinityScrollGridComponent implements OnDestroy {
   @Input() rows?: InfinityScrollUser[];
 
-  theme: HTMLRevoGridElement['theme'] = currentTheme().isDark() ? 'darkMaterial' : 'material';
+  theme: HTMLRevoGridElement['theme'] = currentTheme().isDark()
+    ? 'darkMaterial'
+    : 'material';
   private readonly disconnectTheme = observeCurrentTheme((isDark) => {
     this.theme = isDark ? 'darkMaterial' : 'material';
     this.cdr.markForCheck();
   });
   readonly source: InfinityScrollUser[] = [];
   readonly columns = createInfinityScrollColumns();
-  readonly plugins = [InfinityScrollPlugin, AdvanceFilterPlugin, RowOddPlugin, RowSelectPlugin, ColumnStretchPlugin];
+  readonly plugins = [
+    InfinityScrollPlugin,
+    AdvanceFilterPlugin,
+    RowOddPlugin,
+    RowSelectPlugin,
+    ColumnStretchPlugin,
+  ];
   readonly pinnedTopSource = createInfinityScrollPinnedTopRows();
   readonly pinnedBottomSource = createInfinityScrollPinnedBottomRows();
   status = 'Initializing remote source…';
@@ -91,8 +122,8 @@ export class InfinityScrollGridComponent implements OnDestroy {
   private createConfig(): Partial<InfinityScrollConfig> {
     return {
       // Published 4.0.1 cached reads reference Node process; use supported direct reads until the fixed release.
-    query: false,
-    chunkSize: 50,
+      query: false,
+      chunkSize: 50,
       bufferSize: 150,
       preloadThreshold: 0.75,
       total: this.dataset.length,
@@ -110,7 +141,14 @@ export class InfinityScrollGridComponent implements OnDestroy {
   ) {
     this.status = `Fetching rows ${skip + 1}–${Math.min(skip + limit, this.dataset.length)}…`;
     this.cdr.detectChanges();
-    const result = await this.serverLoader(skip, limit, order, singleFilters, multiFilters, quickFilter);
+    const result = await this.serverLoader(
+      skip,
+      limit,
+      order,
+      singleFilters,
+      multiFilters,
+      quickFilter,
+    );
     this.status = `Loaded ${result.total.toLocaleString()} matching records`;
     this.cdr.detectChanges();
     return result;

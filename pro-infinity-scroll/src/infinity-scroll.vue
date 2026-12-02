@@ -1,11 +1,19 @@
 <template>
-  <section class="infinity-showcase" aria-label="Infinity Scroll remote directory">
+  <section
+    class="infinity-showcase"
+    aria-label="Infinity Scroll remote directory"
+  >
     <div class="infinity-toolbar">
       <div class="infinity-toolbar__copy">
         <strong>Remote user directory</strong>
         <span class="infinity-status">{{ status }}</span>
       </div>
-      <IconButton label="Export all to Excel" :icon="exportIcon" :disabled="exporting" @click="exportAll" />
+      <IconButton
+        label="Export all to Excel"
+        :icon="exportIcon"
+        :disabled="exporting"
+        @click="exportAll"
+      />
     </div>
     <RevoGrid
       class="infinity-grid"
@@ -28,7 +36,11 @@ import { IconButton } from '@revolist/ui/vue';
 import '@revolist/ui/styles.css';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import RevoGrid from '@revolist/vue3-datagrid';
-import type { ColumnProp, FilterCollectionItem, MultiFilterItem } from '@revolist/revogrid';
+import type {
+  ColumnProp,
+  FilterCollectionItem,
+  MultiFilterItem,
+} from '@revolist/revogrid';
 import {
   AdvanceFilterPlugin,
   ColumnStretchPlugin,
@@ -38,7 +50,10 @@ import {
   RowSelectPlugin,
   type InfinityScrollConfig,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import { exportInfinityScrollRows } from './infinity-scroll.export';
 import {
   createInfinityScrollColumns,
@@ -54,7 +69,13 @@ import './infinity-scroll.scss';
 const props = defineProps<{ rows?: InfinityScrollUser[] }>();
 const rows = ref(props.rows?.length ? props.rows : createInfinityScrollRows());
 const columns = createInfinityScrollColumns();
-const plugins = [InfinityScrollPlugin, AdvanceFilterPlugin, RowOddPlugin, RowSelectPlugin, ColumnStretchPlugin];
+const plugins = [
+  InfinityScrollPlugin,
+  AdvanceFilterPlugin,
+  RowOddPlugin,
+  RowSelectPlugin,
+  ColumnStretchPlugin,
+];
 const pinnedTopSource = createInfinityScrollPinnedTopRows();
 const pinnedBottomSource = createInfinityScrollPinnedBottomRows();
 const status = ref('Initializing remote source…');
@@ -75,14 +96,21 @@ const loadData = async (
   quickFilter?: InfinityScrollQuickFilter,
 ) => {
   status.value = `Fetching rows ${skip + 1}–${Math.min(skip + limit, rows.value.length)}…`;
-  const result = await serverLoader(skip, limit, order, singleFilters, multiFilters, quickFilter);
+  const result = await serverLoader(
+    skip,
+    limit,
+    order,
+    singleFilters,
+    multiFilters,
+    quickFilter,
+  );
   status.value = `Loaded ${result.total.toLocaleString()} matching records`;
   return result;
 };
 const infinityScroll = computed<Partial<InfinityScrollConfig>>(() => ({
   // Published 4.0.1 cached reads reference Node process; use supported direct reads until the fixed release.
-    query: false,
-    chunkSize: 50,
+  query: false,
+  chunkSize: 50,
   bufferSize: 150,
   preloadThreshold: 0.75,
   total: rows.value.length,
@@ -105,7 +133,9 @@ async function exportAll() {
       total: rows.value.length,
       loadData: serverLoader,
       theme: darkTheme.value ? 'darkMaterial' : 'material',
-      setStatus: (message) => { status.value = message; },
+      setStatus: (message) => {
+        status.value = message;
+      },
     });
   } finally {
     exporting.value = false;

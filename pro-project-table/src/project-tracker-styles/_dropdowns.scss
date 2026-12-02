@@ -1,5 +1,5 @@
-@use "sass:list";
-@use "./tokens" as *;
+@use 'sass:list';
+@use './tokens' as *;
 
 .project-avatar {
   flex: 0 0 24px;
@@ -163,10 +163,10 @@
 }
 
 @each $name, $color in $block-colors {
-  revo-grid.project-tracker-grid .project-block--#{"" + $name},
-  .revo-dropdown-menu .project-block--#{"" + $name},
-  .project-filter-block--#{"" + $name},
-  .project-filter-header-block--#{"" + $name} {
+  revo-grid.project-tracker-grid .project-block--#{'' + $name},
+  .revo-dropdown-menu .project-block--#{'' + $name},
+  .project-filter-block--#{'' + $name},
+  .project-filter-header-block--#{'' + $name} {
     background: $color;
   }
 }
@@ -254,8 +254,8 @@
   padding: 0 space(3);
 }
 
-  .project-skill {
-    &-option {
+.project-skill {
+  &-option {
     width: fit-content;
     max-width: calc(100% - #{space(3)}) !important;
     align-self: flex-start;
@@ -265,7 +265,7 @@
     margin-right: space(2);
 
     input {
-            flex: 0 0 auto;
+      flex: 0 0 auto;
     }
   }
 }
@@ -356,35 +356,60 @@
 }
 
 @each $name, $pair in $label-colors {
-  .project-skill--#{"" + $name},
-  .project-linked-item--#{"" + $name},
-  .project-department--#{"" + $name} {
+  .project-skill--#{'' + $name},
+  .project-linked-item--#{'' + $name},
+  .project-department--#{'' + $name} {
     background: list.nth($pair, 1);
     color: list.nth($pair, 2);
   }
 
-  revo-grid.project-tracker-grid .selected-tag:has(.project-skill--#{"" + $name}) {
+  revo-grid.project-tracker-grid
+    .selected-tag:has(.project-skill--#{'' + $name}) {
     background: list.nth($pair, 1);
     color: list.nth($pair, 2);
   }
 }
 
 $department-bright-colors: (
-  blue: (token(blue), token(surface)),
-  violet: (token(violet), token(surface)),
-  pink: (token(pink), token(surface)),
-  cyan: (token(cyan), token(surface)),
-  green: (token(green), token(surface)),
-  red: (token(red-strong), token(surface)),
-  gray: (#667085, token(surface)),
-  yellow: (token(yellow), #5c4300)
+  blue: (
+    token(blue),
+    token(surface),
+  ),
+  violet: (
+    token(violet),
+    token(surface),
+  ),
+  pink: (
+    token(pink),
+    token(surface),
+  ),
+  cyan: (
+    token(cyan),
+    token(surface),
+  ),
+  green: (
+    token(green),
+    token(surface),
+  ),
+  red: (
+    token(red-strong),
+    token(surface),
+  ),
+  gray: (
+    #667085,
+    token(surface),
+  ),
+  yellow: (
+    token(yellow),
+    #5c4300,
+  ),
 );
 
 @each $name, $pair in $department-bright-colors {
-  revo-grid.project-tracker-grid .project-department--#{"" + $name},
-  .revo-dropdown-menu .project-department--#{"" + $name},
-  .project-filter-department--#{"" + $name},
-  .project-filter-header-department--#{"" + $name} {
+  revo-grid.project-tracker-grid .project-department--#{'' + $name},
+  .revo-dropdown-menu .project-department--#{'' + $name},
+  .project-filter-department--#{'' + $name},
+  .project-filter-header-department--#{'' + $name} {
     background: list.nth($pair, 1);
     color: list.nth($pair, 2);
   }

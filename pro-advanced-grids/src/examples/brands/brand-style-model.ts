@@ -20,6 +20,7 @@ export function profitAxisMaximum(styles: readonly BrandStyle[]) {
   if (!maximum) return 1;
   const raw = maximum / 3;
   const power = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 1.5, 2, 2.5, 5, 10].find(value => value * power >= raw)! * power;
+  const step =
+    [1, 1.5, 2, 2.5, 5, 10].find((value) => value * power >= raw)! * power;
   return step * 3;
 }

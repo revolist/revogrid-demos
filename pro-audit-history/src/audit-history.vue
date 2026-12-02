@@ -29,7 +29,10 @@ import {
   defineAuditHistoryPanel,
   type AuditHistoryPanelOptions,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createAuditColumns,
   createAuditHistoryConfig,
@@ -40,7 +43,17 @@ import {
 } from './audit-history.shared';
 import './audit-history.scss';
 
-const props = defineProps<{ rows?: InvoiceRow[]; example?: 'records' | 'panel' | 'restore' | 'storage' | 'policies' | 'localization' | 'export' }>();
+const props = defineProps<{
+  rows?: InvoiceRow[];
+  example?:
+    | 'records'
+    | 'panel'
+    | 'restore'
+    | 'storage'
+    | 'policies'
+    | 'localization'
+    | 'export';
+}>();
 const rows = ref(props.rows?.length ? props.rows : createInvoiceRows());
 const columns = createAuditColumns();
 const plugins = [EventManagerPlugin, AuditHistoryPlugin, CellFlashPlugin];
@@ -62,13 +75,29 @@ if (props.example === 'localization') {
   panelOptions.dateFormat = 'eu';
   panelOptions.timeFormat = '24h';
   panelOptions.labels = {
-    title: 'Registro de cambios', allTab: 'Toda actividad', rowTab: 'Esta fila', cellTab: 'Esta celda',
-    addFilter: 'Filtros', closeFilters: 'Listo', searchPlaceholder: 'Buscar…', searchAriaLabel: 'Buscar actividad',
-    userPlaceholder: 'Persona', allColumns: 'Todos los campos', allActions: 'Todos los eventos',
-    clearFilters: 'Quitar filtros', export: 'Exportar', dayToday: 'Hoy', dayYesterday: 'Ayer',
+    title: 'Registro de cambios',
+    allTab: 'Toda actividad',
+    rowTab: 'Esta fila',
+    cellTab: 'Esta celda',
+    addFilter: 'Filtros',
+    closeFilters: 'Listo',
+    searchPlaceholder: 'Buscar…',
+    searchAriaLabel: 'Buscar actividad',
+    userPlaceholder: 'Persona',
+    allColumns: 'Todos los campos',
+    allActions: 'Todos los eventos',
+    clearFilters: 'Quitar filtros',
+    export: 'Exportar',
+    dayToday: 'Hoy',
+    dayYesterday: 'Ayer',
   };
 }
-if (props.example === 'records' || props.example === 'storage' || props.example === 'localization' || props.example === 'export') {
+if (
+  props.example === 'records' ||
+  props.example === 'storage' ||
+  props.example === 'localization' ||
+  props.example === 'export'
+) {
   panelOptions.restoreActions = false;
 }
 const cellFlash = createCellFlashConfig();
@@ -82,7 +111,11 @@ async function mountAuditPanel(event: Event) {
   // The functional wrapper has no component ref; use the native readiness event.
   await nextTick();
   if (disposed || panelHandle || !panelRef.value) return;
-  panelHandle = defineAuditHistoryPanel(panelRef.value, event.target as HTMLRevoGridElement, panelOptions);
+  panelHandle = defineAuditHistoryPanel(
+    panelRef.value,
+    event.target as HTMLRevoGridElement,
+    panelOptions,
+  );
 }
 
 onMounted(() => {

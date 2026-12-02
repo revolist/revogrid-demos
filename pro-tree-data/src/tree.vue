@@ -35,7 +35,10 @@ import {
   TREE_COLLAPSE_ALL_EVENT,
   TREE_EXPAND_ALL_EVENT,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createTreeColumns,
   createTreeConfig,
@@ -54,27 +57,37 @@ import { mountTreeToolbar } from './tree.toolbar';
 import './tree.scss';
 
 const toolbarRef = ref<HTMLElement | null>(null);
-const gridRef = ref<{ $el: HTMLRevoGridElement } | HTMLRevoGridElement | null>(null);
+const gridRef = ref<{ $el: HTMLRevoGridElement } | HTMLRevoGridElement | null>(
+  null,
+);
 const rows = ref(createTreeRows());
 const stickyParents = ref(true);
 const expandedRowIds = ref<Set<string> | undefined>();
-const columns = computed(() => createTreeColumns(rows.value, stickyParents.value));
+const columns = computed(() =>
+  createTreeColumns(rows.value, stickyParents.value),
+);
 const filterConfig = computed(() => createTreeFilterConfig(rows.value));
 const plugins = [...TREE_PLUGINS];
 const columnTypes = TREE_COLUMN_TYPES;
 const darkTheme = ref(typeof window !== 'undefined' && currentTheme().isDark());
-const treeConfig = computed(() => createTreeConfig(rows.value, {
-  expandedRowIds: expandedRowIds.value,
-  stickyParents: stickyParents.value,
-}));
+const treeConfig = computed(() =>
+  createTreeConfig(rows.value, {
+    expandedRowIds: expandedRowIds.value,
+    stickyParents: stickyParents.value,
+  }),
+);
 let unmountToolbar: (() => void) | undefined;
 let disconnectTheme: (() => void) | undefined;
 
 onMounted(() => {
   if (toolbarRef.value) {
     unmountToolbar = mountTreeToolbar(toolbarRef.value, {
-      expandAll, collapseAll, exportToExcel,
-      setStickyParents: checked => { stickyParents.value = checked; },
+      expandAll,
+      collapseAll,
+      exportToExcel,
+      setStickyParents: (checked) => {
+        stickyParents.value = checked;
+      },
     });
   }
   disconnectTheme = observeCurrentTheme((isDark) => {
@@ -89,7 +102,7 @@ onUnmounted(() => {
 
 function getGrid() {
   const current = gridRef.value;
-  return current && '$el' in current ? current.$el : current ?? undefined;
+  return current && '$el' in current ? current.$el : (current ?? undefined);
 }
 
 function expandAll() {
@@ -108,7 +121,9 @@ async function exportToExcel() {
   const grid = getGrid();
   if (!grid) return;
   const gridPlugins = await grid.getPlugins();
-  const exportPlugin = gridPlugins.find((plugin) => plugin instanceof ExportExcelPlugin) as ExportExcelPlugin | undefined;
+  const exportPlugin = gridPlugins.find(
+    (plugin) => plugin instanceof ExportExcelPlugin,
+  ) as ExportExcelPlugin | undefined;
   await exportPlugin?.export(TREE_EXPORT_CONFIG);
 }
 </script>

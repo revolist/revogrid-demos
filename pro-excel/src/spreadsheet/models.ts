@@ -31,11 +31,19 @@ export type SpreadsheetBaseRow = {
 
 export const SPREADSHEET_SHEETS = [
   { key: 'budget', label: 'Budget', description: 'Approved Q1 operating plan' },
-  { key: 'stretch', label: 'Stretch plan', description: 'Higher target scenario' },
-  { key: 'pipeline', label: 'Pipeline risk', description: 'Conservative close-rate scenario' },
+  {
+    key: 'stretch',
+    label: 'Stretch plan',
+    description: 'Higher target scenario',
+  },
+  {
+    key: 'pipeline',
+    label: 'Pipeline risk',
+    description: 'Conservative close-rate scenario',
+  },
 ] as const;
 
-export type SpreadsheetSheetKey = typeof SPREADSHEET_SHEETS[number]['key'];
+export type SpreadsheetSheetKey = (typeof SPREADSHEET_SHEETS)[number]['key'];
 export type SpreadsheetWorkbookKey = SpreadsheetSheetKey | 'empty' | 'imported';
 
 export type SpreadsheetInsight = {

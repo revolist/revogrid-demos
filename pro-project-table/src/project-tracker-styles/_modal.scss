@@ -1,5 +1,5 @@
-@use "sass:map";
-@use "./tokens" as *;
+@use 'sass:map';
+@use './tokens' as *;
 
 .project-modal-backdrop {
   position: fixed;
@@ -178,12 +178,11 @@
         text-transform: none;
       }
     }
-
   }
 
   &__footer {
     margin-top: space(9);
     border-top: 1px solid var(--pipeline-border, #{token(border)});
-    padding-top: space(7)
+    padding-top: space(7);
   }
 }

@@ -1,11 +1,10 @@
 /** Shared column-tree and cell-class utilities. */
-import type {
-  CellProps,
-  ColumnData,
-  ColumnRegular,
-} from '@revolist/revogrid';
+import type { CellProps, ColumnData, ColumnRegular } from '@revolist/revogrid';
 
-export function appendSpreadsheetCellClass(props: CellProps, className: string): CellProps {
+export function appendSpreadsheetCellClass(
+  props: CellProps,
+  className: string,
+): CellProps {
   const classNames = className.split(/\s+/).filter(Boolean);
   if (!classNames.length) {
     return props;
@@ -21,15 +20,20 @@ export function appendSpreadsheetCellClass(props: CellProps, className: string):
 
   return {
     ...props,
-    class: classNames.reduce<Record<string, boolean>>((classes, name) => {
-      classes[name] = true;
-      return classes;
-    }, { ...currentClass }),
+    class: classNames.reduce<Record<string, boolean>>(
+      (classes, name) => {
+        classes[name] = true;
+        return classes;
+      },
+      { ...currentClass },
+    ),
   };
 }
 
 /** Flattens grouped column definitions in visual order. */
-export function getSpreadsheetLeafColumns(columns: ColumnData): ColumnRegular[] {
+export function getSpreadsheetLeafColumns(
+  columns: ColumnData,
+): ColumnRegular[] {
   const leaves: ColumnRegular[] = [];
   columns.forEach((column) => {
     if ('children' in column && Array.isArray(column.children)) {

@@ -5,7 +5,8 @@ import { scriptedAiViewInterpreter } from '../../src/AiAssistant.data';
 
 for (const framework of ['ts', 'vue', 'react', 'angular']) {
   test(`connects the ${framework} demo to the backend without URL flags`, async ({
-    page, baseURL,
+    page,
+    baseURL,
   }) => {
     let requests = 0;
     const server = createServer(
@@ -39,9 +40,7 @@ for (const framework of ['ts', 'vue', 'react', 'angular']) {
       await page.route('**/api/ai-view/interpret', async (route) => {
         await route.fulfill({ response: await route.fetch({ url: endpoint }) });
       });
-      await page.goto(
-        `/?framework=${framework}`,
-      );
+      await page.goto(`/?framework=${framework}`);
       let demo = page.mainFrame();
       await expect
         .poll(

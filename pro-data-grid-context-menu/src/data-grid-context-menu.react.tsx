@@ -11,7 +11,10 @@ import {
   MultiRangeSelectionPlugin,
   RowSelectPlugin,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   DATA_GRID_CONTEXT_MENU_ROW_SIZE,
   createContextMenuColumns,
@@ -26,22 +29,34 @@ import {
 import './data-grid-context-menu.scss';
 
 export default function DataGridContextMenu({ rows }: { rows?: TeamRow[] }) {
-  const source = useMemo(() => rows?.length ? rows : createTeamRows(), [rows]);
+  const source = useMemo(
+    () => (rows?.length ? rows : createTeamRows()),
+    [rows],
+  );
   const columns = useMemo(() => createContextMenuColumns(), []);
   const rowHeaders = useMemo(() => createContextMenuRowHeaders(), []);
-  const dataGridFormatting = useMemo(() => createDataGridFormattingPresets(), []);
-  const plugins = useMemo(() => [
-    DataGridContextMenuPlugin,
-    HistoryPlugin,
-    DialogPlugin,
-    AutoSizeColumnPlugin,
-    RowSelectPlugin,
-    ColumnCollapsePlugin,
-    MultiRangeSelectionPlugin,
-    ExportExcelPlugin,
-    GridNotesPlugin,
-  ], []);
-  const dataGridContextMenu = useMemo(() => createDataGridContextMenuConfig(), []);
+  const dataGridFormatting = useMemo(
+    () => createDataGridFormattingPresets(),
+    [],
+  );
+  const plugins = useMemo(
+    () => [
+      DataGridContextMenuPlugin,
+      HistoryPlugin,
+      DialogPlugin,
+      AutoSizeColumnPlugin,
+      RowSelectPlugin,
+      ColumnCollapsePlugin,
+      MultiRangeSelectionPlugin,
+      ExportExcelPlugin,
+      GridNotesPlugin,
+    ],
+    [],
+  );
+  const dataGridContextMenu = useMemo(
+    () => createDataGridContextMenuConfig(),
+    [],
+  );
   const gridNotes = useMemo(() => createDataGridContextMenuNotes(), []);
   const history = useMemo(() => ({ clearOnSourceChange: false }), []);
   const [darkTheme, setDarkTheme] = useState(() => currentTheme().isDark());
@@ -49,7 +64,10 @@ export default function DataGridContextMenu({ rows }: { rows?: TeamRow[] }) {
   useEffect(() => observeCurrentTheme(setDarkTheme), []);
 
   return (
-    <section className="data-grid-context-menu-showcase" aria-label="Data Grid Context Menu & Formatting workspace">
+    <section
+      className="data-grid-context-menu-showcase"
+      aria-label="Data Grid Context Menu & Formatting workspace"
+    >
       <RevoGrid
         className="data-grid-context-menu-grid"
         theme={getDataGridContextMenuTheme(darkTheme)}

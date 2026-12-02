@@ -25,11 +25,13 @@ const TREE_STATUS_EXCEL_STYLES = {
   Planned: { backgroundColor: '#E0F2FE', textColor: '#075985' },
 } as const;
 
-export function createTreeExcelExportOptions(rows: TreeDataRow[]): Record<
+export function createTreeExcelExportOptions(
+  rows: TreeDataRow[],
+): Record<
   'teamMember' | 'text' | 'status' | 'salary',
   ExcelExportColumnOptions
 > {
-  const rowsById = new Map(rows.map(row => [row.id, row]));
+  const rowsById = new Map(rows.map((row) => [row.id, row]));
   const treeDepth = (row: TreeDataRow) => {
     let depth = 0;
     let parentId = row.parentId;
@@ -39,9 +41,10 @@ export function createTreeExcelExportOptions(rows: TreeDataRow[]): Record<
     }
     return depth;
   };
-  const treeExcelRowStyle = (row: TreeDataRow) => row.parentId === null
-    ? { backgroundColor: '#EFF6FF', fontWeight: 'bold' as const }
-    : {};
+  const treeExcelRowStyle = (row: TreeDataRow) =>
+    row.parentId === null
+      ? { backgroundColor: '#EFF6FF', fontWeight: 'bold' as const }
+      : {};
   const treeExcelHeader = (value: string) => ({
     value,
     ...TREE_EXCEL_HEADER_STYLE,
@@ -51,9 +54,12 @@ export function createTreeExcelExportOptions(rows: TreeDataRow[]): Record<
     ...TREE_EXCEL_CELL_STYLE,
     ...treeExcelRowStyle(model),
   });
-  const textColumnProperties: NonNullable<ExcelExportColumnOptions['cellProperties']> = ({ value, model }) =>
-    textCellProperties(value, model as TreeDataRow);
-  const columnProperties: NonNullable<ExcelExportColumnOptions['columnProperties']> = ({ value }) => treeExcelHeader(value);
+  const textColumnProperties: NonNullable<
+    ExcelExportColumnOptions['cellProperties']
+  > = ({ value, model }) => textCellProperties(value, model as TreeDataRow);
+  const columnProperties: NonNullable<
+    ExcelExportColumnOptions['columnProperties']
+  > = ({ value }) => treeExcelHeader(value);
 
   return {
     teamMember: {

@@ -6,7 +6,10 @@ import {
   TREE_EXPAND_ALL_EVENT,
   TREE_STATE_CHANGED_EVENT,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createTreeColumns,
   createTreeConfig,
@@ -60,8 +63,10 @@ export function load(parentSelector: string, rows?: TreeDataRow[]) {
   grid.stretch = true;
   grid.hideAttribution = true;
 
-  const expandAll = () => grid.dispatchEvent(new CustomEvent(TREE_EXPAND_ALL_EVENT));
-  const collapseAll = () => grid.dispatchEvent(new CustomEvent(TREE_COLLAPSE_ALL_EVENT));
+  const expandAll = () =>
+    grid.dispatchEvent(new CustomEvent(TREE_EXPAND_ALL_EVENT));
+  const collapseAll = () =>
+    grid.dispatchEvent(new CustomEvent(TREE_COLLAPSE_ALL_EVENT));
   const toggleSticky = (checked: boolean) => {
     treeConfig = createTreeConfig(source, {
       expandedRowIds,
@@ -72,17 +77,23 @@ export function load(parentSelector: string, rows?: TreeDataRow[]) {
   };
   const syncTreeState = (event: Event) => {
     expandedRowIds = new Set(
-      (event as CustomEvent<{ expandedRowIds: Set<string> }>).detail.expandedRowIds,
+      (event as CustomEvent<{ expandedRowIds: Set<string> }>).detail
+        .expandedRowIds,
     );
   };
   const exportToExcel = async () => {
     const plugins = await grid.getPlugins();
-    const exportPlugin = plugins.find((plugin) => plugin instanceof ExportExcelPlugin) as ExportExcelPlugin | undefined;
+    const exportPlugin = plugins.find(
+      (plugin) => plugin instanceof ExportExcelPlugin,
+    ) as ExportExcelPlugin | undefined;
     await exportPlugin?.export(TREE_EXPORT_CONFIG);
   };
 
   const unmountToolbar = mountTreeToolbar(toolbar, {
-    expandAll, collapseAll, exportToExcel, setStickyParents: toggleSticky,
+    expandAll,
+    collapseAll,
+    exportToExcel,
+    setStickyParents: toggleSticky,
   });
   grid.addEventListener(TREE_STATE_CHANGED_EVENT, syncTreeState);
   container.append(toolbar, grid);

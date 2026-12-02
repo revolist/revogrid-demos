@@ -71,10 +71,22 @@
   content: '';
 }
 
-.tree-status--on-track { background: #dcfce7; color: #166534; }
-.tree-status--at-risk { background: #fef3c7; color: #92400e; }
-.tree-status--blocked { background: #fee2e2; color: #991b1b; }
-.tree-status--planned { background: #e0f2fe; color: #075985; }
+.tree-status--on-track {
+  background: #dcfce7;
+  color: #166534;
+}
+.tree-status--at-risk {
+  background: #fef3c7;
+  color: #92400e;
+}
+.tree-status--blocked {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.tree-status--planned {
+  background: #e0f2fe;
+  color: #075985;
+}
 
 .tree-salary {
   justify-content: flex-end;

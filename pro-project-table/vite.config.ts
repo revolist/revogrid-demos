@@ -15,6 +15,15 @@ export default defineConfig(({ mode }) => ({
     optionalPdf(),
     ...(mode === 'angular' ? [angular()] : []),
     react(),
-    vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('revo-') || tag.startsWith('revogr-') || tag.startsWith('project-') } } }),
+    vue({
+      template: {
+        compilerOptions: {
+          isCustomElement: (tag) =>
+            tag.startsWith('revo-') ||
+            tag.startsWith('revogr-') ||
+            tag.startsWith('project-'),
+        },
+      },
+    }),
   ],
 }));

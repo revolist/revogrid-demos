@@ -12,7 +12,11 @@ interface TreeToolbarActions {
   setStickyParents: (checked: boolean) => void;
 }
 
-function TreeToolbar(actions: TreeToolbarActions, state: { exporting: boolean; stickyParents: boolean }, update: () => void) {
+function TreeToolbar(
+  actions: TreeToolbarActions,
+  state: { exporting: boolean; stickyParents: boolean },
+  update: () => void,
+) {
   const { exporting, stickyParents } = state;
 
   async function exportToExcel() {
@@ -26,10 +30,22 @@ function TreeToolbar(actions: TreeToolbarActions, state: { exporting: boolean; s
     }
   }
 
-  return preactH('div', { class: 'tree-toolbar' },
-    preactH(ButtonGroup, { label: 'Tree actions', className: 'tree-toolbar__actions' },
-      preactH(IconButton, { label: 'Expand all', icon: expandIcon, onClick: actions.expandAll }),
-      preactH(IconButton, { label: 'Collapse all', icon: collapseIcon, onClick: actions.collapseAll }),
+  return preactH(
+    'div',
+    { class: 'tree-toolbar' },
+    preactH(
+      ButtonGroup,
+      { label: 'Tree actions', className: 'tree-toolbar__actions' },
+      preactH(IconButton, {
+        label: 'Expand all',
+        icon: expandIcon,
+        onClick: actions.expandAll,
+      }),
+      preactH(IconButton, {
+        label: 'Collapse all',
+        icon: collapseIcon,
+        onClick: actions.collapseAll,
+      }),
       preactH(IconButton, {
         label: exporting ? 'Exporting…' : 'Export to Excel',
         icon: excelIcon,
@@ -49,9 +65,13 @@ function TreeToolbar(actions: TreeToolbarActions, state: { exporting: boolean; s
   );
 }
 
-export function mountTreeToolbar(host: HTMLElement, actions: TreeToolbarActions) {
+export function mountTreeToolbar(
+  host: HTMLElement,
+  actions: TreeToolbarActions,
+) {
   const state = { exporting: false, stickyParents: true };
-  const update = () => renderPreactInto(host, TreeToolbar(actions, state, update));
+  const update = () =>
+    renderPreactInto(host, TreeToolbar(actions, state, update));
   update();
   return () => renderPreactInto(host, null);
 }

@@ -1,5 +1,8 @@
 import type { ColumnData, DataType } from '@revolist/revogrid';
-import { ExportExcelPlugin, type ExportExcelEvent } from '@revolist/revogrid-pro';
+import {
+  ExportExcelPlugin,
+  type ExportExcelEvent,
+} from '@revolist/revogrid-pro';
 
 type ExportResult<T extends DataType> = T[] | { data?: T[] };
 
@@ -22,7 +25,7 @@ export async function exportInfinityScrollRows<T extends DataType>({
     const limit = Math.min(chunkSize, total - skip);
     setStatus?.(`Preparing export: ${skip + 1}–${skip + limit} of ${total}`);
     const result = await loadData(skip, limit);
-    rows.push(...(Array.isArray(result) ? result : result.data ?? []));
+    rows.push(...(Array.isArray(result) ? result : (result.data ?? [])));
   }
 
   const exportGrid = document.createElement('revo-grid');
@@ -43,7 +46,9 @@ export async function exportInfinityScrollRows<T extends DataType>({
 
   try {
     const plugins = await exportGrid.getPlugins();
-    const exportPlugin = plugins.find((plugin) => plugin instanceof ExportExcelPlugin) as ExportExcelPlugin | undefined;
+    const exportPlugin = plugins.find(
+      (plugin) => plugin instanceof ExportExcelPlugin,
+    ) as ExportExcelPlugin | undefined;
     const config: ExportExcelEvent = {
       workbookName: 'infinity-scroll.xlsx',
       sheetName: 'Infinity Scroll',

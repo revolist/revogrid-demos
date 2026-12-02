@@ -16,7 +16,7 @@ const STATUS_VALUES = ['Active', 'Review', 'Archived'] as const;
 
 const statusDropdown: DropdownColumnProps = {
   source: [
-    ...STATUS_VALUES.map(value => ({ value, label: value })),
+    ...STATUS_VALUES.map((value) => ({ value, label: value })),
     { value: null, label: 'Not set' },
   ],
   placeholder: 'Select status',
@@ -52,15 +52,13 @@ export function createDataGridContextMenuFormats(): readonly DataGridAdvancedFor
       group: 'Application',
       order: 1,
       valueKind: 'text',
-      isCompatible: ({ value }) => value == null
-        || STATUS_VALUES.includes(value as typeof STATUS_VALUES[number]),
+      isCompatible: ({ value }) =>
+        value == null ||
+        STATUS_VALUES.includes(value as (typeof STATUS_VALUES)[number]),
       cellTemplate: badgeRenderer,
       defaults: { badgeStyles: STATUS_BADGE_STYLES, rectangular: false },
-      editorFactory: ({ schema, save, close }) => new DropdownEditor(
-        dropdownSchema(schema, statusDropdown),
-        save,
-        close,
-      ),
+      editorFactory: ({ schema, save, close }) =>
+        new DropdownEditor(dropdownSchema(schema, statusDropdown), save, close),
       replaceAuthoredTemplate: true,
       replaceAuthoredEditor: true,
     },

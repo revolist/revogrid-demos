@@ -46,8 +46,17 @@ it('reads allowed application origins and every quota from the environment', () 
       maxConcurrent: 1,
     },
     maxOutputTokens: 512,
-    serverOptions: { requestTimeout: 30_000, headersTimeout: 10_000, maxHeadersCount: 50, maxConnections: 100 },
-    httpLimits: { interpretTimeoutMs: 30_000, maxBodyBytes: 65_536, maxPromptChars: 4000 },
+    serverOptions: {
+      requestTimeout: 30_000,
+      headersTimeout: 10_000,
+      maxHeadersCount: 50,
+      maxConnections: 100,
+    },
+    httpLimits: {
+      interpretTimeoutMs: 30_000,
+      maxBodyBytes: 65_536,
+      maxPromptChars: 4000,
+    },
   });
 });
 
@@ -56,7 +65,9 @@ it('enables grid-only mode by default and only permits explicit server-side opt-
   expect(readBackendConfig({ AI_GRID_ONLY: '1' }).gridOnly).toBe(true);
   expect(readBackendConfig({ AI_GRID_ONLY: '0' }).gridOnly).toBe(false);
   for (const value of ['', 'true', 'false', '2'])
-    expect(() => readBackendConfig({ AI_GRID_ONLY: value })).toThrow('AI_GRID_ONLY');
+    expect(() => readBackendConfig({ AI_GRID_ONLY: value })).toThrow(
+      'AI_GRID_ONLY',
+    );
 });
 
 it('reads every HTTP server and handler limit with validated defaults and overrides', () => {
@@ -71,9 +82,23 @@ it('reads every HTTP server and handler limit with validated defaults and overri
     AI_MAX_PROMPT_CHARS: '64',
   });
   expect(config.port).toBe(5200);
-  expect(config.serverOptions).toEqual({ requestTimeout: 12000, headersTimeout: 3000, maxHeadersCount: 20, maxConnections: 10 });
-  expect(config.httpLimits).toEqual({ interpretTimeoutMs: 5000, maxBodyBytes: 256, maxPromptChars: 64 });
-  expect(readBackendConfig({}).serverOptions).toEqual({ requestTimeout: 30_000, headersTimeout: 10_000, maxHeadersCount: 50, maxConnections: 100 });
+  expect(config.serverOptions).toEqual({
+    requestTimeout: 12000,
+    headersTimeout: 3000,
+    maxHeadersCount: 20,
+    maxConnections: 10,
+  });
+  expect(config.httpLimits).toEqual({
+    interpretTimeoutMs: 5000,
+    maxBodyBytes: 256,
+    maxPromptChars: 64,
+  });
+  expect(readBackendConfig({}).serverOptions).toEqual({
+    requestTimeout: 30_000,
+    headersTimeout: 10_000,
+    maxHeadersCount: 50,
+    maxConnections: 100,
+  });
 });
 
 it.each([
@@ -86,25 +111,42 @@ it.each([
   ['AI_MAX_BODY_BYTES', '1000001'],
   ['AI_MAX_PROMPT_CHARS', '1000001'],
 ])('rejects invalid HTTP numeric settings for %s', (name, aboveMaximum) => {
-  for (const value of ['', ' ', '0', '-1', '1.5', 'Infinity', 'invalid', aboveMaximum])
+  for (const value of [
+    '',
+    ' ',
+    '0',
+    '-1',
+    '1.5',
+    'Infinity',
+    'invalid',
+    aboveMaximum,
+  ])
     expect(() => readBackendConfig({ [name]: value })).toThrow(name);
 });
 
 it('rejects a header deadline longer than the request deadline', () => {
-  expect(() => readBackendConfig({ AI_REQUEST_TIMEOUT_MS: '5000' })).toThrow('AI_HEADERS_TIMEOUT_MS');
+  expect(() => readBackendConfig({ AI_REQUEST_TIMEOUT_MS: '5000' })).toThrow(
+    'AI_HEADERS_TIMEOUT_MS',
+  );
 });
 
 it('reports configuration keys without revealing secret values', () => {
   const secret = 'private-provider-value-not-for-errors';
   try {
-    readBackendConfig({ OPENAI_API_KEY: secret, AI_ACCESS_TOKEN: 'private-token', AI_MAX_CONNECTIONS: 'broken' });
+    readBackendConfig({
+      OPENAI_API_KEY: secret,
+      AI_ACCESS_TOKEN: 'private-token',
+      AI_MAX_CONNECTIONS: 'broken',
+    });
     expect.fail('Invalid environment must fail');
   } catch (error) {
     expect(String(error)).toContain('AI_MAX_CONNECTIONS');
     expect(String(error)).not.toContain(secret);
     expect(String(error)).not.toContain('private-token');
   }
-  expect(() => readBackendConfig({ ...remoteEnv, AI_ACCESS_TOKEN: 'short' })).toThrow('AI_ACCESS_TOKEN');
+  expect(() =>
+    readBackendConfig({ ...remoteEnv, AI_ACCESS_TOKEN: 'short' }),
+  ).toThrow('AI_ACCESS_TOKEN');
   expect(() => readBackendConfig({ AI_HOST: ' ' })).toThrow('AI_HOST');
 });
 
@@ -121,9 +163,9 @@ it('uses conservative default remote quotas', () => {
 it.each([undefined, '', '*', 'http://app.example', 'https://app.example/path'])(
   'rejects invalid remote origins: %s',
   (AI_ALLOWED_ORIGINS) => {
-    expect(() => readBackendConfig({ ...remoteEnv, AI_ALLOWED_ORIGINS })).toThrow(
-      'AI_ALLOWED_ORIGINS',
-    );
+    expect(() =>
+      readBackendConfig({ ...remoteEnv, AI_ALLOWED_ORIGINS }),
+    ).toThrow('AI_ALLOWED_ORIGINS');
   },
 );
 
@@ -147,9 +189,9 @@ it.each([
 
 it('requires remote protection in production and rejects misspelled mode values', () => {
   for (const AI_REMOTE of [undefined, '', '0'])
-    expect(() => readBackendConfig({ NODE_ENV: 'production', AI_REMOTE })).toThrow(
-      'Production requires AI_REMOTE=1',
-    );
+    expect(() =>
+      readBackendConfig({ NODE_ENV: 'production', AI_REMOTE }),
+    ).toThrow('Production requires AI_REMOTE=1');
   expect(() => readBackendConfig({ AI_REMOTE: 'true' })).toThrow('AI_REMOTE');
 });
 

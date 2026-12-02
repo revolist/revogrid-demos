@@ -7,7 +7,10 @@ globalThis.window = {
   setTimeout: globalThis.setTimeout.bind(globalThis),
 };
 
-const source = await readFile(new URL('../src/sys-data/hr.data.ts', import.meta.url), 'utf8');
+const source = await readFile(
+  new URL('../src/sys-data/hr.data.ts', import.meta.url),
+  'utf8',
+);
 const { code } = await transformWithEsbuild(source, 'hr.data.ts', {
   format: 'esm',
   loader: 'ts',
@@ -44,26 +47,35 @@ test('company avatar metadata follows an edited company value', () => {
   };
   const editedCompany = 'Acme';
 
-  assert.notDeepEqual(previousRow.companyAvatar, getHRCompanyOption(editedCompany).companyAvatar);
+  assert.notDeepEqual(
+    previousRow.companyAvatar,
+    getHRCompanyOption(editedCompany).companyAvatar,
+  );
   assert.deepEqual(
     getHRCompanyOption(editedCompany).companyAvatar,
-    HR_COMPANY_OPTIONS.find(option => option.value === editedCompany).companyAvatar,
+    HR_COMPANY_OPTIONS.find((option) => option.value === editedCompany)
+      .companyAvatar,
   );
 });
 
 test('data source options expose the requested row and total-column dimensions', () => {
-  assert.deepEqual(HR_OPTIONS.map(option => option.label), [
-    '1,000 rows × 100 columns',
-    '10,000 rows × 100 columns',
-    '100,000 rows × 100 columns',
-    '1,000,000 rows × 100 columns',
-  ]);
-  assert.deepEqual(HR_OPTIONS.map(option => getHRVisibleColumnsCount(option.value)), [
-    100, 100, 100, 100,
-  ]);
-  assert.deepEqual(HR_OPTIONS.map(option => getHRColumnsCount(option.value)), [
-    93, 93, 93, 93,
-  ]);
+  assert.deepEqual(
+    HR_OPTIONS.map((option) => option.label),
+    [
+      '1,000 rows × 100 columns',
+      '10,000 rows × 100 columns',
+      '100,000 rows × 100 columns',
+      '1,000,000 rows × 100 columns',
+    ],
+  );
+  assert.deepEqual(
+    HR_OPTIONS.map((option) => getHRVisibleColumnsCount(option.value)),
+    [100, 100, 100, 100],
+  );
+  assert.deepEqual(
+    HR_OPTIONS.map((option) => getHRColumnsCount(option.value)),
+    [93, 93, 93, 93],
+  );
 });
 
 test('generated rows expose the selected monthly range instead of synthetic metrics', async () => {
@@ -73,7 +85,7 @@ test('generated rows expose the selected monthly range instead of synthetic metr
   assert.equal(monthColumns.length, 93);
   assert.equal(monthColumns[0].label, 'Jan 2026');
   assert.equal(monthColumns.at(-1).label, 'Sep 2033');
-  assert.ok(monthColumns.every(month => typeof row[month.prop] === 'number'));
+  assert.ok(monthColumns.every((month) => typeof row[month.prop] === 'number'));
   assert.equal(Object.hasOwn(row, monthColumns[0].prop), false);
   assert.equal('metric1' in row, false);
 });
@@ -104,8 +116,12 @@ test('reuses rows that were already prepared', async () => {
 
 test('reports completion and returns stable cached row identities', async () => {
   const progress = [];
-  const first = await getHRData(100, { onProgress: value => progress.push(value) });
-  const larger = await getHRData(200, { onProgress: value => progress.push(value) });
+  const first = await getHRData(100, {
+    onProgress: (value) => progress.push(value),
+  });
+  const larger = await getHRData(200, {
+    onProgress: (value) => progress.push(value),
+  });
 
   assert.equal(larger[0], first[0]);
   assert.deepEqual(progress.at(-1), { loaded: 200, total: 200 });
@@ -115,6 +131,8 @@ test('rejects an aborted preparation request without extending the cache', async
   const controller = new AbortController();
   controller.abort();
 
-  await assert.rejects(getHRData(100, { signal: controller.signal }), { name: 'AbortError' });
+  await assert.rejects(getHRData(100, { signal: controller.signal }), {
+    name: 'AbortError',
+  });
   assert.equal((await getHRData(1)).length, 1);
 });

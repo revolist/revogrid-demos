@@ -31,7 +31,8 @@
   --sheet-pill-bg: #f2f1ed;
   --sheet-pill-text: rgba(28, 25, 23, 0.68);
   --sheet-row-hover: var(--sheet-accent-soft);
-  --sheet-surface-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.14), 0 2px 8px -2px rgba(0, 0, 0, 0.06);
+  --sheet-surface-shadow:
+    0 28px 70px -16px rgba(0, 0, 0, 0.14), 0 2px 8px -2px rgba(0, 0, 0, 0.06);
   --sheet-focus-ring: rgba(29, 78, 216, 0.2);
   --rv-change-highlight: rgba(250, 204, 21, 0.54);
   --rv-row-change-highlight: rgba(37, 99, 235, 0.13);
@@ -42,13 +43,21 @@
   border: none;
   border-radius: 0;
   box-shadow: none;
-  font-family: "DM Sans", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family:
+    'DM Sans',
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
   gap: 0;
   grid-template-areas:
-    "ribbon"
-    "formula"
-    "main"
-    "status";
+    'ribbon'
+    'formula'
+    'main'
+    'status';
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   height: 100%;
   min-height: 560px;
@@ -181,7 +190,6 @@
 }
 
 revo-grid.spreadsheet-grid {
-
   border: none;
 
   revogr-header {
@@ -301,7 +309,9 @@ revo-grid.spreadsheet-grid {
   border: 1px solid var(--sheet-panel);
   border-radius: 50%;
   display: inline-flex;
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
   font-size: 9px;
   font-weight: 500;
   height: 26px;
@@ -323,13 +333,23 @@ revo-grid.spreadsheet-grid {
 
 .spreadsheet-avatar-presence {
   --spreadsheet-avatar-color: var(--sheet-accent);
-  background: color-mix(in srgb, var(--spreadsheet-avatar-color) 12%, var(--sheet-panel));
-  border-color: color-mix(in srgb, var(--spreadsheet-avatar-color) 32%, var(--sheet-panel));
+  background: color-mix(
+    in srgb,
+    var(--spreadsheet-avatar-color) 12%,
+    var(--sheet-panel)
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--spreadsheet-avatar-color) 32%,
+    var(--sheet-panel)
+  );
   color: var(--spreadsheet-avatar-color);
 }
 
 .spreadsheet-workbench revo-grid {
-  --rv-presence-font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --rv-presence-font:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
   --rv-presence-surface: var(--sheet-panel);
 }
 
@@ -351,7 +371,9 @@ revo-grid.spreadsheet-grid {
   background: var(--sheet-accent-soft);
   border-right: 1px solid var(--sheet-accent-border);
   color: var(--sheet-accent);
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
   display: inline-flex;
   font-size: 11px;
   font-weight: 500;
@@ -372,7 +394,9 @@ revo-grid.spreadsheet-grid {
   --rv-formula-bar-border: var(--sheet-border);
   --rv-formula-bar-muted: var(--sheet-muted);
   --rv-formula-bar-text: var(--sheet-text);
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
   font-size: 12px;
 }
 
@@ -400,7 +424,9 @@ revo-grid.spreadsheet-grid {
 
 .spreadsheet-insight-label {
   color: var(--sheet-faint);
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
   font-size: 9.5px;
   font-weight: 500;
   min-width: 0;
@@ -411,7 +437,9 @@ revo-grid.spreadsheet-grid {
 
 .spreadsheet-insight strong {
   color: var(--sheet-text);
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
   font-size: 10px;
   font-variant-numeric: tabular-nums;
   font-weight: 500;
@@ -464,11 +492,21 @@ revo-grid.spreadsheet-grid {
   --revo-grid-border: var(--sheet-border);
   --revo-grid-header-bg: var(--sheet-panel);
   --row-even-background-color: transparent;
-  --row-odd-background-color: color-mix(in srgb, var(--sheet-panel) 58%, var(--sheet-control));
-  --row-stripe-hover-background-color: color-mix(in srgb, var(--sheet-panel-strong) 66%, var(--sheet-control));
+  --row-odd-background-color: color-mix(
+    in srgb,
+    var(--sheet-panel) 58%,
+    var(--sheet-control)
+  );
+  --row-stripe-hover-background-color: color-mix(
+    in srgb,
+    var(--sheet-panel-strong) 66%,
+    var(--sheet-control)
+  );
   --revo-grid-row-hover: var(--sheet-accent-soft);
   flex: 1 1 auto;
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
   height: 100%;
   min-height: 0;
   min-width: 0;
@@ -477,8 +515,16 @@ revo-grid.spreadsheet-grid {
 .spreadsheet-workbench.is-dark .spreadsheet-grid,
 :where(.dark, [data-theme='dark']) .spreadsheet-workbench .spreadsheet-grid {
   --row-even-background-color: transparent;
-  --row-odd-background-color: color-mix(in srgb, var(--sheet-panel-strong) 60%, var(--sheet-control));
-  --row-stripe-hover-background-color: color-mix(in srgb, var(--sheet-panel-strong) 78%, var(--sheet-control));
+  --row-odd-background-color: color-mix(
+    in srgb,
+    var(--sheet-panel-strong) 60%,
+    var(--sheet-control)
+  );
+  --row-stripe-hover-background-color: color-mix(
+    in srgb,
+    var(--sheet-panel-strong) 78%,
+    var(--sheet-control)
+  );
 }
 
 .spreadsheet-workbench revo-grid .rowHeaders .custom-row-header-cell,
@@ -498,9 +544,21 @@ revo-grid.spreadsheet-grid {
 }
 
 /* Row headers render through validation/cell-wrapper layers, so each layer must flex-fill. */
-.spreadsheet-workbench revo-grid .rowHeaders .custom-row-header-cell .validation-cell,
-.spreadsheet-workbench revo-grid .rowHeaders .custom-row-header-cell .validation-value,
-.spreadsheet-workbench revo-grid .rowHeaders .custom-row-header-cell .cell-wrapper {
+.spreadsheet-workbench
+  revo-grid
+  .rowHeaders
+  .custom-row-header-cell
+  .validation-cell,
+.spreadsheet-workbench
+  revo-grid
+  .rowHeaders
+  .custom-row-header-cell
+  .validation-value,
+.spreadsheet-workbench
+  revo-grid
+  .rowHeaders
+  .custom-row-header-cell
+  .cell-wrapper {
   align-items: center;
   box-sizing: border-box;
   display: flex;
@@ -525,7 +583,9 @@ revo-grid.spreadsheet-grid {
 .spreadsheet-workbench revo-grid .rowHeaders .row-menu {
   color: color-mix(in srgb, var(--sheet-text) 80%, transparent);
   cursor: pointer;
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
   font-size: 10px;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -552,7 +612,10 @@ revo-grid.spreadsheet-grid {
   cursor: grab;
 }
 
-.spreadsheet-workbench revo-grid.column-draggable revogr-header .rgHeaderCell:active {
+.spreadsheet-workbench
+  revo-grid.column-draggable
+  revogr-header
+  .rgHeaderCell:active {
   cursor: grabbing;
 }
 
@@ -565,7 +628,7 @@ revo-grid.spreadsheet-grid {
   background: var(--sheet-panel);
   border-color: var(--sheet-border);
   color: var(--sheet-faint);
-  font-family: "DM Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: 'DM Sans', Inter, ui-sans-serif, system-ui, sans-serif;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0;
@@ -604,7 +667,8 @@ revo-grid.spreadsheet-grid {
 .spreadsheet-workbench revo-grid .spreadsheet-header-group-trend {
   color: var(--sheet-positive);
   background: color-mix(in srgb, var(--sheet-positive) 8%, transparent);
-  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--sheet-positive) 22%, transparent);
+  box-shadow: inset 1px 0 0
+    color-mix(in srgb, var(--sheet-positive) 22%, transparent);
 }
 
 .spreadsheet-workbench revo-grid.column-collapse .collapse-btn {
@@ -638,56 +702,83 @@ revo-grid.spreadsheet-grid {
 }
 
 .spreadsheet-workbench revo-grid.column-collapse .column-collapse-group-hint,
-.spreadsheet-workbench revo-grid.column-collapse .column-collapse-placeholder-header {
+.spreadsheet-workbench
+  revo-grid.column-collapse
+  .column-collapse-placeholder-header {
   color: var(--sheet-muted);
   font-size: 11px;
   font-weight: 500;
 }
 
 /* Collapsed Actuals: merged header spanning both group + leaf rows */
-.spreadsheet-workbench revo-grid.column-collapse revogr-header .group-rgRow:has(.rgHeaderCell.spreadsheet-header-group-actuals .collapse-btn.collapsed) {
+.spreadsheet-workbench
+  revo-grid.column-collapse
+  revogr-header
+  .group-rgRow:has(
+    .rgHeaderCell.spreadsheet-header-group-actuals .collapse-btn.collapsed
+  ) {
   overflow: visible;
 }
 
-.spreadsheet-workbench revo-grid.column-collapse revogr-header .rgHeaderCell.spreadsheet-header-group-actuals:has(.collapse-btn.collapsed) {
+.spreadsheet-workbench
+  revo-grid.column-collapse
+  revogr-header
+  .rgHeaderCell.spreadsheet-header-group-actuals:has(.collapse-btn.collapsed) {
   height: 200%;
   z-index: 2;
 }
 
-.spreadsheet-workbench revo-grid.column-collapse revogr-header .rgHeaderCell.spreadsheet-header-group-actuals:has(.collapse-btn.collapsed) .header-content {
+.spreadsheet-workbench
+  revo-grid.column-collapse
+  revogr-header
+  .rgHeaderCell.spreadsheet-header-group-actuals:has(.collapse-btn.collapsed)
+  .header-content {
   align-items: center;
 }
 
-.spreadsheet-workbench revo-grid.column-collapse revogr-header .actual-rgRow .rgHeaderCell.spreadsheet-header-leaf-actual:has(.column-collapse-placeholder-header) {
+.spreadsheet-workbench
+  revo-grid.column-collapse
+  revogr-header
+  .actual-rgRow
+  .rgHeaderCell.spreadsheet-header-leaf-actual:has(
+    .column-collapse-placeholder-header
+  ) {
   visibility: hidden;
 }
 
-.spreadsheet-workbench revo-grid.column-collapse .column-collapse-placeholder-cell {
-  background:
-    linear-gradient(
-      135deg,
-      transparent 0 46%,
-      color-mix(in srgb, var(--sheet-border) 55%, transparent) 47% 53%,
-      transparent 54% 100%
-    );
+.spreadsheet-workbench
+  revo-grid.column-collapse
+  .column-collapse-placeholder-cell {
+  background: linear-gradient(
+    135deg,
+    transparent 0 46%,
+    color-mix(in srgb, var(--sheet-border) 55%, transparent) 47% 53%,
+    transparent 54% 100%
+  );
   border-inline-end: 1px solid var(--sheet-border-strong);
 }
 
-.spreadsheet-workbench revo-grid.column-collapse .column-collapse-placeholder-cell > .spreadsheet-money {
+.spreadsheet-workbench
+  revo-grid.column-collapse
+  .column-collapse-placeholder-cell
+  > .spreadsheet-money {
   opacity: 0.55;
 }
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-leaf {
   background: var(--sheet-panel);
   color: var(--sheet-muted);
-  font-family: "DM Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: 'DM Sans', Inter, ui-sans-serif, system-ui, sans-serif;
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
 }
 
-.spreadsheet-workbench revo-grid .spreadsheet-header-leaf .column-type-container {
+.spreadsheet-workbench
+  revo-grid
+  .spreadsheet-header-leaf
+  .column-type-container {
   align-items: center;
   display: inline-flex;
   gap: 5px;
@@ -709,7 +800,11 @@ revo-grid.spreadsheet-grid {
 }
 
 .spreadsheet-workbench.is-dark revo-grid .spreadsheet-header-leaf .column-icon,
-:where(.dark, [data-theme='dark']) .spreadsheet-workbench revo-grid .spreadsheet-header-leaf .column-icon {
+:where(.dark, [data-theme='dark'])
+  .spreadsheet-workbench
+  revo-grid
+  .spreadsheet-header-leaf
+  .column-icon {
   opacity: 0.86;
 }
 
@@ -761,7 +856,11 @@ revo-grid.spreadsheet-grid {
   padding: 4px 6px !important;
 }
 
-.spreadsheet-workbench revo-grid.filter-header revogr-header .rgHeaderCell button.rv-filter:not(.filter-header-selection-trigger) {
+.spreadsheet-workbench
+  revo-grid.filter-header
+  revogr-header
+  .rgHeaderCell
+  button.rv-filter:not(.filter-header-selection-trigger) {
   align-items: center;
   bottom: auto;
   display: inline-flex;
@@ -771,15 +870,28 @@ revo-grid.spreadsheet-grid {
   width: 20px;
 }
 
-.spreadsheet-workbench revo-grid revogr-data .rgRow:not(.row-flash-active) .rgCell.disabled:not([flash]) {
+.spreadsheet-workbench
+  revo-grid
+  revogr-data
+  .rgRow:not(.row-flash-active)
+  .rgCell.disabled:not([flash]) {
   background: var(--revo-grid-header-bg);
 }
 
-.spreadsheet-workbench revo-grid revogr-data .rgRow.row-flash-active .rgCell.disabled {
+.spreadsheet-workbench
+  revo-grid
+  revogr-data
+  .rgRow.row-flash-active
+  .rgCell.disabled {
   background: inherit;
 }
 
-.spreadsheet-workbench revo-grid.filter-header revogr-header .rgHeaderCell button.rv-filter:not(.filter-header-selection-trigger) .filter-img {
+.spreadsheet-workbench
+  revo-grid.filter-header
+  revogr-header
+  .rgHeaderCell
+  button.rv-filter:not(.filter-header-selection-trigger)
+  .filter-img {
   flex: 0 0 10px;
   height: 10px;
   width: 10px;
@@ -795,15 +907,24 @@ revo-grid.spreadsheet-grid {
 }
 
 /* Filter-header slider values are positioned above their handles. */
-.spreadsheet-workbench revo-grid revogr-header .header-content:has(.filter-header-slider) {
+.spreadsheet-workbench
+  revo-grid
+  revogr-header
+  .header-content:has(.filter-header-slider) {
   overflow: visible;
 }
 
-.spreadsheet-workbench revo-grid revogr-header .rgHeaderCell:has(.filter-header-slider) {
+.spreadsheet-workbench
+  revo-grid
+  revogr-header
+  .rgHeaderCell:has(.filter-header-slider) {
   z-index: 1;
 }
 
-.spreadsheet-workbench revo-grid revogr-header .filter-header-selection-trigger {
+.spreadsheet-workbench
+  revo-grid
+  revogr-header
+  .filter-header-selection-trigger {
   height: 22px !important;
   min-height: 22px !important;
   padding-top: 1px;
@@ -819,7 +940,9 @@ revo-grid.spreadsheet-grid {
   color: var(--sheet-faint);
   display: flex;
   flex-wrap: nowrap;
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
   font-size: 10.5px;
   gap: 0;
   min-height: 30px;
@@ -883,7 +1006,7 @@ revo-grid.spreadsheet-grid {
 
 .spreadsheet-feed-arrow {
   display: inline-flex;
-  font-family: "DM Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: 'DM Sans', Inter, ui-sans-serif, system-ui, sans-serif;
   font-size: 13px;
   font-weight: 900;
   justify-content: center;
@@ -891,17 +1014,17 @@ revo-grid.spreadsheet-grid {
   width: 12px;
 }
 
-.spreadsheet-grid .rgCell[flash][flash-direction="up"],
-.spreadsheet-grid .rgCell[flash][flash-direction="down"] {
+.spreadsheet-grid .rgCell[flash][flash-direction='up'],
+.spreadsheet-grid .rgCell[flash][flash-direction='down'] {
   position: relative;
 }
 
-.spreadsheet-grid .rgCell[flash][flash-direction="up"]::before,
-.spreadsheet-grid .rgCell[flash][flash-direction="down"]::before {
+.spreadsheet-grid .rgCell[flash][flash-direction='up']::before,
+.spreadsheet-grid .rgCell[flash][flash-direction='down']::before {
   align-items: center;
   border-radius: 999px;
   display: inline-flex;
-  font-family: "DM Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: 'DM Sans', Inter, ui-sans-serif, system-ui, sans-serif;
   font-size: 11px;
   font-weight: 900;
   height: 16px;
@@ -915,16 +1038,16 @@ revo-grid.spreadsheet-grid {
   z-index: 2;
 }
 
-.spreadsheet-grid .rgCell[flash][flash-direction="up"]::before {
+.spreadsheet-grid .rgCell[flash][flash-direction='up']::before {
   background: color-mix(in srgb, var(--sheet-positive) 16%, transparent);
   color: var(--sheet-positive);
-  content: "↑";
+  content: '↑';
 }
 
-.spreadsheet-grid .rgCell[flash][flash-direction="down"]::before {
+.spreadsheet-grid .rgCell[flash][flash-direction='down']::before {
   background: color-mix(in srgb, var(--sheet-negative) 16%, transparent);
   color: var(--sheet-negative);
-  content: "↓";
+  content: '↓';
 }
 
 .spreadsheet-percent {
@@ -964,7 +1087,7 @@ revo-grid.spreadsheet-grid {
   --sheet-panel: #f6f8fa;
 }
 
-.revo-dropdown-menu.spreadsheet-department-dropdown[data-theme^="dark"] {
+.revo-dropdown-menu.spreadsheet-department-dropdown[data-theme^='dark'] {
   --sheet-border-strong: rgba(255, 255, 255, 0.12);
   --sheet-panel: #16161a;
 }
@@ -991,7 +1114,7 @@ revo-grid.spreadsheet-grid {
   box-sizing: border-box;
   border-radius: 12px;
   display: inline-flex;
-  font-family: "DM Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: 'DM Sans', Inter, ui-sans-serif, system-ui, sans-serif;
   font-size: 10px;
   justify-content: center;
   line-height: 12px;
@@ -1022,7 +1145,7 @@ revo-grid.spreadsheet-grid {
 }
 
 .spreadsheet-grid .progress-line-cell .cell-value::after {
-  content: "%";
+  content: '%';
 }
 
 .spreadsheet-grid .progress-line-cell .progress-line-background,
@@ -1034,8 +1157,15 @@ revo-grid.spreadsheet-grid {
   opacity: 0.12;
 }
 
-.spreadsheet-workbench.is-dark .spreadsheet-grid .progress-line-cell .progress-line-bar-shadow,
-:where(.dark, [data-theme='dark']) .spreadsheet-workbench .spreadsheet-grid .progress-line-cell .progress-line-bar-shadow {
+.spreadsheet-workbench.is-dark
+  .spreadsheet-grid
+  .progress-line-cell
+  .progress-line-bar-shadow,
+:where(.dark, [data-theme='dark'])
+  .spreadsheet-workbench
+  .spreadsheet-grid
+  .progress-line-cell
+  .progress-line-bar-shadow {
   opacity: 0.055;
 }
 

@@ -15,7 +15,10 @@ import {
   EventManagerPlugin,
   defineAuditHistoryPanel,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createAuditColumns,
   createAuditHistoryConfig,
@@ -33,7 +36,10 @@ import {
   schemas: [NO_ERRORS_SCHEMA],
   styleUrls: ['./audit-history.scss'],
   template: `
-    <section class="audit-showcase" aria-label="Invoice audit history workspace">
+    <section
+      class="audit-showcase"
+      aria-label="Invoice audit history workspace"
+    >
       <div class="audit-workspace">
         <revo-grid
           #grid
@@ -54,8 +60,10 @@ import {
   `,
 })
 export class AuditHistoryGridComponent implements AfterViewInit, OnDestroy {
-  @ViewChild('grid', { read: ElementRef }) private gridElement!: ElementRef<HTMLRevoGridElement>;
-  @ViewChild('panel', { read: ElementRef }) private panelElement!: ElementRef<HTMLElement>;
+  @ViewChild('grid', { read: ElementRef })
+  private gridElement!: ElementRef<HTMLRevoGridElement>;
+  @ViewChild('panel', { read: ElementRef })
+  private panelElement!: ElementRef<HTMLElement>;
   private panelHandle?: ReturnType<typeof defineAuditHistoryPanel>;
 
   @Input()
@@ -63,7 +71,9 @@ export class AuditHistoryGridComponent implements AfterViewInit, OnDestroy {
     this.source = value?.length ? value : createInvoiceRows();
   }
 
-  theme: HTMLRevoGridElement['theme'] = currentTheme().isDark() ? 'darkMaterial' : 'material';
+  theme: HTMLRevoGridElement['theme'] = currentTheme().isDark()
+    ? 'darkMaterial'
+    : 'material';
   private readonly disconnectTheme = observeCurrentTheme((isDark) => {
     this.theme = isDark ? 'darkMaterial' : 'material';
   });

@@ -5,13 +5,14 @@ function resolvePnpmFromPath(env, cwd) {
   const pathValue = env.PATH ?? env.Path;
   if (!pathValue) return undefined;
 
-  const executableNames = process.platform === 'win32'
-    ? ['pnpm.cmd', 'pnpm.exe', 'pnpm']
-    : ['pnpm'];
+  const executableNames =
+    process.platform === 'win32' ? ['pnpm.cmd', 'pnpm.exe', 'pnpm'] : ['pnpm'];
 
   for (const pathEntry of pathValue.split(delimiter)) {
     if (!pathEntry) continue;
-    const directory = isAbsolute(pathEntry) ? pathEntry : resolve(cwd, pathEntry);
+    const directory = isAbsolute(pathEntry)
+      ? pathEntry
+      : resolve(cwd, pathEntry);
     for (const executableName of executableNames) {
       const candidate = resolve(directory, executableName);
       try {
@@ -26,7 +27,11 @@ function resolvePnpmFromPath(env, cwd) {
   return undefined;
 }
 
-export function resolvePnpmCommand(args, env = process.env, cwd = process.cwd()) {
+export function resolvePnpmCommand(
+  args,
+  env = process.env,
+  cwd = process.cwd(),
+) {
   const pnpmEntrypoint = env.npm_execpath?.trim();
   if (!pnpmEntrypoint) {
     return { command: resolvePnpmFromPath(env, cwd) ?? 'pnpm', args };

@@ -7,7 +7,9 @@ export class PromptEditor extends TextEditor {
     return renderControl(h, 'textarea', {
       class: 'prompt-editor',
       value: this.editCell?.val ?? '',
-      ref: (element: HTMLTextAreaElement | null) => { this.editInput = element; },
+      ref: (element: HTMLTextAreaElement | null) => {
+        this.editInput = element;
+      },
       onKeyDown: (event: KeyboardEvent) => this.onKeyDown(event),
     });
   }

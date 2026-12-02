@@ -14,22 +14,22 @@ import { createDataGridContextMenuFormats } from '../src/data-grid-context-menu.
 import { createContextMenuDetailsSpec } from '../src/data-grid-context-menu.details.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../src');
-const readSource = file => readFile(join(root, file), 'utf8');
+const readSource = (file) => readFile(join(root, file), 'utf8');
 
 test('showcase data uses flat freely editable columns', () => {
   const rows = createTeamRows();
   const columns = createContextMenuColumns();
-  const score = columns.find(column => column.prop === 'score');
-  const team = columns.find(column => column.prop === 'team');
-  const status = columns.find(column => column.prop === 'status');
-  const approved = columns.find(column => column.prop === 'approved');
+  const score = columns.find((column) => column.prop === 'score');
+  const team = columns.find((column) => column.prop === 'team');
+  const status = columns.find((column) => column.prop === 'status');
+  const approved = columns.find((column) => column.prop === 'approved');
 
   assert.equal(rows.length, 9);
-  assert.equal(new Set(rows.map(row => row.id)).size, rows.length);
+  assert.equal(new Set(rows.map((row) => row.id)).size, rows.length);
   assert.equal(columns[0].collapsible, true);
   assert.equal(columns[0].children?.[0].readonly, true);
-  const leafColumns = columns.flatMap(column => column.children ?? [column]);
-  assert.ok(leafColumns.every(column => column.sortable === true));
+  const leafColumns = columns.flatMap((column) => column.children ?? [column]);
+  assert.ok(leafColumns.every((column) => column.sortable === true));
   assert.equal(typeof score?.readonly, 'function');
   assert.equal(team?.columnType, undefined);
   assert.equal(team?.dropdown, undefined);
@@ -40,7 +40,7 @@ test('showcase data uses flat freely editable columns', () => {
   assert.equal(approved?.columnType, undefined);
   assert.equal(approved?.dropdown, undefined);
   assert.equal(approved?.editor, undefined);
-  assert.ok(rows.some(row => row.approved === null));
+  assert.ok(rows.some((row) => row.approved === null));
   assert.notStrictEqual(createTeamRows()[0], rows[0]);
 });
 
@@ -49,20 +49,26 @@ test('showcase keeps column defaults and coordinate-owned cell overrides', async
 
   assert.equal(formatting.columns.length, 3);
   assert.deepEqual(
-    formatting.columns.map(column => column.column),
+    formatting.columns.map((column) => column.column),
     [4, 7, 8],
   );
   assert.equal(formatting.cells.length, 24);
   assert.equal(
-    new Set(formatting.cells.map(cell => (
-      `${cell.range.start.row}:${cell.range.start.column}`
-    ))).size,
+    new Set(
+      formatting.cells.map(
+        (cell) => `${cell.range.start.row}:${cell.range.start.column}`,
+      ),
+    ).size,
     formatting.cells.length,
   );
-  const authoredOverrides = formatting.cells.filter(cell => ![3, 6]
-    .includes(cell.range.start.column));
+  const authoredOverrides = formatting.cells.filter(
+    (cell) => ![3, 6].includes(cell.range.start.column),
+  );
   assert.deepEqual(
-    authoredOverrides.map(cell => [cell.range.start.row, cell.range.start.column]),
+    authoredOverrides.map((cell) => [
+      cell.range.start.row,
+      cell.range.start.column,
+    ]),
     [
       [0, 4],
       [1, 1],
@@ -72,56 +78,84 @@ test('showcase keeps column defaults and coordinate-owned cell overrides', async
       [0, 8],
     ],
   );
-  const joined = formatting.columns.find(column => column.column === 8);
+  const joined = formatting.columns.find((column) => column.column === 8);
   assert.equal(joined?.format.value?.kind, 'preset');
   assert.equal(joined?.format.value?.preset, 'date');
-  const avatar = formatting.cells.find(cell => (
-    cell.range.start.row === 1 && cell.range.start.column === 1
-  ));
+  const avatar = formatting.cells.find(
+    (cell) => cell.range.start.row === 1 && cell.range.start.column === 1,
+  );
   assert.equal(avatar?.format.presentation?.id, 'avatar-with-text');
-  const rating = formatting.cells.find(cell => (
-    cell.range.start.row === 4 && cell.range.start.column === 4
-  ));
+  const rating = formatting.cells.find(
+    (cell) => cell.range.start.row === 4 && cell.range.start.column === 4,
+  );
   assert.equal(rating?.format.presentation?.id, 'rating');
   assert.equal(rating?.format.appearance?.horizontal, 'center');
-  const scoreColumn = formatting.columns.find(column => column.column === 4);
-  const firstScore = formatting.cells.find(cell => (
-    cell.range.start.row === 0 && cell.range.start.column === 4
-  ));
+  const scoreColumn = formatting.columns.find((column) => column.column === 4);
+  const firstScore = formatting.cells.find(
+    (cell) => cell.range.start.row === 0 && cell.range.start.column === 4,
+  );
   assert.equal(scoreColumn?.format.presentation?.id, 'progress-line');
   assert.equal(firstScore?.format.presentation?.id, 'circular-progress');
-  const joinedTextOverride = formatting.cells.find(cell => (
-    cell.range.start.row === 0 && cell.range.start.column === 8
-  ));
+  const joinedTextOverride = formatting.cells.find(
+    (cell) => cell.range.start.row === 0 && cell.range.start.column === 8,
+  );
   assert.equal(joinedTextOverride?.format.value?.kind, 'preset');
   assert.equal(joinedTextOverride?.format.value?.preset, 'text');
 
   for (let row = 0; row < createTeamRows().length; row += 1) {
-    assert.equal(formatting.cells.find(cell => (
-      cell.range.start.row === row && cell.range.start.column === 3
-    ))?.format.presentation?.id, 'status-dropdown');
-    assert.equal(formatting.cells.find(cell => (
-      cell.range.start.row === row && cell.range.start.column === 6
-    ))?.format.presentation?.id, 'boolean');
+    assert.equal(
+      formatting.cells.find(
+        (cell) => cell.range.start.row === row && cell.range.start.column === 3,
+      )?.format.presentation?.id,
+      'status-dropdown',
+    );
+    assert.equal(
+      formatting.cells.find(
+        (cell) => cell.range.start.row === row && cell.range.start.column === 6,
+      )?.format.presentation?.id,
+      'boolean',
+    );
   }
 
   const shared = await readSource('data-grid-context-menu.shared.ts');
-  assert.match(shared, /import DateColumnType from '@revolist\/revogrid-column-date'/);
-  assert.match(shared, /presetEditors:\s*\{\s*date:\s*dateColumnType\.editor\s*\}/);
+  assert.match(
+    shared,
+    /import DateColumnType from '@revolist\/revogrid-column-date'/,
+  );
+  assert.match(
+    shared,
+    /presetEditors:\s*\{\s*date:\s*dateColumnType\.editor\s*\}/,
+  );
   assert.match(shared, /InMemoryGridNoteAdapter\(CELL_NOTES\)/);
-  assert.match(shared, /target: \{ kind: 'cell', rowKey: '101', colProp: 'score' \}/);
-  assert.match(shared, /target: \{ kind: 'cell', rowKey: '105', colProp: 'status' \}/);
+  assert.match(
+    shared,
+    /target: \{ kind: 'cell', rowKey: '101', colProp: 'score' \}/,
+  );
+  assert.match(
+    shared,
+    /target: \{ kind: 'cell', rowKey: '105', colProp: 'status' \}/,
+  );
   assert.match(shared, /getRowId: row => row\.id/);
 });
 
 test('showcase dropdown formats own their renderers and editors per cell', () => {
   const formats = createDataGridContextMenuFormats();
 
-  assert.deepEqual(formats.map(format => format.id), ['status-dropdown']);
-  assert.ok(formats.every(format => format.replaceAuthoredEditor === true));
-  assert.ok(formats.every(format => typeof format.cellTemplate === 'function'));
-  assert.ok(formats.every(format => typeof format.editorFactory === 'function'));
-  assert.deepEqual(formats.map(format => format.valueKind), ['text']);
+  assert.deepEqual(
+    formats.map((format) => format.id),
+    ['status-dropdown'],
+  );
+  assert.ok(formats.every((format) => format.replaceAuthoredEditor === true));
+  assert.ok(
+    formats.every((format) => typeof format.cellTemplate === 'function'),
+  );
+  assert.ok(
+    formats.every((format) => typeof format.editorFactory === 'function'),
+  );
+  assert.deepEqual(
+    formats.map((format) => format.valueKind),
+    ['text'],
+  );
   assert.equal(formats[0].isCompatible({ value: 'Active' }), true);
   assert.equal(formats[0].isCompatible({ value: null }), true);
   assert.equal(formats[0].isCompatible({ value: 'Platform' }), false);
@@ -129,7 +163,10 @@ test('showcase dropdown formats own their renderers and editors per cell', () =>
 
 test('insert actions create blank rows while duplicate explicitly clones data', () => {
   const source = createTeamRows()[0];
-  for (const [id, action] of [[110, 'insertAbove'], [111, 'insertBelow']]) {
+  for (const [id, action] of [
+    [110, 'insertAbove'],
+    [111, 'insertBelow'],
+  ]) {
     assert.deepEqual(createTeamRowForAction(id, action, source), {
       id,
       name: '',
@@ -153,7 +190,10 @@ test('menu configuration keeps row deletion while extending, replacing, and crea
   const source = await readSource('data-grid-context-menu.shared.ts');
 
   assert.doesNotMatch(source, /hiddenItems:[\s\S]*['"]row\.delete['"]:\s*true/);
-  assert.match(source, /inspection:\s*\{\s*includeRowData:\s*true,\s*includeColumnData:\s*true\s*\}/);
+  assert.match(
+    source,
+    /inspection:\s*\{\s*includeRowData:\s*true,\s*includeColumnData:\s*true\s*\}/,
+  );
   assert.match(source, /rowPinning:\s*true/);
   assert.match(source, /items:\s*context\s*=>/);
   assert.match(source, /getItems:\s*\(context, defaults\)\s*=>/);
@@ -163,7 +203,12 @@ test('menu configuration keeps row deletion while extending, replacing, and crea
 
 test('custom menu extensions use business summaries distinct from technical inspection', () => {
   const employee = createTeamRows()[0];
-  const row = { model: employee, type: 'rgRow', physicalIndex: 0, sourceIndex: 0 };
+  const row = {
+    model: employee,
+    type: 'rgRow',
+    physicalIndex: 0,
+    sourceIndex: 0,
+  };
   const base = {
     rows: [row],
     columns: [],
@@ -171,45 +216,75 @@ test('custom menu extensions use business summaries distinct from technical insp
     menu: { target: 'row', cell: { model: employee } },
   };
 
-  assert.equal(createContextMenuDetailsSpec({ ...base, surface: 'cell' }).actionLabel, 'View employee profile');
-  assert.equal(createContextMenuDetailsSpec({ ...base, surface: 'rowHeader' }).actionLabel, 'View row details');
-  assert.equal(createContextMenuDetailsSpec({
-    ...base,
-    rows: [],
-    surface: 'rowHeader',
-  }).actionLabel, 'View row details');
-  assert.equal(createContextMenuDetailsSpec({ ...base, surface: 'rowGroup' }).actionLabel, 'View team summary');
-  assert.equal(createContextMenuDetailsSpec({
-    ...base,
-    surface: 'columnHeader',
-    column: { prop: 'score', name: 'Score' },
-  }).actionLabel, 'View column summary');
-  assert.equal(createContextMenuDetailsSpec({
-    ...base,
-    surface: 'columnGroupHeader',
-    columnGroup: { name: 'Identity', children: [], indexes: [] },
-    columns: [{ prop: 'id', name: 'ID' }, { prop: 'name', name: 'Name' }],
-  }).actionLabel, 'View column-group summary');
+  assert.equal(
+    createContextMenuDetailsSpec({ ...base, surface: 'cell' }).actionLabel,
+    'View employee profile',
+  );
+  assert.equal(
+    createContextMenuDetailsSpec({ ...base, surface: 'rowHeader' }).actionLabel,
+    'View row details',
+  );
+  assert.equal(
+    createContextMenuDetailsSpec({
+      ...base,
+      rows: [],
+      surface: 'rowHeader',
+    }).actionLabel,
+    'View row details',
+  );
+  assert.equal(
+    createContextMenuDetailsSpec({ ...base, surface: 'rowGroup' }).actionLabel,
+    'View team summary',
+  );
+  assert.equal(
+    createContextMenuDetailsSpec({
+      ...base,
+      surface: 'columnHeader',
+      column: { prop: 'score', name: 'Score' },
+    }).actionLabel,
+    'View column summary',
+  );
+  assert.equal(
+    createContextMenuDetailsSpec({
+      ...base,
+      surface: 'columnGroupHeader',
+      columnGroup: { name: 'Identity', children: [], indexes: [] },
+      columns: [
+        { prop: 'id', name: 'ID' },
+        { prop: 'name', name: 'Name' },
+      ],
+    }).actionLabel,
+    'View column-group summary',
+  );
 
   const blank = createTeamRowForAction(110, 'insertBelow', employee);
   const selectedSummary = createContextMenuDetailsSpec({
     ...base,
     surface: 'rowHeader',
-    rows: [row, {
-      model: blank,
-      type: 'rgRow',
-      physicalIndex: 1,
-      sourceIndex: 1,
-    }],
+    rows: [
+      row,
+      {
+        model: blank,
+        type: 'rgRow',
+        physicalIndex: 1,
+        sourceIndex: 1,
+      },
+    ],
   });
   assert.equal(
-    selectedSummary.entries.find(entry => entry.label === 'Average score').value,
+    selectedSummary.entries.find((entry) => entry.label === 'Average score')
+      .value,
     '98.0',
   );
 
   const [pinnedTop, regular, pinnedBottom] = createTeamRows();
-  const rowStore = source => ({
-    get: key => key === 'source' ? source : key === 'items' ? source.map((_, index) => index) : undefined,
+  const rowStore = (source) => ({
+    get: (key) =>
+      key === 'source'
+        ? source
+        : key === 'items'
+          ? source.map((_, index) => index)
+          : undefined,
   });
   const pinnedSummary = createContextMenuDetailsSpec({
     ...base,
@@ -229,8 +304,14 @@ test('custom menu extensions use business summaries distinct from technical insp
       },
     },
   });
-  assert.equal(pinnedSummary.entries.find(entry => entry.label === 'Visible rows').value, '3');
-  assert.equal(pinnedSummary.entries.find(entry => entry.label === 'Average').value, '86.7');
+  assert.equal(
+    pinnedSummary.entries.find((entry) => entry.label === 'Visible rows').value,
+    '3',
+  );
+  assert.equal(
+    pinnedSummary.entries.find((entry) => entry.label === 'Average').value,
+    '86.7',
+  );
 });
 
 test('all framework variants install the same universal menu capabilities', async () => {
@@ -246,10 +327,7 @@ test('all framework variants install the same universal menu capabilities', asyn
     assert.doesNotMatch(source, /EventManagerPlugin/);
     assert.match(source, /HistoryPlugin/);
     assert.match(source, /DataGridContextMenuPlugin/);
-    assert.match(
-      source,
-      /\[\s*DataGridContextMenuPlugin,\s*HistoryPlugin,/,
-    );
+    assert.match(source, /\[\s*DataGridContextMenuPlugin,\s*HistoryPlugin,/);
     assert.match(source, /DialogPlugin/);
     assert.doesNotMatch(source, /AdvanceFilterPlugin/);
     assert.match(source, /ColumnCollapsePlugin/);
@@ -262,7 +340,10 @@ test('all framework variants install the same universal menu capabilities', asyn
     assert.match(source, /dataGridFormatting/);
     assert.match(source, /createDataGridFormattingPresets/);
     assert.match(source, /dataGridFormattingPanel|data-grid-formatting-panel/);
-    assert.doesNotMatch(source, /createDataGridColumnTypes|columnTypes|column-types/);
+    assert.doesNotMatch(
+      source,
+      /createDataGridColumnTypes|columnTypes|column-types/,
+    );
     assert.doesNotMatch(source, /createTeamGrouping|\bgrouping\b/);
   }
 });
@@ -275,7 +356,10 @@ test('framework variants follow standalone demo lifecycle conventions', async ()
     readSource('data-grid-context-menu.angular.ts'),
   ]);
 
-  assert.ok(typescript.indexOf('parent.appendChild(showcase)') < typescript.indexOf('grid.source ='));
+  assert.ok(
+    typescript.indexOf('parent.appendChild(showcase)') <
+      typescript.indexOf('grid.source ='),
+  );
   assert.match(typescript, /return \(\) =>/);
   assert.match(react, /const plugins = useMemo/);
   assert.match(react, /dataGridFormatting=\{dataGridFormatting\}/);
@@ -335,7 +419,10 @@ test('all framework variants keep fixed rows readable and leave the ID column un
   assert.doesNotMatch(data, /createContextMenuRowAutoSize/);
 
   const [typescript, react, vue, angular] = sources;
-  assert.match(typescript, /grid\.rowSize\s*=\s*DATA_GRID_CONTEXT_MENU_ROW_SIZE/);
+  assert.match(
+    typescript,
+    /grid\.rowSize\s*=\s*DATA_GRID_CONTEXT_MENU_ROW_SIZE/,
+  );
   assert.match(react, /rowSize=\{DATA_GRID_CONTEXT_MENU_ROW_SIZE\}/);
   assert.match(vue, /:row-size="DATA_GRID_CONTEXT_MENU_ROW_SIZE"/);
   assert.match(angular, /\[rowSize\]="rowSize"/);
@@ -350,7 +437,10 @@ test('row headers center readable text within fixed-height body cells', async ()
   const rowHeaderProperties = rowHeaders.cellProperties?.({});
 
   assert.equal(rowHeaders.prop, '_revo_row_header');
-  assert.equal(rowHeaderProperties?.class, 'data-grid-context-menu-row-header-cell');
+  assert.equal(
+    rowHeaderProperties?.class,
+    'data-grid-context-menu-row-header-cell',
+  );
   assert.deepEqual(rowHeaderProperties?.style, {
     fontSize: '14px',
     lineHeight: '21px',
@@ -385,7 +475,10 @@ test('application summaries use the shared dialog presentation', async () => {
   ]);
 
   assert.match(details, /providers\.plugins\.getByClass\(DialogPlugin\)/);
-  assert.match(details, /surfaceClass:\s*['"]data-grid-context-menu-details-dialog['"]/);
+  assert.match(
+    details,
+    /surfaceClass:\s*['"]data-grid-context-menu-details-dialog['"]/,
+  );
   assert.match(details, /createDialogButton/);
   assert.doesNotMatch(shared, /window\.alert/);
   assert.match(styles, /\.data-grid-context-menu-details-dialog/);

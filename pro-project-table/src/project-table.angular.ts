@@ -1,12 +1,21 @@
 import '@revolist/ui/styles.css';
 import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, ViewChild, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  ElementRef,
+  ViewChild,
+  ViewEncapsulation,
+} from '@angular/core';
 import type { OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RevoGrid } from '@revolist/angular-datagrid';
 import type { ColumnProp } from '@revolist/revogrid';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createProjectColumns,
   createProjectColumnTypes,
@@ -85,40 +94,73 @@ defineProjectTrackerToolbarElement();
         (groupexpandclick)="handleGroupExpandClick($event)"
       ></revo-grid>
 
-      <div *ngIf="isTaskModalOpen" class="project-modal-backdrop" (mousedown)="closeOnBackdrop($event)">
+      <div
+        *ngIf="isTaskModalOpen"
+        class="project-modal-backdrop"
+        (mousedown)="closeOnBackdrop($event)"
+      >
         <form class="project-modal" (ngSubmit)="addTask()">
           <div class="project-modal__header">
             <div>
               <p>New project</p>
               <h2>Pipeline details</h2>
             </div>
-            <button rvControl type="button" class="project-modal__close" aria-label="Close task dialog" (click)="closeTaskModal()">×</button>
+            <button
+              rvControl
+              type="button"
+              class="project-modal__close"
+              aria-label="Close task dialog"
+              (click)="closeTaskModal()"
+            >
+              ×
+            </button>
           </div>
 
           <label class="project-modal__field project-modal__field--wide">
             <span>Project</span>
-            <input rvControl [(ngModel)]="taskDraft.task" name="task" required placeholder="Describe the project" />
+            <input
+              rvControl
+              [(ngModel)]="taskDraft.task"
+              name="task"
+              required
+              placeholder="Describe the project"
+            />
           </label>
           <label class="project-modal__field project-modal__field--wide">
             <span>AI summary</span>
-            <input rvControl [(ngModel)]="taskDraft.summary" name="summary" required placeholder="Short project summary" />
+            <input
+              rvControl
+              [(ngModel)]="taskDraft.summary"
+              name="summary"
+              required
+              placeholder="Short project summary"
+            />
           </label>
 
           <div class="project-modal__grid">
             <label class="project-modal__field">
               <span>Owner</span>
               <span class="project-modal-select">
-
-                <select rvControl class="project-modal-select__native" [(ngModel)]="taskDraft.owner" name="owner">
-                  <option *ngFor="let owner of options.owners" [value]="owner">{{ ownerLabel(owner) }}</option>
+                <select
+                  rvControl
+                  class="project-modal-select__native"
+                  [(ngModel)]="taskDraft.owner"
+                  name="owner"
+                >
+                  <option *ngFor="let owner of options.owners" [value]="owner">
+                    {{ ownerLabel(owner) }}
+                  </option>
                 </select>
               </span>
             </label>
-            <fieldset class="project-modal__field project-modal__field--wide project-modal__checks">
+            <fieldset
+              class="project-modal__field project-modal__field--wide project-modal__checks"
+            >
               <legend>Skills</legend>
               <div>
                 <label *ngFor="let skill of options.skills">
-                  <input rvControl
+                  <input
+                    rvControl
                     type="checkbox"
                     [checked]="taskDraft.skills.includes(skill)"
                     (change)="toggleDraftSkill(skill, $event)"
@@ -130,73 +172,151 @@ defineProjectTrackerToolbarElement();
             <label class="project-modal__field">
               <span>Priority</span>
               <span class="project-modal-select">
-
-                <select rvControl class="project-modal-select__native" [(ngModel)]="taskDraft.priority" name="priority">
-                  <option *ngFor="let priority of options.priorities" [value]="priority">{{ priority }}</option>
+                <select
+                  rvControl
+                  class="project-modal-select__native"
+                  [(ngModel)]="taskDraft.priority"
+                  name="priority"
+                >
+                  <option
+                    *ngFor="let priority of options.priorities"
+                    [value]="priority"
+                  >
+                    {{ priority }}
+                  </option>
                 </select>
               </span>
             </label>
             <label class="project-modal__field">
               <span>Risk</span>
               <span class="project-modal-select">
-
-                <select rvControl class="project-modal-select__native" [(ngModel)]="taskDraft.risk" name="risk">
-                  <option *ngFor="let risk of options.risks" [value]="risk">{{ risk }}</option>
+                <select
+                  rvControl
+                  class="project-modal-select__native"
+                  [(ngModel)]="taskDraft.risk"
+                  name="risk"
+                >
+                  <option *ngFor="let risk of options.risks" [value]="risk">
+                    {{ risk }}
+                  </option>
                 </select>
               </span>
             </label>
             <label class="project-modal__field">
               <span>Status</span>
               <span class="project-modal-select">
-
-                <select rvControl class="project-modal-select__native" [(ngModel)]="taskDraft.status" name="status">
-                  <option *ngFor="let status of options.statuses" [value]="status">{{ status }}</option>
+                <select
+                  rvControl
+                  class="project-modal-select__native"
+                  [(ngModel)]="taskDraft.status"
+                  name="status"
+                >
+                  <option
+                    *ngFor="let status of options.statuses"
+                    [value]="status"
+                  >
+                    {{ status }}
+                  </option>
                 </select>
               </span>
             </label>
             <label class="project-modal__field">
               <span>Department</span>
               <span class="project-modal-select">
-
-                <select rvControl class="project-modal-select__native" [(ngModel)]="taskDraft.department" name="department">
-                  <option *ngFor="let department of options.departments" [value]="department">{{ department }}</option>
+                <select
+                  rvControl
+                  class="project-modal-select__native"
+                  [(ngModel)]="taskDraft.department"
+                  name="department"
+                >
+                  <option
+                    *ngFor="let department of options.departments"
+                    [value]="department"
+                  >
+                    {{ department }}
+                  </option>
                 </select>
               </span>
             </label>
             <label class="project-modal__field">
               <span>Progress</span>
-              <input rvControl [(ngModel)]="taskDraft.progress" name="progress" type="number" min="0" max="100" />
+              <input
+                rvControl
+                [(ngModel)]="taskDraft.progress"
+                name="progress"
+                type="number"
+                min="0"
+                max="100"
+              />
             </label>
             <label class="project-modal__field">
               <span>Start</span>
-              <input rvControl [(ngModel)]="taskDraft.from" name="from" type="date" />
+              <input
+                rvControl
+                [(ngModel)]="taskDraft.from"
+                name="from"
+                type="date"
+              />
             </label>
             <label class="project-modal__field">
               <span>End</span>
-              <input rvControl [(ngModel)]="taskDraft.to" name="to" type="date" />
+              <input
+                rvControl
+                [(ngModel)]="taskDraft.to"
+                name="to"
+                type="date"
+              />
             </label>
             <label class="project-modal__field">
               <span>Budget</span>
-              <input rvControl [(ngModel)]="taskDraft.budget" name="budget" type="number" min="0" step="1000" />
+              <input
+                rvControl
+                [(ngModel)]="taskDraft.budget"
+                name="budget"
+                type="number"
+                min="0"
+                step="1000"
+              />
             </label>
             <label class="project-modal__field">
               <span>Rating</span>
-              <input rvControl [(ngModel)]="taskDraft.rating" name="rating" type="number" min="0" max="5" step="1" />
+              <input
+                rvControl
+                [(ngModel)]="taskDraft.rating"
+                name="rating"
+                type="number"
+                min="0"
+                max="5"
+                step="1"
+              />
             </label>
             <label class="project-modal__field">
               <span>Section</span>
               <span class="project-modal-select">
-
-                <select rvControl class="project-modal-select__native" [(ngModel)]="taskDraft.section" name="section">
-                  <option *ngFor="let section of options.sections" [value]="section">{{ section }}</option>
+                <select
+                  rvControl
+                  class="project-modal-select__native"
+                  [(ngModel)]="taskDraft.section"
+                  name="section"
+                >
+                  <option
+                    *ngFor="let section of options.sections"
+                    [value]="section"
+                  >
+                    {{ section }}
+                  </option>
                 </select>
               </span>
             </label>
           </div>
 
           <div class="project-modal__footer">
-            <button rvControl type="button" (click)="closeTaskModal()">Cancel</button>
-            <button rvControl type="submit" class="project-grid-primary">Create project</button>
+            <button rvControl type="button" (click)="closeTaskModal()">
+              Cancel
+            </button>
+            <button rvControl type="submit" class="project-grid-primary">
+              Create project
+            </button>
           </div>
         </form>
       </div>
@@ -207,7 +327,8 @@ defineProjectTrackerToolbarElement();
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ColorGridComponent implements OnDestroy {
-  @ViewChild('gridRef', { static: true, read: ElementRef }) gridRef!: ElementRef<HTMLRevoGridElement>;
+  @ViewChild('gridRef', { static: true, read: ElementRef })
+  gridRef!: ElementRef<HTMLRevoGridElement>;
 
   theme = currentTheme().isDark() ? 'darkMaterial' : 'material';
   private readonly disconnectTheme = observeCurrentTheme((isDark) => {
@@ -224,7 +345,12 @@ export class ColorGridComponent implements OnDestroy {
   groupBy: ProjectGroupProp = 'section';
   groupsExpanded = true;
   collapsedGroups = new Set<string>();
-  grouping = createProjectGrouping(() => this.projectRows, this.groupBy, this.groupsExpanded, this.collapsedGroups);
+  grouping = createProjectGrouping(
+    () => this.projectRows,
+    this.groupBy,
+    this.groupsExpanded,
+    this.collapsedGroups,
+  );
   sortBy: ProjectSortValue = '';
   hiddenColumns: ColumnProp[] = [];
   selectedIndexes = new Set<number>();
@@ -298,7 +424,12 @@ export class ColorGridComponent implements OnDestroy {
 
   refreshVisibleRows() {
     this.options = getProjectFilterOptions(this.projectRows);
-    this.grouping = createProjectGrouping(() => this.projectRows, this.groupBy, this.groupsExpanded, this.collapsedGroups);
+    this.grouping = createProjectGrouping(
+      () => this.projectRows,
+      this.groupBy,
+      this.groupsExpanded,
+      this.collapsedGroups,
+    );
     this.syncToolbarState();
   }
 
@@ -332,13 +463,19 @@ export class ColorGridComponent implements OnDestroy {
   }
 
   addTask() {
-    this.projectRows = [createProjectTaskFromDraft(this.taskDraft), ...this.projectRows];
+    this.projectRows = [
+      createProjectTaskFromDraft(this.taskDraft),
+      ...this.projectRows,
+    ];
     this.refreshVisibleRows();
     this.closeTaskModal();
   }
 
   ownerLabel(value: string) {
-    return projectOwnerProfiles.find(owner => owner.value === value)?.label ?? value;
+    return (
+      projectOwnerProfiles.find((owner) => owner.value === value)?.label ??
+      value
+    );
   }
 
   toggleDraftSkill(skill: string, event: Event) {
@@ -353,12 +490,16 @@ export class ColorGridComponent implements OnDestroy {
     this.taskDraft = { ...this.taskDraft, skills: next };
   }
 
-
   changeGroup(value: ProjectGroupProp) {
     this.groupBy = value;
     if (this.groupBy) this.groupsExpanded = true;
     this.collapsedGroups = new Set();
-    this.grouping = createProjectGrouping(() => this.projectRows, this.groupBy, this.groupsExpanded, this.collapsedGroups);
+    this.grouping = createProjectGrouping(
+      () => this.projectRows,
+      this.groupBy,
+      this.groupsExpanded,
+      this.collapsedGroups,
+    );
     this.syncToolbarState();
   }
 
@@ -366,14 +507,24 @@ export class ColorGridComponent implements OnDestroy {
     if (!this.groupBy) return;
     this.groupsExpanded = !this.groupsExpanded;
     this.collapsedGroups = new Set();
-    this.grouping = createProjectGrouping(() => this.projectRows, this.groupBy, this.groupsExpanded, this.collapsedGroups);
+    this.grouping = createProjectGrouping(
+      () => this.projectRows,
+      this.groupBy,
+      this.groupsExpanded,
+      this.collapsedGroups,
+    );
     this.syncToolbarState();
   }
 
   changeSort(value: ProjectSortValue, additive = false) {
     this.sortBy = value;
     this.syncToolbarState();
-    void applyProjectSort(this.gridRef?.nativeElement, this.columns, this.sortBy, additive);
+    void applyProjectSort(
+      this.gridRef?.nativeElement,
+      this.columns,
+      this.sortBy,
+      additive,
+    );
   }
 
   openStatusFilter() {
@@ -389,12 +540,19 @@ export class ColorGridComponent implements OnDestroy {
 
   runBulkAction(action: ProjectBulkAction) {
     if (!this.selectedIndexes.size) return;
-    this.projectRows = applyProjectBulkAction(this.projectRows, this.selectedIndexes, action, this.groupBy);
+    this.projectRows = applyProjectBulkAction(
+      this.projectRows,
+      this.selectedIndexes,
+      action,
+      this.groupBy,
+    );
     this.resetSelection();
     this.refreshVisibleRows();
   }
 
-  handleRowSelected(event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>) {
+  handleRowSelected(
+    event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>,
+  ) {
     this.selectedIndexes = getSelectedProjectIndexes(event);
     this.selectedRowsCount = event.detail.count;
     this.syncToolbarState();
@@ -410,11 +568,20 @@ export class ColorGridComponent implements OnDestroy {
     this.syncToolbarState();
   }
 
-  handleGroupExpandClick(event: CustomEvent<{ model?: Record<string, unknown> }>) {
+  handleGroupExpandClick(
+    event: CustomEvent<{ model?: Record<string, unknown> }>,
+  ) {
     queueMicrotask(() => {
-      this.collapsedGroups = new Set(updateProjectCollapsedGroups(event, this.collapsedGroups));
+      this.collapsedGroups = new Set(
+        updateProjectCollapsedGroups(event, this.collapsedGroups),
+      );
       this.groupsExpanded = this.collapsedGroups.size === 0;
-      this.grouping = createProjectGrouping(() => this.projectRows, this.groupBy, this.groupsExpanded, this.collapsedGroups);
+      this.grouping = createProjectGrouping(
+        () => this.projectRows,
+        this.groupBy,
+        this.groupsExpanded,
+        this.collapsedGroups,
+      );
       this.syncToolbarState();
     });
   }

@@ -53,10 +53,13 @@ export function applySpreadsheetFeedFlashStep(
     if (index !== rowIndex) {
       return candidate;
     }
-    return createSpreadsheetScenarioFormulaRow({
-      ...(candidate as SpreadsheetRow),
-      [prop]: nextValue,
-    }, index);
+    return createSpreadsheetScenarioFormulaRow(
+      {
+        ...(candidate as SpreadsheetRow),
+        [prop]: nextValue,
+      },
+      index,
+    );
   });
   const nextWorkbook: SpreadsheetWorkbook = {
     ...workbook,
@@ -89,16 +92,19 @@ export function flashSpreadsheetFeedEdit(
   if (!plugin?.flashCells || !result.flash) {
     return;
   }
-  plugin.flashCells({
-    type: 'rgRow',
-    data: { [result.flash.rowIndex]: result.flash.data },
-    previousData: { [result.flash.rowIndex]: result.flash.previousData },
-    eventTypes: ['spreadsheet-feed-flash'],
-  }, {
-    mode: 'cell-and-row',
-    duration: 1100,
-    rowDuration: 1300,
-  });
+  plugin.flashCells(
+    {
+      type: 'rgRow',
+      data: { [result.flash.rowIndex]: result.flash.data },
+      previousData: { [result.flash.rowIndex]: result.flash.previousData },
+      eventTypes: ['spreadsheet-feed-flash'],
+    },
+    {
+      mode: 'cell-and-row',
+      duration: 1100,
+      rowDuration: 1300,
+    },
+  );
 }
 
 function formatFeedDelta(delta: number) {

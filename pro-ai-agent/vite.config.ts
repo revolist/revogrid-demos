@@ -14,66 +14,70 @@ const localProDist = [
   .map((relativePath) => new URL(relativePath, import.meta.url))
   .find((directory) => existsSync(new URL('revogrid-pro.js', directory)));
 
-export const localProductAliases = process.env.LOCAL_PACKAGES === 'true' && localProDist
-  ? [
-      {
-        find: '@revolist/revogrid/loader',
-        replacement: fileURLToPath(
-          new URL(
-            '../../../node_modules/@revolist/revogrid/loader/index.js',
-            localProDist,
+export const localProductAliases =
+  process.env.LOCAL_PACKAGES === 'true' && localProDist
+    ? [
+        {
+          find: '@revolist/revogrid/loader',
+          replacement: fileURLToPath(
+            new URL(
+              '../../../node_modules/@revolist/revogrid/loader/index.js',
+              localProDist,
+            ),
           ),
-        ),
-      },
-      {
-        find: /^@revolist\/revogrid$/,
-        replacement: fileURLToPath(
-          new URL(
-            '../../../node_modules/@revolist/revogrid/dist/index.js',
-            localProDist,
+        },
+        {
+          find: /^@revolist\/revogrid$/,
+          replacement: fileURLToPath(
+            new URL(
+              '../../../node_modules/@revolist/revogrid/dist/index.js',
+              localProDist,
+            ),
           ),
-        ),
-      },
-      {
-        find: '@revolist/ui/styles.css',
-        replacement: fileURLToPath(
-          new URL('../../ui/dist/styles.css', localProDist),
-        ),
-      },
-      {
-        find: /^@revolist\/ui$/,
-        replacement: fileURLToPath(
-          new URL('../../ui/dist/native.js', localProDist),
-        ),
-      },
-      {
-        find: '@revolist/revogrid-pro/styles.css',
-        replacement: fileURLToPath(new URL('revogrid-pro.css', localProDist)),
-      },
-      {
-        find: /^@revolist\/revogrid-pro$/,
-        replacement: fileURLToPath(new URL('revogrid-pro.js', localProDist)),
-      },
-      {
-        find: '@revolist/pivot/styles.css',
-        replacement: fileURLToPath(
-          new URL('../../pivot/dist/pivot.css', localProDist),
-        ),
-      },
-      {
-        find: /^@revolist\/pivot$/,
-        replacement: fileURLToPath(
-          new URL('../../pivot/dist/pivot.js', localProDist),
-        ),
-      },
-      {
-        find: /^@revolist\/charts$/,
-        replacement: fileURLToPath(
-          new URL('../../charts/dist/index.js', localProDist),
-        ),
-      },
-    ]
-  : Object.entries(trialCssAliases).map(([find, replacement]) => ({ find, replacement }));
+        },
+        {
+          find: '@revolist/ui/styles.css',
+          replacement: fileURLToPath(
+            new URL('../../ui/dist/styles.css', localProDist),
+          ),
+        },
+        {
+          find: /^@revolist\/ui$/,
+          replacement: fileURLToPath(
+            new URL('../../ui/dist/native.js', localProDist),
+          ),
+        },
+        {
+          find: '@revolist/revogrid-pro/styles.css',
+          replacement: fileURLToPath(new URL('revogrid-pro.css', localProDist)),
+        },
+        {
+          find: /^@revolist\/revogrid-pro$/,
+          replacement: fileURLToPath(new URL('revogrid-pro.js', localProDist)),
+        },
+        {
+          find: '@revolist/pivot/styles.css',
+          replacement: fileURLToPath(
+            new URL('../../pivot/dist/pivot.css', localProDist),
+          ),
+        },
+        {
+          find: /^@revolist\/pivot$/,
+          replacement: fileURLToPath(
+            new URL('../../pivot/dist/pivot.js', localProDist),
+          ),
+        },
+        {
+          find: /^@revolist\/charts$/,
+          replacement: fileURLToPath(
+            new URL('../../charts/dist/index.js', localProDist),
+          ),
+        },
+      ]
+    : Object.entries(trialCssAliases).map(([find, replacement]) => ({
+        find,
+        replacement,
+      }));
 
 export default defineConfig(({ mode }) => ({
   base: './',

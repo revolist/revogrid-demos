@@ -13,14 +13,14 @@ import {
 } from '../src/audit-history.shared.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../src');
-const readSource = file => readFile(join(root, file), 'utf8');
+const readSource = (file) => readFile(join(root, file), 'utf8');
 
 test('invoice records have stable identities and editable operational fields', () => {
   const rows = createInvoiceRows();
   const columns = createAuditColumns();
 
   assert.equal(rows.length, 8);
-  assert.equal(new Set(rows.map(row => row.id)).size, rows.length);
+  assert.equal(new Set(rows.map((row) => row.id)).size, rows.length);
   assert.equal(columns.length, 7);
   assert.equal(columns[0].readonly, true);
   assert.notStrictEqual(createInvoiceRows()[0], rows[0]);
@@ -33,8 +33,14 @@ test('audit configuration ships attributed seed history and restore-ready UI', (
   const flash = createCellFlashConfig();
 
   assert.equal(records.length, 4);
-  assert.ok(records.every(record => record.changedBy.id && record.transactionId));
-  assert.ok(records.some(record => record.type === 'bulk-paste' && record.changes.length === 2));
+  assert.ok(
+    records.every((record) => record.changedBy.id && record.transactionId),
+  );
+  assert.ok(
+    records.some(
+      (record) => record.type === 'bulk-paste' && record.changes.length === 2,
+    ),
+  );
   assert.equal(config.rowIdProp, 'id');
   assert.equal(config.storage, 'memory');
   assert.equal(config.records?.length, 4);
@@ -58,10 +64,16 @@ test('all framework variants use direct audit bindings and panel cleanup', async
     assert.match(source, /defineAuditHistoryPanel/);
     assert.match(source, /auditHistory/);
     assert.match(source, /audit-workspace/);
-    assert.doesNotMatch(source, /audit-hero|audit-metrics|audit-hint|Invoice review ledger/);
+    assert.doesNotMatch(
+      source,
+      /audit-hero|audit-metrics|audit-hint|Invoice review ledger/,
+    );
   }
 
-  assert.ok(typescript.indexOf('parent.appendChild(showcase)') < typescript.indexOf('grid.source = source'));
+  assert.ok(
+    typescript.indexOf('parent.appendChild(showcase)') <
+      typescript.indexOf('grid.source = source'),
+  );
   assert.match(typescript, /panelHandle\.destroy/);
   assert.match(react, /const plugins = useMemo/);
   assert.match(react, /const auditHistory = useMemo/);
@@ -100,10 +112,15 @@ test('risk indicators keep their dot beside longer labels', async () => {
 
 test('compact layouts keep the audit panel docked beside the grid', async () => {
   const styles = await readSource('audit-history.scss');
-  const compactStyles = styles.match(/@media \(max-width:\s*960px\)\s*\{([\s\S]*)\}\s*$/)?.[1] ?? '';
+  const compactStyles =
+    styles.match(/@media \(max-width:\s*960px\)\s*\{([\s\S]*)\}\s*$/)?.[1] ??
+    '';
 
   assert.doesNotMatch(compactStyles, /flex-direction:\s*column/);
-  assert.match(styles, /\.audit-workspace\.rv-audit-history-dock\.rv-audit-history-dock--right\s*\{[^}]*flex-direction:\s*row/);
+  assert.match(
+    styles,
+    /\.audit-workspace\.rv-audit-history-dock\.rv-audit-history-dock--right\s*\{[^}]*flex-direction:\s*row/,
+  );
   assert.match(compactStyles, /flex-basis:\s*320px/);
   assert.match(compactStyles, /width:\s*320px/);
 });
@@ -111,8 +128,17 @@ test('compact layouts keep the audit panel docked beside the grid', async () => 
 test('demo actors use consistent portrait URLs with initials for unknown users', () => {
   const options = createPanelOptions();
   const records = createSeedAuditRecords();
-  const portraits = records.map(record => options.getUserAvatar(record.changedBy));
+  const portraits = records.map((record) =>
+    options.getUserAvatar(record.changedBy),
+  );
   assert.equal(new Set(portraits).size, 4);
-  assert.ok(portraits.every(url => /^https:\/\/i\.pravatar\.cc\/96\?img=\d+$/.test(url)));
-  assert.equal(options.getUserAvatar({ id: 'unknown-user', name: 'Unknown user' }), undefined);
+  assert.ok(
+    portraits.every((url) =>
+      /^https:\/\/i\.pravatar\.cc\/96\?img=\d+$/.test(url),
+    ),
+  );
+  assert.equal(
+    options.getUserAvatar({ id: 'unknown-user', name: 'Unknown user' }),
+    undefined,
+  );
 });

@@ -1,4 +1,4 @@
-@import "@revolist/ui/styles.css";
+@import '@revolist/ui/styles.css';
 
 .row-master-showcase {
   display: flex;
@@ -48,7 +48,9 @@
 .row-master-grid .revo-master-row {
   z-index: 4;
   background-color: var(--revo-grid-background);
-  box-shadow: 0 1px 0 var(--revo-grid-cell-border), 0 2px 5px rgba(0, 0, 0, 0.1) inset;
+  box-shadow:
+    0 1px 0 var(--revo-grid-cell-border),
+    0 2px 5px rgba(0, 0, 0, 0.1) inset;
   isolation: isolate;
 }
 
@@ -61,8 +63,15 @@
   height: 100%;
   padding: 18px 22px;
   overflow: auto;
-  border-top: 1px solid color-mix(in srgb, var(--revo-grid-cell-border) 72%, #38bdf8);
-  background: linear-gradient(135deg, color-mix(in srgb, #0ea5e9 7%, transparent), transparent 42%), color-mix(in srgb, var(--revo-grid-background) 92%, #eff6ff);
+  border-top: 1px solid
+    color-mix(in srgb, var(--revo-grid-cell-border) 72%, #38bdf8);
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, #0ea5e9 7%, transparent),
+      transparent 42%
+    ),
+    color-mix(in srgb, var(--revo-grid-background) 92%, #eff6ff);
   color: var(--revo-grid-foreground);
 }
 
@@ -115,7 +124,8 @@
 
 .row-master-badge,
 .row-master-team__member {
-  border: 1px solid color-mix(in srgb, var(--revo-grid-cell-border) 75%, transparent);
+  border: 1px solid
+    color-mix(in srgb, var(--revo-grid-cell-border) 75%, transparent);
   border-radius: 6px;
   padding: 5px 9px;
   background: color-mix(in srgb, var(--revo-grid-background) 84%, #fff);
@@ -172,7 +182,8 @@
 
 .row-master-section {
   padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--revo-grid-cell-border) 64%, transparent);
+  border: 1px solid
+    color-mix(in srgb, var(--revo-grid-cell-border) 64%, transparent);
   border-radius: 8px;
   background: color-mix(in srgb, var(--revo-grid-background) 82%, #fff);
 }
@@ -272,7 +283,9 @@
 }
 
 @keyframes row-master-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .row-master-draft {

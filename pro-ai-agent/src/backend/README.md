@@ -79,7 +79,10 @@ const aiAssistant = {
   conversation: { maxMessages: 8, maxBytes: 8192 },
   exclude: ['privateNotes'],
   overrides: {
-    region: { description: 'Sales territory', allowedValues: ['Europe', 'Asia'] },
+    region: {
+      description: 'Sales territory',
+      allowedValues: ['Europe', 'Asia'],
+    },
   },
 };
 ```
@@ -184,19 +187,19 @@ including settings whose feature is currently disabled. Errors identify env keys
 without printing secret values. Quotas/counts/body/prompt limits are capped at
 1,000,000, millisecond timeouts at 2,147,483,647, and `PORT` at 65,535.
 
-| Limit | Default |
-| --- | --- |
-| Per user per minute | 5 requests |
-| Per user per UTC day | 20 requests |
-| Across all users per UTC day | 200 requests |
-| Concurrent model calls | 2 |
-| Generated output | 1,024 tokens per model call |
-| Request body / prompt | 64 KiB / 4,000 characters |
-| HTTP request receive timeout (`AI_REQUEST_TIMEOUT_MS`) | 30,000 ms |
-| HTTP headers receive timeout (`AI_HEADERS_TIMEOUT_MS`) | 10,000 ms |
-| Headers per request (`AI_MAX_HEADERS_COUNT`) | 50 |
-| Open connections (`AI_MAX_CONNECTIONS`) | 100 |
-| Handler deadline (`AI_INTERPRET_TIMEOUT_MS`) | 30,000 ms |
+| Limit                                                  | Default                     |
+| ------------------------------------------------------ | --------------------------- |
+| Per user per minute                                    | 5 requests                  |
+| Per user per UTC day                                   | 20 requests                 |
+| Across all users per UTC day                           | 200 requests                |
+| Concurrent model calls                                 | 2                           |
+| Generated output                                       | 1,024 tokens per model call |
+| Request body / prompt                                  | 64 KiB / 4,000 characters   |
+| HTTP request receive timeout (`AI_REQUEST_TIMEOUT_MS`) | 30,000 ms                   |
+| HTTP headers receive timeout (`AI_HEADERS_TIMEOUT_MS`) | 10,000 ms                   |
+| Headers per request (`AI_MAX_HEADERS_COUNT`)           | 50                          |
+| Open connections (`AI_MAX_CONNECTIONS`)                | 100                         |
+| Handler deadline (`AI_INTERPRET_TIMEOUT_MS`)           | 30,000 ms                   |
 
 `AI_HEADERS_TIMEOUT_MS` must not exceed `AI_REQUEST_TIMEOUT_MS`. The receive
 timeouts configure Node's HTTP server; the handler deadline separately bounds

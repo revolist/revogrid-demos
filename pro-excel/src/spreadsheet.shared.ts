@@ -5,9 +5,7 @@
  * match the original shared API so framework consumers stay decoupled from the
  * internal module layout.
  */
-export {
-  SPREADSHEET_SHEETS,
-} from './spreadsheet/models';
+export { SPREADSHEET_SHEETS } from './spreadsheet/models';
 export type {
   SpreadsheetBaseRow,
   SpreadsheetFlashPlugin,
@@ -41,9 +39,7 @@ export {
   getSpreadsheetSheetLabel,
 } from './spreadsheet/data';
 
-export {
-  getSpreadsheetLeafColumns,
-} from './spreadsheet/columns';
+export { getSpreadsheetLeafColumns } from './spreadsheet/columns';
 
 export {
   countSpreadsheetSearchMatches,

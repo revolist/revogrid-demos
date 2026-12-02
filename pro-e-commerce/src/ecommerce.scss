@@ -1,18 +1,54 @@
-@use "sass:list";
+@use 'sass:list';
 
 $light-badges: (
-  ".analytics-pill--female": (#fdf2f8, #be185d, #fbcfe8),
-  ".analytics-pill--male": (#eff6ff, #2563eb, #bfdbfe),
-  ".analytics-tier--gold": (#fffbeb, #b45309, #fde68a),
-  ".analytics-tier--silver": (#f8fafc, #475569, #cbd5e1),
-  ".analytics-tier--bronze": (#fff7ed, #c2410c, #fed7aa),
+  '.analytics-pill--female': (
+    #fdf2f8,
+    #be185d,
+    #fbcfe8,
+  ),
+  '.analytics-pill--male': (
+    #eff6ff,
+    #2563eb,
+    #bfdbfe,
+  ),
+  '.analytics-tier--gold': (
+    #fffbeb,
+    #b45309,
+    #fde68a,
+  ),
+  '.analytics-tier--silver': (
+    #f8fafc,
+    #475569,
+    #cbd5e1,
+  ),
+  '.analytics-tier--bronze': (
+    #fff7ed,
+    #c2410c,
+    #fed7aa,
+  ),
 );
 
 $dark-badges: (
-  ".analytics-pill--female": (rgba(236, 72, 153, 0.12), #f9a8d4, rgba(236, 72, 153, 0.28)),
-  ".analytics-pill--male": (rgba(59, 130, 246, 0.12), #93c5fd, rgba(59, 130, 246, 0.28)),
-  ".analytics-tier--gold": (rgba(245, 158, 11, 0.12), #fcd34d, rgba(245, 158, 11, 0.28)),
-  ".analytics-tier--bronze": (rgba(249, 115, 22, 0.12), #fdba74, rgba(249, 115, 22, 0.28)),
+  '.analytics-pill--female': (
+    rgba(236, 72, 153, 0.12),
+    #f9a8d4,
+    rgba(236, 72, 153, 0.28),
+  ),
+  '.analytics-pill--male': (
+    rgba(59, 130, 246, 0.12),
+    #93c5fd,
+    rgba(59, 130, 246, 0.28),
+  ),
+  '.analytics-tier--gold': (
+    rgba(245, 158, 11, 0.12),
+    #fcd34d,
+    rgba(245, 158, 11, 0.28),
+  ),
+  '.analytics-tier--bronze': (
+    rgba(249, 115, 22, 0.12),
+    #fdba74,
+    rgba(249, 115, 22, 0.28),
+  ),
 );
 
 @mixin ecommerce-tokens($mode) {
@@ -30,7 +66,8 @@ $dark-badges: (
     --ecommerce-text-3: #9aa8bf;
     --ecommerce-text-4: #75839a;
     --ecommerce-accent: #60a5fa;
-    --ecommerce-menu-shadow: 0 22px 52px rgba(0, 0, 0, 0.5), 0 5px 16px rgba(0, 0, 0, 0.34);
+    --ecommerce-menu-shadow:
+      0 22px 52px rgba(0, 0, 0, 0.5), 0 5px 16px rgba(0, 0, 0, 0.34);
     --ecommerce-avatar-ring: rgba(0, 0, 0, 0.34);
     --ecommerce-star-track: #394154;
     --ecommerce-change-track: #252c3c;
@@ -50,7 +87,8 @@ $dark-badges: (
     --ecommerce-text-3: #64748b;
     --ecommerce-text-4: #94a3b8;
     --ecommerce-accent: #2563eb;
-    --ecommerce-menu-shadow: 0 18px 42px rgba(15, 23, 42, 0.16), 0 3px 10px rgba(15, 23, 42, 0.08);
+    --ecommerce-menu-shadow:
+      0 18px 42px rgba(15, 23, 42, 0.16), 0 3px 10px rgba(15, 23, 42, 0.08);
     --ecommerce-avatar-ring: rgba(15, 23, 42, 0.12);
     --ecommerce-star-track: #dbe3ef;
     --ecommerce-change-track: #eef2f7;
@@ -155,7 +193,8 @@ $dark-badges: (
 
   &:focus-within {
     border-color: var(--ecommerce-accent);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ecommerce-accent) 24%, transparent);
+    box-shadow: 0 0 0 2px
+      color-mix(in srgb, var(--ecommerce-accent) 24%, transparent);
   }
 
   span {
@@ -168,9 +207,8 @@ $dark-badges: (
   input {
     width: 100%;
     min-width: 0;
-                                    overflow: hidden;
-
-      }
+    overflow: hidden;
+  }
 }
 
 .ecommerce-preset {
@@ -178,8 +216,7 @@ $dark-badges: (
 
   select {
     width: 100%;
-
-      }
+  }
 }
 
 .analytics-blank {
@@ -212,15 +249,13 @@ $dark-badges: (
 
 .ecommerce-button {
   display: inline-flex;
-    flex: 0 0 auto;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-                        white-space: nowrap;
+  white-space: nowrap;
 
   &--export {
-
-      }
-
+  }
 }
 
 .ecommerce-chip {
@@ -306,7 +341,7 @@ revo-grid.ecommerce-grid {
       overflow: hidden;
 
       input[type='text'] {
-                overflow: hidden;
+        overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
@@ -472,7 +507,18 @@ revo-grid.ecommerce-grid {
     display: inline-block;
     width: 12px;
     height: 12px;
-    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    clip-path: polygon(
+      50% 0%,
+      61% 35%,
+      98% 35%,
+      68% 57%,
+      79% 91%,
+      50% 70%,
+      21% 91%,
+      32% 57%,
+      2% 35%,
+      39% 35%
+    );
     background: var(--ecommerce-star-track);
 
     &--filled {
@@ -636,7 +682,7 @@ revo-grid.ecommerce-grid {
           left: 8px;
           height: 1px;
           background: var(--ecommerce-border);
-          content: "";
+          content: '';
         }
       }
 
@@ -735,7 +781,11 @@ revo-grid.ecommerce-grid,
 
   @each $selector, $colors in $light-badges {
     #{$selector} {
-      @include badge-variant(list.nth($colors, 1), list.nth($colors, 2), list.nth($colors, 3));
+      @include badge-variant(
+        list.nth($colors, 1),
+        list.nth($colors, 2),
+        list.nth($colors, 3)
+      );
     }
   }
 }
@@ -773,21 +823,30 @@ revo-grid.ecommerce-grid {
 }
 
 [data-theme='dark'] {
-
   revo-grid.ecommerce-grid,
   .revo-dropdown-menu {
     .analytics-avatar {
       border-color: var(--ecommerce-surface, #10131b);
-      box-shadow: 0 0 0 1px var(--ecommerce-border, #2a3142), 0 4px 10px rgba(0, 0, 0, 0.34);
+      box-shadow:
+        0 0 0 1px var(--ecommerce-border, #2a3142),
+        0 4px 10px rgba(0, 0, 0, 0.34);
     }
 
     .analytics-tier--silver {
-      @include badge-variant(rgba(148, 163, 184, 0.1), #cbd5e1, rgba(148, 163, 184, 0.24));
+      @include badge-variant(
+        rgba(148, 163, 184, 0.1),
+        #cbd5e1,
+        rgba(148, 163, 184, 0.24)
+      );
     }
 
     @each $selector, $colors in $dark-badges {
       #{$selector} {
-        @include badge-variant(list.nth($colors, 1), list.nth($colors, 2), list.nth($colors, 3));
+        @include badge-variant(
+          list.nth($colors, 1),
+          list.nth($colors, 2),
+          list.nth($colors, 3)
+        );
       }
     }
   }
@@ -807,11 +866,19 @@ revo-grid.ecommerce-grid {
 
     .analytics-discount {
       &--no {
-        @include badge-variant(rgba(148, 163, 184, 0.1), #cbd5e1, rgba(148, 163, 184, 0.24));
+        @include badge-variant(
+          rgba(148, 163, 184, 0.1),
+          #cbd5e1,
+          rgba(148, 163, 184, 0.24)
+        );
       }
 
       &--yes {
-        @include badge-variant(rgba(16, 185, 129, 0.12), #6ee7b7, rgba(16, 185, 129, 0.28));
+        @include badge-variant(
+          rgba(16, 185, 129, 0.12),
+          #6ee7b7,
+          rgba(16, 185, 129, 0.28)
+        );
       }
     }
 
@@ -860,7 +927,6 @@ revo-grid.ecommerce-grid {
       color: #f8fafc;
     }
   }
-
 }
 
 @media (max-width: 980px) {
@@ -887,48 +953,159 @@ revo-grid.ecommerce-grid {
 }
 
 // Customer workspace: horizontal scrolling belongs to the grid, never the page.
-.ecommerce-shell { --rv-control-height: 40px; padding: 24px; box-sizing: border-box; overflow: hidden; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+.ecommerce-shell {
+  --rv-control-height: 40px;
+  padding: 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
 .ecommerce-heading {
-  display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 28px; flex-shrink: 0;
-  h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -.7px; }
-  p { margin: 0; color: var(--ecommerce-text-3); font-size: 14px; line-height: 1.5; }
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+  flex-shrink: 0;
+  h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.7px;
+  }
+  p {
+    margin: 0;
+    color: var(--ecommerce-text-3);
+    font-size: 14px;
+    line-height: 1.5;
+  }
 }
 .ecommerce-shell .ecommerce-toolbar {
-  padding: 18px 0; border-bottom: 0; display: flex; flex-direction: row; align-items: center; gap: 12px; flex-wrap: wrap;
-  .ecommerce-preset, .ecommerce-view { width: 220px; max-width: 100%; min-width: 0; }
-  .rv-search-input { width: 100%; }
+  padding: 18px 0;
+  border-bottom: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  .ecommerce-preset,
+  .ecommerce-view {
+    width: 220px;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .rv-search-input {
+    width: 100%;
+  }
 }
-.ecommerce-toolbar .ecommerce-export { margin-inline-start: auto; flex: 0 0 auto; }
-.ecommerce-search { flex: 1 1 280px; max-width: 470px; min-width: 0; }
+.ecommerce-toolbar .ecommerce-export {
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+}
+.ecommerce-search {
+  flex: 1 1 280px;
+  max-width: 470px;
+  min-width: 0;
+}
 .ecommerce-table {
-  display: flex; flex-direction: column; position: relative; flex: 1; min-height: 240px; overflow: hidden; border: 1px solid var(--ecommerce-border); border-radius: 8px;
-  .column-group-panel { border: 0; border-bottom: 1px solid var(--ecommerce-border); padding: 9px 14px; font-size: 12px; }
-  revo-grid.ecommerce-grid { min-height: 0 !important; height: 0 !important; flex: 1 1 auto; }
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  flex: 1;
+  min-height: 240px;
+  overflow: hidden;
+  border: 1px solid var(--ecommerce-border);
+  border-radius: 8px;
+  .column-group-panel {
+    border: 0;
+    border-bottom: 1px solid var(--ecommerce-border);
+    padding: 9px 14px;
+    font-size: 12px;
+  }
+  revo-grid.ecommerce-grid {
+    min-height: 0 !important;
+    height: 0 !important;
+    flex: 1 1 auto;
+  }
 }
 .ecommerce-shell revo-grid.ecommerce-grid {
   --revo-grid-header-font-weight: 500;
-  .rgCell { padding-inline: 14px !important; font-size: 13px; }
-  .rgHeaderCell { font-size: 13px; }
-  .analytics-avatar-select { min-width: 0; }
-  .analytics-avatar-select > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rgCell {
+    padding-inline: 14px !important;
+    font-size: 13px;
+  }
+  .rgHeaderCell {
+    font-size: 13px;
+  }
+  .analytics-avatar-select {
+    min-width: 0;
+  }
+  .analytics-avatar-select > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 .ecommerce-shell .ecommerce-empty {
-  position: absolute; z-index: 10; top: 130px; inset-inline: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 24px; background: var(--ecommerce-surface); border: 0; border-radius: 0; color: var(--ecommerce-text-3);
-  strong { color: var(--ecommerce-text-1); font-size: 18px; }
+  position: absolute;
+  z-index: 10;
+  top: 130px;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 24px;
+  background: var(--ecommerce-surface);
+  border: 0;
+  border-radius: 0;
+  color: var(--ecommerce-text-3);
+  strong {
+    color: var(--ecommerce-text-1);
+    font-size: 18px;
+  }
 }
-.ecommerce-shell .ecommerce-empty[hidden] { display: none; }
+.ecommerce-shell .ecommerce-empty[hidden] {
+  display: none;
+}
 @media (max-width: 800px) {
-  .ecommerce-shell { padding: 16px; }
-  .ecommerce-heading { align-items: flex-start; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
-  .ecommerce-heading h1 { font-size: 24px; }
-  .ecommerce-shell .ecommerce-toolbar { gap: 10px; }
-  .ecommerce-search { max-width: none; flex-basis: 100%; }
+  .ecommerce-shell {
+    padding: 16px;
+  }
+  .ecommerce-heading {
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .ecommerce-heading h1 {
+    font-size: 24px;
+  }
+  .ecommerce-shell .ecommerce-toolbar {
+    gap: 10px;
+  }
+  .ecommerce-search {
+    max-width: none;
+    flex-basis: 100%;
+  }
 }
-.ecommerce-shell[data-view='overview'] revo-grid.ecommerce-grid.summary-header.filter-header {
+.ecommerce-shell[data-view='overview']
+  revo-grid.ecommerce-grid.summary-header.filter-header {
   --rv-header-label-height: 44px;
   --rv-header-height: 84px;
-  .summary-container { display: none; }
-  .summary-header-content { display: flex; align-items: center; height: 100%; font-weight: 500; }
+  .summary-container {
+    display: none;
+  }
+  .summary-header-content {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    font-weight: 500;
+  }
 }
 .ecommerce-shell revo-grid.ecommerce-grid > .group-panel {
   min-height: 40px;
@@ -942,14 +1119,24 @@ revo-grid.ecommerce-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
   }
-  .ecommerce-shell .ecommerce-toolbar .ecommerce-search { grid-column: 1 / -1; width: 100%; min-width: 0; }
-  .ecommerce-shell .ecommerce-toolbar :is(.ecommerce-preset, .ecommerce-view) { width: 100%; min-width: 0; max-width: 100%; }
+  .ecommerce-shell .ecommerce-toolbar .ecommerce-search {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+  .ecommerce-shell .ecommerce-toolbar :is(.ecommerce-preset, .ecommerce-view) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 
 @media (max-width: 800px) {
-  .ecommerce-shell .ecommerce-toolbar .ecommerce-export { grid-column: 2; justify-self: end; }
+  .ecommerce-shell .ecommerce-toolbar .ecommerce-export {
+    grid-column: 2;
+    justify-self: end;
+  }
 }
-
 
 // Match the compact standalone workbench while keeping the existing shared controls.
 .ecommerce-shell {
@@ -961,36 +1148,80 @@ revo-grid.ecommerce-grid {
   margin: 0;
   padding: 8px 16px;
   background: var(--ecommerce-surface-2);
-  h1 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: normal; }
-  p { font-size: 12px; line-height: 17px; }
+  h1 {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: normal;
+  }
+  p {
+    font-size: 12px;
+    line-height: 17px;
+  }
 }
-.gallery-demo-shell .ecommerce-heading { display: none; }
+.gallery-demo-shell .ecommerce-heading {
+  display: none;
+}
 .ecommerce-shell .ecommerce-toolbar {
   gap: 8px;
   padding: 8px 16px;
   border-bottom: 1px solid var(--ecommerce-border);
-  .ecommerce-preset, .ecommerce-view { width: 176px; }
+  .ecommerce-preset,
+  .ecommerce-view {
+    width: 176px;
+  }
 }
-.ecommerce-search { flex: 0 1 320px; max-width: 320px; }
+.ecommerce-search {
+  flex: 0 1 320px;
+  max-width: 320px;
+}
 .ecommerce-table {
   min-height: 0;
   border: 0;
   border-radius: 0;
 }
 .ecommerce-shell revo-grid.ecommerce-grid {
-  .rgHeaderCell, revogr-header .rgRow, revogr-header .header-rgRow, .header-rgRow.group {
+  .rgHeaderCell,
+  revogr-header .rgRow,
+  revogr-header .header-rgRow,
+  .header-rgRow.group {
     background: var(--ecommerce-surface) !important;
   }
-  .analytics-money, .analytics-number { font-family: inherit; font-weight: 500; }
-  .analytics-stars { height: 24px; border: 0; border-radius: 5px; padding-inline: 6px; }
-  .analytics-tier { height: 24px; border: 0; border-radius: 5px; padding-inline: 7px; }
+  .analytics-money,
+  .analytics-number {
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .analytics-stars {
+    height: 24px;
+    border: 0;
+    border-radius: 5px;
+    padding-inline: 6px;
+  }
+  .analytics-tier {
+    height: 24px;
+    border: 0;
+    border-radius: 5px;
+    padding-inline: 7px;
+  }
 }
 @media (max-width: 800px) {
-  .ecommerce-shell { padding: 0; }
-  .ecommerce-heading { margin: 0; }
-  .ecommerce-heading h1 { font-size: 14px; }
-  .ecommerce-shell .ecommerce-toolbar { padding: 8px 12px; }
-  .ecommerce-search { max-width: none; }
+  .ecommerce-shell {
+    padding: 0;
+  }
+  .ecommerce-heading {
+    margin: 0;
+  }
+  .ecommerce-heading h1 {
+    font-size: 14px;
+  }
+  .ecommerce-shell .ecommerce-toolbar {
+    padding: 8px 12px;
+  }
+  .ecommerce-search {
+    max-width: none;
+  }
 }
 
 // Keep grouping neutral and use the same compact icon action as other workbenches.
@@ -1015,14 +1246,24 @@ revo-grid.ecommerce-grid {
   background: var(--ecommerce-surface);
   color: var(--ecommerce-text-1);
 }
-.ecommerce-export img { display: block; width: 14px; height: 14px; }
-[data-theme='dark'] .ecommerce-export img { filter: invert(1); }
+.ecommerce-export img {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+[data-theme='dark'] .ecommerce-export img {
+  filter: invert(1);
+}
 
 // RowOddPlugin supplies the stripe attribute as rows are rendered and filtered.
-revo-grid.ecommerce-grid.cell-border .rgRow[row-stripe] .rgCell:not([auto-merge='child']) {
+revo-grid.ecommerce-grid.cell-border
+  .rgRow[row-stripe]
+  .rgCell:not([auto-merge='child']) {
   background-color: var(--ecommerce-row-odd);
 }
-revo-grid.ecommerce-grid.cell-border .rgRow[row-stripe]:hover .rgCell:not([auto-merge='child']) {
+revo-grid.ecommerce-grid.cell-border
+  .rgRow[row-stripe]:hover
+  .rgCell:not([auto-merge='child']) {
   background-color: var(--ecommerce-row-hover);
 }
 
@@ -1039,7 +1280,8 @@ revo-grid.ecommerce-grid.cell-border .rgRow[row-stripe]:hover .rgCell:not([auto-
 }
 
 // Keep summary charts aligned with their column labels and inside the dividers.
-.ecommerce-shell:not([data-view='overview']) revo-grid.ecommerce-grid.summary-header.filter-header {
+.ecommerce-shell:not([data-view='overview'])
+  revo-grid.ecommerce-grid.summary-header.filter-header {
   .summary-header-box:not([data-value='_checkbox']) .summary-header-content {
     padding-top: 6px;
     flex-shrink: 0;
@@ -1048,7 +1290,9 @@ revo-grid.ecommerce-grid.cell-border .rgRow[row-stripe]:hover .rgCell:not([auto-
     min-width: 0;
     margin: 0;
   }
-  .summary-percentage-content { padding-inline: 0; }
+  .summary-percentage-content {
+    padding-inline: 0;
+  }
   .ecommerce-summary-aggregate {
     width: 100%;
     margin: 0;

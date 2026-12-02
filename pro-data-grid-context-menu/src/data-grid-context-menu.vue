@@ -1,5 +1,8 @@
 <template>
-  <section class="data-grid-context-menu-showcase" aria-label="Data Grid Context Menu & Formatting workspace">
+  <section
+    class="data-grid-context-menu-showcase"
+    aria-label="Data Grid Context Menu & Formatting workspace"
+  >
     <RevoGrid
       class="data-grid-context-menu-grid"
       :theme="gridTheme"
@@ -34,7 +37,10 @@ import {
   MultiRangeSelectionPlugin,
   RowSelectPlugin,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   DATA_GRID_CONTEXT_MENU_ROW_SIZE,
   createContextMenuColumns,
@@ -49,7 +55,9 @@ import {
 import './data-grid-context-menu.scss';
 
 const props = defineProps<{ rows?: TeamRow[] }>();
-const rows = computed(() => props.rows?.length ? props.rows : createTeamRows());
+const rows = computed(() =>
+  props.rows?.length ? props.rows : createTeamRows(),
+);
 const columns = createContextMenuColumns();
 const rowHeaders = createContextMenuRowHeaders();
 const dataGridFormatting = createDataGridFormattingPresets();

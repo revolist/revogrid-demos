@@ -3,7 +3,10 @@ import '@revolist/ui/styles.css';
 import './project-tracker.scss';
 import { defineCustomElements } from '@revolist/revogrid/loader';
 import type { ColumnProp } from '@revolist/revogrid';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createProjectColumns,
   createProjectColumnTypes,
@@ -67,7 +70,9 @@ export function load(parentSelector: string) {
 
   const grid = container.querySelector<HTMLRevoGridElement>('revo-grid');
   if (!grid) return;
-  const toolbar = container.querySelector<ProjectTrackerToolbarElement>(PROJECT_TRACKER_TOOLBAR_TAG);
+  const toolbar = container.querySelector<ProjectTrackerToolbarElement>(
+    PROJECT_TRACKER_TOOLBAR_TAG,
+  );
 
   const syncToolbar = () => {
     if (!toolbar) return;
@@ -83,7 +88,12 @@ export function load(parentSelector: string) {
   };
 
   const refreshGrid = () => {
-    grid.grouping = createProjectGrouping(() => projectRows, groupBy, groupsExpanded, collapsedGroups);
+    grid.grouping = createProjectGrouping(
+      () => projectRows,
+      groupBy,
+      groupsExpanded,
+      collapsedGroups,
+    );
     grid.source = projectRows;
     syncToolbar();
   };
@@ -104,7 +114,12 @@ export function load(parentSelector: string) {
   grid.columns = columns;
   grid.columnTypes = createProjectColumnTypes();
   grid.source = projectRows;
-  grid.grouping = createProjectGrouping(() => projectRows, groupBy, groupsExpanded, collapsedGroups);
+  grid.grouping = createProjectGrouping(
+    () => projectRows,
+    groupBy,
+    groupsExpanded,
+    collapsedGroups,
+  );
   grid.plugins = projectPlugins;
   grid.rowOrder = projectRowOrder;
   grid.rowSelect = projectRowSelect;
@@ -168,7 +183,10 @@ export function load(parentSelector: string) {
   grid.columnContextMenu = columnContextMenu;
   grid.columnAddPopup = columnAddPopup;
   const syncProjectEditState = (event: Event) => {
-    const nextRows = syncProjectCellEdit(projectRows, (event as CustomEvent).detail);
+    const nextRows = syncProjectCellEdit(
+      projectRows,
+      (event as CustomEvent).detail,
+    );
     if (nextRows === projectRows) {
       return;
     }
@@ -186,83 +204,115 @@ export function load(parentSelector: string) {
   grid.hideAttribution = true;
   syncToolbar();
 
-  toolbar?.addEventListener(PROJECT_TRACKER_TOOLBAR_ACTION_EVENT, (event: Event) => {
-    const { action } = (event as ProjectTrackerToolbarActionEvent).detail;
-    if (action === 'new') {
-      taskDraft = createProjectTaskDraft();
-      openTaskModal(container, taskDraft, (draft) => {
-        projectRows = [createProjectTaskFromDraft(draft), ...projectRows];
+  toolbar?.addEventListener(
+    PROJECT_TRACKER_TOOLBAR_ACTION_EVENT,
+    (event: Event) => {
+      const { action } = (event as ProjectTrackerToolbarActionEvent).detail;
+      if (action === 'new') {
+        taskDraft = createProjectTaskDraft();
+        openTaskModal(container, taskDraft, (draft) => {
+          projectRows = [createProjectTaskFromDraft(draft), ...projectRows];
+          refreshGrid();
+        });
+        return;
+      }
+      if (action === 'filter') {
+        openProjectStatusHeaderFilter(grid);
+        return;
+      }
+      if (action === 'toggleGroups') {
+        if (!groupBy) return;
+        groupsExpanded = !groupsExpanded;
+        collapsedGroups = new Set();
+        grid.grouping = createProjectGrouping(
+          () => projectRows,
+          groupBy,
+          groupsExpanded,
+          collapsedGroups,
+        );
+        syncToolbar();
+        return;
+      }
+      const detail = (event as ProjectTrackerToolbarActionEvent).detail;
+      if (detail.action === 'group') {
+        groupBy = detail.value;
+        if (groupBy) groupsExpanded = true;
+        collapsedGroups = new Set();
+        grid.grouping = createProjectGrouping(
+          () => projectRows,
+          groupBy,
+          groupsExpanded,
+          collapsedGroups,
+        );
+        syncToolbar();
+        return;
+      }
+      if (detail.action === 'sort') {
+        sortBy = detail.value;
+        syncToolbar();
+        void applyProjectSort(grid, columns, sortBy, detail.additive);
+        return;
+      }
+      if (detail.action === 'bulk') {
+        if (!selectedIndexes.size) return;
+        projectRows = applyProjectBulkAction(
+          projectRows,
+          selectedIndexes,
+          detail.value,
+          groupBy,
+        );
+        resetSelection();
         refreshGrid();
-      });
-      return;
-    }
-    if (action === 'filter') {
-      openProjectStatusHeaderFilter(grid);
-      return;
-    }
-    if (action === 'toggleGroups') {
-      if (!groupBy) return;
-      groupsExpanded = !groupsExpanded;
-      collapsedGroups = new Set();
-      grid.grouping = createProjectGrouping(() => projectRows, groupBy, groupsExpanded, collapsedGroups);
-      syncToolbar();
-      return;
-    }
-    const detail = (event as ProjectTrackerToolbarActionEvent).detail;
-    if (detail.action === 'group') {
-      groupBy = detail.value;
-      if (groupBy) groupsExpanded = true;
-      collapsedGroups = new Set();
-      grid.grouping = createProjectGrouping(() => projectRows, groupBy, groupsExpanded, collapsedGroups);
-      syncToolbar();
-      return;
-    }
-    if (detail.action === 'sort') {
-      sortBy = detail.value;
-      syncToolbar();
-      void applyProjectSort(grid, columns, sortBy, detail.additive);
-      return;
-    }
-    if (detail.action === 'bulk') {
-      if (!selectedIndexes.size) return;
-      projectRows = applyProjectBulkAction(projectRows, selectedIndexes, detail.value, groupBy);
-      resetSelection();
-      refreshGrid();
-      return;
-    }
-    if (detail.action === 'hideColumn') {
-      hiddenColumns = detail.visible
-        ? hiddenColumns.filter((column) => column !== detail.prop)
-        : Array.from(new Set([...hiddenColumns, detail.prop]));
+        return;
+      }
+      if (detail.action === 'hideColumn') {
+        hiddenColumns = detail.visible
+          ? hiddenColumns.filter((column) => column !== detail.prop)
+          : Array.from(new Set([...hiddenColumns, detail.prop]));
+        grid.hideColumns = hiddenColumns;
+        syncToolbar();
+      }
+    },
+  );
+
+  grid.addEventListener(
+    'toggleHideColumn',
+    (event: CustomEvent<ColumnProp[]>) => {
+      hiddenColumns = toProjectHiddenColumns(event);
       grid.hideColumns = hiddenColumns;
       syncToolbar();
-    }
-  });
+    },
+  );
 
-  grid.addEventListener('toggleHideColumn', (event: CustomEvent<ColumnProp[]>) => {
-    hiddenColumns = toProjectHiddenColumns(event);
-    grid.hideColumns = hiddenColumns;
-    syncToolbar();
-  });
-
-  grid.addEventListener('rowselected', (event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>) => {
-    selectedIndexes = getSelectedProjectIndexes(event);
-    selectedRowsCount = event.detail.count;
-    syncToolbar();
-  });
-
-  grid.addEventListener('sortingconfigchanged', (event: CustomEvent<unknown>) => {
-    sortBy = resolveProjectSortValueFromConfig(event.detail);
-    syncToolbar();
-  });
-
-  grid.addEventListener('groupexpandclick', (event: CustomEvent<{ model?: Record<string, unknown> }>) => {
-    queueMicrotask(() => {
-      collapsedGroups = new Set(updateProjectCollapsedGroups(event, collapsedGroups));
-      groupsExpanded = collapsedGroups.size === 0;
+  grid.addEventListener(
+    'rowselected',
+    (event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>) => {
+      selectedIndexes = getSelectedProjectIndexes(event);
+      selectedRowsCount = event.detail.count;
       syncToolbar();
-    });
-  });
+    },
+  );
+
+  grid.addEventListener(
+    'sortingconfigchanged',
+    (event: CustomEvent<unknown>) => {
+      sortBy = resolveProjectSortValueFromConfig(event.detail);
+      syncToolbar();
+    },
+  );
+
+  grid.addEventListener(
+    'groupexpandclick',
+    (event: CustomEvent<{ model?: Record<string, unknown> }>) => {
+      queueMicrotask(() => {
+        collapsedGroups = new Set(
+          updateProjectCollapsedGroups(event, collapsedGroups),
+        );
+        groupsExpanded = collapsedGroups.size === 0;
+        syncToolbar();
+      });
+    },
+  );
 
   return () => {
     disconnectTheme();
@@ -345,29 +395,44 @@ function openTaskModal(
   backdrop.addEventListener('click', (event) => {
     if (event.target === backdrop) close();
   });
-  backdrop.querySelector<HTMLButtonElement>('.project-modal__close')?.addEventListener('click', close);
-  backdrop.querySelector<HTMLButtonElement>('[data-close]')?.addEventListener('click', close);
-  backdrop.querySelector<HTMLFormElement>('form')?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const nextDraft = readTaskDraft(backdrop, draft);
-    onSubmit(nextDraft);
-    close();
-  });
+  backdrop
+    .querySelector<HTMLButtonElement>('.project-modal__close')
+    ?.addEventListener('click', close);
+  backdrop
+    .querySelector<HTMLButtonElement>('[data-close]')
+    ?.addEventListener('click', close);
+  backdrop
+    .querySelector<HTMLFormElement>('form')
+    ?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const nextDraft = readTaskDraft(backdrop, draft);
+      onSubmit(nextDraft);
+      close();
+    });
 
   container.querySelector('.project-grid-shell')?.appendChild(backdrop);
 }
 
-function renderModalCheckboxes(name: string, label: string, options: string[], values: string[]) {
+function renderModalCheckboxes(
+  name: string,
+  label: string,
+  options: string[],
+  values: string[],
+) {
   return `
     <fieldset class="project-modal__field project-modal__field--wide project-modal__checks">
       <legend>${label}</legend>
       <div>
-        ${options.map((option) => `
+        ${options
+          .map(
+            (option) => `
           <label>
             <input type="checkbox" name="${name}" value="${escapeAttr(option)}"${values.includes(option) ? ' checked' : ''} />
             <span>${option}</span>
           </label>
-        `).join('')}
+        `,
+          )
+          .join('')}
       </div>
     </fieldset>
   `;
@@ -375,14 +440,23 @@ function renderModalCheckboxes(name: string, label: string, options: string[], v
 
 type ModalSelectKind = 'plain' | 'owner' | 'block' | 'department' | 'section';
 
-function renderModalSelect(id: string, label: string, options: string[], value: string, kind: ModalSelectKind = 'plain') {
+function renderModalSelect(
+  id: string,
+  label: string,
+  options: string[],
+  value: string,
+  kind: ModalSelectKind = 'plain',
+) {
   return `
     <label class="project-modal__field project-modal__field--select">
       <span>${label}</span>
       <span class="project-modal-select">
         <select id="${id}" class="project-modal-select__native" data-modal-select-kind="${kind}">
           ${options
-            .map((option) => `<option value="${escapeAttr(option)}"${option === value ? ' selected' : ''}>${escapeHtml(kind === 'owner' ? (projectOwnerProfiles.find(profile => profile.value === option)?.label ?? option) : option)}</option>`)
+            .map(
+              (option) =>
+                `<option value="${escapeAttr(option)}"${option === value ? ' selected' : ''}>${escapeHtml(kind === 'owner' ? (projectOwnerProfiles.find((profile) => profile.value === option)?.label ?? option) : option)}</option>`,
+            )
             .join('')}
         </select>
       </span>
@@ -390,7 +464,10 @@ function renderModalSelect(id: string, label: string, options: string[], value: 
   `;
 }
 
-function readTaskDraft(root: HTMLElement, draft: ProjectTaskDraft): ProjectTaskDraft {
+function readTaskDraft(
+  root: HTMLElement,
+  draft: ProjectTaskDraft,
+): ProjectTaskDraft {
   return {
     task: getInputValue(root, 'taskDraftTask') || draft.task,
     owner: getInputValue(root, 'taskDraftOwner') || draft.owner,
@@ -400,7 +477,9 @@ function readTaskDraft(root: HTMLElement, draft: ProjectTaskDraft): ProjectTaskD
     risk: getInputValue(root, 'taskDraftRisk') || draft.risk,
     status: getInputValue(root, 'taskDraftStatus') || draft.status,
     department: getInputValue(root, 'taskDraftDepartment') || draft.department,
-    progress: Number(getInputValue(root, 'taskDraftProgress') || draft.progress),
+    progress: Number(
+      getInputValue(root, 'taskDraftProgress') || draft.progress,
+    ),
     from: getInputValue(root, 'taskDraftFrom') || draft.from,
     to: getInputValue(root, 'taskDraftTo') || draft.to,
     budget: Number(getInputValue(root, 'taskDraftBudget') || draft.budget),
@@ -409,17 +488,31 @@ function readTaskDraft(root: HTMLElement, draft: ProjectTaskDraft): ProjectTaskD
   };
 }
 
-function getCheckedValues(container: HTMLElement, name: string, fallback: string[]) {
-  const values = Array.from(container.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)).map((input) => input.value);
+function getCheckedValues(
+  container: HTMLElement,
+  name: string,
+  fallback: string[],
+) {
+  const values = Array.from(
+    container.querySelectorAll<HTMLInputElement>(
+      `input[name="${name}"]:checked`,
+    ),
+  ).map((input) => input.value);
   return values.length ? values : fallback;
 }
 
 function getInputValue(container: HTMLElement, id: string) {
-  return container.querySelector<HTMLInputElement | HTMLSelectElement>(`#${id}`)?.value ?? '';
+  return (
+    container.querySelector<HTMLInputElement | HTMLSelectElement>(`#${id}`)
+      ?.value ?? ''
+  );
 }
 
 function escapeAttr(value: string) {
-  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;');
 }
 
 function escapeHtml(value: string) {

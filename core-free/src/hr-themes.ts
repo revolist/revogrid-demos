@@ -11,14 +11,14 @@ const BUILT_IN_THEME_OPTIONS = [
 function formatThemeLabel(name: string) {
   return name
     .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/^./, character => character.toUpperCase());
+    .replace(/^./, (character) => character.toUpperCase());
 }
 
 export const HR_THEME_DEFINITIONS = modernThemeDefinitions;
 
 export const HR_THEME_OPTIONS = [
   ...BUILT_IN_THEME_OPTIONS,
-  ...HR_THEME_DEFINITIONS.map(definition => ({
+  ...HR_THEME_DEFINITIONS.map((definition) => ({
     value: definition.name,
     label: formatThemeLabel(definition.name),
   })),

@@ -4,13 +4,27 @@ import { IconButton } from '@revolist/ui/preact';
 import { applyControlPresentation, createDropdownControl } from '@revolist/ui';
 import '@revolist/ui/styles.css';
 import { defineCustomElements } from '@revolist/revogrid/loader';
-import { getHRColumnsCount, getHRData, getHRVisibleColumnsCount, HR_COMPANY_OPTIONS, HR_OPTIONS } from './sys-data/hr.data';
-import { getBaseHRColumns, getExtraHRColumns, withHRShortDate } from './sys-data/hr.columns';
+import {
+  getHRColumnsCount,
+  getHRData,
+  getHRVisibleColumnsCount,
+  HR_COMPANY_OPTIONS,
+  HR_OPTIONS,
+} from './sys-data/hr.data';
+import {
+  getBaseHRColumns,
+  getExtraHRColumns,
+  withHRShortDate,
+} from './sys-data/hr.columns';
 import { renderHrColorPill } from './hr-color-select';
 import { renderHrCompanyCell } from './hr-company-avatar';
 import { renderHrAgeCell } from './hr-age-indicator';
 import { getHRLoadingOverlayHtml } from './hr-loading';
-import { getInitialHRTheme, HR_THEME_DEFINITIONS, HR_THEME_OPTIONS } from './hr-themes';
+import {
+  getInitialHRTheme,
+  HR_THEME_DEFINITIONS,
+  HR_THEME_OPTIONS,
+} from './hr-themes';
 import {
   createHRPerformanceMonitor,
   formatDuration,
@@ -39,18 +53,26 @@ function metricLabel(metric: HRPerformanceMetricKey) {
   </div>`;
 }
 
-export async function load(parentSelector: string, options: { isDark?: boolean } = {}) {
+export async function load(
+  parentSelector: string,
+  options: { isDark?: boolean } = {},
+) {
   const { isDark } = options;
   const parent = document.querySelector(parentSelector);
   if (!parent) return;
 
   let workspaceState: HRWorkspaceState = loadHRWorkspace();
-  let currentSize = getHRWorkspaceRowCount(workspaceState, HR_OPTIONS.map(option => option.value));
+  let currentSize = getHRWorkspaceRowCount(
+    workspaceState,
+    HR_OPTIONS.map((option) => option.value),
+  );
   let rows: any[] = [];
   let loading = false;
   const loadingLabel = 'Preparing rows…';
   const defaultTheme = getInitialHRTheme(isDark);
-  let currentTheme = HR_THEME_OPTIONS.some(option => option.value === workspaceState.theme)
+  let currentTheme = HR_THEME_OPTIONS.some(
+    (option) => option.value === workspaceState.theme,
+  )
     ? workspaceState.theme!
     : defaultTheme;
   let activeController: AbortController | undefined;
@@ -78,25 +100,44 @@ export async function load(parentSelector: string, options: { isDark?: boolean }
   `;
   applyControlPresentation(container);
   parent.appendChild(container);
-  const metricHelp = container.querySelectorAll<HTMLElement>('[data-metric-help]');
+  const metricHelp =
+    container.querySelectorAll<HTMLElement>('[data-metric-help]');
   for (const host of metricHelp) {
-    const definition = HR_PERFORMANCE_METRICS[host.dataset.metricHelp as HRPerformanceMetricKey];
-    render(h(IconButton, { label: `About ${definition.label}`, title: definition.description, icon: questionIcon }), host);
+    const definition =
+      HR_PERFORMANCE_METRICS[host.dataset.metricHelp as HRPerformanceMetricKey];
+    render(
+      h(IconButton, {
+        label: `About ${definition.label}`,
+        title: definition.description,
+        icon: questionIcon,
+      }),
+      host,
+    );
   }
 
   const gridContainer = container.querySelector('#grid-container')!;
   const select = createDropdownControl(document, {
-    source: HR_OPTIONS, value: currentSize, config: { topLayer: true, ariaLabel: 'Data Source' },
+    source: HR_OPTIONS,
+    value: currentSize,
+    config: { topLayer: true, ariaLabel: 'Data Source' },
   });
   const themeSelect = createDropdownControl(document, {
-    source: HR_THEME_OPTIONS, value: currentTheme, config: { topLayer: true, ariaLabel: 'Theme' },
+    source: HR_THEME_OPTIONS,
+    value: currentTheme,
+    config: { topLayer: true, ariaLabel: 'Theme' },
   });
   container.querySelector('#size-field')!.appendChild(select.element);
   container.querySelector('#theme-field')!.appendChild(themeSelect.element);
-  const loadingIndicator = container.querySelector('#loading-indicator') as HTMLElement;
+  const loadingIndicator = container.querySelector(
+    '#loading-indicator',
+  ) as HTMLElement;
   const saveButton = container.querySelector('#save-view') as HTMLButtonElement;
-  const resetButton = container.querySelector('#reset-view') as HTMLButtonElement;
-  const workspaceStatus = container.querySelector('#workspace-status') as HTMLElement;
+  const resetButton = container.querySelector(
+    '#reset-view',
+  ) as HTMLButtonElement;
+  const workspaceStatus = container.querySelector(
+    '#workspace-status',
+  ) as HTMLElement;
   let overlayElement: HTMLElement | undefined;
 
   const grid = document.createElement('revo-grid') as HTMLRevoGridElement;
@@ -113,30 +154,44 @@ export async function load(parentSelector: string, options: { isDark?: boolean }
 
   gridContainer.appendChild(grid);
 
-  const workspaceController = createHRWorkspaceController(grid, workspaceState, () => {
-    workspaceStatus.textContent = 'Unsaved changes';
-  });
+  const workspaceController = createHRWorkspaceController(
+    grid,
+    workspaceState,
+    () => {
+      workspaceStatus.textContent = 'Unsaved changes';
+    },
+  );
 
   const performanceMonitor = createHRPerformanceMonitor(grid, (state) => {
-    (container.querySelector('[data-metric="preparation"]') as HTMLElement).textContent = formatDuration(state.preparationTime);
-    (container.querySelector('[data-metric="grid"]') as HTMLElement).textContent = formatDuration(state.gridRenderTime);
-    (container.querySelector('[data-metric="scroll"]') as HTMLElement).textContent = formatFrameRate(state.scrollFps);
-    (container.querySelector('[data-metric="memory"]') as HTMLElement).textContent = formatMemory(state.memoryUsage?.usedJSHeapSize);
-    (container.querySelector('[data-metric="dataset"]') as HTMLElement).textContent = `${state.rowCount.toLocaleString()} × ${state.columnCount}`;
+    (
+      container.querySelector('[data-metric="preparation"]') as HTMLElement
+    ).textContent = formatDuration(state.preparationTime);
+    (
+      container.querySelector('[data-metric="grid"]') as HTMLElement
+    ).textContent = formatDuration(state.gridRenderTime);
+    (
+      container.querySelector('[data-metric="scroll"]') as HTMLElement
+    ).textContent = formatFrameRate(state.scrollFps);
+    (
+      container.querySelector('[data-metric="memory"]') as HTMLElement
+    ).textContent = formatMemory(state.memoryUsage?.usedJSHeapSize);
+    (
+      container.querySelector('[data-metric="dataset"]') as HTMLElement
+    ).textContent = `${state.rowCount.toLocaleString()} × ${state.columnCount}`;
   });
 
   // Column types
   const [DateCol, NumeralCol, SelectCol] = await Promise.all([
     import('@revolist/revogrid-column-date'),
     import('@revolist/revogrid-column-numeral'),
-    import('@revolist/revogrid-column-select')
+    import('@revolist/revogrid-column-select'),
   ]);
 
   grid.columnTypes = {
     date: withHRShortDate(new DateCol.default()),
     number: new NumeralCol.default(),
     select: new SelectCol.default(),
-    colorSelect: new SelectCol.default()
+    colorSelect: new SelectCol.default(),
   };
 
   const updateColumns = () => {
@@ -151,7 +206,8 @@ export async function load(parentSelector: string, options: { isDark?: boolean }
     ageCol.cellTemplate = renderHrAgeCell;
 
     const eyesCol = personalGroup.children[2];
-    eyesCol.cellTemplate = (h: any, props: any) => renderHrColorPill(h, props.value);
+    eyesCol.cellTemplate = (h: any, props: any) =>
+      renderHrColorPill(h, props.value);
 
     grid.columns = applyHRWorkspaceToColumns(
       [...baseCols, ...getExtraHRColumns(getHRColumnsCount(currentSize))],
@@ -208,23 +264,28 @@ export async function load(parentSelector: string, options: { isDark?: boolean }
       gridContainer.appendChild(overlayElement);
     }
     overlayElement.outerHTML = getHRLoadingOverlayHtml(loadingLabel);
-    overlayElement = gridContainer.querySelector('.hr-loading-overlay') as HTMLElement | undefined;
+    overlayElement = gridContainer.querySelector('.hr-loading-overlay') as
+      | HTMLElement
+      | undefined;
   };
 
-  select.onChange = value => {
+  select.onChange = (value) => {
     currentSize = value;
     workspaceStatus.textContent = 'Unsaved changes';
     loadRows(currentSize);
   };
 
-  themeSelect.onChange = value => {
+  themeSelect.onChange = (value) => {
     currentTheme = value;
     grid.theme = currentTheme;
     workspaceStatus.textContent = 'Unsaved changes';
   };
 
   saveButton.addEventListener('click', async () => {
-    workspaceState = await workspaceController.save({ rowCount: currentSize, theme: currentTheme });
+    workspaceState = await workspaceController.save({
+      rowCount: currentSize,
+      theme: currentTheme,
+    });
     workspaceStatus.textContent = 'Saved locally';
   });
 

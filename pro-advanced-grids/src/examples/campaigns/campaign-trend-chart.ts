@@ -2,14 +2,22 @@ import { demoColors } from '../../../../composables/demo-colors';
 import { mountAreaChart } from '@revolist/ui/native';
 import '@revolist/ui/styles/charts.scss';
 
-export function campaignTrendChart(values: readonly number[], label: string, format: (value: number) => string) {
+export function campaignTrendChart(
+  values: readonly number[],
+  label: string,
+  format: (value: number) => string,
+) {
   const element = document.createElement('div');
   element.className = 'campaign-detail-chart';
   element.style.setProperty('--rv-distribution-accent', demoColors.purple);
   const plot = document.createElement('div');
   const chart = mountAreaChart(plot, {
     ariaLabel: label,
-    data: values.map((value, index) => ({ key: String(index), value, tooltip: { title: `Day ${index + 1}: ${format(value)}` } })),
+    data: values.map((value, index) => ({
+      key: String(index),
+      value,
+      tooltip: { title: `Day ${index + 1}: ${format(value)}` },
+    })),
     height: 150,
     showGrid: true,
     showPoints: false,

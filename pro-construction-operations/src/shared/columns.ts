@@ -15,7 +15,10 @@ interface ConstructionColumnOptions {
 
 const DATE_COLUMN_SIZE = 130;
 
-function workingDurationDays(model: { formattedDuration?: unknown; duration?: unknown }): number {
+function workingDurationDays(model: {
+  formattedDuration?: unknown;
+  duration?: unknown;
+}): number {
   const formatted = String(model.formattedDuration ?? '');
   const value = Number(formatted.match(/^([0-9]+(?:\.[0-9]+)?)/)?.[1]);
   return Number.isFinite(value) ? value : Number(model.duration ?? 0);
@@ -59,7 +62,11 @@ export function createConstructionColumns(
 
   const projectNameTemplate = (h: any, model: ConstructionTask) => {
     if (!model.id?.startsWith('project:')) {
-      return h('span', { class: 'construction-fabrication__activity-name' }, model.name);
+      return h(
+        'span',
+        { class: 'construction-fabrication__activity-name' },
+        model.name,
+      );
     }
 
     const folderState = expandedRowIds.has(model.id) ? 'open' : 'closed';
@@ -70,21 +77,34 @@ export function createConstructionColumns(
         'data-folder-state': folderState,
         innerHTML: folderState === 'open' ? folderOpenIcon : folderIcon,
       }),
-      h('span', { class: 'construction-fabrication__project-name' }, model.name),
+      h(
+        'span',
+        { class: 'construction-fabrication__project-name' },
+        model.name,
+      ),
     ];
 
     if (view !== 'master') {
-      return h('span', { class: 'construction-fabrication__project-root' }, content);
+      return h(
+        'span',
+        { class: 'construction-fabrication__project-root' },
+        content,
+      );
     }
 
-    return renderControl(h, 'button', {
-      class: 'construction-fabrication__project-link',
-      title: `Open ${model.name} schedule`,
-      onClick: (event: Event) => {
-        event.stopPropagation();
-        openProject(model.projectRef);
+    return renderControl(
+      h,
+      'button',
+      {
+        class: 'construction-fabrication__project-link',
+        title: `Open ${model.name} schedule`,
+        onClick: (event: Event) => {
+          event.stopPropagation();
+          openProject(model.projectRef);
+        },
       },
-    }, content);
+      content,
+    );
   };
 
   const withHierarchyStyle = (column: any) => {
@@ -93,16 +113,18 @@ export function createConstructionColumns(
       ...column,
       cellProperties: (props: any) => {
         const authored = authoredCellProperties?.(props) ?? {};
-        const authoredClass = typeof authored.class === 'string'
-          ? authored.class
-          : Object.entries(authored.class ?? {})
-              .filter(([, enabled]) => enabled)
-              .map(([name]) => name)
-              .join(' ');
+        const authoredClass =
+          typeof authored.class === 'string'
+            ? authored.class
+            : Object.entries(authored.class ?? {})
+                .filter(([, enabled]) => enabled)
+                .map(([name]) => name)
+                .join(' ');
         const role = resolveConstructionHierarchyRole(props.model, rowsById);
         return {
           ...authored,
-          class: `${authoredClass} construction-fabrication__task-cell construction-fabrication__task-cell--${role}`.trim(),
+          class:
+            `${authoredClass} construction-fabrication__task-cell construction-fabrication__task-cell--${role}`.trim(),
         };
       },
     };
@@ -113,12 +135,16 @@ export function createConstructionColumns(
     name: view === 'master' ? 'Project / schedule' : 'Activity',
     size: view === 'lookahead' ? 280 : view === 'project' ? 255 : 245,
     rowDrag: false,
-    columnProperties: () => ({ class: 'construction-fabrication__activity-header' }),
+    columnProperties: () => ({
+      class: 'construction-fabrication__activity-header',
+    }),
     cellTemplate: (h: any, { model }: { model: ConstructionTask }) => {
       const role = resolveConstructionHierarchyRole(model, rowsById);
       return h(
         'span',
-        { class: `construction-fabrication__activity construction-fabrication__activity--${role}` },
+        {
+          class: `construction-fabrication__activity construction-fabrication__activity--${role}`,
+        },
         [projectNameTemplate(h, model)],
       );
     },
@@ -131,12 +157,23 @@ export function createConstructionColumns(
     filter: [FIlTER_SELECTION],
     cellTemplate: (h: any, { value, model }: any) => {
       const label = departmentLabel(value ?? model?.departmentLabel);
-      return h('span', {
-        class: `construction-fabrication__department construction-fabrication__department--${departmentTone(label)}`,
-      }, [
-        h('span', { class: 'construction-fabrication__department-dot', 'aria-hidden': 'true' }),
-        h('span', { class: 'construction-fabrication__department-label' }, label),
-      ]);
+      return h(
+        'span',
+        {
+          class: `construction-fabrication__department construction-fabrication__department--${departmentTone(label)}`,
+        },
+        [
+          h('span', {
+            class: 'construction-fabrication__department-dot',
+            'aria-hidden': 'true',
+          }),
+          h(
+            'span',
+            { class: 'construction-fabrication__department-label' },
+            label,
+          ),
+        ],
+      );
     },
   };
   const resourceColumn = {
@@ -173,23 +210,47 @@ export function createConstructionColumns(
     filter: [FIlTER_SELECTION],
     cellTemplate: (h: any, { value, model }: any) => {
       const label = String(value ?? model?.statusLabel ?? '');
-      return h('span', {
-        class: `construction-fabrication__status construction-fabrication__status--${statusTone(label)}`,
-      }, label);
+      return h(
+        'span',
+        {
+          class: `construction-fabrication__status construction-fabrication__status--${statusTone(label)}`,
+        },
+        label,
+      );
     },
   };
-  const startColumn = { prop: 'startDate', name: 'Start', size: DATE_COLUMN_SIZE };
-  const finishColumn = { prop: 'endDate', name: 'Finish', size: DATE_COLUMN_SIZE };
+  const startColumn = {
+    prop: 'startDate',
+    name: 'Start',
+    size: DATE_COLUMN_SIZE,
+  };
+  const finishColumn = {
+    prop: 'endDate',
+    name: 'Finish',
+    size: DATE_COLUMN_SIZE,
+  };
 
   if (view === 'master') {
-    return [nameColumn, departmentColumn, startColumn, finishColumn, progressColumn, statusColumn]
-      .map(withHierarchyStyle);
+    return [
+      nameColumn,
+      departmentColumn,
+      startColumn,
+      finishColumn,
+      progressColumn,
+      statusColumn,
+    ].map(withHierarchyStyle);
   }
   if (view === 'lookahead') {
     return [
       nameColumn,
       departmentColumn,
-      { prop: 'workArea', name: 'Work area', size: 126, readonly: true, filter: [FIlTER_SELECTION] },
+      {
+        prop: 'workArea',
+        name: 'Work area',
+        size: 126,
+        readonly: true,
+        filter: [FIlTER_SELECTION],
+      },
       resourceColumn,
       startColumn,
       finishColumn,

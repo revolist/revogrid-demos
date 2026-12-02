@@ -5,7 +5,12 @@ import { aiViewFields } from '../../AiAssistant.data';
 import { approveRequestedActions, referenceActions } from './actions';
 import { resolveReferenceFields } from './fields';
 // These response-contract tests exercise explicit opt-out mode; scope.test.ts covers the default policy.
-const createTanStackViewInterpreter: typeof createInterpreter = (adapter, fields, actions, options) =>
+const createTanStackViewInterpreter: typeof createInterpreter = (
+  adapter,
+  fields,
+  actions,
+  options,
+) =>
   createInterpreter(adapter, fields, actions, { gridOnly: false, ...options });
 const request = {
   prompt: 'sort by highest amount',

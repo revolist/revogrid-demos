@@ -26,10 +26,9 @@ export const ECOMMERCE_QUICK_FILTER_COLUMNS = Object.freeze([
   'Tags',
 ]);
 
-export const ECOMMERCE_FILTER_PRESETS: Readonly<Record<
-  EcommerceFilterPresetId,
-  EcommerceFilterPreset
->> = Object.freeze({
+export const ECOMMERCE_FILTER_PRESETS: Readonly<
+  Record<EcommerceFilterPresetId, EcommerceFilterPreset>
+> = Object.freeze({
   highValueGold: {
     label: 'High-value Gold customers',
     ast: {
@@ -120,17 +119,22 @@ export function getEcommerceRowId(row: Record<string, unknown>) {
 
 export function ecommerceSpendNumber(value: unknown) {
   if (value === null || value === undefined || value === '') return 0;
-  const number = typeof value === 'number'
-    ? value
-    : Number.parseFloat(String(value).replace(/[$,\s]/g, ''));
+  const number =
+    typeof value === 'number'
+      ? value
+      : Number.parseFloat(String(value).replace(/[$,\s]/g, ''));
   return Number.isFinite(number) ? number : 0;
 }
 
-export function createEcommerceDerivedState<Row extends Record<string, unknown>>(
+export function createEcommerceDerivedState<
+  Row extends Record<string, unknown>,
+>(
   visibleRows: readonly Row[],
   selectedIds: ReadonlySet<string> = new Set(),
 ): EcommerceDerivedState<Row> {
-  const customerRows = visibleRows.filter(row => getEcommerceRowId(row) !== '');
+  const customerRows = visibleRows.filter(
+    (row) => getEcommerceRowId(row) !== '',
+  );
   const visibleIds = new Set(customerRows.map(getEcommerceRowId));
   return {
     visibleRows: [...customerRows],
@@ -140,7 +144,9 @@ export function createEcommerceDerivedState<Row extends Record<string, unknown>>
       0,
     ),
     selectedIds: new Set(selectedIds),
-    visibleSelectedIds: new Set([...selectedIds].filter(id => visibleIds.has(id))),
+    visibleSelectedIds: new Set(
+      [...selectedIds].filter((id) => visibleIds.has(id)),
+    ),
     // Collapsed groups still render visible headers that users must be able to expand.
     empty: visibleRows.length === 0,
   };
@@ -150,9 +156,10 @@ export function setEcommerceQuickFilter(
   grid: HTMLRevoGridElement,
   text: string,
 ) {
-  (grid as HTMLRevoGridElement & { quickFilter?: unknown }).quickFilter = text.trim()
-    ? { text, columns: [...ECOMMERCE_QUICK_FILTER_COLUMNS] }
-    : undefined;
+  (grid as HTMLRevoGridElement & { quickFilter?: unknown }).quickFilter =
+    text.trim()
+      ? { text, columns: [...ECOMMERCE_QUICK_FILTER_COLUMNS] }
+      : undefined;
 }
 
 export async function applyEcommerceFilterPreset(
@@ -160,8 +167,9 @@ export async function applyEcommerceFilterPreset(
   preset?: EcommerceFilterPresetId,
 ) {
   const plugins = await grid.getPlugins();
-  const filterPlugin = plugins.find((plugin) =>
-    typeof (plugin as { setFilterAst?: unknown }).setFilterAst === 'function',
+  const filterPlugin = plugins.find(
+    (plugin) =>
+      typeof (plugin as { setFilterAst?: unknown }).setFilterAst === 'function',
   ) as Pick<AdvanceFilterPlugin, 'setFilterAst'> | undefined;
   if (!filterPlugin) {
     throw new Error('AdvanceFilterPlugin is required for e-commerce presets.');
@@ -172,7 +180,9 @@ export async function applyEcommerceFilterPreset(
   );
 }
 
-export function createEcommerceVisibleSourceSync<Row extends Record<string, unknown>>(
+export function createEcommerceVisibleSourceSync<
+  Row extends Record<string, unknown>,
+>(
   grid: HTMLRevoGridElement,
   apply: (state: EcommerceDerivedState<Row>) => void,
   getSelectedIds: () => ReadonlySet<string> = () => new Set(),
@@ -181,7 +191,7 @@ export function createEcommerceVisibleSourceSync<Row extends Record<string, unkn
   let active = true;
   const sync = async () => {
     const currentRevision = ++revision;
-    const visibleRows = await grid.getVisibleSource() as Row[];
+    const visibleRows = (await grid.getVisibleSource()) as Row[];
     if (!active || currentRevision !== revision) return;
     apply(createEcommerceDerivedState(visibleRows, getSelectedIds()));
   };
@@ -196,8 +206,15 @@ export function createEcommerceVisibleSourceSync<Row extends Record<string, unkn
 export async function resetEcommerceFilters(grid: HTMLRevoGridElement) {
   setEcommerceQuickFilter(grid, '');
   const plugins = await grid.getPlugins();
-  const plugin = plugins.find(plugin => typeof (plugin as { clearFiltering?: unknown }).clearFiltering === 'function') as Pick<AdvanceFilterPlugin, 'clearFiltering'> | undefined;
-  if (!plugin) throw new Error('AdvanceFilterPlugin is required to reset customer filters.');
+  const plugin = plugins.find(
+    (plugin) =>
+      typeof (plugin as { clearFiltering?: unknown }).clearFiltering ===
+      'function',
+  ) as Pick<AdvanceFilterPlugin, 'clearFiltering'> | undefined;
+  if (!plugin)
+    throw new Error(
+      'AdvanceFilterPlugin is required to reset customer filters.',
+    );
   await plugin.clearFiltering();
 }
 
@@ -209,15 +226,21 @@ export function getEcommerceViewColumns(
   view: EcommerceColumnView,
 ): (ColumnRegular | ColumnGrouping)[] {
   if (view === 'all') return columns;
-  const flattened = columns.flatMap(column => 'children' in column ? column.children : [column]);
+  const flattened = columns.flatMap((column) =>
+    'children' in column ? column.children : [column],
+  );
   const overview = [
-    ['_checkbox', '', 46], ['Customer', 'Customer', 240],
-    ['Membership Type', 'Membership', 140], ['City', 'City', 150],
-    ['Total Spend', 'Total spend', 150], ['Lifetime Value', 'Lifetime value', 160],
-    ['Average Rating', 'Rating', 155], ['Spend Change (%)', 'Spend change', 160],
+    ['_checkbox', '', 46],
+    ['Customer', 'Customer', 240],
+    ['Membership Type', 'Membership', 140],
+    ['City', 'City', 150],
+    ['Total Spend', 'Total spend', 150],
+    ['Lifetime Value', 'Lifetime value', 160],
+    ['Average Rating', 'Rating', 155],
+    ['Spend Change (%)', 'Spend change', 160],
   ] as const;
   return overview.flatMap(([prop, name, size]) => {
-    const column = flattened.find(column => column.prop === prop);
+    const column = flattened.find((column) => column.prop === prop);
     if (!column) return [];
     const { summaryVNode: _summary, ...rest } = column;
     return [{ ...rest, name, size, minSize: size }];
@@ -225,9 +248,15 @@ export function getEcommerceViewColumns(
 }
 
 export function formatEcommerceAverageSpend(rows: any[]) {
-  const total = rows.reduce((sum, row) => sum + ecommerceSpendNumber(row['Total Spend']), 0);
+  const total = rows.reduce(
+    (sum, row) => sum + ecommerceSpendNumber(row['Total Spend']),
+    0,
+  );
   return new Intl.NumberFormat('en-US', {
-    notation: 'compact', style: 'currency', currency: 'USD', maximumFractionDigits: 1,
+    notation: 'compact',
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 1,
   }).format(rows.length ? total / rows.length : 0);
 }
 

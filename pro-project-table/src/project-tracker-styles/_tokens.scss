@@ -1,5 +1,5 @@
-@use "sass:map";
-@use "sass:list";
+@use 'sass:map';
+@use 'sass:list';
 
 $font-stack: inherit;
 
@@ -29,7 +29,7 @@ $colors: (
   dark-elevated: var(--rv-ui-surface, #1f1f1f),
   dark-border: var(--rv-ui-border, #3a3a3a),
   dark-text: var(--rv-ui-text, #f5f5f5),
-  dark-muted: var(--rv-ui-text-muted, #a3a3a3)
+  dark-muted: var(--rv-ui-text-muted, #a3a3a3),
 );
 
 $semantic-colors: (
@@ -41,7 +41,7 @@ $semantic-colors: (
   pink: map.get($colors, pink),
   cyan: map.get($colors, cyan),
   yellow: map.get($colors, yellow),
-  gray: #98a2b3
+  gray: #98a2b3,
 );
 
 $block-colors: (
@@ -49,18 +49,42 @@ $block-colors: (
   orange: map.get($colors, orange-strong),
   green: map.get($colors, green),
   red: map.get($colors, red-strong),
-  violet: map.get($colors, violet)
+  violet: map.get($colors, violet),
 );
 
 $label-colors: (
-  blue: (#eaf2ff, map.get($colors, blue-strong)),
-  violet: (#f0eaff, map.get($colors, violet)),
-  pink: (#ffeaf5, #d91a73),
-  cyan: (#e6faff, #0088a3),
-  green: (#e7fbf2, #008f55),
-  red: (#ffecef, #e12836),
-  gray: (#eef2f7, #526071),
-  yellow: (#fff8d8, #a06a00)
+  blue: (
+    #eaf2ff,
+    map.get($colors, blue-strong),
+  ),
+  violet: (
+    #f0eaff,
+    map.get($colors, violet),
+  ),
+  pink: (
+    #ffeaf5,
+    #d91a73,
+  ),
+  cyan: (
+    #e6faff,
+    #0088a3,
+  ),
+  green: (
+    #e7fbf2,
+    #008f55,
+  ),
+  red: (
+    #ffecef,
+    #e12836,
+  ),
+  gray: (
+    #eef2f7,
+    #526071,
+  ),
+  yellow: (
+    #fff8d8,
+    #a06a00,
+  ),
 );
 
 $space: (
@@ -74,7 +98,7 @@ $space: (
   8: 18px,
   9: 20px,
   10: 22px,
-  11: 24px
+  11: 24px,
 );
 
 $radius: (
@@ -85,7 +109,7 @@ $radius: (
   xl: 10px,
   shell: 18px,
   modal: 16px,
-  pill: 999px
+  pill: 999px,
 );
 
 $shadow: (
@@ -93,7 +117,7 @@ $shadow: (
   menu: 0 16px 36px rgba(31, 48, 78, 0.16),
   modal: 0 24px 80px rgba(15, 23, 42, 0.24),
   primary: 0 6px 14px rgba(9, 105, 246, 0.22),
-  pinned: 8px 0 16px rgba(31, 48, 78, 0.04)
+  pinned: 8px 0 16px rgba(31, 48, 78, 0.04),
 );
 
 $control: (
@@ -105,12 +129,12 @@ $control: (
   modal-button-height: 40px,
   checkbox-size: 16px,
   toolbar-icon-size: 14px,
-  primary-icon-size: 13px
+  primary-icon-size: 13px,
 );
 
 $z: (
   menu: 50,
-  modal: 1000
+  modal: 1000,
 );
 
 @function token($name) {
@@ -199,7 +223,7 @@ $z: (
     height: 8px;
     background: token(surface);
     clip-path: polygon(14% 44%, 0 58%, 38% 96%, 100% 22%, 86% 8%, 36% 68%);
-    content: "";
+    content: '';
     opacity: 0;
   }
 

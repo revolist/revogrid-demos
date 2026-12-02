@@ -1,7 +1,12 @@
 import type { ColumnRegular } from '@revolist/revogrid';
 import promptRows from './prompts.json';
 
-export type PromptCategory = 'Setup' | 'Data' | 'Interaction' | 'Performance' | 'Extensions';
+export type PromptCategory =
+  | 'Setup'
+  | 'Data'
+  | 'Interaction'
+  | 'Performance'
+  | 'Extensions';
 
 export interface PromptRow {
   id: number;
@@ -13,13 +18,28 @@ export interface PromptRow {
 
 export const PROMPTS = promptRows as PromptRow[];
 
-export const PROMPT_CATEGORIES = ['All', 'Setup', 'Data', 'Interaction', 'Performance', 'Extensions'] as const;
+export const PROMPT_CATEGORIES = [
+  'All',
+  'Setup',
+  'Data',
+  'Interaction',
+  'Performance',
+  'Extensions',
+] as const;
 
-export function filterPrompts(rows: PromptRow[], query: string, category: string): PromptRow[] {
+export function filterPrompts(
+  rows: PromptRow[],
+  query: string,
+  category: string,
+): PromptRow[] {
   const needle = query.trim().toLocaleLowerCase();
-  return rows.filter(row => {
+  return rows.filter((row) => {
     const categoryMatches = category === 'All' || row.category === category;
-    const searchMatches = !needle || `${row.title} ${row.category} ${row.prompt} ${row.tags}`.toLocaleLowerCase().includes(needle);
+    const searchMatches =
+      !needle ||
+      `${row.title} ${row.category} ${row.prompt} ${row.tags}`
+        .toLocaleLowerCase()
+        .includes(needle);
     return categoryMatches && searchMatches;
   });
 }

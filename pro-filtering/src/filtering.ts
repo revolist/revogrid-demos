@@ -3,7 +3,10 @@ import { createControl, createSearchInput } from '@revolist/ui';
 import '@revolist/ui/styles.css';
 import { defineCustomElements } from '@revolist/revogrid/loader';
 import type { MultiFilterItem } from '@revolist/revogrid';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createOrderExplorerColumns,
   createOrderExplorerColumnTypes,
@@ -81,26 +84,37 @@ export function load(parentSelector: string, rows?: OrderExplorerRow[]) {
     ['Review queue', 'review-queue'],
   ];
   presetButtons.forEach(([label, preset]) => {
-    presets.append(createButton(label, () => applyFilterItems(createOrderExplorerPreset(preset))));
+    presets.append(
+      createButton(label, () =>
+        applyFilterItems(createOrderExplorerPreset(preset)),
+      ),
+    );
   });
   const search = document.createElement('div');
   search.className = 'order-explorer__search';
-  const { root: searchField, input: searchInput } = createSearchInput(document, {
-    rootClassName: 'order-explorer__search-field',
-    iconSvg: searchIcon,
-    inputAttributes: {
-      placeholder: 'Search all orders',
-      'aria-label': 'Search all visible columns',
+  const { root: searchField, input: searchInput } = createSearchInput(
+    document,
+    {
+      rootClassName: 'order-explorer__search-field',
+      iconSvg: searchIcon,
+      inputAttributes: {
+        placeholder: 'Search all orders',
+        'aria-label': 'Search all visible columns',
+      },
     },
-  });
+  );
   const applyQuickFilter = (text: string) => {
     searchInput.value = text;
     setOrderExplorerQuickFilter(grid, text);
   };
-  searchInput.addEventListener('input', () => applyQuickFilter(searchInput.value));
+  searchInput.addEventListener('input', () =>
+    applyQuickFilter(searchInput.value),
+  );
   search.append(
     searchField,
-    createButton('Try example', () => applyQuickFilter(ORDER_EXPLORER_QUICK_FILTER_EXAMPLE)),
+    createButton('Try example', () =>
+      applyQuickFilter(ORDER_EXPLORER_QUICK_FILTER_EXAMPLE),
+    ),
   );
   toolbar.append(presets, search, summary);
   container.append(toolbar, grid);

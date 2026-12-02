@@ -22,7 +22,9 @@ export function createAiReferenceHandler(
     'http://localhost:5178',
     'http://127.0.0.1:4179',
   ],
-  status: { mode: 'scripted' | 'live'; model?: string; gridOnly?: boolean } = { mode: 'scripted' },
+  status: { mode: 'scripted' | 'live'; model?: string; gridOnly?: boolean } = {
+    mode: 'scripted',
+  },
   guard?: RemoteGuard,
   evidenceActions: readonly string[] = [],
   limits: Readonly<AiHttpLimits> = DEFAULT_HTTP_LIMITS,
@@ -71,7 +73,10 @@ export function createAiReferenceHandler(
     res.on('close', () => {
       if (!res.writableEnded) abort.abort();
     });
-    const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(limits.interpretTimeoutMs)]);
+    const signal = AbortSignal.any([
+      abort.signal,
+      AbortSignal.timeout(limits.interpretTimeoutMs),
+    ]);
     let release: (() => void) | undefined;
     try {
       const chunks: Buffer[] = [];

@@ -45,7 +45,10 @@ export function applyDemoChartColors(element: HTMLElement) {
   element.style.setProperty('--demo-chart-primary', demoColors.purple);
   element.style.setProperty('--demo-chart-secondary', demoColors.purpleLight);
   for (const [name, value] of Object.entries(demoColors)) {
-    element.style.setProperty(`--demo-color-${name.replace(/[A-Z]/g, char => `-${char.toLowerCase()}`)}`, value);
+    element.style.setProperty(
+      `--demo-color-${name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`)}`,
+      value,
+    );
   }
   element.style.setProperty('--rv-capacity-dots-filled', demoColors.teal);
   element.style.setProperty('--rv-metric-stack-positive', demoColors.tealText);

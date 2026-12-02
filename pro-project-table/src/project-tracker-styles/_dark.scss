@@ -1,15 +1,16 @@
-@use "sass:list";
-@use "./tokens" as *;
+@use 'sass:list';
+@use './tokens' as *;
 
-[data-theme="dark"],
+[data-theme='dark'],
 .dark,
-.project-grid-host:has(revo-grid.project-tracker-grid[theme^="dark"]) {
+.project-grid-host:has(revo-grid.project-tracker-grid[theme^='dark']) {
   --rv-column-add-popup-bg: #{token(dark-elevated)};
   --rv-column-add-popup-text: #{token(dark-text)};
   --rv-column-add-popup-muted: #{token(dark-muted)};
   --rv-column-add-popup-border: #{token(dark-border)};
   --rv-column-add-popup-soft: var(--rv-ui-surface-elevated, #262626);
-  --rv-column-add-popup-shadow: 0 22px 60px rgba(0, 0, 0, 0.42), 0 8px 22px rgba(0, 0, 0, 0.24);
+  --rv-column-add-popup-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.42), 0 8px 22px rgba(0, 0, 0, 0.24);
   --rv-column-add-trigger-bg: var(--rv-ui-surface-elevated, #262626);
   --rv-column-add-trigger-hover: var(--rv-ui-surface-hover, #2f2f2f);
   --rv-column-add-trigger-color: #7db3ff;
@@ -78,16 +79,36 @@
       color: token(dark-text);
     }
 
-    revogr-data .rgRow.groupingRow:not(revo-grid.project-tracker-grid revo-grid .rgRow):hover,
-    revogr-data .rgRow.groupingRow:not(revo-grid.project-tracker-grid revo-grid .rgRow):hover > div,
-    revogr-data .rgRow.groupingRow:not(revo-grid.project-tracker-grid revo-grid .rgRow):hover > div > div,
-    revogr-data .rgRow.groupingRow:not(revo-grid.project-tracker-grid revo-grid .rgRow):hover .rgCell,
-    revogr-data .rgRow.groupingRow:not(revo-grid.project-tracker-grid revo-grid .rgRow):hover .project-group-label {
+    revogr-data
+      .rgRow.groupingRow:not(
+        revo-grid.project-tracker-grid revo-grid .rgRow
+      ):hover,
+    revogr-data
+      .rgRow.groupingRow:not(
+        revo-grid.project-tracker-grid revo-grid .rgRow
+      ):hover
+      > div,
+    revogr-data
+      .rgRow.groupingRow:not(
+        revo-grid.project-tracker-grid revo-grid .rgRow
+      ):hover
+      > div
+      > div,
+    revogr-data
+      .rgRow.groupingRow:not(
+        revo-grid.project-tracker-grid revo-grid .rgRow
+      ):hover
+      .rgCell,
+    revogr-data
+      .rgRow.groupingRow:not(
+        revo-grid.project-tracker-grid revo-grid .rgRow
+      ):hover
+      .project-group-label {
       background: var(--revo-grid-row-hover) !important;
     }
 
     @each $name, $color in $semantic-colors {
-      .project-group-label--#{"" + $name} .project-group-title {
+      .project-group-label--#{'' + $name} .project-group-title {
         color: color-mix(in srgb, $color 55%, #{token(dark-text)});
       }
     }
@@ -116,19 +137,18 @@
     }
 
     @each $name, $pair in $label-colors {
-      .project-skill--#{"" + $name},
-      .project-linked-item--#{"" + $name} {
+      .project-skill--#{'' + $name},
+      .project-linked-item--#{'' + $name} {
         background: color-mix(in srgb, list.nth($pair, 2) 25%, #1f1f1f);
         color: color-mix(in srgb, list.nth($pair, 2) 45%, #ffffff);
         -webkit-text-fill-color: currentColor;
       }
 
-      .selected-tag:has(.project-skill--#{"" + $name}) {
+      .selected-tag:has(.project-skill--#{'' + $name}) {
         background: color-mix(in srgb, list.nth($pair, 2) 25%, #1f1f1f);
         color: color-mix(in srgb, list.nth($pair, 2) 45%, #ffffff);
         -webkit-text-fill-color: currentColor;
-
-              }
+      }
     }
 
     .project-progress-editor {
@@ -142,8 +162,14 @@
       .revo-slider-value {
         color: #aeb9cd;
       }
-      .revo-slider-input::-webkit-slider-thumb { opacity: 1; transform: scale(1); }
-      .revo-slider-input::-moz-range-thumb { opacity: 1; transform: scale(1); }
+      .revo-slider-input::-webkit-slider-thumb {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .revo-slider-input::-moz-range-thumb {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
 
     .project-rating {
@@ -153,8 +179,7 @@
 
   .project-grid-menu__panel {
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
-
-      }
+  }
 
   .project-grid-menu__type-icon {
     background: rgba(125, 179, 255, 0.16);
@@ -162,7 +187,7 @@
   }
 
   @each $name, $color in $semantic-colors {
-    .project-grid-menu__type-icon--#{"" + $name} {
+    .project-grid-menu__type-icon--#{'' + $name} {
       background: rgba($color, 0.22);
       color: $color;
     }
@@ -202,11 +227,17 @@
     color: token(dark-text);
   }
 
-  revo-grid.color-grid revogr-header .rgHeaderCell .filter-input input[type="text"] {
+  revo-grid.color-grid
+    revogr-header
+    .rgHeaderCell
+    .filter-input
+    input[type='text'] {
+  }
 
-      }
-
-  revo-grid.color-grid revogr-header .rgHeaderCell .filter-header-selection-trigger.rv-filter {
+  revo-grid.color-grid
+    revogr-header
+    .rgHeaderCell
+    .filter-header-selection-trigger.rv-filter {
     border-color: transparent !important;
     background: transparent !important;
     color: token(dark-text);
@@ -257,7 +288,9 @@
     color: token(dark-text);
 
     // Keep the published Pro filter's nested grid in the host color scheme.
-    .filter-list-grid { color-scheme: inherit; }
+    .filter-list-grid {
+      color-scheme: inherit;
+    }
 
     > span,
     .filter,
@@ -294,18 +327,17 @@
     .project-filter-department {
       color: #ffffff;
     }
-
-      }
+  }
 
   @each $name, $pair in $label-colors {
-    .revo-dropdown-menu .project-skill--#{"" + $name} {
+    .revo-dropdown-menu .project-skill--#{'' + $name} {
       background: color-mix(in srgb, list.nth($pair, 2) 25%, #1f1f1f);
       color: color-mix(in srgb, list.nth($pair, 2) 45%, #ffffff);
       -webkit-text-fill-color: currentColor;
     }
   }
 
-  .revo-dropdown-menu .dropdown-option[class*="theme-dark"] {
+  .revo-dropdown-menu .dropdown-option[class*='theme-dark'] {
     .project-owner-option,
     .project-owner-filter-option {
       color: token(dark-text) !important;
@@ -315,7 +347,6 @@
       border-color: #334055;
       background: #20283a;
       color: token(dark-text);
-
-          }
+    }
   }
 }

@@ -22,10 +22,26 @@ test('monthly pricing includes its fixed addition in budget and variance', () =>
 });
 
 test('contingency scale tracks net overrun and handles exhausted or absent reserves', () => {
-  assert.deepEqual(contingencyScale(100, 120, 50), { overrun: 20, remaining: 30, progress: 40 });
-  assert.deepEqual(contingencyScale(100, 180, 50), { overrun: 80, remaining: -30, progress: 100 });
-  assert.deepEqual(contingencyScale(100, 80, 0), { overrun: 0, remaining: 0, progress: 0 });
-  assert.deepEqual(contingencyScale(100, 120, 0), { overrun: 20, remaining: -20, progress: 100 });
+  assert.deepEqual(contingencyScale(100, 120, 50), {
+    overrun: 20,
+    remaining: 30,
+    progress: 40,
+  });
+  assert.deepEqual(contingencyScale(100, 180, 50), {
+    overrun: 80,
+    remaining: -30,
+    progress: 100,
+  });
+  assert.deepEqual(contingencyScale(100, 80, 0), {
+    overrun: 0,
+    remaining: 0,
+    progress: 0,
+  });
+  assert.deepEqual(contingencyScale(100, 120, 0), {
+    overrun: 20,
+    remaining: -20,
+    progress: 100,
+  });
 });
 
 test('an unstarted line has no spend percentage', () => {
