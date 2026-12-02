@@ -98,8 +98,7 @@
     "dev:forecast:ts": "pnpm --filter revogrid-demo-pro-category-forecast dev:ts",
     "dev:forecast:react": "pnpm --filter revogrid-demo-pro-category-forecast dev:react",
     "dev:forecast:vue": "pnpm --filter revogrid-demo-pro-category-forecast dev:vue",
-    "dev:forecast:angular": "pnpm --filter revogrid-demo-pro-category-forecast dev:angular",
-    "check:frameworks": "node scripts/check-framework-demo-architecture.mjs"
+    "dev:forecast:angular": "pnpm --filter revogrid-demo-pro-category-forecast dev:angular"
   },
   "devDependencies": {
     "@analogjs/vite-plugin-angular": "^3.0.1",
