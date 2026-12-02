@@ -65,7 +65,5 @@
 }
 
 @media (max-width: 640px) {
-  .project-search-actions { flex: 1 1 100%; }
-  .project-search { flex: 1; }
-  .project-search input { width: 100%; }
+  .project-grid-toolbar .rv-search-action-bar { flex: 1 1 100%; }
 }

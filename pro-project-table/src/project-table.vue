@@ -496,6 +496,10 @@ function handleToolbarAction(event: ProjectTrackerToolbarActionEvent) {
     changeSort(detail.value, detail.additive);
     return;
   }
+  if (detail.action === 'clearSelection') {
+    resetSelection();
+    return;
+  }
   if (detail.action === 'bulk') {
     runBulkAction(detail.value);
     return;

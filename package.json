@@ -120,6 +120,6 @@
     }
   },
   "dependencies": {
-    "@revolist/ui": "4.4.2"
+    "@revolist/ui": "4.4.3"
   }
 }

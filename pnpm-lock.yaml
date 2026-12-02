@@ -12,8 +12,8 @@ importers:
   .:
     dependencies:
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
     devDependencies:
       '@analogjs/vite-plugin-angular':
         specifier: ^3.0.1
@@ -76,8 +76,8 @@ importers:
         specifier: 4.32.4
         version: 4.32.4
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -176,8 +176,8 @@ importers:
         specifier: ^3.1.20
         version: 3.2.4
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -261,8 +261,8 @@ importers:
         specifier: 4.32.4
         version: 4.32.4
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -355,8 +355,8 @@ importers:
         specifier: npm:@revolist/rv-pro-trial@4.4.3
         version: '@revolist/rv-pro-trial@4.4.3(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(@revolist/angular-datagrid@4.32.4)(@revolist/react-datagrid@4.32.4)(@revolist/vue3-datagrid@4.32.4)(@tanstack/query-core@5.104.5)(@types/pdfmake@0.3.3)(preact@10.29.1)(react@18.3.1)(vue@3.5.42(typescript@6.0.3))'
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -452,8 +452,8 @@ importers:
         specifier: npm:@revolist/scheduler-trial@4.4.3
         version: '@revolist/scheduler-trial@4.4.3(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(@revolist/angular-datagrid@4.32.4)(@revolist/react-datagrid@4.32.4)(@revolist/vue3-datagrid@4.32.4)(@types/pdfmake@0.3.3)(preact@10.29.1)(react@18.3.1)(vue@3.5.42(typescript@6.0.3))'
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -546,8 +546,8 @@ importers:
         specifier: npm:@revolist/rv-pro-trial@4.4.3
         version: '@revolist/rv-pro-trial@4.4.3(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(@revolist/angular-datagrid@4.32.4)(@revolist/react-datagrid@4.32.4)(@revolist/vue3-datagrid@4.32.4)(@tanstack/query-core@5.104.5)(@types/pdfmake@0.3.3)(preact@10.29.1)(react@18.3.1)(vue@3.5.42(typescript@6.0.3))'
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -701,8 +701,8 @@ importers:
         specifier: npm:@revolist/rv-pro-trial@4.4.3
         version: '@revolist/rv-pro-trial@4.4.3(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(@revolist/angular-datagrid@4.32.4)(@revolist/react-datagrid@4.32.4)(@revolist/vue3-datagrid@4.32.4)(@tanstack/query-core@5.104.5)(@types/pdfmake@0.3.3)(preact@10.29.1)(react@18.3.1)(vue@3.5.42(typescript@6.0.3))'
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -965,8 +965,8 @@ importers:
         specifier: npm:@revolist/scheduler-trial@4.4.3
         version: '@revolist/scheduler-trial@4.4.3(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(@revolist/angular-datagrid@4.32.4)(@revolist/react-datagrid@4.32.4)(@revolist/vue3-datagrid@4.32.4)(@types/pdfmake@0.3.3)(preact@10.29.1)(react@18.3.1)(vue@3.5.42(typescript@6.0.3))'
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -1144,8 +1144,8 @@ importers:
         specifier: npm:@revolist/rv-pro-trial@4.4.3
         version: '@revolist/rv-pro-trial@4.4.3(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(@revolist/angular-datagrid@4.32.4)(@revolist/react-datagrid@4.32.4)(@revolist/vue3-datagrid@4.32.4)(@tanstack/query-core@5.104.5)(@types/pdfmake@0.3.3)(preact@10.29.1)(react@18.3.1)(vue@3.5.42(typescript@6.0.3))'
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -1229,8 +1229,8 @@ importers:
         specifier: npm:@revolist/rv-pro-trial@4.4.3
         version: '@revolist/rv-pro-trial@4.4.3(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(@revolist/angular-datagrid@4.32.4)(@revolist/react-datagrid@4.32.4)(@revolist/vue3-datagrid@4.32.4)(@tanstack/query-core@5.104.5)(@types/pdfmake@0.3.3)(preact@10.29.1)(react@18.3.1)(vue@3.5.42(typescript@6.0.3))'
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -1326,8 +1326,8 @@ importers:
         specifier: npm:@revolist/rv-pro-trial@4.4.3
         version: '@revolist/rv-pro-trial@4.4.3(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(@revolist/angular-datagrid@4.32.4)(@revolist/react-datagrid@4.32.4)(@revolist/vue3-datagrid@4.32.4)(@tanstack/query-core@5.104.5)(@types/pdfmake@0.3.3)(preact@10.29.1)(react@18.3.1)(vue@3.5.42(typescript@6.0.3))'
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -1411,8 +1411,8 @@ importers:
         specifier: npm:@revolist/rv-pro-trial@4.4.3
         version: '@revolist/rv-pro-trial@4.4.3(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(@revolist/angular-datagrid@4.32.4)(@revolist/react-datagrid@4.32.4)(@revolist/vue3-datagrid@4.32.4)(@tanstack/query-core@5.104.5)(@types/pdfmake@0.3.3)(preact@10.29.1)(react@18.3.1)(vue@3.5.42(typescript@6.0.3))'
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -1499,8 +1499,8 @@ importers:
         specifier: 4.32.4
         version: 4.32.4
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -1578,8 +1578,8 @@ importers:
         specifier: npm:@revolist/rv-pro-trial@4.4.3
         version: '@revolist/rv-pro-trial@4.4.3(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(@revolist/angular-datagrid@4.32.4)(@revolist/react-datagrid@4.32.4)(@revolist/vue3-datagrid@4.32.4)(@tanstack/query-core@5.104.5)(@types/pdfmake@0.3.3)(preact@10.29.1)(react@18.3.1)(vue@3.5.42(typescript@6.0.3))'
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -1657,8 +1657,8 @@ importers:
         specifier: npm:@revolist/rv-pro-trial@4.4.3
         version: '@revolist/rv-pro-trial@4.4.3(@angular/common@22.2.0(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(@revolist/angular-datagrid@4.32.4)(@revolist/react-datagrid@4.32.4)(@revolist/vue3-datagrid@4.32.4)(@tanstack/query-core@5.104.5)(@types/pdfmake@0.3.3)(preact@10.29.1)(react@18.3.1)(vue@3.5.42(typescript@6.0.3))'
       '@revolist/ui':
-        specifier: 4.4.2
-        version: 4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
+        specifier: 4.4.3
+        version: 4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))
       '@revolist/vue3-datagrid':
         specifier: 4.32.4
         version: 4.32.4
@@ -3118,7 +3118,7 @@ packages:
   '@revolist/svelte-datagrid@4.32.4':
     resolution: {integrity: sha512-0Va+GcR4xY4ovUtImcP9uR0oKbK87CeXTjhsiW0CvD7ujSbLFU7ADIcoyPKmErWGXRuwEc1/fIHjfcGkYikhzA==}
 
-  '@revolist/ui@4.4.2':
+  '@revolist/ui@4.4.3':
     resolution: {integrity: sha512-fxcScbN197cS1mIRp9uoDoNvDL06FofeKoHRpDWdT7gM2eCbd1aLGiVtcdurjLaDBwQx5OqztlXoaGYsyDLaKQ==}
     peerDependencies:
       '@angular/core': '>=20'
@@ -6579,7 +6579,7 @@ snapshots:
     dependencies:
       '@revolist/revogrid': 4.32.4
 
-  '@revolist/ui@4.4.2(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))':
+  '@revolist/ui@4.4.3(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vue@3.5.42(typescript@6.0.3))':
     optionalDependencies:
       '@angular/core': 22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1)
       react: 18.3.1

@@ -622,6 +622,10 @@ export class ColorGridComponent implements OnDestroy {
       this.changeSort(detail.value, detail.additive);
       return;
     }
+    if (detail.action === 'clearSelection') {
+      this.resetSelection();
+      return;
+    }
     if (detail.action === 'bulk') {
       this.runBulkAction(detail.value);
       return;

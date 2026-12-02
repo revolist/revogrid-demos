@@ -253,6 +253,10 @@ export function load(parentSelector: string) {
         void applyProjectSort(grid, columns, sortBy, detail.additive);
         return;
       }
+      if (detail.action === 'clearSelection') {
+        resetSelection();
+        return;
+      }
       if (detail.action === 'bulk') {
         if (!selectedIndexes.size) return;
         projectRows = applyProjectBulkAction(

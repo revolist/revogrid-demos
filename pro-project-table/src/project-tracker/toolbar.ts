@@ -6,7 +6,9 @@ import { applyControlPresentation, createControlId } from '@revolist/ui';
 import '@revolist/ui/styles.css';
 import type { ColumnProp } from '@revolist/revogrid';
 import chevronDownIcon from '@fortawesome/fontawesome-free/svgs/solid/chevron-down.svg?raw';
-import searchIcon from '@fortawesome/fontawesome-free/svgs/solid/magnifying-glass.svg?raw';
+import { createSearchActionBar } from '@revolist/ui/native';
+import '@revolist/ui/search-action-bar.scss';
+import { createToaster, mountToaster } from '@revolist/ui/toaster';
 import {
   projectBulkActions,
   projectGroupOptions,
@@ -21,7 +23,6 @@ import type {
   ProjectGroupProp,
   ProjectSortValue,
 } from './types';
-import { getProjectSelectionLabel } from './actions';
 
 export const PROJECT_TRACKER_TOOLBAR_TAG = 'project-tracker-toolbar';
 export const PROJECT_TRACKER_TOOLBAR_ACTION_EVENT =
@@ -30,6 +31,7 @@ export const PROJECT_TRACKER_TOOLBAR_ACTION_EVENT =
 export type ProjectTrackerToolbarAction =
   | { action: 'new' }
   | { action: 'filter' }
+  | { action: 'clearSelection' }
   | { action: 'toggleGroups' }
   | { action: 'group'; value: ProjectGroupProp }
   | { action: 'sort'; value: ProjectSortValue; additive: boolean }
@@ -84,6 +86,10 @@ export function createProjectTrackerToolbar(
 
 export class ProjectTrackerToolbarElement extends HTMLElement {
   private searchValue = '';
+  private searchBar?: ReturnType<typeof createSearchActionBar>;
+  private readonly toaster = createToaster();
+  private toastHost?: HTMLElement;
+  private toastView?: ReturnType<typeof mountToaster>;
   private readonly searchFilterId = 'project-toolbar-search';
   private readonly menuClass = createControlId('project-toolbar-menu');
   private readonly mountedMenus = new Set<HTMLElement>();
@@ -145,6 +151,9 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
 
   connectedCallback() {
     document.addEventListener('pointerdown', this.handleDocumentPointerDown);
+    this.toastHost = this.ownerDocument.createElement('div');
+    this.ownerDocument.body.append(this.toastHost);
+    this.toastView = mountToaster(this.toastHost, { toaster: this.toaster, position: 'top-center' });
     this.filterEventHost = this.parentElement;
     this.filterEventHost?.addEventListener(
       'afterfilterapply',
@@ -163,6 +172,10 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
     );
     this.filterEventHost = null;
     this.disposeMenuContent();
+    this.searchBar?.destroy();
+    this.searchBar = undefined;
+    this.toastView?.destroy();
+    this.toastHost?.remove();
   }
 
   private emit(detail: ProjectTrackerToolbarAction) {
@@ -189,7 +202,6 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
       return;
     }
     const {
-      totalRows,
       selectedRowsCount,
       groupBy,
       groupsExpanded,
@@ -208,13 +220,14 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
     const searchFocused = this.ownerDocument.activeElement === searchInput;
     const cursor = searchInput?.selectionStart ?? this.searchValue.length;
     this.disposeMenuContent();
+    this.searchBar?.destroy();
+    this.searchBar = undefined;
     this.innerHTML = `
       <div class="project-grid-toolbar">
         <button data-toolbar-action="new" type="button" class="project-grid-primary rv-btn-solid rv-btn-icon" aria-label="New project" title="New project">
           ${renderToolbarIcon(projectToolbarIcons.add)}
         </button>
-        <div class="project-search-actions">
-          <label class="project-search">${renderToolbarIcon(searchIcon)}<input data-project-search type="search" aria-label="Search projects" placeholder="Search projects" value="${escapeAttr(this.searchValue)}" /></label>
+        <div class="project-search-actions" ${selectedRowsCount ? 'hidden' : ''}>
         ${renderMenuControl('Group', 'group', projectToolbarIcons.group)}
         <button
           data-toolbar-action="toggleGroups"
@@ -246,9 +259,8 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
           </div>
         </details>
         </div>
-        <span class="project-grid-spacer"></span>
-        <div class="project-bulk-bar">
-          <span class="project-selection-count">${getProjectSelectionLabel(selectedRowsCount, totalRows)}</span>
+        <div class="project-bulk-bar" ${selectedRowsCount ? '' : 'hidden'}>
+          <span class="project-selection-count">${selectedRowsCount} ${selectedRowsCount === 1 ? 'project' : 'projects'} selected</span>
           ${projectBulkActions
             .map(
               (action) => `
@@ -261,9 +273,18 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
           `,
             )
             .join('')}
+          <button type="button" class="rv-btn-ghost" data-toolbar-action="clearSelection">Clear</button>
         </div>
       </div>
     `;
+    const actions = this.querySelector<HTMLElement>('.project-search-actions');
+    if (actions && !selectedRowsCount) {
+      this.searchBar = createSearchActionBar(this.ownerDocument, { label: 'Search projects' });
+      this.searchBar.input.dataset.projectSearch = '';
+      this.searchBar.input.value = this.searchValue;
+      this.searchBar.setActions(Array.from(actions.children));
+      actions.replaceWith(this.searchBar.element);
+    }
     applyControlPresentation(this);
 
     this.bindEvents();
@@ -422,7 +443,8 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
           if (
             action === 'new' ||
             action === 'filter' ||
-            action === 'toggleGroups'
+            action === 'toggleGroups' ||
+            action === 'clearSelection'
           ) {
             this.emit({ action });
           }
@@ -433,10 +455,11 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
     this.querySelectorAll<HTMLButtonElement>('[data-bulk-action]').forEach(
       (button) => {
         button.addEventListener('click', () => {
-          this.emit({
-            action: 'bulk',
-            value: button.dataset.bulkAction as ProjectBulkAction,
-          });
+          const value = button.dataset.bulkAction as ProjectBulkAction;
+          const count = this.currentState.selectedRowsCount;
+          this.emit({ action: 'bulk', value });
+          const result = { markReady: 'marked ready', markBlocked: 'blocked', moveLaunch: 'moved to launch', delete: 'deleted' }[value];
+          this.toaster.show({ title: `${count} ${count === 1 ? 'project' : 'projects'} ${result}`, tone: 'success' });
         });
       },
     );
