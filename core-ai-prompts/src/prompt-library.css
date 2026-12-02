@@ -8,7 +8,7 @@
   color: #172033;
   background: #fff;
   box-sizing: border-box;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: inherit;
 }
 
 .prompt-toolbar {

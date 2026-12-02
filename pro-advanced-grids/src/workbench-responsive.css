@@ -1654,10 +1654,9 @@
 }
 .product-targets {
   color: var(--rv-ui-text, var(--demo-palette-hex-252139));
-  font:
-    13px/1.4 Inter,
-    system-ui,
-    sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  font-family: inherit;
 }
 .product-targets__header {
   padding: 18px 18px 14px;

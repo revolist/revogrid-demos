@@ -5,7 +5,6 @@
 :root {
   color: var(--demo-palette-hex-171717);
   background: var(--demo-palette-hex-ffffff);
-  font-family: Inter, system-ui, sans-serif;
   font-synthesis: none;
 }
 * {
@@ -254,10 +253,8 @@ body.forecast-standalone {
   display: block;
   width: 100%;
   height: 716px;
-  font:
-    12px Inter,
-    system-ui,
-    sans-serif;
+  font-size: 12px;
+  font-family: inherit;
   color: var(--ink);
   background: var(--demo-palette-hex-ffffff);
   border-radius: 0 0 16px 16px;
@@ -681,7 +678,7 @@ body.forecast-standalone {
 }
 .forecast-grid[theme='compact'] {
   --revo-grid-header-border: var(--demo-palette-hex-e4e4e4);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: inherit;
 }
 .forecast-grid[theme='compact'] revogr-header {
   line-height: 32px;
