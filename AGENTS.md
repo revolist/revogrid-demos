@@ -30,14 +30,9 @@ React, Vue and Angular versions as separate implementations of the same feature.
   parity. Verify the four builds and interactions, including switching,
   teardown and remounting. Do not fix architecture by reducing functionality.
 
-Run `pnpm check:frameworks` to locate prohibited whole-demo mounting patterns
-across this repository and its initialized submodules. The strict check fails
-while known migrations remain. `pnpm check:frameworks --report` prints findings
-without failing, and `pnpm check:frameworks --allow-known` rejects new findings
-while allowing only the explicitly recorded legacy cases.
-
-The check is a source-level guard, not a substitute for reviewing imported
-renderers, cell components and browser behavior.
+Test observable behavior and data integrity. Do not write tests that assert
+framework import paths, implementation names, or source-code strings. Verify
+framework ownership through code review, actual builds, and browser behavior.
 
 ## Remaining migration order
 
