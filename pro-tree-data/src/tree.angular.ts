@@ -5,7 +5,6 @@ import {
   ElementRef,
   inject,
   NO_ERRORS_SCHEMA,
-  type AfterViewInit,
   type OnDestroy,
   ViewChild,
   ViewEncapsulation,
@@ -34,18 +33,37 @@ import {
   TREE_ROW_SELECT_CONFIG,
   TREE_STICKY_CELLS_CONFIG,
 } from './tree.shared';
-import { mountTreeToolbar } from './tree.toolbar';
+import { ButtonGroup, IconButton, Switch } from '@revolist/ui/angular';
+import expandIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-down.svg?raw';
+import collapseIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-up.svg?raw';
+import excelIcon from '@fortawesome/fontawesome-free/svgs/solid/file-excel.svg?raw';
 
 @Component({
   selector: 'tree-data-grid',
   standalone: true,
-  imports: [RevoGrid],
+  imports: [RevoGrid, ButtonGroup, IconButton, Switch],
   schemas: [NO_ERRORS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['./tree.scss'],
   template: `
     <section class="tree-showcase" aria-label="Tree Data organization explorer">
-      <div #toolbar></div>
+      <div class="tree-toolbar">
+        <rv-button-group label="Tree actions" className="tree-toolbar__actions">
+          <rv-icon-button label="Expand all" [icon]="expandIcon" (click)="expandAll()" />
+          <rv-icon-button label="Collapse all" [icon]="collapseIcon" (click)="collapseAll()" />
+          <rv-icon-button
+            [label]="exporting ? 'Exporting…' : 'Export to Excel'"
+            [icon]="excelIcon"
+            [disabled]="exporting"
+            (click)="exportToExcel()"
+          />
+        </rv-button-group>
+        <rv-switch
+          label="Sticky parents"
+          [checked]="stickyParents"
+          (checkedChange)="setStickyParents($event)"
+        />
+      </div>
       <revo-grid
         #grid
         class="tree-grid"
@@ -71,14 +89,15 @@ import { mountTreeToolbar } from './tree.toolbar';
     </section>
   `,
 })
-export class TreeDataGridComponent implements AfterViewInit, OnDestroy {
+export class TreeDataGridComponent implements OnDestroy {
   @ViewChild('grid', { read: ElementRef })
   gridElement?: ElementRef<HTMLRevoGridElement>;
 
-  @ViewChild('toolbar', { read: ElementRef, static: true })
-  toolbar!: ElementRef<HTMLElement>;
   private readonly changeDetector = inject(ChangeDetectorRef);
-  private unmountToolbar?: () => void;
+  readonly expandIcon = expandIcon;
+  readonly collapseIcon = collapseIcon;
+  readonly excelIcon = excelIcon;
+  exporting = false;
 
   theme: HTMLRevoGridElement['theme'] = currentTheme().isDark()
     ? 'darkMaterial'
@@ -100,17 +119,7 @@ export class TreeDataGridComponent implements AfterViewInit, OnDestroy {
   expandedRowIds: Set<string> | undefined;
   treeConfig = createTreeConfig(this.rows);
 
-  ngAfterViewInit() {
-    this.unmountToolbar = mountTreeToolbar(this.toolbar.nativeElement, {
-      expandAll: () => this.expandAll(),
-      collapseAll: () => this.collapseAll(),
-      exportToExcel: () => this.exportToExcel(),
-      setStickyParents: (checked) => this.setStickyParents(checked),
-    });
-  }
-
   ngOnDestroy() {
-    this.unmountToolbar?.();
     this.disconnectTheme();
   }
 
@@ -146,11 +155,18 @@ export class TreeDataGridComponent implements AfterViewInit, OnDestroy {
 
   async exportToExcel() {
     const grid = this.gridElement?.nativeElement;
-    if (!grid) return;
-    const gridPlugins = await grid.getPlugins();
-    const exportPlugin = gridPlugins.find(
-      (plugin) => plugin instanceof ExportExcelPlugin,
-    ) as ExportExcelPlugin | undefined;
-    await exportPlugin?.export(TREE_EXPORT_CONFIG);
+    if (!grid || this.exporting) return;
+
+    this.exporting = true;
+    try {
+      const gridPlugins = await grid.getPlugins();
+      const exportPlugin = gridPlugins.find(
+        (plugin) => plugin instanceof ExportExcelPlugin,
+      );
+      await exportPlugin?.export(TREE_EXPORT_CONFIG);
+    } finally {
+      this.exporting = false;
+      this.changeDetector.markForCheck();
+    }
   }
 }
