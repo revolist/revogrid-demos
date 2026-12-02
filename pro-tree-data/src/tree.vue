@@ -1,6 +1,18 @@
 <template>
   <section class="tree-showcase" aria-label="Tree Data organization explorer">
-    <div ref="toolbarRef"></div>
+    <div class="tree-toolbar">
+      <ButtonGroup label="Tree actions" class-name="tree-toolbar__actions">
+        <IconButton label="Expand all" :icon="expandIcon" @click="expandAll" />
+        <IconButton label="Collapse all" :icon="collapseIcon" @click="collapseAll" />
+        <IconButton
+          :label="exporting ? 'Exporting…' : 'Export to Excel'"
+          :icon="excelIcon"
+          :disabled="exporting"
+          @click="exportToExcel"
+        />
+      </ButtonGroup>
+      <Switch v-model:checked="stickyParents" label="Sticky parents" />
+    </div>
     <RevoGrid
       ref="gridRef"
       class="tree-grid"
@@ -53,15 +65,18 @@ import {
   TREE_ROW_SELECT_CONFIG,
   TREE_STICKY_CELLS_CONFIG,
 } from './tree.shared';
-import { mountTreeToolbar } from './tree.toolbar';
+import { ButtonGroup, IconButton, Switch } from '@revolist/ui/vue';
+import expandIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-down.svg?raw';
+import collapseIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-up.svg?raw';
+import excelIcon from '@fortawesome/fontawesome-free/svgs/solid/file-excel.svg?raw';
 import './tree.scss';
 
-const toolbarRef = ref<HTMLElement | null>(null);
 const gridRef = ref<{ $el: HTMLRevoGridElement } | HTMLRevoGridElement | null>(
   null,
 );
 const rows = ref(createTreeRows());
 const stickyParents = ref(true);
+const exporting = ref(false);
 const expandedRowIds = ref<Set<string> | undefined>();
 const columns = computed(() =>
   createTreeColumns(rows.value, stickyParents.value),
@@ -76,27 +91,15 @@ const treeConfig = computed(() =>
     stickyParents: stickyParents.value,
   }),
 );
-let unmountToolbar: (() => void) | undefined;
 let disconnectTheme: (() => void) | undefined;
 
 onMounted(() => {
-  if (toolbarRef.value) {
-    unmountToolbar = mountTreeToolbar(toolbarRef.value, {
-      expandAll,
-      collapseAll,
-      exportToExcel,
-      setStickyParents: (checked) => {
-        stickyParents.value = checked;
-      },
-    });
-  }
   disconnectTheme = observeCurrentTheme((isDark) => {
     darkTheme.value = isDark;
   });
 });
 
 onUnmounted(() => {
-  unmountToolbar?.();
   disconnectTheme?.();
 });
 
@@ -119,11 +122,17 @@ function handleTreeState(event: CustomEvent<{ expandedRowIds: Set<string> }>) {
 
 async function exportToExcel() {
   const grid = getGrid();
-  if (!grid) return;
-  const gridPlugins = await grid.getPlugins();
-  const exportPlugin = gridPlugins.find(
-    (plugin) => plugin instanceof ExportExcelPlugin,
-  ) as ExportExcelPlugin | undefined;
-  await exportPlugin?.export(TREE_EXPORT_CONFIG);
+  if (!grid || exporting.value) return;
+
+  exporting.value = true;
+  try {
+    const gridPlugins = await grid.getPlugins();
+    const exportPlugin = gridPlugins.find(
+      (plugin) => plugin instanceof ExportExcelPlugin,
+    );
+    await exportPlugin?.export(TREE_EXPORT_CONFIG);
+  } finally {
+    exporting.value = false;
+  }
 }
 </script>

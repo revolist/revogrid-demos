@@ -25,17 +25,20 @@ import {
   TREE_STICKY_CELLS_CONFIG,
   type TreeDataRow,
 } from './tree.shared';
-import { mountTreeToolbar } from './tree.toolbar';
+import { ButtonGroup, IconButton, Switch } from '@revolist/ui/react';
+import expandIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-down.svg?raw';
+import collapseIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-up.svg?raw';
+import excelIcon from '@fortawesome/fontawesome-free/svgs/solid/file-excel.svg?raw';
 import './tree.scss';
 
 export default function TreeData({ rows }: { rows?: TreeDataRow[] }) {
-  const toolbarRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLRevoGridElement>(null);
   const source = useMemo(
     () => (rows?.length ? rows : createTreeRows()),
     [rows],
   );
   const [stickyParents, setStickyParents] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [expandedRowIds, setExpandedRowIds] = useState<
     Set<string> | undefined
   >();
@@ -74,41 +77,50 @@ export default function TreeData({ rows }: { rows?: TreeDataRow[] }) {
       }) as any,
     [rowOrder, rowSelect, tree],
   );
-  useEffect(() => {
-    const disconnectTheme = observeCurrentTheme(setDarkTheme);
-    const unmountToolbar =
-      toolbarRef.current &&
-      mountTreeToolbar(toolbarRef.current, {
-        expandAll: () =>
-          gridRef.current?.dispatchEvent(
-            new CustomEvent(TREE_EXPAND_ALL_EVENT),
-          ),
-        collapseAll: () =>
-          gridRef.current?.dispatchEvent(
-            new CustomEvent(TREE_COLLAPSE_ALL_EVENT),
-          ),
-        setStickyParents,
-        async exportToExcel() {
-          if (!gridRef.current) return;
-          const gridPlugins = await gridRef.current.getPlugins();
-          const exportPlugin = gridPlugins.find(
-            (plugin) => plugin instanceof ExportExcelPlugin,
-          ) as ExportExcelPlugin | undefined;
-          await exportPlugin?.export(TREE_EXPORT_CONFIG);
-        },
-      });
-    return () => {
-      unmountToolbar?.();
-      disconnectTheme();
-    };
-  }, []);
+  useEffect(() => observeCurrentTheme(setDarkTheme), []);
+
+  function expandAll() {
+    gridRef.current?.dispatchEvent(new CustomEvent(TREE_EXPAND_ALL_EVENT));
+  }
+
+  function collapseAll() {
+    gridRef.current?.dispatchEvent(new CustomEvent(TREE_COLLAPSE_ALL_EVENT));
+  }
+
+  async function exportToExcel() {
+    const grid = gridRef.current;
+    if (!grid || exporting) return;
+
+    setExporting(true);
+    try {
+      const gridPlugins = await grid.getPlugins();
+      const exportPlugin = gridPlugins.find(
+        (plugin) => plugin instanceof ExportExcelPlugin,
+      );
+      await exportPlugin?.export(TREE_EXPORT_CONFIG);
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <section
       className="tree-showcase"
       aria-label="Tree Data organization explorer"
     >
-      <div ref={toolbarRef} />
+      <div className="tree-toolbar">
+        <ButtonGroup label="Tree actions" className="tree-toolbar__actions">
+          <IconButton label="Expand all" icon={expandIcon} onClick={expandAll} />
+          <IconButton label="Collapse all" icon={collapseIcon} onClick={collapseAll} />
+          <IconButton
+            label={exporting ? 'Exporting…' : 'Export to Excel'}
+            icon={excelIcon}
+            disabled={exporting}
+            onClick={exportToExcel}
+          />
+        </ButtonGroup>
+        <Switch label="Sticky parents" checked={stickyParents} onChange={setStickyParents} />
+      </div>
       <RevoGrid
         ref={gridRef}
         className="tree-grid"
