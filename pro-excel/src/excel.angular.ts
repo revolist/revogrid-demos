@@ -105,9 +105,15 @@ type SpreadsheetGridElement = HTMLRevoGridElement & {
     >
       <div class="spreadsheet-ribbon">
         <span class="spreadsheet-ribbon-group">
-          <rv-ui component="IconButton"
-            [props]="{ label: 'Export XLSX', icon: actionIcons.export, 'data-testid': 'spreadsheet-export' }"
-            (click)="exportWorkbook()" />
+          <rv-ui
+            component="IconButton"
+            [props]="{
+              label: 'Export XLSX',
+              icon: actionIcons.export,
+              'data-testid': 'spreadsheet-export',
+            }"
+            (click)="exportWorkbook()"
+          />
         </span>
         <div #historyHost class="spreadsheet-ribbon-group"></div>
         <span class="spreadsheet-collab" aria-label="Live collaborators">
@@ -118,7 +124,14 @@ type SpreadsheetGridElement = HTMLRevoGridElement & {
             [style.--spreadsheet-avatar-color]="user.color"
             [title]="user.name + ' - ' + (user.activity || 'viewing')"
           >
-            <img *ngIf="collaboratorPhoto(user.id) as photo; else collaboratorInitials" [src]="photo" [alt]="user.name" />
+            <img
+              *ngIf="
+                collaboratorPhoto(user.id) as photo;
+                else collaboratorInitials
+              "
+              [src]="photo"
+              [alt]="user.name"
+            />
             <ng-template #collaboratorInitials>{{ user.initials }}</ng-template>
           </span>
         </span>
@@ -126,7 +139,11 @@ type SpreadsheetGridElement = HTMLRevoGridElement & {
 
       <div class="spreadsheet-formula-row">
         <span #formulaBadge class="spreadsheet-cell-badge">A1</span>
-        <span #formulaHost class="spreadsheet-formula-editor" data-testid="spreadsheet-formula-host"></span>
+        <span
+          #formulaHost
+          class="spreadsheet-formula-editor"
+          data-testid="spreadsheet-formula-host"
+        ></span>
       </div>
 
       <div class="spreadsheet-main">
@@ -170,7 +187,11 @@ type SpreadsheetGridElement = HTMLRevoGridElement & {
       </div>
 
       <div class="spreadsheet-status-row">
-        <span class="spreadsheet-status-pill" data-testid="spreadsheet-workbook-status">{{ workbookStatus }}</span>
+        <span
+          class="spreadsheet-status-pill"
+          data-testid="spreadsheet-workbook-status"
+          >{{ workbookStatus }}</span
+        >
         <span>{{ selectionStatus }}</span>
         <span>{{ clipboardStatus }}</span>
         <span>Drag the fill handle for inferred sequences.</span>
@@ -181,35 +202,50 @@ type SpreadsheetGridElement = HTMLRevoGridElement & {
   encapsulation: ViewEncapsulation.None,
   schemas: [NO_ERRORS_SCHEMA],
 })
-export class SpreadsheetWorkbenchGridComponent implements AfterViewInit, OnDestroy {
+export class SpreadsheetWorkbenchGridComponent
+  implements AfterViewInit, OnDestroy
+{
   constructor(private readonly changeDetector: ChangeDetectorRef) {}
 
   readonly collaboratorPhoto = getSpreadsheetCollaboratorPhoto;
   readonly actionIcons = SPREADSHEET_ACTION_ICONS;
-  @Input() theme: 'dark' | 'light' | string = isSpreadsheetDarkTheme() ? 'dark' : 'light';
+  @Input() theme: 'dark' | 'light' | string = isSpreadsheetDarkTheme()
+    ? 'dark'
+    : 'light';
 
-  @ViewChild('grid', { read: ElementRef }) gridElement!: ElementRef<SpreadsheetGridElement>;
-  @ViewChild('workbenchShell', { read: ElementRef }) shellElement!: ElementRef<HTMLElement>;
-  @ViewChild('historyHost', { read: ElementRef }) historyHostElement!: ElementRef<HTMLElement>;
+  @ViewChild('grid', { read: ElementRef })
+  gridElement!: ElementRef<SpreadsheetGridElement>;
+  @ViewChild('workbenchShell', { read: ElementRef })
+  shellElement!: ElementRef<HTMLElement>;
+  @ViewChild('historyHost', { read: ElementRef })
+  historyHostElement!: ElementRef<HTMLElement>;
   private disposeHistory: (() => void) | void;
-  @ViewChild('formulaHost', { read: ElementRef }) formulaHostElement!: ElementRef<HTMLElement>;
-  @ViewChild('formulaBadge', { read: ElementRef }) formulaBadgeElement!: ElementRef<HTMLSpanElement>;
+  @ViewChild('formulaHost', { read: ElementRef })
+  formulaHostElement!: ElementRef<HTMLElement>;
+  @ViewChild('formulaBadge', { read: ElementRef })
+  formulaBadgeElement!: ElementRef<HTMLSpanElement>;
   workbook: SpreadsheetWorkbook = createSpreadsheetWorkbook();
   private _simulationWorkbook: SpreadsheetWorkbook = this.workbook;
   presenceStep = 0;
   feedFlashActive = true;
   presenceUsers = createSpreadsheetPresenceUsers(0);
-  collaborativePresence = createSpreadsheetCollaborativePresence(this.presenceUsers);
+  collaborativePresence = createSpreadsheetCollaborativePresence(
+    this.presenceUsers,
+  );
   displayColumns = createSpreadsheetDisplayColumns(this.workbook);
   selectionStatus = 'No ranges selected';
   clipboardStatus = 'Copy ranges or paste structured data.';
 
-  columnTypes = { statusDropdown: ColumnDropdown, departmentDropdown: ColumnDropdown };
+  columnTypes = {
+    statusDropdown: ColumnDropdown,
+    departmentDropdown: ColumnDropdown,
+  };
   filterConfig = SPREADSHEET_FILTER_CONFIG;
   eventManager = createSpreadsheetEventManagerConfig();
   history = createSpreadsheetHistoryConfig();
   cellFlash = createSpreadsheetCellFlashConfig();
-  formulaDependencyHighlight = createSpreadsheetFormulaDependencyHighlightConfig();
+  formulaDependencyHighlight =
+    createSpreadsheetFormulaDependencyHighlightConfig();
   dataGridContextMenu = SPREADSHEET_DATA_GRID_CONTEXT_MENU;
   dataGridFormatting = SPREADSHEET_DATA_GRID_FORMATTING;
   exportExcel = createSpreadsheetExportExcelConfig();
@@ -235,7 +271,10 @@ export class SpreadsheetWorkbenchGridComponent implements AfterViewInit, OnDestr
   }
 
   get isDark() {
-    return this.theme === 'dark' || (this.theme !== 'light' && isSpreadsheetDarkTheme());
+    return (
+      this.theme === 'dark' ||
+      (this.theme !== 'light' && isSpreadsheetDarkTheme())
+    );
   }
 
   get gridTheme() {
@@ -249,7 +288,10 @@ export class SpreadsheetWorkbenchGridComponent implements AfterViewInit, OnDestr
       showCellBadge: true,
     };
     const grid = this.gridElement.nativeElement;
-    this.disposeHistory = defineHistoryControls(this.historyHostElement.nativeElement, grid);
+    this.disposeHistory = defineHistoryControls(
+      this.historyHostElement.nativeElement,
+      grid,
+    );
     grid.formulaBar = this.formulaBar;
     void installSpreadsheetAutofillStrategy(grid);
     this.disconnectReadonlyEditGuard = installSpreadsheetReadonlyEditGuard(
@@ -283,7 +325,10 @@ export class SpreadsheetWorkbenchGridComponent implements AfterViewInit, OnDestr
     }
   }
 
-  private getRowsForSimulation(grid: HTMLRevoGridElement | null, fallbackRows: unknown[] = []) {
+  private getRowsForSimulation(
+    grid: HTMLRevoGridElement | null,
+    fallbackRows: unknown[] = [],
+  ) {
     if (typeof getSpreadsheetGridRowsForSimulation === 'function') {
       return getSpreadsheetGridRowsForSimulation(grid, fallbackRows);
     }
@@ -312,8 +357,14 @@ export class SpreadsheetWorkbenchGridComponent implements AfterViewInit, OnDestr
 
   async runPresenceSimulation() {
     const grid = this.gridElement?.nativeElement;
-    if (shouldDeferSpreadsheetSimulationDataUpdate(grid, this.shellElement?.nativeElement)) {
-      this.clipboardStatus = 'Local row interaction in progress; collaborator simulation paused.';
+    if (
+      shouldDeferSpreadsheetSimulationDataUpdate(
+        grid,
+        this.shellElement?.nativeElement,
+      )
+    ) {
+      this.clipboardStatus =
+        'Local row interaction in progress; collaborator simulation paused.';
       this.changeDetector.markForCheck();
       return;
     }
@@ -322,31 +373,56 @@ export class SpreadsheetWorkbenchGridComponent implements AfterViewInit, OnDestr
       this._simulationWorkbook,
       this.getRowsForSimulation(grid, this._simulationWorkbook.rows),
     );
-    const result = applySpreadsheetPresenceSimulationStep(sourceWorkbook, this.presenceStep);
+    const result = applySpreadsheetPresenceSimulationStep(
+      sourceWorkbook,
+      this.presenceStep,
+    );
     this.presenceUsers = result.users;
-    this.collaborativePresence = createSpreadsheetCollaborativePresence(this.presenceUsers);
+    this.collaborativePresence = createSpreadsheetCollaborativePresence(
+      this.presenceUsers,
+    );
     this.clipboardStatus = result.message;
     this.changeDetector.markForCheck();
     if (!hasSpreadsheetSimulationDataChange(result)) {
       return;
     }
-    if (shouldDeferSpreadsheetSimulationDataUpdate(grid, this.shellElement?.nativeElement)) {
+    if (
+      shouldDeferSpreadsheetSimulationDataUpdate(
+        grid,
+        this.shellElement?.nativeElement,
+      )
+    ) {
       this.clipboardStatus = `${result.message} Local edit in progress; remote write paused.`;
       this.changeDetector.markForCheck();
       return;
     }
-    this._simulationWorkbook = await syncSpreadsheetSimulationResultToGrid(grid, sourceWorkbook, result.workbook, { rowType: 'rgRow' });
+    this._simulationWorkbook = await syncSpreadsheetSimulationResultToGrid(
+      grid,
+      sourceWorkbook,
+      result.workbook,
+      { rowType: 'rgRow' },
+    );
     const plugin = await this.getPlugin(CellFlashPlugin);
-    flashSpreadsheetPresenceEdit(plugin as SpreadsheetFlashPlugin | undefined, result);
+    flashSpreadsheetPresenceEdit(
+      plugin as SpreadsheetFlashPlugin | undefined,
+      result,
+    );
   }
 
   onSelectionChange(event: Event) {
-    const detail = (event as CustomEvent<{ ranges?: Array<{ x: number; y: number; x1: number; y1: number }> }>).detail;
+    const detail = (
+      event as CustomEvent<{
+        ranges?: Array<{ x: number; y: number; x1: number; y1: number }>;
+      }>
+    ).detail;
     this.selectionStatus = summarizeSelection(detail?.ranges ?? []);
   }
 
   onRowHeaderFocus(event: Event) {
-    const summary = summarizeSpreadsheetRowHeaderFocus(event, this.displayColumns);
+    const summary = summarizeSpreadsheetRowHeaderFocus(
+      event,
+      this.displayColumns,
+    );
     if (summary) {
       this.selectionStatus = summary;
     }
@@ -385,8 +461,14 @@ export class SpreadsheetWorkbenchGridComponent implements AfterViewInit, OnDestr
 
   private async runFeedFlashStep() {
     const grid = this.gridElement?.nativeElement;
-    if (shouldDeferSpreadsheetSimulationDataUpdate(grid, this.shellElement?.nativeElement)) {
-      this.clipboardStatus = 'Local row interaction in progress; feed simulation paused.';
+    if (
+      shouldDeferSpreadsheetSimulationDataUpdate(
+        grid,
+        this.shellElement?.nativeElement,
+      )
+    ) {
+      this.clipboardStatus =
+        'Local row interaction in progress; feed simulation paused.';
       this.changeDetector.markForCheck();
       return;
     }
@@ -396,21 +478,38 @@ export class SpreadsheetWorkbenchGridComponent implements AfterViewInit, OnDestr
       this.getRowsForSimulation(grid, this._simulationWorkbook.rows),
     );
     const result = applySpreadsheetFeedFlashStep(sourceWorkbook, this.feedStep);
-    if (shouldDeferSpreadsheetSimulationDataUpdate(grid, this.shellElement?.nativeElement)) {
+    if (
+      shouldDeferSpreadsheetSimulationDataUpdate(
+        grid,
+        this.shellElement?.nativeElement,
+      )
+    ) {
       this.clipboardStatus = `${result.message} Local edit in progress; feed write paused.`;
       this.changeDetector.markForCheck();
       return;
     }
-    this._simulationWorkbook = await syncSpreadsheetSimulationResultToGrid(grid, sourceWorkbook, result.workbook, { rowType: 'rgRow' });
+    this._simulationWorkbook = await syncSpreadsheetSimulationResultToGrid(
+      grid,
+      sourceWorkbook,
+      result.workbook,
+      { rowType: 'rgRow' },
+    );
     this.clipboardStatus = result.message;
     this.changeDetector.markForCheck();
     const plugin = await this.getPlugin(CellFlashPlugin);
-    flashSpreadsheetFeedEdit(plugin as SpreadsheetFlashPlugin | undefined, result);
+    flashSpreadsheetFeedEdit(
+      plugin as SpreadsheetFlashPlugin | undefined,
+      result,
+    );
   }
 
-  private async getPlugin<T>(pluginClass: new (...args: any[]) => T): Promise<T | undefined> {
+  private async getPlugin<T>(
+    pluginClass: new (...args: any[]) => T,
+  ): Promise<T | undefined> {
     const plugins = await this.gridElement?.nativeElement?.getPlugins?.();
-    return plugins?.find(plugin => plugin instanceof pluginClass) as T | undefined;
+    return plugins?.find((plugin) => plugin instanceof pluginClass) as
+      | T
+      | undefined;
   }
 
   private buildPlugins() {

@@ -5,7 +5,8 @@ import vue from '@vitejs/plugin-vue';
 
 export default defineConfig(async ({ mode }) => {
   let angular;
-  if (mode === 'angular') angular = (await import('@analogjs/vite-plugin-angular')).default;
+  if (mode === 'angular')
+    angular = (await import('@analogjs/vite-plugin-angular')).default;
 
   return {
     base: './',
@@ -29,13 +30,14 @@ export default defineConfig(async ({ mode }) => {
       ...(mode === 'angular' ? { mainFields: ['module'] } : {}),
     },
     plugins: [
-    optionalPdf(),
+      optionalPdf(),
       ...(angular ? [angular()] : []),
       react(),
       vue({
         template: {
           compilerOptions: {
-            isCustomElement: (tag) => tag.startsWith('revo-') || tag.startsWith('revogr-'),
+            isCustomElement: (tag) =>
+              tag.startsWith('revo-') || tag.startsWith('revogr-'),
           },
         },
       }),

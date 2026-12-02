@@ -10,7 +10,7 @@ import {
 } from '../src/column-collapse.shared.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../src');
-const readSource = file => readFile(join(root, file), 'utf8');
+const readSource = (file) => readFile(join(root, file), 'utf8');
 
 test('contact data and grouped column definitions are deterministic', () => {
   const rows = createColumnCollapseRows();
@@ -18,13 +18,21 @@ test('contact data and grouped column definitions are deterministic', () => {
 
   assert.equal(rows.length, 12);
   assert.equal(columns.length, 3);
-  assert.deepEqual(columns.map(group => group.name), ['Personal Information', 'Address', 'Contact']);
-  assert.equal(columns.filter(group => group.collapsed).length, 2);
-  assert.equal(columns.flatMap(group => group.children ?? []).filter(column => column.sealed).length, 4);
+  assert.deepEqual(
+    columns.map((group) => group.name),
+    ['Personal Information', 'Address', 'Contact'],
+  );
+  assert.equal(columns.filter((group) => group.collapsed).length, 2);
+  assert.equal(
+    columns
+      .flatMap((group) => group.children ?? [])
+      .filter((column) => column.sealed).length,
+    4,
+  );
   const personalColumns = columns[0].children ?? [];
   assert.equal(personalColumns[0].prop, '_selected');
   assert.deepEqual(
-    personalColumns.map(column => column.prop),
+    personalColumns.map((column) => column.prop),
     ['_selected', 'age', 'firstName', 'lastName'],
   );
   assert.deepEqual(personalColumns[0], {
@@ -59,8 +67,14 @@ test('all framework variants preserve the Column Collapse integrations', async (
     assert.match(source, /ColumnCollapsePlugin/);
     assert.match(source, /FilterHeaderPlugin/);
     assert.match(source, /RowSelectPlugin/);
-    assert.doesNotMatch(source, /Contact workspace|column-collapse-(?:toolbar|legend|dot)/);
-    assert.match(source, /(?:const|readonly) plugins[^;]*ColumnMoveAdvancedPlugin[^;]*ColumnCollapsePlugin/);
+    assert.doesNotMatch(
+      source,
+      /Contact workspace|column-collapse-(?:toolbar|legend|dot)/,
+    );
+    assert.match(
+      source,
+      /(?:const|readonly) plugins[^;]*ColumnMoveAdvancedPlugin[^;]*ColumnCollapsePlugin/,
+    );
   }
 });
 
@@ -72,7 +86,10 @@ test('framework variants follow standalone demo lifecycle conventions', async ()
     readSource('column-collapse.angular.ts'),
   ]);
 
-  assert.ok(typescript.indexOf('parent.appendChild(container)') < typescript.indexOf('grid.source ='));
+  assert.ok(
+    typescript.indexOf('parent.appendChild(container)') <
+      typescript.indexOf('grid.source ='),
+  );
   assert.match(typescript, /return \(\) =>/);
   assert.match(react, /const plugins = useMemo/);
   assert.match(react, /const columns = useMemo/);

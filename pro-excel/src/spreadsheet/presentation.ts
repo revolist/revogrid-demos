@@ -11,12 +11,20 @@ import type {
   RowHeaders,
 } from '@revolist/revogrid';
 import { rowHeaders, type AutoFillStrategy } from '@revolist/revogrid-pro';
-import { appendSpreadsheetCellClass, getSpreadsheetLeafColumns } from './columns';
+import {
+  appendSpreadsheetCellClass,
+  getSpreadsheetLeafColumns,
+} from './columns';
 import type { SpreadsheetInsight, SpreadsheetWorkbook } from './models';
 import { summarizeSelection } from './status';
 import { formatCurrencyValue } from './workbook';
 
-const SPREADSHEET_AUTOFILL_CURRENCY_PROPS = new Set<ColumnProp>(['jan', 'feb', 'mar', 'target']);
+const SPREADSHEET_AUTOFILL_CURRENCY_PROPS = new Set<ColumnProp>([
+  'jan',
+  'feb',
+  'mar',
+  'target',
+]);
 const registeredSpreadsheetAutofillPlugins = new WeakSet<object>();
 
 type SpreadsheetRowFocusEvent = Event & {
@@ -48,23 +56,29 @@ export function createSpreadsheetRowHeaders(): RowHeaders {
   return {
     ...baseRowHeaders,
     size: 48,
-    cellTemplate: (h, data, additionalData) => (
+    cellTemplate: (h, data, additionalData) =>
       data.providers.type === 'rowPinEnd'
         ? h('div', { class: 'grow', 'aria-hidden': 'true' })
-        : baseCellTemplate?.(h, data, additionalData)
-    ),
+        : baseCellTemplate?.(h, data, additionalData),
   };
 }
 
 /** Registers the currency-copy autofill strategy once per AutoFillPlugin instance. */
-export async function installSpreadsheetAutofillStrategy(grid: HTMLRevoGridElement | null | undefined) {
+export async function installSpreadsheetAutofillStrategy(
+  grid: HTMLRevoGridElement | null | undefined,
+) {
   const plugins = await grid?.getPlugins?.();
-  const autofillPlugin = plugins?.find(plugin => (
-    plugin?.constructor?.name === 'AutoFillPlugin'
-    && typeof (plugin as { registerStrategy?: unknown }).registerStrategy === 'function'
-  )) as { registerStrategy: (strategy: AutoFillStrategy) => void } | undefined;
+  const autofillPlugin = plugins?.find(
+    (plugin) =>
+      plugin?.constructor?.name === 'AutoFillPlugin' &&
+      typeof (plugin as { registerStrategy?: unknown }).registerStrategy ===
+        'function',
+  ) as { registerStrategy: (strategy: AutoFillStrategy) => void } | undefined;
 
-  if (!autofillPlugin || registeredSpreadsheetAutofillPlugins.has(autofillPlugin)) {
+  if (
+    !autofillPlugin ||
+    registeredSpreadsheetAutofillPlugins.has(autofillPlugin)
+  ) {
     return;
   }
 
@@ -82,10 +96,21 @@ const spreadsheetCurrencyCopyAutofillStrategy: AutoFillStrategy = (
     return null;
   }
 
-  const sourceColumns = getSpreadsheetAutofillColumns(context.oldRange, context);
-  const targetColumns = getSpreadsheetAutofillColumns(context.newRange, context);
+  const sourceColumns = getSpreadsheetAutofillColumns(
+    context.oldRange,
+    context,
+  );
+  const targetColumns = getSpreadsheetAutofillColumns(
+    context.newRange,
+    context,
+  );
   const allColumns = [...sourceColumns, ...targetColumns];
-  if (!allColumns.length || !allColumns.every(column => SPREADSHEET_AUTOFILL_CURRENCY_PROPS.has(column.prop))) {
+  if (
+    !allColumns.length ||
+    !allColumns.every((column) =>
+      SPREADSHEET_AUTOFILL_CURRENCY_PROPS.has(column.prop),
+    )
+  ) {
     return null;
   }
 
@@ -100,7 +125,9 @@ function getSpreadsheetAutofillColumns(
 ): ColumnRegular[] {
   const columns: ColumnRegular[] = [];
   for (let x = range.x; x <= range.x1; x += 1) {
-    const column = context.providers.column.getColumn(x, context.colType) as ColumnRegular | undefined;
+    const column = context.providers.column.getColumn(x, context.colType) as
+      | ColumnRegular
+      | undefined;
     if (column) {
       columns.push(column);
     }
@@ -108,7 +135,10 @@ function getSpreadsheetAutofillColumns(
   return columns;
 }
 
-function repeatSpreadsheetMatrix<T>(selectedData: T[][], targetRange: RangeArea): T[][] {
+function repeatSpreadsheetMatrix<T>(
+  selectedData: T[][],
+  targetRange: RangeArea,
+): T[][] {
   const values = selectedData.flat();
   if (!values.length) {
     return [];
@@ -116,9 +146,12 @@ function repeatSpreadsheetMatrix<T>(selectedData: T[][], targetRange: RangeArea)
 
   const rows = targetRange.y1 - targetRange.y + 1;
   const cols = targetRange.x1 - targetRange.x + 1;
-  return Array.from({ length: rows }, (_, rowIndex) => (
-    Array.from({ length: cols }, (_, colIndex) => values[(rowIndex * cols + colIndex) % values.length])
-  ));
+  return Array.from({ length: rows }, (_, rowIndex) =>
+    Array.from(
+      { length: cols },
+      (_, colIndex) => values[(rowIndex * cols + colIndex) % values.length],
+    ),
+  );
 }
 
 export function summarizeSpreadsheetRowHeaderFocus(
@@ -144,41 +177,91 @@ export function summarizeSpreadsheetRowHeaderFocus(
   ]);
 }
 
-export function createSpreadsheetInsights(workbook: SpreadsheetWorkbook): SpreadsheetInsight[] {
+export function createSpreadsheetInsights(
+  workbook: SpreadsheetWorkbook,
+): SpreadsheetInsight[] {
   if (workbook.imported) {
     const leafColumns = getSpreadsheetLeafColumns(workbook.columns);
-    const filledCells = workbook.rows.reduce((total, row) => (
-      total + leafColumns.filter(column => String(row[column.prop] ?? '').trim() !== '').length
-    ), 0);
+    const filledCells = workbook.rows.reduce(
+      (total, row) =>
+        total +
+        leafColumns.filter(
+          (column) => String(row[column.prop] ?? '').trim() !== '',
+        ).length,
+      0,
+    );
     return [
-      { label: 'Imported rows', value: String(workbook.rows.length), tone: 'neutral' },
-      { label: 'Inferred columns', value: String(leafColumns.length), tone: 'neutral' },
+      {
+        label: 'Imported rows',
+        value: String(workbook.rows.length),
+        tone: 'neutral',
+      },
+      {
+        label: 'Inferred columns',
+        value: String(leafColumns.length),
+        tone: 'neutral',
+      },
       { label: 'Filled values', value: String(filledCells), tone: 'positive' },
     ];
   }
   if (workbook.sheetKey === 'empty') {
     const leafColumns = getSpreadsheetLeafColumns(workbook.columns);
-    const filledCells = workbook.rows.reduce((total, row) => (
-      total + leafColumns.filter(column => String(row[column.prop] ?? '').trim() !== '').length
-    ), 0);
+    const filledCells = workbook.rows.reduce(
+      (total, row) =>
+        total +
+        leafColumns.filter(
+          (column) => String(row[column.prop] ?? '').trim() !== '',
+        ).length,
+      0,
+    );
     return [
-      { label: 'Blank rows', value: String(workbook.rows.length), tone: 'neutral' },
+      {
+        label: 'Blank rows',
+        value: String(workbook.rows.length),
+        tone: 'neutral',
+      },
       { label: 'Columns', value: String(leafColumns.length), tone: 'neutral' },
-      { label: 'Filled values', value: String(filledCells), tone: filledCells ? 'positive' : 'neutral' },
+      {
+        label: 'Filled values',
+        value: String(filledCells),
+        tone: filledCells ? 'positive' : 'neutral',
+      },
     ];
   }
 
-  const actualTotal = workbook.rows.reduce((total, row) => (
-    total + numberValue(row.jan) + numberValue(row.feb) + numberValue(row.mar)
-  ), 0);
-  const targetTotal = workbook.rows.reduce((total, row) => total + numberValue(row.target), 0);
+  const actualTotal = workbook.rows.reduce(
+    (total, row) =>
+      total +
+      numberValue(row.jan) +
+      numberValue(row.feb) +
+      numberValue(row.mar),
+    0,
+  );
+  const targetTotal = workbook.rows.reduce(
+    (total, row) => total + numberValue(row.target),
+    0,
+  );
   const gap = actualTotal - targetTotal;
-  const atRisk = workbook.rows.filter(row => ['Watch', 'Blocked'].includes(String(row.status))).length;
+  const atRisk = workbook.rows.filter((row) =>
+    ['Watch', 'Blocked'].includes(String(row.status)),
+  ).length;
 
   return [
-    { label: 'Q1 actuals', value: formatCurrencyValue(actualTotal), tone: 'positive' },
-    { label: 'Gap to target', value: formatCurrencyValue(gap), tone: gap < 0 ? 'negative' : 'positive' },
-    { label: 'At risk rows', value: String(atRisk), tone: atRisk ? 'warning' : 'neutral' },
+    {
+      label: 'Q1 actuals',
+      value: formatCurrencyValue(actualTotal),
+      tone: 'positive',
+    },
+    {
+      label: 'Gap to target',
+      value: formatCurrencyValue(gap),
+      tone: gap < 0 ? 'negative' : 'positive',
+    },
+    {
+      label: 'At risk rows',
+      value: String(atRisk),
+      tone: atRisk ? 'warning' : 'neutral',
+    },
   ];
 }
 
@@ -193,12 +276,20 @@ export function countSpreadsheetSearchMatches(
   }
 
   const leafColumns = getSpreadsheetLeafColumns(columns);
-  return rows.reduce((total, row) => (
-    total + leafColumns.filter(column => doesSpreadsheetValueMatchSearch(row[column.prop], query)).length
-  ), 0);
+  return rows.reduce(
+    (total, row) =>
+      total +
+      leafColumns.filter((column) =>
+        doesSpreadsheetValueMatchSearch(row[column.prop], query),
+      ).length,
+    0,
+  );
 }
 
-export function formatSpreadsheetSearchStatus(searchQuery: string, matches: number) {
+export function formatSpreadsheetSearchStatus(
+  searchQuery: string,
+  matches: number,
+) {
   const query = searchQuery.trim();
   if (!query) {
     return 'Find is ready';
@@ -206,7 +297,10 @@ export function formatSpreadsheetSearchStatus(searchQuery: string, matches: numb
   return `${matches} match${matches === 1 ? '' : 'es'} for "${query}"`;
 }
 
-function applySpreadsheetSearchHighlight(columns: ColumnData, searchQuery: string): ColumnData {
+function applySpreadsheetSearchHighlight(
+  columns: ColumnData,
+  searchQuery: string,
+): ColumnData {
   const query = normalizeSpreadsheetSearchQuery(searchQuery);
   if (!query) {
     return columns;
@@ -225,7 +319,10 @@ function applySpreadsheetSearchHighlight(columns: ColumnData, searchQuery: strin
       ...column,
       cellProperties(model: CellTemplateProp) {
         const props = (originalCellProperties?.(model) ?? {}) as CellProps;
-        return doesSpreadsheetValueMatchSearch(model.value ?? model.model?.[model.prop], query)
+        return doesSpreadsheetValueMatchSearch(
+          model.value ?? model.model?.[model.prop],
+          query,
+        )
           ? appendSpreadsheetCellClass(props, 'spreadsheet-cell-search-hit')
           : props;
       },
@@ -238,7 +335,11 @@ function normalizeSpreadsheetSearchQuery(searchQuery: string) {
 }
 
 function doesSpreadsheetValueMatchSearch(value: unknown, query: string) {
-  return query ? String(value ?? '').toLowerCase().includes(query) : false;
+  return query
+    ? String(value ?? '')
+        .toLowerCase()
+        .includes(query)
+    : false;
 }
 
 function numberValue(value: unknown) {
@@ -246,6 +347,8 @@ function numberValue(value: unknown) {
   return Number.isFinite(numeric) ? numeric : 0;
 }
 
-function isSpreadsheetColumnGroup(column: ColumnGrouping | ColumnRegular): column is ColumnGrouping {
+function isSpreadsheetColumnGroup(
+  column: ColumnGrouping | ColumnRegular,
+): column is ColumnGrouping {
   return Array.isArray((column as ColumnGrouping).children);
 }

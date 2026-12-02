@@ -83,7 +83,12 @@ export function quarterlyReadings(reading: Reading, closeMonth: number) {
     return {
       label: `Q${index + 1}`,
       period: `${months[start]}–${months[end]}`,
-      phase: end <= closeMonth ? 'Actual' : start > closeMonth ? 'Forecast' : 'Actual / forecast',
+      phase:
+        end <= closeMonth
+          ? 'Actual'
+          : start > closeMonth
+            ? 'Forecast'
+            : 'Actual / forecast',
       prior,
       current,
       change: prior > 0 ? current / prior - 1 : null,
@@ -119,8 +124,15 @@ export function readLine(
   const hasPrior = line.prior.some((value) => value > 0);
   const projected = months.slice(closeMonth + 1).map((_, offset) => {
     const month = closeMonth + offset + 1;
-    if (line.status === 'Exit' && line.lastMonth !== undefined && month > line.lastMonth) return 0;
-    const amount = hasPrior ? line.prior[month] * (1 + growth / 100) : newLineBaseline;
+    if (
+      line.status === 'Exit' &&
+      line.lastMonth !== undefined &&
+      month > line.lastMonth
+    )
+      return 0;
+    const amount = hasPrior
+      ? line.prior[month] * (1 + growth / 100)
+      : newLineBaseline;
     return 100 * Math.round(amount / 100);
   });
   const outlook = sum(actual) + sum(projected);

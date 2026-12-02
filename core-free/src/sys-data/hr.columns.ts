@@ -1,4 +1,11 @@
-import type { ColumnDataSchemaModel, ColumnGrouping, ColumnRegular, EditorBase, HyperFunc, VNode } from '@revolist/revogrid';
+import type {
+  ColumnDataSchemaModel,
+  ColumnGrouping,
+  ColumnRegular,
+  EditorBase,
+  HyperFunc,
+  VNode,
+} from '@revolist/revogrid';
 import { getHRMonthColumns, type HRCompanyOption } from './hr.data';
 
 const SHORT_DATE_FORMATTER = new Intl.DateTimeFormat('en-US', {
@@ -15,7 +22,11 @@ export function formatHRShortDate(value: unknown): string {
   } else if (typeof value === 'string') {
     const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
     date = dateOnly
-      ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+      ? new Date(
+          Number(dateOnly[1]),
+          Number(dateOnly[2]) - 1,
+          Number(dateOnly[3]),
+        )
       : new Date(value);
   }
 
@@ -26,29 +37,39 @@ export function formatHRShortDate(value: unknown): string {
 
 const HR_DATE_ADAPTER = {
   format: formatHRShortDate,
-  parse(value: string, createDate: (year: string, month: string, day: string) => Date | undefined) {
+  parse(
+    value: string,
+    createDate: (year: string, month: string, day: string) => Date | undefined,
+  ) {
     const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value.trim());
     if (!match) return;
     const [, month, day, year] = match;
     const date = createDate(year, month, day);
     // Reject overflow dates such as February 30 instead of silently changing months.
-    if (date?.getFullYear() === Number(year)
-      && date.getMonth() + 1 === Number(month)
-      && date.getDate() === Number(day)) return date;
+    if (
+      date?.getFullYear() === Number(year) &&
+      date.getMonth() + 1 === Number(month) &&
+      date.getDate() === Number(day)
+    )
+      return date;
   },
 };
 
 interface HRDateColumnType {
   editor: new (...args: any[]) => EditorBase;
-  cellTemplate: (h: HyperFunc<VNode>, props: ColumnDataSchemaModel) => VNode | VNode[];
+  cellTemplate: (
+    h: HyperFunc<VNode>,
+    props: ColumnDataSchemaModel,
+  ) => VNode | VNode[];
 }
 
 export function withHRShortDate<T extends HRDateColumnType>(columnType: T): T {
   const renderDateColumn = columnType.cellTemplate;
-  columnType.cellTemplate = (h, props) => renderDateColumn(h, {
-    ...props,
-    value: formatHRShortDate(props.value),
-  });
+  columnType.cellTemplate = (h, props) =>
+    renderDateColumn(h, {
+      ...props,
+      value: formatHRShortDate(props.value),
+    });
   return columnType;
 }
 
@@ -58,7 +79,9 @@ export const HR_COLOR_BY_AGE = (age: number) => {
   return '#ef4444';
 };
 
-export function getBaseHRColumns(companies: HRCompanyOption[]): (ColumnGrouping | ColumnRegular)[] {
+export function getBaseHRColumns(
+  companies: HRCompanyOption[],
+): (ColumnGrouping | ColumnRegular)[] {
   return [
     {
       name: 'Employee',
@@ -93,23 +116,40 @@ export function getBaseHRColumns(companies: HRCompanyOption[]): (ColumnGrouping 
         },
       ],
     },
-    { name: 'Joined', prop: 'joined', columnType: 'date', dateAdapter: HR_DATE_ADAPTER, inputMask: 'MM/DD/YYYY', localization: { placeholder: 'M/D/YYYY' }, size: 130, sortable: true },
-    { name: 'Salary', prop: 'salary', columnType: 'number', size: 130, sortable: true },
+    {
+      name: 'Joined',
+      prop: 'joined',
+      columnType: 'date',
+      dateAdapter: HR_DATE_ADAPTER,
+      inputMask: 'MM/DD/YYYY',
+      localization: { placeholder: 'M/D/YYYY' },
+      size: 130,
+      sortable: true,
+    },
+    {
+      name: 'Salary',
+      prop: 'salary',
+      columnType: 'number',
+      size: 130,
+      sortable: true,
+    },
   ];
 }
 
 export function getExtraHRColumns(count: number): ColumnGrouping[] {
   const months = getHRMonthColumns(count);
   return months.length
-    ? [{
-      name: 'Monthly hours',
-      children: months.map(month => ({
-        name: month.label,
-        prop: month.prop,
-        columnType: 'number',
-        size: 100,
-        sortable: true,
-      })),
-    }]
+    ? [
+        {
+          name: 'Monthly hours',
+          children: months.map((month) => ({
+            name: month.label,
+            prop: month.prop,
+            columnType: 'number',
+            size: 100,
+            sortable: true,
+          })),
+        },
+      ]
     : [];
 }

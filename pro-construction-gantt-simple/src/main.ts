@@ -1,7 +1,8 @@
 import '../../demo-host.css';
 import '@revolist/gantt/styles.css';
 
-const framework = import.meta.env.MODE === 'development' ? 'ts' : import.meta.env.MODE;
+const framework =
+  import.meta.env.MODE === 'development' ? 'ts' : import.meta.env.MODE;
 
 async function bootstrap() {
   switch (framework) {

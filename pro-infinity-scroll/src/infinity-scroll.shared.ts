@@ -28,19 +28,37 @@ const REGIONS: InfinityScrollUser['region'][] = [
   'Asia Pacific',
   'Latin America',
 ];
-const STATUSES: InfinityScrollUser['status'][] = ['Active', 'Invited', 'Review'];
+const STATUSES: InfinityScrollUser['status'][] = [
+  'Active',
+  'Invited',
+  'Review',
+];
 
 export function createInfinityScrollColumns(): ColumnRegular[] {
   return [
     { prop: 'id', name: 'ID', rowSelect: true, sortable: true, size: 90 },
-    { prop: 'name', name: 'Name', sortable: true, filter: ['selection'], size: 210 },
+    {
+      prop: 'name',
+      name: 'Name',
+      sortable: true,
+      filter: ['selection'],
+      size: 210,
+    },
     { prop: 'email', name: 'Email', filter: true, size: 260 },
-    { prop: 'region', name: 'Region', sortable: true, filter: ['selection'], size: 170 },
+    {
+      prop: 'region',
+      name: 'Region',
+      sortable: true,
+      filter: ['selection'],
+      size: 170,
+    },
     { prop: 'status', name: 'Status', filter: ['selection'], size: 130 },
   ];
 }
 
-export function createInfinityScrollRows(total = INFINITY_SCROLL_TOTAL_RECORDS): InfinityScrollUser[] {
+export function createInfinityScrollRows(
+  total = INFINITY_SCROLL_TOTAL_RECORDS,
+): InfinityScrollUser[] {
   return Array.from({ length: total }, (_, index) => {
     const id = index + 1;
     return {
@@ -55,33 +73,58 @@ export function createInfinityScrollRows(total = INFINITY_SCROLL_TOTAL_RECORDS):
 
 export function createInfinityScrollPinnedTopRows() {
   return [
-    { id: 'live-status', name: 'Pinned status', email: 'Remote rows load below', region: 'All regions', status: 'Live' },
+    {
+      id: 'live-status',
+      name: 'Pinned status',
+      email: 'Remote rows load below',
+      region: 'All regions',
+      status: 'Live',
+    },
   ];
 }
 
 export function createInfinityScrollPinnedBottomRows() {
   return [
-    { id: 'support', name: 'Pinned support', email: 'Always visible while scrolling', region: 'Global', status: 'Online' },
+    {
+      id: 'support',
+      name: 'Pinned support',
+      email: 'Always visible while scrolling',
+      region: 'Global',
+      status: 'Online',
+    },
   ];
 }
 
-function matchesFilter(value: unknown, filter: FilterCollectionItem, selectionFilterType: string) {
+function matchesFilter(
+  value: unknown,
+  filter: FilterCollectionItem,
+  selectionFilterType: string,
+) {
   const cell = String(value ?? '').toLowerCase();
   const term = String(filter.value ?? '').toLowerCase();
 
   switch (filter.type) {
-    case 'contains': return cell.includes(term);
-    case 'notContains': return !cell.includes(term);
-    case 'begins': return cell.startsWith(term);
-    case 'eq': return cell === term;
-    case 'notEq': return cell !== term;
-    case 'empty': return cell === '';
-    case 'notEmpty': return cell !== '';
+    case 'contains':
+      return cell.includes(term);
+    case 'notContains':
+      return !cell.includes(term);
+    case 'begins':
+      return cell.startsWith(term);
+    case 'eq':
+      return cell === term;
+    case 'notEq':
+      return cell !== term;
+    case 'empty':
+      return cell === '';
+    case 'notEmpty':
+      return cell !== '';
     case selectionFilterType: {
-      const excluded = filter.value instanceof Set ? filter.value : new Set<unknown>();
+      const excluded =
+        filter.value instanceof Set ? filter.value : new Set<unknown>();
       return !excluded.has(value) && !excluded.has(cell);
     }
-    default: return true;
+    default:
+      return true;
   }
 }
 
@@ -93,23 +136,38 @@ function matchesMultiFilter(
   if (!filters) return true;
   return Object.entries(filters).every(([prop, conditions]) => {
     if (!conditions.length) return true;
-    let result = matchesFilter(row[prop as keyof InfinityScrollUser], conditions[0], selectionFilterType);
+    let result = matchesFilter(
+      row[prop as keyof InfinityScrollUser],
+      conditions[0],
+      selectionFilterType,
+    );
     for (let index = 1; index < conditions.length; index++) {
       const condition = conditions[index];
-      const matches = matchesFilter(row[prop as keyof InfinityScrollUser], condition, selectionFilterType);
-      result = condition.relation === 'or' ? result || matches : result && matches;
+      const matches = matchesFilter(
+        row[prop as keyof InfinityScrollUser],
+        condition,
+        selectionFilterType,
+      );
+      result =
+        condition.relation === 'or' ? result || matches : result && matches;
     }
     return result;
   });
 }
 
-function matchesQuickFilter(row: InfinityScrollUser, quickFilter?: InfinityScrollQuickFilter) {
-  const terms = quickFilter?.text.trim().toLowerCase().split(/\s+/).filter(Boolean) ?? [];
+function matchesQuickFilter(
+  row: InfinityScrollUser,
+  quickFilter?: InfinityScrollQuickFilter,
+) {
+  const terms =
+    quickFilter?.text.trim().toLowerCase().split(/\s+/).filter(Boolean) ?? [];
   if (!terms.length) return true;
   const columns = quickFilter?.columns?.length
     ? quickFilter.columns
     : ['id', 'name', 'email', 'region', 'status'];
-  const values = columns.map((prop) => String(row[prop as keyof InfinityScrollUser] ?? '').toLowerCase());
+  const values = columns.map((prop) =>
+    String(row[prop as keyof InfinityScrollUser] ?? '').toLowerCase(),
+  );
   return terms.every((term) => values.some((value) => value.includes(term)));
 }
 
@@ -135,18 +193,28 @@ export function createInfinityScrollDataLoader({
     }
 
     let result = rows.filter((row) => {
-      const singleMatches = !singleConditionFilters || Object.entries(singleConditionFilters).every(
-        ([prop, filter]) => matchesFilter(row[prop as keyof InfinityScrollUser], filter, selectionFilterType),
+      const singleMatches =
+        !singleConditionFilters ||
+        Object.entries(singleConditionFilters).every(([prop, filter]) =>
+          matchesFilter(
+            row[prop as keyof InfinityScrollUser],
+            filter,
+            selectionFilterType,
+          ),
+        );
+      return (
+        singleMatches &&
+        matchesMultiFilter(row, multiConditionFilters, selectionFilterType) &&
+        matchesQuickFilter(row, quickFilter)
       );
-      return singleMatches
-        && matchesMultiFilter(row, multiConditionFilters, selectionFilterType)
-        && matchesQuickFilter(row, quickFilter);
     });
 
     const [sortProp, direction] = Object.entries(order ?? {})[0] ?? [];
     if (sortProp && direction) {
       result = [...result].sort((left, right) => {
-        const comparison = String(left[sortProp as keyof InfinityScrollUser]).localeCompare(
+        const comparison = String(
+          left[sortProp as keyof InfinityScrollUser],
+        ).localeCompare(
           String(right[sortProp as keyof InfinityScrollUser]),
           undefined,
           { numeric: true },
@@ -157,7 +225,7 @@ export function createInfinityScrollDataLoader({
 
     return {
       // Remote responses must be cloneable even when a framework proxies the input rows.
-      data: result.slice(skip, skip + limit).map(row => ({ ...row })),
+      data: result.slice(skip, skip + limit).map((row) => ({ ...row })),
       total: result.length,
       hasMore: skip + limit < result.length,
     };

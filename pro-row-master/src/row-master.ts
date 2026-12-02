@@ -5,7 +5,10 @@ import {
   MasterRowPlugin,
   TreeDataPlugin,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createMasterColumns,
   createMasterRowConfig,
@@ -17,7 +20,12 @@ import './row-master.scss';
 
 defineCustomElements();
 
-const plugins = [TreeDataPlugin, MasterRowPlugin, CellColumnFocusVerifyPlugin, ColumnStretchPlugin];
+const plugins = [
+  TreeDataPlugin,
+  MasterRowPlugin,
+  CellColumnFocusVerifyPlugin,
+  ColumnStretchPlugin,
+];
 
 export function load(parentSelector: string, rows?: MasterProjectRow[]) {
   const parent = document.querySelector(parentSelector);

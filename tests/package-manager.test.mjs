@@ -35,10 +35,13 @@ test('anchors relative PATH entries to the orchestrator working directory', asyn
     await writeFile(pnpmPath, '#!/bin/sh\nexit 0\n');
     await chmod(pnpmPath, 0o755);
 
-    assert.deepEqual(resolvePnpmCommand(['build'], { PATH: './node_modules/.bin' }, cwd), {
-      command: pnpmPath,
-      args: ['build'],
-    });
+    assert.deepEqual(
+      resolvePnpmCommand(['build'], { PATH: './node_modules/.bin' }, cwd),
+      {
+        command: pnpmPath,
+        args: ['build'],
+      },
+    );
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }

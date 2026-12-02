@@ -6,7 +6,10 @@ import {
   TREE_COLLAPSE_ALL_EVENT,
   TREE_EXPAND_ALL_EVENT,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createTreeColumns,
   createTreeConfig,
@@ -28,10 +31,18 @@ import './tree.scss';
 export default function TreeData({ rows }: { rows?: TreeDataRow[] }) {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLRevoGridElement>(null);
-  const source = useMemo(() => rows?.length ? rows : createTreeRows(), [rows]);
+  const source = useMemo(
+    () => (rows?.length ? rows : createTreeRows()),
+    [rows],
+  );
   const [stickyParents, setStickyParents] = useState(true);
-  const [expandedRowIds, setExpandedRowIds] = useState<Set<string> | undefined>();
-  const columns = useMemo(() => createTreeColumns(source, stickyParents), [source, stickyParents]);
+  const [expandedRowIds, setExpandedRowIds] = useState<
+    Set<string> | undefined
+  >();
+  const columns = useMemo(
+    () => createTreeColumns(source, stickyParents),
+    [source, stickyParents],
+  );
   const filterConfig = useMemo(() => createTreeFilterConfig(source), [source]);
   const dataGridFormatting = useMemo(() => TREE_DATA_GRID_FORMATTING, []);
   const dataGridContextMenu = useMemo(() => TREE_DATA_GRID_CONTEXT_MENU, []);
@@ -40,41 +51,63 @@ export default function TreeData({ rows }: { rows?: TreeDataRow[] }) {
   const rowOrder = useMemo(() => TREE_ROW_ORDER_CONFIG, []);
   const rowSelect = useMemo(() => TREE_ROW_SELECT_CONFIG, []);
   const [darkTheme, setDarkTheme] = useState(() => currentTheme().isDark());
-  const tree = useMemo(() => createTreeConfig(source, {
-    expandedRowIds,
-    stickyParents,
-  }), [expandedRowIds, source, stickyParents]);
-  const pluginProps = useMemo(() => ({
-    rowOrder,
-    rowSelect,
-    stickyCells: TREE_STICKY_CELLS_CONFIG,
-    tree,
-    'onTree-state-changed': (event: CustomEvent<{ expandedRowIds: Set<string> }>) => {
-      setExpandedRowIds(new Set(event.detail.expandedRowIds));
-    },
-  }) as any, [rowOrder, rowSelect, tree]);
+  const tree = useMemo(
+    () =>
+      createTreeConfig(source, {
+        expandedRowIds,
+        stickyParents,
+      }),
+    [expandedRowIds, source, stickyParents],
+  );
+  const pluginProps = useMemo(
+    () =>
+      ({
+        rowOrder,
+        rowSelect,
+        stickyCells: TREE_STICKY_CELLS_CONFIG,
+        tree,
+        'onTree-state-changed': (
+          event: CustomEvent<{ expandedRowIds: Set<string> }>,
+        ) => {
+          setExpandedRowIds(new Set(event.detail.expandedRowIds));
+        },
+      }) as any,
+    [rowOrder, rowSelect, tree],
+  );
   useEffect(() => {
     const disconnectTheme = observeCurrentTheme(setDarkTheme);
-    const unmountToolbar = toolbarRef.current && mountTreeToolbar(toolbarRef.current, {
-      expandAll: () => gridRef.current?.dispatchEvent(new CustomEvent(TREE_EXPAND_ALL_EVENT)),
-      collapseAll: () => gridRef.current?.dispatchEvent(new CustomEvent(TREE_COLLAPSE_ALL_EVENT)),
-      setStickyParents,
-      async exportToExcel() {
-        if (!gridRef.current) return;
-        const gridPlugins = await gridRef.current.getPlugins();
-        const exportPlugin = gridPlugins.find((plugin) => plugin instanceof ExportExcelPlugin) as ExportExcelPlugin | undefined;
-        await exportPlugin?.export(TREE_EXPORT_CONFIG);
-      },
-    });
+    const unmountToolbar =
+      toolbarRef.current &&
+      mountTreeToolbar(toolbarRef.current, {
+        expandAll: () =>
+          gridRef.current?.dispatchEvent(
+            new CustomEvent(TREE_EXPAND_ALL_EVENT),
+          ),
+        collapseAll: () =>
+          gridRef.current?.dispatchEvent(
+            new CustomEvent(TREE_COLLAPSE_ALL_EVENT),
+          ),
+        setStickyParents,
+        async exportToExcel() {
+          if (!gridRef.current) return;
+          const gridPlugins = await gridRef.current.getPlugins();
+          const exportPlugin = gridPlugins.find(
+            (plugin) => plugin instanceof ExportExcelPlugin,
+          ) as ExportExcelPlugin | undefined;
+          await exportPlugin?.export(TREE_EXPORT_CONFIG);
+        },
+      });
     return () => {
       unmountToolbar?.();
       disconnectTheme();
     };
   }, []);
 
-
   return (
-    <section className="tree-showcase" aria-label="Tree Data organization explorer">
+    <section
+      className="tree-showcase"
+      aria-label="Tree Data organization explorer"
+    >
       <div ref={toolbarRef} />
       <RevoGrid
         ref={gridRef}

@@ -15,11 +15,16 @@ import {
   type ProjectToolbarOption,
   type ProjectHideableColumnOption,
 } from './options';
-import type { ProjectBulkAction, ProjectGroupProp, ProjectSortValue } from './types';
+import type {
+  ProjectBulkAction,
+  ProjectGroupProp,
+  ProjectSortValue,
+} from './types';
 import { getProjectSelectionLabel } from './actions';
 
 export const PROJECT_TRACKER_TOOLBAR_TAG = 'project-tracker-toolbar';
-export const PROJECT_TRACKER_TOOLBAR_ACTION_EVENT = 'project-tracker-toolbar-action';
+export const PROJECT_TRACKER_TOOLBAR_ACTION_EVENT =
+  'project-tracker-toolbar-action';
 
 export type ProjectTrackerToolbarAction =
   | { action: 'new' }
@@ -30,7 +35,8 @@ export type ProjectTrackerToolbarAction =
   | { action: 'bulk'; value: ProjectBulkAction }
   | { action: 'hideColumn'; prop: ColumnProp; visible: boolean };
 
-export type ProjectTrackerToolbarActionEvent = CustomEvent<ProjectTrackerToolbarAction>;
+export type ProjectTrackerToolbarActionEvent =
+  CustomEvent<ProjectTrackerToolbarAction>;
 
 export type ProjectTrackerToolbarState = {
   totalRows: number;
@@ -58,12 +64,19 @@ export function defineProjectTrackerToolbarElement() {
   if (customElements.get(PROJECT_TRACKER_TOOLBAR_TAG)) {
     return;
   }
-  customElements.define(PROJECT_TRACKER_TOOLBAR_TAG, ProjectTrackerToolbarElement);
+  customElements.define(
+    PROJECT_TRACKER_TOOLBAR_TAG,
+    ProjectTrackerToolbarElement,
+  );
 }
 
-export function createProjectTrackerToolbar(state: Partial<ProjectTrackerToolbarState> = {}) {
+export function createProjectTrackerToolbar(
+  state: Partial<ProjectTrackerToolbarState> = {},
+) {
   defineProjectTrackerToolbarElement();
-  const toolbar = document.createElement(PROJECT_TRACKER_TOOLBAR_TAG) as ProjectTrackerToolbarElement;
+  const toolbar = document.createElement(
+    PROJECT_TRACKER_TOOLBAR_TAG,
+  ) as ProjectTrackerToolbarElement;
   toolbar.state = state;
   return toolbar;
 }
@@ -74,21 +87,33 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
   private currentState: ProjectTrackerToolbarState = { ...defaultToolbarState };
   private filterEventHost: HTMLElement | null = null;
   private readonly handleFilterApplied = (event: Event) => {
-    if (!(event.target instanceof Element) || !event.target.matches('revo-grid.project-tracker-grid')) return;
-    const items = (event as CustomEvent<{ multiFilterItems?: Record<string, unknown[]> }>).detail?.multiFilterItems;
-    const active = Object.values(items ?? {}).some(filters => filters.length > 0);
-    if (active !== this.currentState.filterActive) this.state = { filterActive: active };
+    if (
+      !(event.target instanceof Element) ||
+      !event.target.matches('revo-grid.project-tracker-grid')
+    )
+      return;
+    const items = (
+      event as CustomEvent<{ multiFilterItems?: Record<string, unknown[]> }>
+    ).detail?.multiFilterItems;
+    const active = Object.values(items ?? {}).some(
+      (filters) => filters.length > 0,
+    );
+    if (active !== this.currentState.filterActive)
+      this.state = { filterActive: active };
   };
   private readonly handleDocumentPointerDown = (event: PointerEvent) => {
     if (!this.isConnected) {
       return;
     }
-    if ((event.target as Element | null)?.closest?.(`.${this.menuClass}`)) return;
+    if ((event.target as Element | null)?.closest?.(`.${this.menuClass}`))
+      return;
     if (!this.contains(event.target as Node)) {
       this.closeMenus();
       return;
     }
-    if (!(event.target as HTMLElement | null)?.closest?.('.project-grid-menu')) {
+    if (
+      !(event.target as HTMLElement | null)?.closest?.('.project-grid-menu')
+    ) {
       this.closeMenus();
     }
   };
@@ -97,8 +122,12 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
     this.currentState = {
       ...this.currentState,
       ...state,
-      hiddenColumns: [...(state.hiddenColumns ?? this.currentState.hiddenColumns)],
-      hideableColumns: [...(state.hideableColumns ?? this.currentState.hideableColumns)],
+      hiddenColumns: [
+        ...(state.hiddenColumns ?? this.currentState.hiddenColumns),
+      ],
+      hideableColumns: [
+        ...(state.hideableColumns ?? this.currentState.hideableColumns),
+      ],
     };
     this.render();
   }
@@ -114,26 +143,38 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
   connectedCallback() {
     document.addEventListener('pointerdown', this.handleDocumentPointerDown);
     this.filterEventHost = this.parentElement;
-    this.filterEventHost?.addEventListener('afterfilterapply', this.handleFilterApplied, true);
+    this.filterEventHost?.addEventListener(
+      'afterfilterapply',
+      this.handleFilterApplied,
+      true,
+    );
     this.render();
   }
 
   disconnectedCallback() {
     document.removeEventListener('pointerdown', this.handleDocumentPointerDown);
-    this.filterEventHost?.removeEventListener('afterfilterapply', this.handleFilterApplied, true);
+    this.filterEventHost?.removeEventListener(
+      'afterfilterapply',
+      this.handleFilterApplied,
+      true,
+    );
     this.filterEventHost = null;
     this.disposeMenuContent();
   }
 
   private emit(detail: ProjectTrackerToolbarAction) {
-    this.dispatchEvent(new CustomEvent<ProjectTrackerToolbarAction>(
-      PROJECT_TRACKER_TOOLBAR_ACTION_EVENT,
-      { bubbles: true, detail },
-    ));
+    this.dispatchEvent(
+      new CustomEvent<ProjectTrackerToolbarAction>(
+        PROJECT_TRACKER_TOOLBAR_ACTION_EVENT,
+        { bubbles: true, detail },
+      ),
+    );
   }
 
   private closeMenus(except?: HTMLDetailsElement) {
-    this.querySelectorAll<HTMLDetailsElement>('.project-grid-menu[open]').forEach((menu) => {
+    this.querySelectorAll<HTMLDetailsElement>(
+      '.project-grid-menu[open]',
+    ).forEach((menu) => {
       if (menu !== except) {
         menu.open = false;
       }
@@ -144,9 +185,21 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
     if (!this.isConnected) {
       return;
     }
-    const { totalRows, selectedRowsCount, groupBy, groupsExpanded, hiddenColumns, hideableColumns, filterActive } = this.currentState;
-    const groupToggleLabel = groupsExpanded ? 'Collapse all groups' : 'Expand all groups';
-    const openMenu = this.querySelector<HTMLDetailsElement>('.project-grid-menu[open]')?.dataset.toolbarMenu;
+    const {
+      totalRows,
+      selectedRowsCount,
+      groupBy,
+      groupsExpanded,
+      hiddenColumns,
+      hideableColumns,
+      filterActive,
+    } = this.currentState;
+    const groupToggleLabel = groupsExpanded
+      ? 'Collapse all groups'
+      : 'Expand all groups';
+    const openMenu = this.querySelector<HTMLDetailsElement>(
+      '.project-grid-menu[open]',
+    )?.dataset.toolbarMenu;
 
     this.disposeMenuContent();
     this.innerHTML = `
@@ -163,11 +216,7 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
           aria-label="${groupToggleLabel}"
           ${groupBy ? '' : 'disabled'}
         >${renderToolbarIcon(groupsExpanded ? projectToolbarIcons.collapse : projectToolbarIcons.expand)}</button>
-        ${renderMenuControl(
-          'Sort',
-          'sort',
-          projectToolbarIcons.sort,
-        )}
+        ${renderMenuControl('Sort', 'sort', projectToolbarIcons.sort)}
         <button data-toolbar-action="filter" data-filter-active="${filterActive}" type="button" class="project-grid-menu__trigger project-grid-menu__trigger--button rv-btn-ghost">
           ${renderToolbarIcon(projectToolbarIcons.filter)}
           <span>Filter</span>
@@ -175,26 +224,34 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
         <details class="project-grid-menu project-hide-menu" data-toolbar-menu="hide">
           <summary class="rv-btn-ghost">${renderToolbarIcon(projectToolbarIcons.hide)}<span>Hide</span></summary>
           <div class="project-grid-menu__panel project-grid-menu__panel--columns">
-            ${hideableColumns.map((column) => `
+            ${hideableColumns
+              .map(
+                (column) => `
               <label class="project-grid-menu__column-option">
                 <input type="checkbox" data-hide-column="${String(column.prop)}"${hiddenColumns.includes(column.prop) ? '' : ' checked'} />
                 ${renderMenuIcon(column.icon, column.tone)}
                 <span>${column.label}</span>
               </label>
-            `).join('')}
+            `,
+              )
+              .join('')}
           </div>
         </details>
         <span class="project-grid-spacer"></span>
         <div class="project-bulk-bar">
           <span class="project-selection-count">${getProjectSelectionLabel(selectedRowsCount, totalRows)}</span>
-          ${projectBulkActions.map((action) => `
+          ${projectBulkActions
+            .map(
+              (action) => `
             <button
               type="button"
               class="project-bulk-action ${action.value === 'delete' ? 'rv-btn-danger-ghost' : 'rv-btn-ghost'}"
               data-bulk-action="${action.value}"
               ${selectedRowsCount ? '' : 'disabled'}
             ><span class="project-bulk-icon" aria-hidden="true">${action.icon}</span><span>${action.label}</span></button>
-          `).join('')}
+          `,
+            )
+            .join('')}
         </div>
       </div>
     `;
@@ -202,7 +259,9 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
 
     this.bindEvents();
     if (openMenu) {
-      const menu = this.querySelector<HTMLDetailsElement>(`.project-grid-menu[data-toolbar-menu="${openMenu}"]`);
+      const menu = this.querySelector<HTMLDetailsElement>(
+        `.project-grid-menu[data-toolbar-menu="${openMenu}"]`,
+      );
       if (menu) menu.open = true;
     }
   }
@@ -222,94 +281,146 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
     }
     const id = menu.dataset.toolbarMenu as 'group' | 'sort';
     const options = id === 'group' ? projectGroupOptions : projectSortOptions;
-    const value = id === 'group' ? this.currentState.groupBy : this.currentState.sortBy;
+    const value =
+      id === 'group' ? this.currentState.groupBy : this.currentState.sortBy;
     const trigger = menu.querySelector('summary')!;
-    const grid = this.closest('.project-grid-shell')?.querySelector('revo-grid');
+    const grid = this.closest('.project-grid-shell')?.querySelector(
+      'revo-grid',
+    );
     const theme = grid?.theme?.includes('dark') ? 'dark' : 'light';
     let shiftKey = false;
     let keepOpen = false;
     const close = () => {
       this.closeMenus();
-      this.querySelector<HTMLElement>(`[data-toolbar-menu="${id}"] > summary`)?.focus();
+      this.querySelector<HTMLElement>(
+        `[data-toolbar-menu="${id}"] > summary`,
+      )?.focus();
     };
-    const content = createElement('div', {
-      onClickCapture: (event: MouseEvent) => { shiftKey = event.shiftKey; },
-      onKeyDownCapture: (event: KeyboardEvent) => { shiftKey = event.shiftKey; },
-    }, createElement(DropdownPopupContent, {
-      options,
-      value,
-      multiSelect: false,
-      search: false,
-      searchPlaceholder: '',
-      listboxId: `${this.menuClass}-${id}`,
-      searchId: `${this.menuClass}-${id}-search`,
-      theme,
-      config: { autoFocus: true, closeOnTab: true },
-      onChange: (next: unknown) => {
-        keepOpen = id === 'sort' && shiftKey;
-        if (id === 'group') this.emit({ action: 'group', value: next as ProjectGroupProp });
-        else this.emit({ action: 'sort', value: next as ProjectSortValue, additive: shiftKey });
+    const content = createElement(
+      'div',
+      {
+        onClickCapture: (event: MouseEvent) => {
+          shiftKey = event.shiftKey;
+        },
+        onKeyDownCapture: (event: KeyboardEvent) => {
+          shiftKey = event.shiftKey;
+        },
       },
-      onClose: () => { if (!keepOpen) close(); },
-      renderOption: (render: typeof createElement, option: ProjectToolbarOption<string>) => render('div', { class: 'option-content' }, [
-        render('span', { class: `project-grid-menu__type-icon${option.tone ? ` project-grid-menu__type-icon--${option.tone}` : ''}`, 'aria-hidden': 'true', dangerouslySetInnerHTML: { __html: option.icon ?? '' } }),
-        render('span', {}, option.label),
-      ]),
-    }), id === 'sort' ? createElement('p', { class: 'project-grid-menu__hint' }, 'Shift-click to add another sort') : null);
+      createElement(DropdownPopupContent, {
+        options,
+        value,
+        multiSelect: false,
+        search: false,
+        searchPlaceholder: '',
+        listboxId: `${this.menuClass}-${id}`,
+        searchId: `${this.menuClass}-${id}-search`,
+        theme,
+        config: { autoFocus: true, closeOnTab: true },
+        onChange: (next: unknown) => {
+          keepOpen = id === 'sort' && shiftKey;
+          if (id === 'group')
+            this.emit({ action: 'group', value: next as ProjectGroupProp });
+          else
+            this.emit({
+              action: 'sort',
+              value: next as ProjectSortValue,
+              additive: shiftKey,
+            });
+        },
+        onClose: () => {
+          if (!keepOpen) close();
+        },
+        renderOption: (
+          render: typeof createElement,
+          option: ProjectToolbarOption<string>,
+        ) =>
+          render('div', { class: 'option-content' }, [
+            render('span', {
+              class: `project-grid-menu__type-icon${option.tone ? ` project-grid-menu__type-icon--${option.tone}` : ''}`,
+              'aria-hidden': 'true',
+              dangerouslySetInnerHTML: { __html: option.icon ?? '' },
+            }),
+            render('span', {}, option.label),
+          ]),
+      }),
+      id === 'sort'
+        ? createElement(
+            'p',
+            { class: 'project-grid-menu__hint' },
+            'Shift-click to add another sort',
+          )
+        : null,
+    );
     this.mountedMenus.add(host);
-    renderPreactInto(host, createElement(DropdownPopup, {
-      triggerRef: { current: trigger as unknown as HTMLDivElement },
-      portalTarget: this.ownerDocument.body,
-      popupClassName: `project-toolbar-dropdown ${this.menuClass}`,
-      dropdownMenuId: `${this.menuClass}-${id}-popup`,
-      theme,
-      onClose: close,
-      children: content,
-    }));
+    renderPreactInto(
+      host,
+      createElement(DropdownPopup, {
+        triggerRef: { current: trigger as unknown as HTMLDivElement },
+        portalTarget: this.ownerDocument.body,
+        popupClassName: `project-toolbar-dropdown ${this.menuClass}`,
+        dropdownMenuId: `${this.menuClass}-${id}-popup`,
+        theme,
+        onClose: close,
+        children: content,
+      }),
+    );
   }
 
   private bindEvents() {
-    this.querySelectorAll<HTMLDetailsElement>('.project-grid-menu').forEach((menu) => {
-      menu.addEventListener('toggle', () => {
-        if (!menu.isConnected) return;
-        if (menu.open) this.closeMenus(menu);
-        this.renderMenuContent(menu);
-      });
-      menu.querySelector('summary')?.addEventListener('click', () => this.closeMenus(menu));
-    });
-
-    this.querySelectorAll<HTMLButtonElement>('[data-toolbar-action]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const action = button.dataset.toolbarAction;
-        if (action === 'new' || action === 'filter' || action === 'toggleGroups') {
-          this.emit({ action });
-        }
-      });
-    });
-
-    this.querySelectorAll<HTMLButtonElement>('[data-bulk-action]').forEach((button) => {
-      button.addEventListener('click', () => {
-        this.emit({ action: 'bulk', value: button.dataset.bulkAction as ProjectBulkAction });
-      });
-    });
-
-    this.querySelectorAll<HTMLInputElement>('[data-hide-column]').forEach((checkbox) => {
-      checkbox.addEventListener('change', () => {
-        this.emit({
-          action: 'hideColumn',
-          prop: checkbox.dataset.hideColumn as ColumnProp,
-          visible: checkbox.checked,
+    this.querySelectorAll<HTMLDetailsElement>('.project-grid-menu').forEach(
+      (menu) => {
+        menu.addEventListener('toggle', () => {
+          if (!menu.isConnected) return;
+          if (menu.open) this.closeMenus(menu);
+          this.renderMenuContent(menu);
         });
-      });
-    });
+        menu
+          .querySelector('summary')
+          ?.addEventListener('click', () => this.closeMenus(menu));
+      },
+    );
+
+    this.querySelectorAll<HTMLButtonElement>('[data-toolbar-action]').forEach(
+      (button) => {
+        button.addEventListener('click', () => {
+          const action = button.dataset.toolbarAction;
+          if (
+            action === 'new' ||
+            action === 'filter' ||
+            action === 'toggleGroups'
+          ) {
+            this.emit({ action });
+          }
+        });
+      },
+    );
+
+    this.querySelectorAll<HTMLButtonElement>('[data-bulk-action]').forEach(
+      (button) => {
+        button.addEventListener('click', () => {
+          this.emit({
+            action: 'bulk',
+            value: button.dataset.bulkAction as ProjectBulkAction,
+          });
+        });
+      },
+    );
+
+    this.querySelectorAll<HTMLInputElement>('[data-hide-column]').forEach(
+      (checkbox) => {
+        checkbox.addEventListener('change', () => {
+          this.emit({
+            action: 'hideColumn',
+            prop: checkbox.dataset.hideColumn as ColumnProp,
+            visible: checkbox.checked,
+          });
+        });
+      },
+    );
   }
 }
 
-function renderMenuControl(
-  label: string,
-  id: string,
-  icon: string,
-) {
+function renderMenuControl(label: string, id: string, icon: string) {
   return `
     <details class="project-grid-menu" data-toolbar-menu="${id}">
       <summary class="rv-btn-ghost">${renderToolbarIcon(icon)}<span>${label}</span>${renderChevronIcon()}</summary>

@@ -1,5 +1,13 @@
-type ConstructionDropRow = { id?: unknown; parentId?: unknown; projectRef?: unknown };
-type ConstructionTaskRow = { id: string; parentId?: string | null; projectRef?: string };
+type ConstructionDropRow = {
+  id?: unknown;
+  parentId?: unknown;
+  projectRef?: unknown;
+};
+type ConstructionTaskRow = {
+  id: string;
+  parentId?: string | null;
+  projectRef?: string;
+};
 
 export interface ConstructionProjectDropContext {
   dropPosition: 'before' | 'inside' | 'after';
@@ -14,10 +22,20 @@ export type ConstructionProjectDropValidation =
 
 export type ConstructionHierarchyAction = 'indent' | 'outdent';
 
-function validateConstructionParent(task: ConstructionDropRow, parent: ConstructionDropRow | null): ConstructionProjectDropValidation {
+function validateConstructionParent(
+  task: ConstructionDropRow,
+  parent: ConstructionDropRow | null,
+): ConstructionProjectDropValidation {
   const taskIsProject = String(task.id ?? '').startsWith('project:');
-  if (taskIsProject && parent) return { valid: false, reason: 'Projects must remain at Company Master level.' };
-  if (!taskIsProject && (!parent || !parent.projectRef || parent.projectRef !== task.projectRef)) {
+  if (taskIsProject && parent)
+    return {
+      valid: false,
+      reason: 'Projects must remain at Company Master level.',
+    };
+  if (
+    !taskIsProject &&
+    (!parent || !parent.projectRef || parent.projectRef !== task.projectRef)
+  ) {
     return { valid: false, reason: 'Tasks must remain inside their project.' };
   }
   return { valid: true };
@@ -35,10 +53,15 @@ export function validateConstructionProjectDrop({
       ? targetRow
       : targetRow.parentId == null
         ? null
-        : movedRows.find((row) => row.id === targetRow.parentId) ?? { id: targetRow.parentId, projectRef: targetRow.projectRef };
-  return movedRows.reduce<ConstructionProjectDropValidation>((result, task) => result.valid
-    ? validateConstructionParent(task, parent)
-    : result, { valid: true });
+        : (movedRows.find((row) => row.id === targetRow.parentId) ?? {
+            id: targetRow.parentId,
+            projectRef: targetRow.projectRef,
+          });
+  return movedRows.reduce<ConstructionProjectDropValidation>(
+    (result, task) =>
+      result.valid ? validateConstructionParent(task, parent) : result,
+    { valid: true },
+  );
 }
 
 export function validateConstructionHierarchyAction(
@@ -47,16 +70,27 @@ export function validateConstructionHierarchyAction(
   tasks: readonly ConstructionTaskRow[],
 ): ConstructionProjectDropValidation {
   const byId = new Map(tasks.map((task) => [task.id, task]));
-  return taskIds.reduce<ConstructionProjectDropValidation>((result, taskId) => {
-    if (!result.valid) return result;
-    const task = byId.get(taskId);
-    if (!task) return { valid: false, reason: 'Task was not found.' };
-    const parent = action === 'indent'
-      ? { id: 'proposed-parent', projectRef: task.projectRef }
-      : task.parentId ? byId.get(task.parentId) ?? null : null;
-    const nextParent = action === 'outdent' && parent ? (parent.parentId ? byId.get(parent.parentId) ?? null : null) : parent;
-    return validateConstructionParent(task, nextParent);
-  }, { valid: true });
+  return taskIds.reduce<ConstructionProjectDropValidation>(
+    (result, taskId) => {
+      if (!result.valid) return result;
+      const task = byId.get(taskId);
+      if (!task) return { valid: false, reason: 'Task was not found.' };
+      const parent =
+        action === 'indent'
+          ? { id: 'proposed-parent', projectRef: task.projectRef }
+          : task.parentId
+            ? (byId.get(task.parentId) ?? null)
+            : null;
+      const nextParent =
+        action === 'outdent' && parent
+          ? parent.parentId
+            ? (byId.get(parent.parentId) ?? null)
+            : null
+          : parent;
+      return validateConstructionParent(task, nextParent);
+    },
+    { valid: true },
+  );
 }
 
 export function allowsConstructionTaskChange(
@@ -64,7 +98,15 @@ export function allowsConstructionTaskChange(
   tasks: readonly ConstructionTaskRow[],
   blockHierarchy = false,
 ): boolean {
-  if (blockHierarchy && (detail.action === 'indent' || detail.action === 'outdent')) return false;
+  if (
+    blockHierarchy &&
+    (detail.action === 'indent' || detail.action === 'outdent')
+  )
+    return false;
   if (detail.action !== 'indent' && detail.action !== 'outdent') return true;
-  return validateConstructionHierarchyAction(detail.action, [String(detail.taskId)], tasks).valid;
+  return validateConstructionHierarchyAction(
+    detail.action,
+    [String(detail.taskId)],
+    tasks,
+  ).valid;
 }

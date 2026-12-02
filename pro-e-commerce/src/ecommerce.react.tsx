@@ -1,15 +1,21 @@
 import exportIcon from '@fortawesome/fontawesome-free/svgs/solid/download.svg?url';
 import '@revolist/ui/styles.css';
 import { ButtonControl as UiButton } from '@revolist/ui/react-control';
-import { Dropdown as UiDropdown, SearchInput as UiSearchInput } from '@revolist/ui/react';
+import {
+  Dropdown as UiDropdown,
+  SearchInput as UiSearchInput,
+} from '@revolist/ui/react';
 // src/components/showcase/ECommerce.tsx
 
 import './ecommerce.scss';
-import React, { useCallback, useEffect, useState, useMemo, useRef } from 'react';
-import {
-  RevoGrid,
-  type DataType,
-} from '@revolist/react-datagrid';
+import React, {
+  useCallback,
+  useEffect,
+  useState,
+  useMemo,
+  useRef,
+} from 'react';
+import { RevoGrid, type DataType } from '@revolist/react-datagrid';
 import type { ColumnProp } from '@revolist/revogrid';
 import { ExportExcelPlugin } from '@revolist/revogrid-pro';
 import { currentEcommerceTheme } from './ecommerce.theme';
@@ -54,15 +60,23 @@ const COLUMN_VIEW_OPTIONS = [
   { value: 'overview', label: 'Customer overview' },
   { value: 'all', label: 'All fields' },
 ];
-const SEGMENT_CONFIG = { ariaLabel: 'Saved segments', nativeTabNavigation: true };
-const COLUMN_VIEW_CONFIG = { ariaLabel: 'Column view', nativeTabNavigation: true };
+const SEGMENT_CONFIG = {
+  ariaLabel: 'Saved segments',
+  nativeTabNavigation: true,
+};
+const COLUMN_VIEW_CONFIG = {
+  ariaLabel: 'Column view',
+  nativeTabNavigation: true,
+};
 
 function ECommerce({ rows = EMPTY_ROWS }: ECommerceProps) {
   const gridRef = useRef<HTMLRevoGridElement>(null);
   const [quickSearch, setQuickSearch] = useState('');
   const [activePreset, setActivePreset] = useState('');
   const [columnView, setColumnView] = useState<EcommerceColumnView>('overview');
-  const syncVisibleSourceRef = useRef<EcommerceVisibleSourceSync | undefined>(undefined);
+  const syncVisibleSourceRef = useRef<EcommerceVisibleSourceSync | undefined>(
+    undefined,
+  );
   const rowsInputRef = useRef(rows);
   const [hiddenColumns, setHiddenColumns] = useState<ColumnProp[]>([]);
   const [, setSelectedRowsCount] = useState(0);
@@ -80,7 +94,11 @@ function ECommerce({ rows = EMPTY_ROWS }: ECommerceProps) {
   const columnTypes = useMemo(() => ecommerceColumnTypes, []);
   const plugins = useMemo(() => ecommercePlugins, []);
   const visibleColumns = useMemo(
-    () => getVisibleEcommerceColumns(getEcommerceViewColumns(columns, columnView), hiddenColumns),
+    () =>
+      getVisibleEcommerceColumns(
+        getEcommerceViewColumns(columns, columnView),
+        hiddenColumns,
+      ),
     [columns, hiddenColumns, columnView],
   );
 
@@ -108,11 +126,20 @@ function ECommerce({ rows = EMPTY_ROWS }: ECommerceProps) {
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
-    const syncVisibleSource = createEcommerceVisibleSourceSync(grid, (state) => {
-      setVisibleRows(state.visibleRows);
-      setEmpty(state.empty);
-      setSelectedRowsCount(state.visibleSelectedIds.size);
-    }, () => new Set([...selectedIndexesRef.current].map(index => getEcommerceRowId(source[index]))));
+    const syncVisibleSource = createEcommerceVisibleSourceSync(
+      grid,
+      (state) => {
+        setVisibleRows(state.visibleRows);
+        setEmpty(state.empty);
+        setSelectedRowsCount(state.visibleSelectedIds.size);
+      },
+      () =>
+        new Set(
+          [...selectedIndexesRef.current].map((index) =>
+            getEcommerceRowId(source[index]),
+          ),
+        ),
+    );
     syncVisibleSourceRef.current = syncVisibleSource;
     grid.addEventListener('afterfilterapply', syncVisibleSource);
     grid.addEventListener('aftertrimmed', syncVisibleSource);
@@ -123,7 +150,8 @@ function ECommerce({ rows = EMPTY_ROWS }: ECommerceProps) {
       grid.removeEventListener('aftertrimmed', syncVisibleSource);
       grid.removeEventListener('aftersourceset', syncVisibleSource);
       syncVisibleSource.cancel();
-      if (syncVisibleSourceRef.current === syncVisibleSource) syncVisibleSourceRef.current = undefined;
+      if (syncVisibleSourceRef.current === syncVisibleSource)
+        syncVisibleSourceRef.current = undefined;
     };
   }, [source]);
 
@@ -144,22 +172,26 @@ function ECommerce({ rows = EMPTY_ROWS }: ECommerceProps) {
     clearEcommerceSelection(gridRef.current);
   }, []);
 
-  const contextMenus = useMemo(() => createEcommerceContextMenus({
-    getRows: () => source,
-    setRows: (nextRows) => {
-      setSource(nextRows);
-      setVisibleRows(nextRows);
-      setEmpty(nextRows.length === 0);
-    },
-    getColumns: () => columns,
-    setColumns: (nextColumns) => setColumns(nextColumns),
-    getHiddenColumns: () => hiddenColumns,
-    setHiddenColumns,
-    getGrid: () => gridRef.current,
-    getSelectedIndexes: () => selectedIndexesRef.current,
-    clearSelection: resetSelection,
-    exportExcel: exportToExcel,
-  }), [columns, hiddenColumns, resetSelection, source]);
+  const contextMenus = useMemo(
+    () =>
+      createEcommerceContextMenus({
+        getRows: () => source,
+        setRows: (nextRows) => {
+          setSource(nextRows);
+          setVisibleRows(nextRows);
+          setEmpty(nextRows.length === 0);
+        },
+        getColumns: () => columns,
+        setColumns: (nextColumns) => setColumns(nextColumns),
+        getHiddenColumns: () => hiddenColumns,
+        setHiddenColumns,
+        getGrid: () => gridRef.current,
+        getSelectedIndexes: () => selectedIndexesRef.current,
+        clearSelection: resetSelection,
+        exportExcel: exportToExcel,
+      }),
+    [columns, hiddenColumns, resetSelection, source],
+  );
 
   const handleRowSelected = (
     event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>,
@@ -174,52 +206,82 @@ function ECommerce({ rows = EMPTY_ROWS }: ECommerceProps) {
     if (gridRef.current) setEcommerceQuickFilter(gridRef.current, text);
   };
 
-
   return (
     <div className="ecommerce-shell grow" data-view={columnView}>
       <header className="ecommerce-heading">
-        <div><h1>Customer analytics</h1><p>Explore spending, loyalty, and purchase behavior.</p></div>
+        <div>
+          <h1>Customer analytics</h1>
+          <p>Explore spending, loyalty, and purchase behavior.</p>
+        </div>
       </header>
       <div className="ecommerce-toolbar" aria-label="Customer controls">
-        <UiSearchInput rootClassName="ecommerce-search" aria-label="Search customers"
+        <UiSearchInput
+          rootClassName="ecommerce-search"
+          aria-label="Search customers"
           placeholder="Search customers, cities, products…"
-          value={quickSearch} onValueChange={applyQuickSearch} />
-        <UiDropdown className="rv-select ecommerce-preset" source={SEGMENT_OPTIONS} value={activePreset} config={SEGMENT_CONFIG}
-          placeholder="Saved segments" onChange={async (nextValue) => {
+          value={quickSearch}
+          onValueChange={applyQuickSearch}
+        />
+        <UiDropdown
+          className="rv-select ecommerce-preset"
+          source={SEGMENT_OPTIONS}
+          value={activePreset}
+          config={SEGMENT_CONFIG}
+          placeholder="Saved segments"
+          onChange={async (nextValue) => {
             const value = String(nextValue ?? '');
             setActivePreset(value);
             const grid = gridRef.current;
-            if (grid) await applyEcommerceFilterPreset(grid, (value || undefined) as EcommerceFilterPresetId | undefined);
-          }} />
-        <UiDropdown className="rv-select ecommerce-view" source={COLUMN_VIEW_OPTIONS} value={columnView} config={COLUMN_VIEW_CONFIG}
-          onChange={(value) => setColumnView(value as EcommerceColumnView)} />
-        <UiButton type="button" className="ecommerce-export" aria-label="Export" title="Export to Excel" onClick={exportToExcel}><img src={exportIcon} alt="" /></UiButton>
+            if (grid)
+              await applyEcommerceFilterPreset(
+                grid,
+                (value || undefined) as EcommerceFilterPresetId | undefined,
+              );
+          }}
+        />
+        <UiDropdown
+          className="rv-select ecommerce-view"
+          source={COLUMN_VIEW_OPTIONS}
+          value={columnView}
+          config={COLUMN_VIEW_CONFIG}
+          onChange={(value) => setColumnView(value as EcommerceColumnView)}
+        />
+        <UiButton
+          type="button"
+          className="ecommerce-export"
+          aria-label="Export"
+          title="Export to Excel"
+          onClick={exportToExcel}
+        >
+          <img src={exportIcon} alt="" />
+        </UiButton>
       </div>
       <div className="ecommerce-table">
-      <RevoGrid
-        className="ecommerce-grid skip-style cell-border"
-        range
-        rowSize={48}
-        canMoveColumns={true}
-        ref={gridRef}
-        columns={visibleColumns}
-        source={source}
-        columnTypes={columnTypes}
-        rowContextMenu={contextMenus.rowContextMenu}
-        columnContextMenu={contextMenus.columnContextMenu}
-        filter={ecommerceFilterConfig}
-        hideColumns={hiddenColumns}
-        stretch="last"
-        resize
-        hide-attribution
-        theme={theme}
-        onRowselected={handleRowSelected}
-      />
-      {empty && (
-        <div className="ecommerce-empty" role="status" aria-live="polite">
-          <strong>No customers found</strong><span>Try another search or choose a different segment.</span>
-        </div>
-      )}
+        <RevoGrid
+          className="ecommerce-grid skip-style cell-border"
+          range
+          rowSize={48}
+          canMoveColumns={true}
+          ref={gridRef}
+          columns={visibleColumns}
+          source={source}
+          columnTypes={columnTypes}
+          rowContextMenu={contextMenus.rowContextMenu}
+          columnContextMenu={contextMenus.columnContextMenu}
+          filter={ecommerceFilterConfig}
+          hideColumns={hiddenColumns}
+          stretch="last"
+          resize
+          hide-attribution
+          theme={theme}
+          onRowselected={handleRowSelected}
+        />
+        {empty && (
+          <div className="ecommerce-empty" role="status" aria-live="polite">
+            <strong>No customers found</strong>
+            <span>Try another search or choose a different segment.</span>
+          </div>
+        )}
       </div>
     </div>
   );

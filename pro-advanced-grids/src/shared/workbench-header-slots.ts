@@ -10,7 +10,9 @@ export interface WorkbenchMountOptions {
   onHeaderSlotsReady?: (slots: WorkbenchHeaderSlots) => void;
 }
 
-export function createWorkbenchHeaderSlots(heading: HTMLElement): WorkbenchHeaderSlots {
+export function createWorkbenchHeaderSlots(
+  heading: HTMLElement,
+): WorkbenchHeaderSlots {
   const document = heading.ownerDocument;
   const title = heading.querySelector('h1');
   if (!title) throw new Error('The workbench header must contain an h1.');

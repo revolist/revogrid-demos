@@ -1,193 +1,191 @@
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue';
 import {
-    AdvanceFilterPlugin,
-    ColumnHidePlugin,
-    ColumnStretchPlugin,
-    DataGridFormattingPlugin,
-    EventManagerPlugin,
-    FilterHeaderPlugin,
-    RowOrderPlugin,
-    RowSelectPlugin,
-    RangeSelectionLimitPlugin,
-    type RowSelectConfig,
-} from '@revolist/revogrid-pro'
-import { GanttPlugin } from '@revolist/gantt'
-import { KanbanPlugin } from '@revolist/kanban'
-import { EventSchedulerPlugin } from '@revolist/scheduler'
+  AdvanceFilterPlugin,
+  ColumnHidePlugin,
+  ColumnStretchPlugin,
+  DataGridFormattingPlugin,
+  EventManagerPlugin,
+  FilterHeaderPlugin,
+  RowOrderPlugin,
+  RowSelectPlugin,
+  RangeSelectionLimitPlugin,
+  type RowSelectConfig,
+} from '@revolist/revogrid-pro';
+import { GanttPlugin } from '@revolist/gantt';
+import { KanbanPlugin } from '@revolist/kanban';
+import { EventSchedulerPlugin } from '@revolist/scheduler';
 import {
-    currentTheme,
-    observeCurrentTheme,
-} from '../../../composables/useRandomData'
+  currentTheme,
+  observeCurrentTheme,
+} from '../../../composables/useRandomData';
 import {
-    calendarConfig,
-    activePlanningFilters,
-    createPlanningDataGridContextMenu,
-    createTasks,
-    defaultPlanningFilters,
-    filterPlanningTasks,
-    filterGanttDependencies,
-    ganttColumns,
-    ganttConfig,
-    toPlanningGanttSource,
-    ganttTaskEditorDialog,
-    ganttDependencies,
-    ganttResources,
-    planningDataGridFormatting,
-    planningRowOrder,
-    getPlanningVisibleSource,
-    gridColumnTypes,
-    gridColumns,
-    createKanbanConfig,
-    schedulerConfig,
-    schedulerResources,
-    toGanttAssignments,
-    PlanningWorkspaceStore,
-    PlanningWorkspacePlugin,
-    createPlanningViewFilters,
-    planningFilterConfigFor,
-    views,
-    type PlanningEditDetail,
-    type PlanningView,
-    type PlanningFilters,
-    updateFromGanttDependencies,
-} from '../data'
+  calendarConfig,
+  activePlanningFilters,
+  createPlanningDataGridContextMenu,
+  createTasks,
+  defaultPlanningFilters,
+  filterPlanningTasks,
+  filterGanttDependencies,
+  ganttColumns,
+  ganttConfig,
+  toPlanningGanttSource,
+  ganttTaskEditorDialog,
+  ganttDependencies,
+  ganttResources,
+  planningDataGridFormatting,
+  planningRowOrder,
+  getPlanningVisibleSource,
+  gridColumnTypes,
+  gridColumns,
+  createKanbanConfig,
+  schedulerConfig,
+  schedulerResources,
+  toGanttAssignments,
+  PlanningWorkspaceStore,
+  PlanningWorkspacePlugin,
+  createPlanningViewFilters,
+  planningFilterConfigFor,
+  views,
+  type PlanningEditDetail,
+  type PlanningView,
+  type PlanningFilters,
+  updateFromGanttDependencies,
+} from '../data';
 
-const rowSelect: RowSelectConfig = { rowOrder: true }
+const rowSelect: RowSelectConfig = { rowOrder: true };
 const gridPlugins = [
-    RowOrderPlugin,
-    RowSelectPlugin,
-    PlanningWorkspacePlugin,
-    EventManagerPlugin,
-    AdvanceFilterPlugin,
-    FilterHeaderPlugin,
-    DataGridFormattingPlugin,
-    RangeSelectionLimitPlugin,
-    ColumnStretchPlugin,
-    ColumnHidePlugin,
-]
-const ganttPlugins = [GanttPlugin, AdvanceFilterPlugin]
-const kanbanPlugins = [KanbanPlugin, AdvanceFilterPlugin]
+  RowOrderPlugin,
+  RowSelectPlugin,
+  PlanningWorkspacePlugin,
+  EventManagerPlugin,
+  AdvanceFilterPlugin,
+  FilterHeaderPlugin,
+  DataGridFormattingPlugin,
+  RangeSelectionLimitPlugin,
+  ColumnStretchPlugin,
+  ColumnHidePlugin,
+];
+const ganttPlugins = [GanttPlugin, AdvanceFilterPlugin];
+const kanbanPlugins = [KanbanPlugin, AdvanceFilterPlugin];
 // Scheduler projects resource rows, so task-table filter rules do not apply
 // there. It retains its own native eventScheduler.filters boundary.
-const schedulerPlugins = [EventSchedulerPlugin]
-const emptySource: never[] = []
+const schedulerPlugins = [EventSchedulerPlugin];
+const emptySource: never[] = [];
 export function usePlanningWorkspace() {
-    const activeView = ref<PlanningView>('grid')
-    const planningStore = new PlanningWorkspaceStore(createTasks())
-    const filters = ref(defaultPlanningFilters())
-    const isActiveTasksPreset = ref(false)
-    const ganttDependencyState = ref([...ganttDependencies])
-    const tasks = ref(filterPlanningTasks(planningStore.createSnapshot(), filters.value))
-    const gridKey = ref(0)
-    const viewFilters = createPlanningViewFilters()
-    const gridFilterConfig = planningFilterConfigFor(viewFilters, 'grid')
-    const kanbanFilterConfig = planningFilterConfigFor(viewFilters, 'kanban')
-    const ganttFilterConfig = planningFilterConfigFor(viewFilters, 'gantt')
-    const kanbanConfig = computed(() => createKanbanConfig())
-    const refreshViewSnapshot = () => {
-        tasks.value = filterPlanningTasks(
-            planningStore.createSnapshot(),
-            filters.value
-        )
-    }
-    const deleteSelectedTasks = (taskIds: readonly string[]) => {
-        planningStore.delete(taskIds)
-        refreshViewSnapshot()
-    }
-    const dataGridContextMenu =
-        createPlanningDataGridContextMenu(deleteSelectedTasks)
-    const isDark = ref(currentTheme().isDark())
-    const theme = computed(() => (isDark.value ? 'darkCompact' : 'compact'))
-    // Every view receives the canonical source. Its own AdvanceFilterPlugin
-    // owns row visibility without transferring rules to another view.
-    const ganttAssignments = computed(() =>
-        toGanttAssignments(tasks.value)
-    )
-    const ganttSource = computed(() => toPlanningGanttSource(tasks.value))
-    const visibleGanttDependencies = computed(() =>
-        filterGanttDependencies(ganttDependencyState.value, tasks.value)
-    )
-    const disconnectTheme = observeCurrentTheme((value) => {
-        isDark.value = value
-    })
+  const activeView = ref<PlanningView>('grid');
+  const planningStore = new PlanningWorkspaceStore(createTasks());
+  const filters = ref(defaultPlanningFilters());
+  const isActiveTasksPreset = ref(false);
+  const ganttDependencyState = ref([...ganttDependencies]);
+  const tasks = ref(
+    filterPlanningTasks(planningStore.createSnapshot(), filters.value),
+  );
+  const gridKey = ref(0);
+  const viewFilters = createPlanningViewFilters();
+  const gridFilterConfig = planningFilterConfigFor(viewFilters, 'grid');
+  const kanbanFilterConfig = planningFilterConfigFor(viewFilters, 'kanban');
+  const ganttFilterConfig = planningFilterConfigFor(viewFilters, 'gantt');
+  const kanbanConfig = computed(() => createKanbanConfig());
+  const refreshViewSnapshot = () => {
+    tasks.value = filterPlanningTasks(
+      planningStore.createSnapshot(),
+      filters.value,
+    );
+  };
+  const deleteSelectedTasks = (taskIds: readonly string[]) => {
+    planningStore.delete(taskIds);
+    refreshViewSnapshot();
+  };
+  const dataGridContextMenu =
+    createPlanningDataGridContextMenu(deleteSelectedTasks);
+  const isDark = ref(currentTheme().isDark());
+  const theme = computed(() => (isDark.value ? 'darkCompact' : 'compact'));
+  // Every view receives the canonical source. Its own AdvanceFilterPlugin
+  // owns row visibility without transferring rules to another view.
+  const ganttAssignments = computed(() => toGanttAssignments(tasks.value));
+  const ganttSource = computed(() => toPlanningGanttSource(tasks.value));
+  const visibleGanttDependencies = computed(() =>
+    filterGanttDependencies(ganttDependencyState.value, tasks.value),
+  );
+  const disconnectTheme = observeCurrentTheme((value) => {
+    isDark.value = value;
+  });
 
-    onBeforeUnmount(() => {
-        disconnectTheme()
-    })
+  onBeforeUnmount(() => {
+    disconnectTheme();
+  });
 
-    function applyActiveTasksPreset() {
-        const active = !isActiveTasksPreset.value
-        filters.value = active ? activePlanningFilters() : defaultPlanningFilters()
-        isActiveTasksPreset.value = active
-        refreshViewSnapshot()
-    }
+  function applyActiveTasksPreset() {
+    const active = !isActiveTasksPreset.value;
+    filters.value = active ? activePlanningFilters() : defaultPlanningFilters();
+    isActiveTasksPreset.value = active;
+    refreshViewSnapshot();
+  }
 
-    function changeFilters(next: PlanningFilters) {
-        filters.value = next
-        isActiveTasksPreset.value = false
-        refreshViewSnapshot()
-    }
+  function changeFilters(next: PlanningFilters) {
+    filters.value = next;
+    isActiveTasksPreset.value = false;
+    refreshViewSnapshot();
+  }
 
-    function selectPlanningView(view: PlanningView) {
-        if (view === activeView.value) return
-        refreshViewSnapshot()
-        activeView.value = view
-    }
+  function selectPlanningView(view: PlanningView) {
+    if (view === activeView.value) return;
+    refreshViewSnapshot();
+    activeView.value = view;
+  }
 
-    async function handleGridRowOrder(event: Event) {
-        const visible = await getPlanningVisibleSource(event)
-        planningStore.commitVisibleOrder(visible)
-        refreshViewSnapshot()
-    }
+  async function handleGridRowOrder(event: Event) {
+    const visible = await getPlanningVisibleSource(event);
+    planningStore.commitVisibleOrder(visible);
+    refreshViewSnapshot();
+  }
 
-    function handlePlanningEdit(
-        event: CustomEvent<PlanningEditDetail>
-    ) {
-        ganttDependencyState.value = updateFromGanttDependencies(
-            ganttDependencyState.value,
-            event.detail
-        )
-        planningStore.commitPlanningEdit(event.detail)
-        refreshViewSnapshot()
-    }
+  function handlePlanningEdit(event: CustomEvent<PlanningEditDetail>) {
+    ganttDependencyState.value = updateFromGanttDependencies(
+      ganttDependencyState.value,
+      event.detail,
+    );
+    planningStore.commitPlanningEdit(event.detail);
+    refreshViewSnapshot();
+  }
 
-    return {
-        activeView,
-        filters,
-        changeFilters,
-        applyActiveTasksPreset,
-        calendarConfig,
-        emptySource,
-        ganttAssignments,
-        ganttColumns,
-        ganttConfig,
-        ganttSource,
-        ganttTaskEditorDialog,
-        ganttPlugins,
-        ganttResources,
-        planningDataGridContextMenu: dataGridContextMenu,
-        planningDataGridFormatting,
-        gridColumnTypes,
-        gridColumns,
-        gridFilterConfig,
-        isActiveTasksPreset,
-        ganttFilterConfig,
-        kanbanFilterConfig,
-        viewFilters,
-        gridKey,
-        gridPlugins,
-        handleGridRowOrder,
-        handlePlanningEdit,
-        kanbanConfig,
-        kanbanPlugins,
-        rowSelect,
-        schedulerConfig,
-        schedulerPlugins,
-        schedulerResources,
-        selectPlanningView,
-        tasks,
-        theme,
-        visibleGanttDependencies,
-        views,
-    }
+  return {
+    activeView,
+    filters,
+    changeFilters,
+    applyActiveTasksPreset,
+    calendarConfig,
+    emptySource,
+    ganttAssignments,
+    ganttColumns,
+    ganttConfig,
+    ganttSource,
+    ganttTaskEditorDialog,
+    ganttPlugins,
+    ganttResources,
+    planningDataGridContextMenu: dataGridContextMenu,
+    planningDataGridFormatting,
+    gridColumnTypes,
+    gridColumns,
+    gridFilterConfig,
+    isActiveTasksPreset,
+    ganttFilterConfig,
+    kanbanFilterConfig,
+    viewFilters,
+    gridKey,
+    gridPlugins,
+    handleGridRowOrder,
+    handlePlanningEdit,
+    kanbanConfig,
+    kanbanPlugins,
+    rowSelect,
+    schedulerConfig,
+    schedulerPlugins,
+    schedulerResources,
+    selectPlanningView,
+    tasks,
+    theme,
+    visibleGanttDependencies,
+    views,
+  };
 }

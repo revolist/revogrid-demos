@@ -15,7 +15,9 @@ export function toggleProjectTag(tags: string[], tag: string) {
   return Array.from(nextTags);
 }
 
-export function toProjectHiddenColumns(detail: CustomEvent<ColumnProp[]> | ColumnProp[]) {
+export function toProjectHiddenColumns(
+  detail: CustomEvent<ColumnProp[]> | ColumnProp[],
+) {
   return Array.isArray(detail) ? [...detail] : [...detail.detail];
 }
 
@@ -24,5 +26,8 @@ export function tagTone(value: unknown) {
 }
 
 export function slugifyProjectId(value: string) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
 }

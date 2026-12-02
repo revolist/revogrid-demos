@@ -5,35 +5,101 @@ import { createRequire } from 'node:module';
 import { featureSlugs, loadCatalog, root } from './catalog.mjs';
 
 const output = join(root, 'dist');
-const uiBrowserBundle = createRequire(import.meta.url).resolve('@revolist/ui/browser');
+const uiBrowserBundle = createRequire(import.meta.url).resolve(
+  '@revolist/ui/browser',
+);
 const catalog = await loadCatalog();
-const themeIcon = (await readFile(join(root, 'gallery/icons/circle-half-stroke.svg'), 'utf8'))
-  .replace('<svg ', '<svg class="theme-icon" aria-hidden="true" focusable="false" ');
+const themeIcon = (
+  await readFile(join(root, 'gallery/icons/circle-half-stroke.svg'), 'utf8')
+).replace(
+  '<svg ',
+  '<svg class="theme-icon" aria-hidden="true" focusable="false" ',
+);
 const displayTitles = {
-  'core': 'Employee Data Grid',
+  core: 'Employee Data Grid',
   'core-project-portfolio': 'Grouped Project Portfolio',
-  'excel': 'Spreadsheet Workbench',
-  'pivot': 'Pivot Table & Charts',
-  'gantt': 'Project Gantt Chart',
-  'kanban': 'Kanban Workflow Board',
-  'scheduler': 'Resource Scheduler',
+  excel: 'Spreadsheet Workbench',
+  pivot: 'Pivot Table & Charts',
+  gantt: 'Project Gantt Chart',
+  kanban: 'Kanban Workflow Board',
+  scheduler: 'Resource Scheduler',
   'ai-agent': 'Grid AI Assistant',
   'category-forecast': 'Retail Forecast Workbench',
 };
 const showcaseGroups = [
-  { title: 'Analytics & business', description: 'Explore data, uncover insights, and work with real-world business records.', slugs: ['pivot', 'advanced:campaign-performance', 'advanced:product-kpis', 'advanced:category-forecast', 'advanced:supplier-quality', 'advanced:reliability-index', 'advanced:scale-up-index', 'advanced:sales-to-target', 'advanced:brand-scorecard', 'advanced:patient-cohorts', 'category-forecast', 'ai-agent', 'ecommerce'] },
-  { title: 'Planning & workflows', description: 'Plan projects, schedule people, and keep work moving.', slugs: ['advanced:service-visits', 'advanced:job-schedule', 'advanced:project-budget', 'gantt', 'kanban', 'scheduler', 'project-table', 'planning', 'construction-operations', 'construction-gantt-simple'] },
-  { title: 'Grid features', description: 'See editing, filtering, hierarchies, and other grid capabilities in action.', slugs: ['core', 'core-project-portfolio', 'excel', 'filtering', 'infinity-scroll', 'column-collapse', 'data-grid-context-menu', 'row-master', 'audit-history', 'tree-data'] },
+  {
+    title: 'Analytics & business',
+    description:
+      'Explore data, uncover insights, and work with real-world business records.',
+    slugs: [
+      'pivot',
+      'advanced:campaign-performance',
+      'advanced:product-kpis',
+      'advanced:category-forecast',
+      'advanced:supplier-quality',
+      'advanced:reliability-index',
+      'advanced:scale-up-index',
+      'advanced:sales-to-target',
+      'advanced:brand-scorecard',
+      'advanced:patient-cohorts',
+      'category-forecast',
+      'ai-agent',
+      'ecommerce',
+    ],
+  },
+  {
+    title: 'Planning & workflows',
+    description: 'Plan projects, schedule people, and keep work moving.',
+    slugs: [
+      'advanced:service-visits',
+      'advanced:job-schedule',
+      'advanced:project-budget',
+      'gantt',
+      'kanban',
+      'scheduler',
+      'project-table',
+      'planning',
+      'construction-operations',
+      'construction-gantt-simple',
+    ],
+  },
+  {
+    title: 'Grid features',
+    description:
+      'See editing, filtering, hierarchies, and other grid capabilities in action.',
+    slugs: [
+      'core',
+      'core-project-portfolio',
+      'excel',
+      'filtering',
+      'infinity-scroll',
+      'column-collapse',
+      'data-grid-context-menu',
+      'row-master',
+      'audit-history',
+      'tree-data',
+    ],
+  },
 ];
-const showcaseTitle = (showcase) => displayTitles[showcase.slug] ?? showcase.title;
-const demoSummary = (showcase) => showcase.slug === 'ecommerce' ? 'Explore customer spending, loyalty, and purchase behavior.' : showcase.summary;
+const showcaseTitle = (showcase) =>
+  displayTitles[showcase.slug] ?? showcase.title;
+const demoSummary = (showcase) =>
+  showcase.slug === 'ecommerce'
+    ? 'Explore customer spending, loyalty, and purchase behavior.'
+    : showcase.summary;
 const advancedGridExamples = [
-  ['campaign-performance', 'Ads Analytics'], ['product-kpis', 'Sales Performance'],
-  ['service-visits', 'Visit Planner'], ['category-forecast', 'Demand Forecast'],
-  ['job-schedule', 'Crew Timesheets'], ['supplier-quality', 'Supplier Quality'],
-  ['reliability-index', 'Service Health'], ['scale-up-index', 'Growth Explorer'],
-  ['sales-to-target', 'Store Sales vs. Targets'], ['brand-scorecard', 'Brand Scorecard'],
-  ['project-budget', 'Project Budget Tracker'], ['patient-cohorts', 'Patient Access'],
+  ['campaign-performance', 'Ads Analytics'],
+  ['product-kpis', 'Sales Performance'],
+  ['service-visits', 'Visit Planner'],
+  ['category-forecast', 'Demand Forecast'],
+  ['job-schedule', 'Crew Timesheets'],
+  ['supplier-quality', 'Supplier Quality'],
+  ['reliability-index', 'Service Health'],
+  ['scale-up-index', 'Growth Explorer'],
+  ['sales-to-target', 'Store Sales vs. Targets'],
+  ['brand-scorecard', 'Brand Scorecard'],
+  ['project-budget', 'Project Budget Tracker'],
+  ['patient-cohorts', 'Patient Access'],
 ];
 const scenarioShowcases = advancedGridExamples.map(([id, title]) => ({
   slug: `advanced:${id}`,
@@ -44,13 +110,23 @@ const scenarioShowcases = advancedGridExamples.map(([id, title]) => ({
   href: `/examples/${id}/`,
   preview: `/assets/previews/${id}.jpg`,
 }));
-const galleryCatalog = [...catalog.filter(showcase => showcase.slug !== 'advanced-grids'), ...scenarioShowcases];
-const showcasesBySlug = new Map(galleryCatalog.map(showcase => [showcase.slug, showcase]));
-const assignedSlugs = new Set(showcaseGroups.flatMap(group => group.slugs));
-const additionalShowcases = galleryCatalog.filter(showcase => !assignedSlugs.has(showcase.slug));
-if (additionalShowcases.length) showcaseGroups.push({ title: 'More examples', description: 'Explore more ways to work with your data.', slugs: additionalShowcases.map(showcase => showcase.slug) });
-
-
+const galleryCatalog = [
+  ...catalog.filter((showcase) => showcase.slug !== 'advanced-grids'),
+  ...scenarioShowcases,
+];
+const showcasesBySlug = new Map(
+  galleryCatalog.map((showcase) => [showcase.slug, showcase]),
+);
+const assignedSlugs = new Set(showcaseGroups.flatMap((group) => group.slugs));
+const additionalShowcases = galleryCatalog.filter(
+  (showcase) => !assignedSlugs.has(showcase.slug),
+);
+if (additionalShowcases.length)
+  showcaseGroups.push({
+    title: 'More examples',
+    description: 'Explore more ways to work with your data.',
+    slugs: additionalShowcases.map((showcase) => showcase.slug),
+  });
 
 function escapeHtml(value = '') {
   return String(value)
@@ -91,7 +167,15 @@ function posterName(showcase) {
 }
 
 function card(showcase) {
-  const searchText = [showcaseTitle(showcase), showcase.summary, showcase.edition, ...(showcase.frameworks ?? []).map(framework => framework === 'ts' ? 'TypeScript' : framework), ...(showcase.highlights ?? [])].join(' ');
+  const searchText = [
+    showcaseTitle(showcase),
+    showcase.summary,
+    showcase.edition,
+    ...(showcase.frameworks ?? []).map((framework) =>
+      framework === 'ts' ? 'TypeScript' : framework,
+    ),
+    ...(showcase.highlights ?? []),
+  ].join(' ');
   return `<article class="showcase-card" data-search="${escapeHtml(searchText)}">
     <a href="${escapeHtml(showcase.href ?? `/${showcase.slug}/demo/`)}">
       <div class="card-body">
@@ -105,7 +189,8 @@ function card(showcase) {
 
 export const home = page({
   title: `RevoGrid Examples · ${galleryCatalog.length} production-style showcases`,
-  description: 'Explore RevoGrid Core prompt, portfolio, and large-data workflows, plus Pro filtering, infinity scroll, context menus, Pivot, Gantt, Kanban, Scheduler, and planning examples in TypeScript, React, Vue, and Angular.',
+  description:
+    'Explore RevoGrid Core prompt, portfolio, and large-data workflows, plus Pro filtering, infinity scroll, context menus, Pivot, Gantt, Kanban, Scheduler, and planning examples in TypeScript, React, Vue, and Angular.',
   content: `<section class="hero shell">
     <span class="eyebrow hero-eyebrow"><span class="status-dot"></span> REAL-WORLD EXAMPLES, READY TO EXPLORE</span>
     <h1>See what you can build<br />with <span>RevoGrid.</span></h1>
@@ -121,10 +206,16 @@ export const home = page({
       <p class="filter-results visually-hidden" role="status" aria-live="polite"></p>
     </div>
     <div class="filter-empty" hidden><p>No examples match your search.</p><button type="button" class="filter-reset">Clear filters</button></div>
-    ${showcaseGroups.map((group, index) => {
-      const items = group.slugs.map(slug => showcasesBySlug.get(slug)).filter(Boolean);
-      return items.length ? `<section class="showcase-group" data-category="${index}" aria-label="${escapeHtml(group.title)}"><div class="showcase-group-heading"><div><h3>${escapeHtml(group.title)}</h3><p>${escapeHtml(group.description)}</p></div></div><div class="showcase-grid">${items.map(card).join('')}</div></section>` : '';
-    }).join('')}
+    ${showcaseGroups
+      .map((group, index) => {
+        const items = group.slugs
+          .map((slug) => showcasesBySlug.get(slug))
+          .filter(Boolean);
+        return items.length
+          ? `<section class="showcase-group" data-category="${index}" aria-label="${escapeHtml(group.title)}"><div class="showcase-group-heading"><div><h3>${escapeHtml(group.title)}</h3><p>${escapeHtml(group.description)}</p></div></div><div class="showcase-grid">${items.map(card).join('')}</div></section>`
+          : '';
+      })
+      .join('')}
   </section>`,
 });
 
@@ -137,13 +228,22 @@ function legacyRedirect(showcase) {
 
 // Product demos remain independently runnable; the gallery supplies a common frame
 // around examples that do not already provide their own demo shell.
-const framedByDemo = new Set(['ai-agent', 'pivot', 'advanced-grids', 'category-forecast']);
+const framedByDemo = new Set([
+  'ai-agent',
+  'pivot',
+  'advanced-grids',
+  'category-forecast',
+]);
 export function galleryDemoHtml(html, showcase) {
   if (framedByDemo.has(showcase.slug)) return html;
   const frame = `<main class="standalone-demo-shell gallery-demo-shell"><header class="standalone-demo-shell__heading"><div><h1>${escapeHtml(showcaseTitle(showcase))}</h1><p>${escapeHtml(demoSummary(showcase))}</p></div></header><div class="standalone-demo-shell__body"><div id="app"></div></div></main>`;
   const wrapped = html.replace(/<main\s+id=["']app["']\s*><\/main>/, frame);
-  if (wrapped === html) throw new Error(`Cannot locate demo host for ${showcase.slug}`);
-  return wrapped.replace('</head>', '<link rel="stylesheet" href="/assets/standalone-demo-shell.css" /></head>');
+  if (wrapped === html)
+    throw new Error(`Cannot locate demo host for ${showcase.slug}`);
+  return wrapped.replace(
+    '</head>',
+    '<link rel="stylesheet" href="/assets/standalone-demo-shell.css" /></head>',
+  );
 }
 
 export function standaloneExampleHtml(html) {
@@ -153,38 +253,72 @@ export function standaloneExampleHtml(html) {
 export async function buildGallery() {
   await rm(output, { recursive: true, force: true });
   await mkdir(join(output, 'assets'), { recursive: true });
-  await cp(join(root, 'gallery/gallery.css'), join(output, 'assets/gallery.css'));
+  await cp(
+    join(root, 'gallery/gallery.css'),
+    join(output, 'assets/gallery.css'),
+  );
   await cp(join(root, 'gallery/gallery.js'), join(output, 'assets/gallery.js'));
   await cp(uiBrowserBundle, join(output, 'assets/revo-ui.js'));
-  await cp(join(root, 'pro-advanced-pivot/src/standalone-demo-shell.css'), join(output, 'assets/standalone-demo-shell.css'));
-  await cp(join(root, 'gallery/frameworks'), join(output, 'assets/frameworks'), { recursive: true });
-  await cp(join(root, 'gallery/previews'), join(output, 'assets/previews'), { recursive: true });
+  await cp(
+    join(root, 'pro-advanced-pivot/src/standalone-demo-shell.css'),
+    join(output, 'assets/standalone-demo-shell.css'),
+  );
+  await cp(
+    join(root, 'gallery/frameworks'),
+    join(output, 'assets/frameworks'),
+    { recursive: true },
+  );
+  await cp(join(root, 'gallery/previews'), join(output, 'assets/previews'), {
+    recursive: true,
+  });
 
   for (const showcase of catalog) {
     const source = join(root, showcase.sourceDir);
     const route = join(output, showcase.slug);
     await mkdir(route, { recursive: true });
-    await cp(join(source, showcase.demoOutput ?? 'dist'), join(route, 'demo'), { recursive: true });
+    await cp(join(source, showcase.demoOutput ?? 'dist'), join(route, 'demo'), {
+      recursive: true,
+    });
     const demoIndex = join(route, 'demo/index.html');
-    await writeFile(demoIndex, galleryDemoHtml(await readFile(demoIndex, 'utf8'), showcase));
+    await writeFile(
+      demoIndex,
+      galleryDemoHtml(await readFile(demoIndex, 'utf8'), showcase),
+    );
     await cp(join(source, 'assets'), join(route, 'media'), { recursive: true });
     await writeFile(join(route, 'index.html'), legacyRedirect(showcase));
   }
 
-
-  const exampleHtml = standaloneExampleHtml(await readFile(join(root, 'pro-advanced-grids', 'dist', 'index.html'), 'utf8'));
+  const exampleHtml = standaloneExampleHtml(
+    await readFile(
+      join(root, 'pro-advanced-grids', 'dist', 'index.html'),
+      'utf8',
+    ),
+  );
   for (const scenario of scenarioShowcases) {
-    const route = join(output, 'examples', scenario.slug.slice('advanced:'.length));
+    const route = join(
+      output,
+      'examples',
+      scenario.slug.slice('advanced:'.length),
+    );
     await mkdir(route, { recursive: true });
     await writeFile(join(route, 'index.html'), exampleHtml);
   }
 
   await writeFile(join(output, 'index.html'), home);
-  await writeFile(join(output, 'manifest.json'), `${JSON.stringify({ generatedAt: new Date().toISOString(), showcases: catalog.map(({ slug, title, edition }) => ({ slug, title, edition, route: `/${slug}/demo/`, demoRoute: `/${slug}/demo/`, legacyRoute: `/${slug}/` })) }, null, 2)}\n`);
+  await writeFile(
+    join(output, 'manifest.json'),
+    `${JSON.stringify({ generatedAt: new Date().toISOString(), showcases: catalog.map(({ slug, title, edition }) => ({ slug, title, edition, route: `/${slug}/demo/`, demoRoute: `/${slug}/demo/`, legacyRoute: `/${slug}/` })) }, null, 2)}\n`,
+  );
   await writeFile(join(output, 'CNAME'), 'example.rv-grid.com\n');
   await writeFile(join(output, '.nojekyll'), '');
 
-  console.log(`Gallery assembled with ${catalog.length} showcases in ${output}`);
+  console.log(
+    `Gallery assembled with ${catalog.length} showcases in ${output}`,
+  );
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await buildGallery();
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+)
+  await buildGallery();

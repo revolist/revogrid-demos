@@ -6,7 +6,9 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "paths": {
-      "@revolist/revogrid": ["../../../node_modules/@revolist/revogrid/dist/types/index.d.ts"],
+      "@revolist/revogrid": [
+        "../../../node_modules/@revolist/revogrid/dist/types/index.d.ts"
+      ],
       "@revolist/revogrid-pro": ["../../../packages/pro/dist/index.d.ts"]
     },
     "jsx": "react-jsx",

@@ -6,14 +6,16 @@ type SpreadsheetRangeSummary = RangeArea | { range: RangeArea };
 
 export function summarizeSelection(ranges: SpreadsheetRangeSummary[]) {
   const normalizedRanges = ranges
-    .map(range => ('range' in range ? range.range : range))
+    .map((range) => ('range' in range ? range.range : range))
     .filter(Boolean);
 
   if (!normalizedRanges.length) {
     return 'No ranges selected';
   }
   const cells = normalizedRanges.reduce(
-    (total, range) => total + (Math.abs(range.x1 - range.x) + 1) * (Math.abs(range.y1 - range.y) + 1),
+    (total, range) =>
+      total +
+      (Math.abs(range.x1 - range.x) + 1) * (Math.abs(range.y1 - range.y) + 1),
     0,
   );
   return `${normalizedRanges.length} range${normalizedRanges.length === 1 ? '' : 's'} selected, ${cells} cells`;
@@ -39,9 +41,11 @@ export function formatWorkbookStatus(workbook: SpreadsheetWorkbook) {
 }
 
 function countSpreadsheetLeafColumns(columns: ColumnData): number {
-  return columns.reduce((count, column) => (
-    'children' in column && Array.isArray(column.children)
-      ? count + countSpreadsheetLeafColumns(column.children)
-      : count + 1
-  ), 0);
+  return columns.reduce(
+    (count, column) =>
+      'children' in column && Array.isArray(column.children)
+        ? count + countSpreadsheetLeafColumns(column.children)
+        : count + 1,
+    0,
+  );
 }

@@ -7,13 +7,13 @@ import react from '@vitejs/plugin-react';
 import vue from '@vitejs/plugin-vue';
 import { trialCssAliases } from '../vite.trial-aliases';
 
-const localProCss = fileURLToPath(new URL(
-  '../../../packages/pro/dist/revogrid-pro.css',
-  import.meta.url,
-));
-const cssAliases = process.env.LOCAL_PACKAGES === 'true' && existsSync(localProCss)
-  ? { '@revolist/revogrid-pro/dist/revogrid-pro.css': localProCss }
-  : trialCssAliases;
+const localProCss = fileURLToPath(
+  new URL('../../../packages/pro/dist/revogrid-pro.css', import.meta.url),
+);
+const cssAliases =
+  process.env.LOCAL_PACKAGES === 'true' && existsSync(localProCss)
+    ? { '@revolist/revogrid-pro/dist/revogrid-pro.css': localProCss }
+    : trialCssAliases;
 
 export default defineConfig(({ mode }) => ({
   base: './',
@@ -28,7 +28,8 @@ export default defineConfig(({ mode }) => ({
     vue({
       template: {
         compilerOptions: {
-          isCustomElement: tag => tag.startsWith('revo-') || tag.startsWith('revogr-'),
+          isCustomElement: (tag) =>
+            tag.startsWith('revo-') || tag.startsWith('revogr-'),
         },
       },
     }),

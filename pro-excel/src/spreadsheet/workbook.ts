@@ -23,7 +23,10 @@ import {
   type ColumnCollapsePlaceholder,
   type DataGridAdvancedFormatDefinition,
 } from '@revolist/revogrid-pro';
-import { appendSpreadsheetCellClass, getSpreadsheetLeafColumns } from './columns';
+import {
+  appendSpreadsheetCellClass,
+  getSpreadsheetLeafColumns,
+} from './columns';
 import {
   DEPARTMENT_VALUES,
   STATUS_VALUES,
@@ -63,9 +66,10 @@ export function createSpreadsheetWorkbookFromGridSource(
   return {
     ...workbook,
     rows: [...rows],
-    pinnedBottomSource: workbook.imported || workbook.sheetKey === 'empty'
-      ? []
-      : createSpreadsheetPinnedBottomSource(rows),
+    pinnedBottomSource:
+      workbook.imported || workbook.sheetKey === 'empty'
+        ? []
+        : createSpreadsheetPinnedBottomSource(rows),
   };
 }
 
@@ -125,7 +129,10 @@ const SPREADSHEET_RANGE_CONTROLS = [
 ] as const;
 
 /** Builds the grouped, formatted, and editable column schema for workbook rows. */
-export function createSpreadsheetColumns(rows: DataType[], formulaNames = createSpreadsheetFormulaNames(rows)): ColumnData {
+export function createSpreadsheetColumns(
+  rows: DataType[],
+  formulaNames = createSpreadsheetFormulaNames(rows),
+): ColumnData {
   const columns: ColumnRegular[] = [
     {
       name: 'Department',
@@ -219,32 +226,44 @@ export function createSpreadsheetColumns(rows: DataType[], formulaNames = create
   ];
 
   [columns[2], columns[3], columns[4]].forEach((column) => {
-    column.columnProperties = createSpreadsheetHeaderProperties('spreadsheet-header-leaf-actual', column.columnProperties);
+    column.columnProperties = createSpreadsheetHeaderProperties(
+      'spreadsheet-header-leaf-actual',
+      column.columnProperties,
+    );
   });
   [columns[5], columns[9]].forEach((column) => {
-    column.columnProperties = createSpreadsheetHeaderProperties('spreadsheet-header-leaf-q1', column.columnProperties);
+    column.columnProperties = createSpreadsheetHeaderProperties(
+      'spreadsheet-header-leaf-q1',
+      column.columnProperties,
+    );
   });
 
-  columns[7].cellProperties = createSpreadsheetFormulaNumberCellProperties(createFormulaConditionalCellProperties(
-    '=cellvalue<0',
-    { class: 'spreadsheet-cell-negative' },
-    { allSources: rows, columns, names: formulaNames.names },
-  ));
+  columns[7].cellProperties = createSpreadsheetFormulaNumberCellProperties(
+    createFormulaConditionalCellProperties(
+      '=cellvalue<0',
+      { class: 'spreadsheet-cell-negative' },
+      { allSources: rows, columns, names: formulaNames.names },
+    ),
+  );
 
-  const departmentDropdown = createNamedRangeDropdown('DepartmentList', {
-    allSources: rows,
-    columns,
-    names: formulaNames.names,
-    label: value => String(value),
-  }, {
-    config: { popupClassName: 'spreadsheet-department-dropdown' },
-    syncCellTemplate: true,
-  });
+  const departmentDropdown = createNamedRangeDropdown(
+    'DepartmentList',
+    {
+      allSources: rows,
+      columns,
+      names: formulaNames.names,
+      label: (value) => String(value),
+    },
+    {
+      config: { popupClassName: 'spreadsheet-department-dropdown' },
+      syncCellTemplate: true,
+    },
+  );
   const statusDropdown = createNamedRangeDropdown('StatusList', {
     allSources: rows,
     columns,
     names: formulaNames.names,
-    label: value => String(value),
+    label: (value) => String(value),
   });
   const statusBadgeDropdown = {
     ...statusDropdown,
@@ -252,21 +271,24 @@ export function createSpreadsheetColumns(rows: DataType[], formulaNames = create
     cellTemplate: badgeRenderer,
   };
 
-  (columns[0] as ColumnRegular & { dropdown?: unknown }).dropdown = mergeDropdownOptions(
-    departmentDropdown,
-    DEPARTMENT_VALUES,
+  (columns[0] as ColumnRegular & { dropdown?: unknown }).dropdown =
+    mergeDropdownOptions(departmentDropdown, DEPARTMENT_VALUES);
+  (columns[10] as ColumnRegular & { dropdown?: unknown }).dropdown =
+    mergeDropdownOptions(statusBadgeDropdown, STATUS_VALUES);
+  return createSpreadsheetColumnGroups(
+    columns.map((column) => ({
+      ...column,
+      readonly: createSpreadsheetPinnedSummaryReadonly(column.readonly),
+      sortable: true,
+      columnTemplate: createSpreadsheetHeaderTypeTemplate(
+        column.spreadsheetHeaderIconType ?? 'string',
+      ),
+      columnProperties: createSpreadsheetHeaderProperties(
+        'spreadsheet-header-leaf',
+        column.columnProperties,
+      ),
+    })),
   );
-  (columns[10] as ColumnRegular & { dropdown?: unknown }).dropdown = mergeDropdownOptions(
-    statusBadgeDropdown,
-    STATUS_VALUES,
-  );
-  return createSpreadsheetColumnGroups(columns.map(column => ({
-    ...column,
-    readonly: createSpreadsheetPinnedSummaryReadonly(column.readonly),
-    sortable: true,
-    columnTemplate: createSpreadsheetHeaderTypeTemplate(column.spreadsheetHeaderIconType ?? 'string'),
-    columnProperties: createSpreadsheetHeaderProperties('spreadsheet-header-leaf', column.columnProperties),
-  })));
 }
 
 function createSpreadsheetPinnedSummaryReadonly(
@@ -276,26 +298,33 @@ function createSpreadsheetPinnedSummaryReadonly(
     return true;
   }
 
-  return model => (
-    model.type === 'rowPinEnd'
-    || (typeof readonly === 'function' && readonly(model))
-  );
+  return (model) =>
+    model.type === 'rowPinEnd' ||
+    (typeof readonly === 'function' && readonly(model));
 }
 
 function createEmptySpreadsheetColumns(columnCount: number): ColumnData {
-  return Array.from({ length: columnCount }, (_, index): ColumnRegular => ({
-    name: formatSpreadsheetColumnName(index),
-    prop: `col${index + 1}`,
-    size: index < 2 ? 140 : 118,
-    filter: 'input',
-    flash: true,
-    sortable: true,
-    columnTemplate: createSpreadsheetHeaderTypeTemplate('string'),
-    columnProperties: createSpreadsheetHeaderProperties('spreadsheet-header-leaf'),
-  }));
+  return Array.from(
+    { length: columnCount },
+    (_, index): ColumnRegular => ({
+      name: formatSpreadsheetColumnName(index),
+      prop: `col${index + 1}`,
+      size: index < 2 ? 140 : 118,
+      filter: 'input',
+      flash: true,
+      sortable: true,
+      columnTemplate: createSpreadsheetHeaderTypeTemplate('string'),
+      columnProperties: createSpreadsheetHeaderProperties(
+        'spreadsheet-header-leaf',
+      ),
+    }),
+  );
 }
 
-function createEmptySpreadsheetRows(rowCount: number, columns: ColumnData): DataType[] {
+function createEmptySpreadsheetRows(
+  rowCount: number,
+  columns: ColumnData,
+): DataType[] {
   const leafColumns = getSpreadsheetLeafColumns(columns);
   return Array.from({ length: rowCount }, (_, rowIndex) => {
     const row: DataType = { id: rowIndex + 1 };
@@ -318,7 +347,9 @@ function formatSpreadsheetColumnName(index: number) {
 }
 
 /** Creates a complete scenario workbook ready to bind to RevoGrid. */
-export function createSpreadsheetWorkbook(sheetKey: SpreadsheetSheetKey = 'budget'): SpreadsheetWorkbook {
+export function createSpreadsheetWorkbook(
+  sheetKey: SpreadsheetSheetKey = 'budget',
+): SpreadsheetWorkbook {
   const rows = createSpreadsheetRows(sheetKey);
   const formulaNames = createSpreadsheetFormulaNames(rows);
   return {
@@ -332,7 +363,10 @@ export function createSpreadsheetWorkbook(sheetKey: SpreadsheetSheetKey = 'budge
   };
 }
 
-export function createEmptySpreadsheetWorkbook(rowCount = 25, columnCount = 8): SpreadsheetWorkbook {
+export function createEmptySpreadsheetWorkbook(
+  rowCount = 25,
+  columnCount = 8,
+): SpreadsheetWorkbook {
   const columns = createEmptySpreadsheetColumns(columnCount);
   const rows = createEmptySpreadsheetRows(rowCount, columns);
   return {
@@ -350,17 +384,21 @@ function createSpreadsheetHeaderProperties(
   className: string,
   original?: ColumnRegular['columnProperties'],
 ): ColumnRegular['columnProperties'] {
-  return (data) => appendSpreadsheetCellClass(
-    (original?.(data) ?? {}) as CellProps,
-    className,
-  );
+  return (data) =>
+    appendSpreadsheetCellClass(
+      (original?.(data) ?? {}) as CellProps,
+      className,
+    );
 }
 
-function createSpreadsheetHeaderTypeTemplate(type: SpreadsheetHeaderIconType): ColumnRegular['columnTemplate'] {
-  return (h, column: ColumnTemplateProp) => columnTypeRenderer(h, {
-    ...column,
-    columnType: type,
-  });
+function createSpreadsheetHeaderTypeTemplate(
+  type: SpreadsheetHeaderIconType,
+): ColumnRegular['columnTemplate'] {
+  return (h, column: ColumnTemplateProp) =>
+    columnTypeRenderer(h, {
+      ...column,
+      columnType: type,
+    });
 }
 
 function createSpreadsheetFormulaCellProperties(
@@ -380,26 +418,30 @@ function createSpreadsheetFormulaCellProperties(
 function createSpreadsheetNumberCellProperties(
   original?: ColumnRegular['cellProperties'],
 ): ColumnRegular['cellProperties'] {
-  return (model) => appendSpreadsheetCellClass(
-    (original?.(model) ?? {}) as CellProps,
-    'spreadsheet-cell-number',
-  );
+  return (model) =>
+    appendSpreadsheetCellClass(
+      (original?.(model) ?? {}) as CellProps,
+      'spreadsheet-cell-number',
+    );
 }
 
 function createReadonlySpreadsheetNumberCellProperties(
   original?: ColumnRegular['cellProperties'],
 ): ColumnRegular['cellProperties'] {
   const numberProperties = createSpreadsheetNumberCellProperties(original);
-  return (model) => appendSpreadsheetCellClass(
-    (numberProperties?.(model) ?? {}) as CellProps,
-    'spreadsheet-cell-readonly',
-  );
+  return (model) =>
+    appendSpreadsheetCellClass(
+      (numberProperties?.(model) ?? {}) as CellProps,
+      'spreadsheet-cell-readonly',
+    );
 }
 
 function createSpreadsheetFormulaNumberCellProperties(
   original?: ColumnRegular['cellProperties'],
 ): ColumnRegular['cellProperties'] {
-  return createSpreadsheetFormulaCellProperties(createSpreadsheetNumberCellProperties(original));
+  return createSpreadsheetFormulaCellProperties(
+    createSpreadsheetNumberCellProperties(original),
+  );
 }
 
 function createSpreadsheetColumnGroups(columns: ColumnRegular[]): ColumnData {
@@ -419,7 +461,9 @@ function createSpreadsheetColumnGroups(columns: ColumnRegular[]): ColumnData {
 
   const planningGroup: SpreadsheetColumnGrouping = {
     name: 'Planning',
-    columnProperties: createSpreadsheetHeaderProperties('spreadsheet-header-group spreadsheet-header-group-root'),
+    columnProperties: createSpreadsheetHeaderProperties(
+      'spreadsheet-header-group spreadsheet-header-group-root',
+    ),
     children: [departmentColumn, ownerColumn],
   };
   const actualsGroup: SpreadsheetColumnGrouping = {
@@ -431,7 +475,9 @@ function createSpreadsheetColumnGroups(columns: ColumnRegular[]): ColumnData {
       cellTemplate: spreadsheetActualsCollapsedCellTemplate,
       cellProperties: createSpreadsheetNumberCellProperties(),
     },
-    columnProperties: createSpreadsheetHeaderProperties('spreadsheet-header-group spreadsheet-header-group-root spreadsheet-header-group-actuals'),
+    columnProperties: createSpreadsheetHeaderProperties(
+      'spreadsheet-header-group spreadsheet-header-group-root spreadsheet-header-group-actuals',
+    ),
     children: [janColumn, febColumn, marColumn],
   };
   const formulaGroup: SpreadsheetColumnGrouping = {
@@ -439,29 +485,48 @@ function createSpreadsheetColumnGroups(columns: ColumnRegular[]): ColumnData {
     collapsible: true,
     collapsed: false,
     placeholder: 'Formula columns hidden',
-    columnProperties: createSpreadsheetHeaderProperties('spreadsheet-header-group spreadsheet-header-group-root spreadsheet-header-group-formulas'),
+    columnProperties: createSpreadsheetHeaderProperties(
+      'spreadsheet-header-group spreadsheet-header-group-root spreadsheet-header-group-formulas',
+    ),
     children: [totalColumn, targetColumn],
   };
   const metricsGroup: SpreadsheetColumnGrouping = {
     name: 'Metrics',
-    columnProperties: createSpreadsheetHeaderProperties('spreadsheet-header-group spreadsheet-header-group-root spreadsheet-header-group-metrics'),
+    columnProperties: createSpreadsheetHeaderProperties(
+      'spreadsheet-header-group spreadsheet-header-group-root spreadsheet-header-group-metrics',
+    ),
     children: [varianceColumn, marginColumn],
   };
   const trendGroup: SpreadsheetColumnGrouping = {
     name: 'Trend',
-    columnProperties: createSpreadsheetHeaderProperties('spreadsheet-header-group spreadsheet-header-group-root spreadsheet-header-group-trend'),
+    columnProperties: createSpreadsheetHeaderProperties(
+      'spreadsheet-header-group spreadsheet-header-group-root spreadsheet-header-group-trend',
+    ),
     children: [trendColumn],
   };
   const governanceGroup: SpreadsheetColumnGrouping = {
     name: 'Governance',
-    columnProperties: createSpreadsheetHeaderProperties('spreadsheet-header-group spreadsheet-header-group-root spreadsheet-header-group-governance'),
+    columnProperties: createSpreadsheetHeaderProperties(
+      'spreadsheet-header-group spreadsheet-header-group-root spreadsheet-header-group-governance',
+    ),
     children: [statusColumn],
   };
 
-  return [planningGroup, actualsGroup, formulaGroup, metricsGroup, trendGroup, governanceGroup];
+  return [
+    planningGroup,
+    actualsGroup,
+    formulaGroup,
+    metricsGroup,
+    trendGroup,
+    governanceGroup,
+  ];
 }
 
-function currencyColumn(name: string, prop: keyof SpreadsheetRow, size = 118): ColumnRegular {
+function currencyColumn(
+  name: string,
+  prop: keyof SpreadsheetRow,
+  size = 118,
+): ColumnRegular {
   const cellTemplate = createSpreadsheetFeedFlashTemplate(currencyTemplate);
   const validation = validationRenderer({
     template: cellTemplate,
@@ -479,13 +544,18 @@ function currencyColumn(name: string, prop: keyof SpreadsheetRow, size = 118): C
     spreadsheetHeaderIconType: 'currency',
     dataGridFormat: SPREADSHEET_CURRENCY_FORMAT,
     cellTemplate: validation.cellTemplate,
-    cellProperties: createSpreadsheetNumberCellProperties(validation.cellProperties),
+    cellProperties: createSpreadsheetNumberCellProperties(
+      validation.cellProperties,
+    ),
     validate: isNonNegativeNumber,
-    validationTooltip: value => isNonNegativeNumber(value) ? undefined : 'Enter a non-negative number.',
+    validationTooltip: (value) =>
+      isNonNegativeNumber(value) ? undefined : 'Enter a non-negative number.',
   };
 }
 
-function createSpreadsheetFeedFlashTemplate(template: ColumnRegular['cellTemplate']) {
+function createSpreadsheetFeedFlashTemplate(
+  template: ColumnRegular['cellTemplate'],
+) {
   return cellFlashArrowTemplate(template, {
     className: 'spreadsheet-feed-flash',
     arrowClassName: 'spreadsheet-feed-arrow',
@@ -516,8 +586,15 @@ function departmentTemplate(h: any, { value }: { value?: unknown }) {
   return h('span', { class: 'spreadsheet-department-tag' }, String(value));
 }
 
-function spreadsheetActualsCollapsedCellTemplate(_h: any, schema: CellTemplateProp) {
-  return _h('span', { class: 'spreadsheet-money' }, formatCurrencyValue(schema.value));
+function spreadsheetActualsCollapsedCellTemplate(
+  _h: any,
+  schema: CellTemplateProp,
+) {
+  return _h(
+    'span',
+    { class: 'spreadsheet-money' },
+    formatCurrencyValue(schema.value),
+  );
 }
 
 function spreadsheetActualsCollapsedValue(schema: CellTemplateProp) {
@@ -528,14 +605,25 @@ function spreadsheetActualsCollapsedValue(schema: CellTemplateProp) {
   }, 0);
 }
 
-function marginTemplate(h: Parameters<CellTemplate>[0], schema: CellTemplateProp) {
+function marginTemplate(
+  h: Parameters<CellTemplate>[0],
+  schema: CellTemplateProp,
+) {
   const value = schema.value;
   if (value === '' || value === null || value === undefined) {
-    return h('span', { class: 'spreadsheet-margin spreadsheet-margin-empty' }, '');
+    return h(
+      'span',
+      { class: 'spreadsheet-margin spreadsheet-margin-empty' },
+      '',
+    );
   }
   const numeric = Number(value);
   if (!Number.isFinite(numeric)) {
-    return h('span', { class: 'spreadsheet-margin spreadsheet-margin-empty' }, String(value ?? ''));
+    return h(
+      'span',
+      { class: 'spreadsheet-margin spreadsheet-margin-empty' },
+      String(value ?? ''),
+    );
   }
   const percentValue = Math.round(numeric * 1000) / 10;
   return progressLineWithValueRenderer(h, {
@@ -544,13 +632,22 @@ function marginTemplate(h: Parameters<CellTemplate>[0], schema: CellTemplateProp
   });
 }
 
-function trendTemplate(h: Parameters<CellTemplate>[0], schema: CellTemplateProp) {
+function trendTemplate(
+  h: Parameters<CellTemplate>[0],
+  schema: CellTemplateProp,
+) {
   const value = schema.value;
   if (value === '' || value === null || value === undefined) {
-    return h('span', { class: 'spreadsheet-trend spreadsheet-trend-empty' }, '');
+    return h(
+      'span',
+      { class: 'spreadsheet-trend spreadsheet-trend-empty' },
+      '',
+    );
   }
   const numeric = Number(value);
-  const label = Number.isFinite(numeric) ? PERCENT_FORMATTER.format(numeric) : String(value ?? '');
+  const label = Number.isFinite(numeric)
+    ? PERCENT_FORMATTER.format(numeric)
+    : String(value ?? '');
   const tone = numeric < 0 ? 'down' : numeric < 0.08 ? 'flat' : 'up';
   const row = schema.model as Partial<SpreadsheetRow>;
   const sparkline = sparklineRenderer?.(h, {
@@ -558,15 +655,19 @@ function trendTemplate(h: Parameters<CellTemplate>[0], schema: CellTemplateProp)
     value: createSpreadsheetTrendSeries(row),
   });
   return h('span', { class: `spreadsheet-trend spreadsheet-trend-${tone}` }, [
-    h('span', { class: 'spreadsheet-trend-sparkline', 'aria-hidden': 'true' }, sparkline),
+    h(
+      'span',
+      { class: 'spreadsheet-trend-sparkline', 'aria-hidden': 'true' },
+      sparkline,
+    ),
     h('span', { class: 'spreadsheet-trend-value' }, label),
   ]);
 }
 
 function createSpreadsheetTrendSeries(row: Partial<SpreadsheetRow>) {
   const actuals = [row.jan, row.feb, row.mar]
-    .map(value => Number(value))
-    .filter(value => Number.isFinite(value));
+    .map((value) => Number(value))
+    .filter((value) => Number.isFinite(value));
   const target = Number(row.target);
   if (Number.isFinite(target)) {
     actuals.push(target);
@@ -574,21 +675,30 @@ function createSpreadsheetTrendSeries(row: Partial<SpreadsheetRow>) {
   return actuals;
 }
 
-const spreadsheetStatusTemplate: ColumnRegular['cellTemplate'] = (h, schema, additionalData) => (
+const spreadsheetStatusTemplate: ColumnRegular['cellTemplate'] = (
+  h,
+  schema,
+  additionalData,
+) =>
   schema.type === 'rowPinEnd'
     ? h(
-      'span',
-      {
-        class: 'spreadsheet-summary-status',
-        'aria-label': `Governance summary: ${String(schema.value ?? '')} at risk`,
-      },
-      `${String(schema.value ?? '')} at risk`,
-    )
-    : editorDropdown(h, schema, additionalData)
-);
+        'span',
+        {
+          class: 'spreadsheet-summary-status',
+          'aria-label': `Governance summary: ${String(schema.value ?? '')} at risk`,
+        },
+        `${String(schema.value ?? '')} at risk`,
+      )
+    : editorDropdown(h, schema, additionalData);
 
-markDataGridFormatRenderer(marginTemplate, SPREADSHEET_ADVANCED_FORMAT_IDS.range);
-markDataGridFormatRenderer(trendTemplate, SPREADSHEET_ADVANCED_FORMAT_IDS.trend);
+markDataGridFormatRenderer(
+  marginTemplate,
+  SPREADSHEET_ADVANCED_FORMAT_IDS.range,
+);
+markDataGridFormatRenderer(
+  trendTemplate,
+  SPREADSHEET_ADVANCED_FORMAT_IDS.trend,
+);
 markDataGridFormatRenderer(spreadsheetStatusTemplate, 'badge');
 
 /** Workbook-specific composite renderers exposed to Format Cells by stable id. */

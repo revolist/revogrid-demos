@@ -1,10 +1,16 @@
 <template>
-  <section class="order-explorer" aria-label="Advanced Filtering: Order Explorer">
+  <section
+    class="order-explorer"
+    aria-label="Advanced Filtering: Order Explorer"
+  >
     <div class="order-explorer__toolbar">
       <div class="order-explorer__presets" aria-label="Filter presets">
-
-        <Button @click="applyPreset('high-value-europe')">High-value Europe</Button>
-        <Button @click="applyPreset('recent-expedited')">Recent expedited</Button>
+        <Button @click="applyPreset('high-value-europe')"
+          >High-value Europe</Button
+        >
+        <Button @click="applyPreset('recent-expedited')"
+          >Recent expedited</Button
+        >
         <Button @click="applyPreset('review-queue')">Review queue</Button>
       </div>
       <div class="order-explorer__search">
@@ -19,7 +25,8 @@
       </div>
       <div class="order-explorer__summary">
         <span class="order-explorer__count" aria-live="polite">
-          {{ visibleCount.toLocaleString() }} of {{ source.length.toLocaleString() }} orders
+          {{ visibleCount.toLocaleString() }} of
+          {{ source.length.toLocaleString() }} orders
         </span>
       </div>
     </div>
@@ -50,7 +57,10 @@ import '@revolist/ui/styles.css';
 import { onMounted, onUnmounted, ref } from 'vue';
 import type { ColumnFilterConfig, MultiFilterItem } from '@revolist/revogrid';
 import RevoGrid from '@revolist/vue3-datagrid';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createOrderExplorerColumns,
   createOrderExplorerColumnTypes,
@@ -109,23 +119,25 @@ function useQuickFilterExample() {
   setQuickText(ORDER_EXPLORER_QUICK_FILTER_EXAMPLE);
 }
 
-
 function disposeOrderExplorer() {
   disconnectTheme?.();
   disconnectTheme = undefined;
 }
 
 async function syncFilterState() {
-  visibleCount.value = await getOrderExplorerVisibleCount(getGrid(), source.value.length);
+  visibleCount.value = await getOrderExplorerVisibleCount(
+    getGrid(),
+    source.value.length,
+  );
 }
 
 onMounted(() => {
-  disconnectTheme = observeCurrentTheme(value => {
+  disconnectTheme = observeCurrentTheme((value) => {
     isDark.value = value;
   });
   const grid = getGrid();
   if (!grid) return;
-  void getOrderExplorerVisibleCount(grid, source.value.length).then(count => {
+  void getOrderExplorerVisibleCount(grid, source.value.length).then((count) => {
     visibleCount.value = count;
   });
 });

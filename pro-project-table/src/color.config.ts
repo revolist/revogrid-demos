@@ -40,8 +40,11 @@ export const PLUGINS_COLOR = [
 
 const currencyFormat = '$0,0.[00]';
 
-const colorDropdownTemplate: ColumnRegular['cellTemplate'] = (h, { model, value }) => {
-  const option = [...PRIORITY, ...STATUS].find(item => item.value === value);
+const colorDropdownTemplate: ColumnRegular['cellTemplate'] = (
+  h,
+  { model, value },
+) => {
+  const option = [...PRIORITY, ...STATUS].find((item) => item.value === value);
   return h(
     'div',
     {
@@ -173,7 +176,7 @@ export const COLUMNS_COLOR: ColumnRegular[] = [
     // set cell template for timeline column with editor timeline
     cellTemplate: editorTimeline,
     // set progress value based on progress field
-    progress: ({ model }) =>  model.progress ?? 0,
+    progress: ({ model }) => model.progress ?? 0,
     // set thresholds for progress color
     thresholds: [
       { value: 0, className: 'low' },
@@ -244,10 +247,12 @@ export const COLUMNS_COLOR: ColumnRegular[] = [
 ];
 
 // set column dropdown options for new column
-const columnDropdownOptions = [...COLUMNS_COLOR].map((col) => ({
-  value: col.prop,
-  label: col.name,
-})).filter((col) => !!col.label);
+const columnDropdownOptions = [...COLUMNS_COLOR]
+  .map((col) => ({
+    value: col.prop,
+    label: col.name,
+  }))
+  .filter((col) => !!col.label);
 
 // set column properties for new column
 const ADD_COLUMNS: ColumnRegular = {
@@ -281,8 +286,10 @@ const ADD_COLUMNS: ColumnRegular = {
               popupClassName: 'dropdown-menu-color',
             },
             value: props.visibleColumns,
-            renderSelectedValue: (h) => renderControl(h, 'button', { class: 'insert-column' }),
-            renderOption: (h, option, isSelected) => h('div', { class: 'label px-2 py-1' }, [
+            renderSelectedValue: (h) =>
+              renderControl(h, 'button', { class: 'insert-column' }),
+            renderOption: (h, option, isSelected) =>
+              h('div', { class: 'label px-2 py-1' }, [
                 renderControl(h, 'input', {
                   type: 'checkbox',
                   checked: isSelected,
@@ -291,16 +298,19 @@ const ADD_COLUMNS: ColumnRegular = {
                   class: 'toggle-box',
                 }),
                 option.label,
-            ]),
+              ]),
             // set onChange for new column
             onChange(value) {
               const visibleProps = new Set(value);
-              const hiddenColumns = props.columnDropdownOptions.reduce((acc: ColumnProp[], col: DropdownOption) => {
-                if (!visibleProps.has(col.value)) {
-                  acc.push(col.value);
-                }
-                return acc;
-              }, []);
+              const hiddenColumns = props.columnDropdownOptions.reduce(
+                (acc: ColumnProp[], col: DropdownOption) => {
+                  if (!visibleProps.has(col.value)) {
+                    acc.push(col.value);
+                  }
+                  return acc;
+                },
+                [],
+              );
               props.visibleColumns.length = 0;
               props.visibleColumns.push(...value);
               dispatch(el, 'toggle-hide-column', hiddenColumns);
@@ -309,7 +319,7 @@ const ADD_COLUMNS: ColumnRegular = {
         }
       },
     });
-  }
+  },
 };
 
 // set new column to columns

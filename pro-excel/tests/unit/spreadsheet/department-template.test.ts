@@ -4,8 +4,9 @@ import { getSpreadsheetLeafColumns } from '../../../src/spreadsheet/columns';
 import { createSpreadsheetColumns } from '../../../src/spreadsheet/workbook';
 
 function getDepartmentTemplate() {
-  const departmentColumn = getSpreadsheetLeafColumns(createSpreadsheetColumns([]))
-    .find(column => column.prop === 'department');
+  const departmentColumn = getSpreadsheetLeafColumns(
+    createSpreadsheetColumns([]),
+  ).find((column) => column.prop === 'department');
 
   assert.equal(typeof departmentColumn?.cellTemplate, 'function');
   return departmentColumn.cellTemplate!;
@@ -27,9 +28,16 @@ for (const value of ['', null, undefined]) {
 }
 
 test('department template keeps the tag for non-empty values', () => {
-  const h = (tag: string, props: { class: string }, value: string) => ({ tag, props, value });
+  const h = (tag: string, props: { class: string }, value: string) => ({
+    tag,
+    props,
+    value,
+  });
 
-  const rendered = getDepartmentTemplate()(h as never, { value: 'Sales' } as never) as unknown as {
+  const rendered = getDepartmentTemplate()(
+    h as never,
+    { value: 'Sales' } as never,
+  ) as unknown as {
     tag: string;
     props: { class: string };
     value: string;

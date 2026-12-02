@@ -8,7 +8,8 @@ export default defineConfig({
     colorScheme: 'light',
   },
   webServer: {
-    command: 'pnpm exec vite --mode ts --host 127.0.0.1 --port 43173 --strictPort',
+    command:
+      'pnpm exec vite --mode ts --host 127.0.0.1 --port 43173 --strictPort',
     url: 'http://127.0.0.1:43173',
     reuseExistingServer: !process.env.CI,
   },

@@ -39,7 +39,8 @@ export const SPREADSHEET_FILTER_CONFIG = {
     },
   },
   slider: {
-    formatValue: (value: number) => SPREADSHEET_PERCENT_FILTER_FORMATTER.format(value),
+    formatValue: (value: number) =>
+      SPREADSHEET_PERCENT_FILTER_FORMATTER.format(value),
   },
 };
 
@@ -67,18 +68,19 @@ export const SPREADSHEET_BASE_PLUGIN_LABELS = [
 export const SPREADSHEET_ROW_ORDER_CONFIG = {
   prop: 'department',
   preview: 'compact' as const,
-  validateDrop: ({ type }: { type?: string }) => (
+  validateDrop: ({ type }: { type?: string }) =>
     type === 'rgRow'
       ? { valid: true as const }
-      : { valid: false as const, reason: 'Pinned totals stay fixed.' }
-  ),
+      : { valid: false as const, reason: 'Pinned totals stay fixed.' },
 };
 
 export const SPREADSHEET_ROW_SELECT_CONFIG = {
   rowOrder: true,
 } as const;
 
-export function getSpreadsheetPluginLabels(previewMode: SpreadsheetPreviewMode = 'smart-fill'): string[] {
+export function getSpreadsheetPluginLabels(
+  previewMode: SpreadsheetPreviewMode = 'smart-fill',
+): string[] {
   return [
     ...SPREADSHEET_BASE_PLUGIN_LABELS.slice(0, 9),
     ...(previewMode === 'smart-fill'

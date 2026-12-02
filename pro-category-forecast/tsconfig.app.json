@@ -8,25 +8,22 @@
     "paths": {
       // The workspace package exports Preact source; use its built consumer
       // declarations when checking this React/Angular app from the monorepo.
-      "@revolist/ui/native": ["./node_modules/@revolist/ui/native.d.ts", "../../../packages/ui/dist/native.d.ts"],
-      "@revolist/ui/*": ["./node_modules/@revolist/ui/*", "../../../packages/ui/dist/*"],
+      "@revolist/ui/native": [
+        "./node_modules/@revolist/ui/native.d.ts",
+        "../../../packages/ui/dist/native.d.ts"
+      ],
+      "@revolist/ui/*": [
+        "./node_modules/@revolist/ui/*",
+        "../../../packages/ui/dist/*"
+      ],
       "@revolist/revogrid": ["./node_modules/@revolist/revogrid"]
     },
     "allowImportingTsExtensions": true,
-    "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "skipLibCheck": true,
     "jsx": "react-jsx",
-    "types": [
-      "vite/client"
-    ],
+    "types": ["vite/client"],
     "strict": true
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.tsx"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

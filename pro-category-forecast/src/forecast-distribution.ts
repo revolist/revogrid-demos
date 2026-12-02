@@ -1,8 +1,12 @@
 /** Keep planned rows and their source together so chart tooltips follow the points. */
-export function plannedDistribution<T extends { reading: { plan: number; outlook: number } }>(items: readonly T[]) {
-  return items.flatMap(item => item.reading.plan > 0
-    ? [{ item, ratio: item.reading.outlook / item.reading.plan }]
-    : []);
+export function plannedDistribution<
+  T extends { reading: { plan: number; outlook: number } },
+>(items: readonly T[]) {
+  return items.flatMap((item) =>
+    item.reading.plan > 0
+      ? [{ item, ratio: item.reading.outlook / item.reading.plan }]
+      : [],
+  );
 }
 
 /** Position each planned line by its outlook as a proportion of plan. */

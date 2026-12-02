@@ -23,7 +23,9 @@
   border-radius: 16px;
   overflow: clip;
 }
-.demo-shell .demo-shell__body > :is(.workbench-stats, .workbench-toolbar, .forecast-summary) {
+.demo-shell
+  .demo-shell__body
+  > :is(.workbench-stats, .workbench-toolbar, .forecast-summary) {
   border-top: 0;
 }
 
@@ -38,8 +40,14 @@
   padding: 0 !important;
   border-radius: 8px;
 }
-.demo-shell .demo-shell__heading button.demo-shell__add::before { content: none !important; }
-.demo-shell .demo-shell__heading button.demo-shell__add svg { width: 14px; height: 14px; fill: currentColor; }
+.demo-shell .demo-shell__heading button.demo-shell__add::before {
+  content: none !important;
+}
+.demo-shell .demo-shell__heading button.demo-shell__add svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
 
 /* The grid theme supplies column separators; the shell adds one header baseline. */
 .demo-shell revo-grid revogr-header .rgHeaderCell {
@@ -62,9 +70,16 @@
   color: inherit;
   cursor: pointer;
 }
-.demo-shell button.demo-cell-add:hover { background: var(--rv-ui-surface-hover); }
-.demo-shell button.demo-cell-add:focus-visible { outline: 2px solid var(--rv-ui-focus-ring); outline-offset: 1px; }
-.demo-shell .rv-search-action-bar__actions :is(button, summary)[data-filter-active='true'] {
+.demo-shell button.demo-cell-add:hover {
+  background: var(--rv-ui-surface-hover);
+}
+.demo-shell button.demo-cell-add:focus-visible {
+  outline: 2px solid var(--rv-ui-focus-ring);
+  outline-offset: 1px;
+}
+.demo-shell
+  .rv-search-action-bar__actions
+  :is(button, summary)[data-filter-active='true'] {
   background: var(--rv-ui-selected-bg, #e4ecff);
   color: var(--rv-ui-accent-text, #2563eb);
 }

@@ -1,4 +1,4 @@
-@use "./tokens" as *;
+@use './tokens' as *;
 
 revo-grid.color-grid {
   --rv-header-height: 100px;
@@ -28,8 +28,8 @@ revo-grid.color-grid {
         margin-right: 0;
         padding: space(2) space(4) !important;
 
-        input[type="text"] {
-          width: 100%
+        input[type='text'] {
+          width: 100%;
         }
       }
 

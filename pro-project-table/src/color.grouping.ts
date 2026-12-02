@@ -1,9 +1,6 @@
 import { renderControl } from '@revolist/ui';
 import '@revolist/ui/styles.css';
-import {
-  type GroupingOptions,
-  getSourceItem,
-} from '@revolist/revogrid';
+import { type GroupingOptions, getSourceItem } from '@revolist/revogrid';
 import { ignoreCellEvents, EXPAND_ICON } from '@revolist/revogrid-pro';
 import { getColorByWeekDiff, getGroupByDate } from './color.utils';
 
@@ -43,11 +40,12 @@ export const GROUPING_COLOR: GroupingOptions = {
     // Add expand button to pin start column
     if (props.providers.colType === 'colPinStart') {
       const expandButton = renderControl(
-        h, 'button',
+        h,
+        'button',
         {
           class: 'tree-toggle',
           expanded: props.expanded,
-          style: {  },
+          style: {},
         },
         EXPAND_ICON,
       );
@@ -67,29 +65,26 @@ export const GROUPING_COLOR: GroupingOptions = {
     // Create column headers for grouping
     const store = props.providers.columns;
     const columnHeaders = props.columnItems.map((columnProps, i) => {
-        // Get column if visible
-        const column = getSourceItem(store, columnProps.itemIndex);
-        if (!column) return;
+      // Get column if visible
+      const column = getSourceItem(store, columnProps.itemIndex);
+      if (!column) return;
 
-        return h(
-          'div',
-          {
-            ...ignoreCellEvents,
-            class: 'flex items-center absolute text-xs subheader',
-            style: {
-              height: '100%',
-              width: `${columnProps.size}px`,
-              top: 0,
-              left: 0,
-              transform: `translateX(${columnProps.start}px)`,
-            },
+      return h(
+        'div',
+        {
+          ...ignoreCellEvents,
+          class: 'flex items-center absolute text-xs subheader',
+          style: {
+            height: '100%',
+            width: `${columnProps.size}px`,
+            top: 0,
+            left: 0,
+            transform: `translateX(${columnProps.start}px)`,
           },
-          [
-            column?.name,
-            column.groupingAggregatorTemplate?.(h, props, column),
-          ],
-        );
-      });
+        },
+        [column?.name, column.groupingAggregatorTemplate?.(h, props, column)],
+      );
+    });
 
     return h('div', undefined, columnHeaders);
   },

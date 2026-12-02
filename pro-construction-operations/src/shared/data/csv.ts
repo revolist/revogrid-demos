@@ -22,8 +22,14 @@ export function parseCsv(input: string): CsvRow[] {
     }
     values.push(value);
     if (values.length > headers.length) {
-      values.splice(headers.length - 1, values.length - headers.length + 1, values.slice(headers.length - 1).join(','));
+      values.splice(
+        headers.length - 1,
+        values.length - headers.length + 1,
+        values.slice(headers.length - 1).join(','),
+      );
     }
-    return Object.fromEntries(headers.map((header, index) => [header, values[index] ?? '']));
+    return Object.fromEntries(
+      headers.map((header, index) => [header, values[index] ?? '']),
+    );
   });
 }

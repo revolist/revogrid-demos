@@ -18,7 +18,8 @@ export default defineConfig(({ mode }) => ({
     vue({
       template: {
         compilerOptions: {
-          isCustomElement: tag => tag.startsWith('revo-') || tag.startsWith('revogr-'),
+          isCustomElement: (tag) =>
+            tag.startsWith('revo-') || tag.startsWith('revogr-'),
         },
       },
     }),

@@ -11,7 +11,10 @@ import {
 import { ORDER_OPTIONS_BY_PROP, ORDER_STATUSES } from './filtering.data';
 import { orderExplorerStructuredFilterTypes } from './filtering.structured';
 
-export type OrderExplorerPreset = 'high-value-europe' | 'recent-expedited' | 'review-queue';
+export type OrderExplorerPreset =
+  | 'high-value-europe'
+  | 'recent-expedited'
+  | 'review-queue';
 
 export const orderExplorerFilterBadgeOptions = {
   className: 'order-explorer__active-filters',
@@ -23,11 +26,15 @@ export function normalizeFilterOption(value: string): string {
   return value.toLowerCase().trim();
 }
 
-function selectionItem(id: number, prop: string, included: readonly string[]): FilterData {
+function selectionItem(
+  id: number,
+  prop: string,
+  included: readonly string[],
+): FilterData {
   const includedValues = new Set(included.map(normalizeFilterOption));
   const excludedValues = (ORDER_OPTIONS_BY_PROP[prop] ?? [])
     .map(normalizeFilterOption)
-    .filter(value => !includedValues.has(value));
+    .filter((value) => !includedValues.has(value));
 
   return {
     id,
@@ -39,32 +46,42 @@ function selectionItem(id: number, prop: string, included: readonly string[]): F
 }
 
 // A preset is just a MultiFilterItem object assigned to the grid filter config.
-export function createOrderExplorerPreset(preset: OrderExplorerPreset): MultiFilterItem {
+export function createOrderExplorerPreset(
+  preset: OrderExplorerPreset,
+): MultiFilterItem {
   switch (preset) {
     case 'high-value-europe':
       return {
         region: [selectionItem(101, 'region', ['Europe'])],
-        total: [{
-          id: 102,
-          type: HISTOGRAM_BRUSH_BETWEEN as FilterData['type'],
-          value: { min: 0, max: 50_000, inclusive: true },
-          relation: 'and',
-        }],
-        priority: [{
-          id: 103,
-          type: 'chipBadgeSelection' as FilterData['type'],
-          value: { values: ['Critical', 'High'], includeBlanks: false },
-          relation: 'and',
-        }],
+        total: [
+          {
+            id: 102,
+            type: HISTOGRAM_BRUSH_BETWEEN as FilterData['type'],
+            value: { min: 0, max: 50_000, inclusive: true },
+            relation: 'and',
+          },
+        ],
+        priority: [
+          {
+            id: 103,
+            type: 'chipBadgeSelection' as FilterData['type'],
+            value: { values: ['Critical', 'High'], includeBlanks: false },
+            relation: 'and',
+          },
+        ],
       };
     case 'recent-expedited':
       return {
-        orderDate: [{ id: 201, type: 'last7Days' as FilterData['type'], relation: 'and' }],
+        orderDate: [
+          { id: 201, type: 'last7Days' as FilterData['type'], relation: 'and' },
+        ],
         expedited: [selectionItem(202, 'expedited', ['Yes'])],
       };
     case 'review-queue':
       return {
-        status: [selectionItem(301, 'status', ['Pending Review', 'Payment Hold'])],
+        status: [
+          selectionItem(301, 'status', ['Pending Review', 'Payment Hold']),
+        ],
         total: [
           {
             id: 302,
@@ -81,20 +98,25 @@ export function createOrderExplorerInitialFilters(): MultiFilterItem {
   return createOrderExplorerPreset('high-value-europe');
 }
 
-export function cloneOrderExplorerFilterItems(items: MultiFilterItem = {}): MultiFilterItem {
-  return Object.fromEntries(Object.entries(items).map(([prop, filters]) => [
-    prop,
-    filters.map(filter => ({
-      ...filter,
-      value: filter.value instanceof Set
-        ? new Set(filter.value)
-        : filter.value instanceof Date
-          ? new Date(filter.value)
-          : filter.value && typeof filter.value === 'object'
-            ? { ...filter.value }
-            : filter.value,
-    })),
-  ]));
+export function cloneOrderExplorerFilterItems(
+  items: MultiFilterItem = {},
+): MultiFilterItem {
+  return Object.fromEntries(
+    Object.entries(items).map(([prop, filters]) => [
+      prop,
+      filters.map((filter) => ({
+        ...filter,
+        value:
+          filter.value instanceof Set
+            ? new Set(filter.value)
+            : filter.value instanceof Date
+              ? new Date(filter.value)
+              : filter.value && typeof filter.value === 'object'
+                ? { ...filter.value }
+                : filter.value,
+      })),
+    ]),
+  );
 }
 
 export function formatOrderCurrency(value: number): string {
@@ -105,7 +127,9 @@ export function formatOrderCurrency(value: number): string {
   }).format(value);
 }
 
-export function createOrderExplorerFilter(multiFilterItems: MultiFilterItem = {}): ColumnFilterConfig {
+export function createOrderExplorerFilter(
+  multiFilterItems: MultiFilterItem = {},
+): ColumnFilterConfig {
   return {
     structuredFilterTypes: orderExplorerStructuredFilterTypes,
     groupedFilter: {},
@@ -121,17 +145,18 @@ export function createOrderExplorerFilter(multiFilterItems: MultiFilterItem = {}
       sortDirection: 'asc',
       sourceRowTypes: ['rgRow'],
       getItems: {
-        status: () => ORDER_STATUSES.map(status => ({
-          value: status,
-          label: status,
-          count: 200,
-        })),
+        status: () =>
+          ORDER_STATUSES.map((status) => ({
+            value: status,
+            label: status,
+            count: 200,
+          })),
       },
       optionProgress: {
         status: {
           valueProp: 'count',
           getMax: ({ values }) => Math.max(1, ...values) / 0.72,
-          formatValue: value => String(value),
+          formatValue: (value) => String(value),
         },
       },
       cascadeOptions: {
@@ -143,7 +168,7 @@ export function createOrderExplorerFilter(multiFilterItems: MultiFilterItem = {}
       showRangeDisplay: true,
       showRangeInputs: true,
       formatValue: formatOrderCurrency,
-      formatInputValue: value => value.toFixed(2),
+      formatInputValue: (value) => value.toFixed(2),
     },
     date: {
       timezoneMode: 'utc',
@@ -151,7 +176,7 @@ export function createOrderExplorerFilter(multiFilterItems: MultiFilterItem = {}
     },
     arrayTags: {
       columns: {
-        tags: { accessor: value => value },
+        tags: { accessor: (value) => value },
       },
     },
   };
@@ -167,15 +192,22 @@ export async function getOrderExplorerVisibleCount(
 
 export const ORDER_EXPLORER_QUICK_FILTER_EXAMPLE = 'Lisbon pending';
 
-export type QuickFilterInput = string | {
-  text: string;
-  columns?: Array<string | number>;
-  debounceMs?: number;
-};
+export type QuickFilterInput =
+  | string
+  | {
+      text: string;
+      columns?: Array<string | number>;
+      debounceMs?: number;
+    };
 
 // Global search is one property update; RevoGrid handles matching and refreshing rows.
-export function setOrderExplorerQuickFilter(grid: HTMLRevoGridElement, text: string) {
-  (grid as HTMLRevoGridElement & { quickFilter?: QuickFilterInput }).quickFilter = {
+export function setOrderExplorerQuickFilter(
+  grid: HTMLRevoGridElement,
+  text: string,
+) {
+  (
+    grid as HTMLRevoGridElement & { quickFilter?: QuickFilterInput }
+  ).quickFilter = {
     text,
     debounceMs: 150,
   };

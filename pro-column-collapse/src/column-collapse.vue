@@ -1,5 +1,8 @@
 <template>
-  <section class="column-collapse-showcase" aria-label="Column Collapse contact workspace">
+  <section
+    class="column-collapse-showcase"
+    aria-label="Column Collapse contact workspace"
+  >
     <RevoGrid
       class="column-collapse-grid"
       :theme="darkTheme ? 'darkMaterial' : 'material'"
@@ -24,7 +27,10 @@ import {
   RowOddPlugin,
   RowSelectPlugin,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createColumnCollapseColumns,
   createColumnCollapseRows,

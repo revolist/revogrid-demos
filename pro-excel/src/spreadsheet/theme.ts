@@ -1,10 +1,17 @@
 /** Theme detection and document-observer lifecycle helpers. */
-export function isSpreadsheetDarkTheme(doc = typeof document !== 'undefined' ? document : undefined): boolean {
+export function isSpreadsheetDarkTheme(
+  doc = typeof document !== 'undefined' ? document : undefined,
+): boolean {
   const root = doc?.documentElement;
-  return root?.getAttribute('data-theme') === 'dark' || Boolean(root?.classList.contains('dark'));
+  return (
+    root?.getAttribute('data-theme') === 'dark' ||
+    Boolean(root?.classList.contains('dark'))
+  );
 }
 
-export function getSpreadsheetGridTheme(isDark = isSpreadsheetDarkTheme()): HTMLRevoGridElement['theme'] {
+export function getSpreadsheetGridTheme(
+  isDark = isSpreadsheetDarkTheme(),
+): HTMLRevoGridElement['theme'] {
   return isDark ? 'dark' : 'default';
 }
 

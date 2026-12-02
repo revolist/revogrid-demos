@@ -7,17 +7,8 @@
     "sourceDir": "pro-ai-agent",
     "repositoryUrl": "https://github.com/revolist/revogrid-demos/tree/v4/pro-ai-agent",
     "productUrl": "https://pro.rv-grid.com/",
-    "frameworks": [
-      "ts",
-      "react",
-      "vue",
-      "angular"
-    ],
-    "highlights": [
-      "Suggested prompts",
-      "Grid actions",
-      "Structured answers"
-    ],
+    "frameworks": ["ts", "react", "vue", "angular"],
+    "highlights": ["Suggested prompts", "Grid actions", "Structured answers"],
     "media": { "poster": "assets/ai-agent-poster.svg" }
   },
   {
@@ -29,7 +20,11 @@
     "repositoryUrl": "https://github.com/revolist/revogrid-demos/tree/main/core-project-portfolio",
     "productUrl": "https://rv-grid.com/",
     "frameworks": ["ts", "react", "vue", "angular"],
-    "highlights": ["Two-level row grouping", "Custom progress cells", "Expand and collapse groups"],
+    "highlights": [
+      "Two-level row grouping",
+      "Custom progress cells",
+      "Expand and collapse groups"
+    ],
     "media": { "poster": "assets/core-project-portfolio-poster.svg" }
   },
   {
@@ -41,8 +36,15 @@
     "repositoryUrl": "https://github.com/revolist/revogrid-demos/tree/main/core-free",
     "productUrl": "https://rv-grid.com/",
     "frameworks": ["ts", "react", "vue", "angular"],
-    "highlights": ["Large datasets", "Custom cell rendering", "Typed framework wrappers"],
-    "media": { "poster": "assets/core-free-walkthrough-poster.png", "walkthroughMp4": "assets/core-free-walkthrough.mp4" }
+    "highlights": [
+      "Large datasets",
+      "Custom cell rendering",
+      "Typed framework wrappers"
+    ],
+    "media": {
+      "poster": "assets/core-free-walkthrough-poster.png",
+      "walkthroughMp4": "assets/core-free-walkthrough.mp4"
+    }
   },
   {
     "slug": "excel",
@@ -55,8 +57,15 @@
     "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
     "pricingUrl": "https://rv-grid.com/pricing/",
     "frameworks": ["ts", "react", "vue", "angular"],
-    "highlights": ["Formula workflows", "Excel import and export", "Validation and history"],
-    "media": { "poster": "assets/pro-excel-walkthrough-poster.png", "walkthroughMp4": "assets/pro-excel-walkthrough.mp4" }
+    "highlights": [
+      "Formula workflows",
+      "Excel import and export",
+      "Validation and history"
+    ],
+    "media": {
+      "poster": "assets/pro-excel-walkthrough-poster.png",
+      "walkthroughMp4": "assets/pro-excel-walkthrough.mp4"
+    }
   },
   {
     "slug": "ecommerce",
@@ -70,7 +79,10 @@
     "pricingUrl": "https://rv-grid.com/pricing/",
     "frameworks": ["ts", "react", "vue", "angular"],
     "highlights": ["Customer insights", "Advanced filtering", "Styled export"],
-    "media": { "poster": "assets/pro-e-commerce-walkthrough-poster.png", "walkthroughMp4": "assets/pro-e-commerce-walkthrough.mp4" }
+    "media": {
+      "poster": "assets/pro-e-commerce-walkthrough-poster.png",
+      "walkthroughMp4": "assets/pro-e-commerce-walkthrough.mp4"
+    }
   },
   {
     "slug": "project-table",
@@ -84,7 +96,10 @@
     "pricingUrl": "https://rv-grid.com/pricing/",
     "frameworks": ["ts", "react", "vue", "angular"],
     "highlights": ["Project grouping", "Custom editors", "Saved presets"],
-    "media": { "poster": "assets/pro-project-table-walkthrough-poster.png", "walkthroughMp4": "assets/pro-project-table-walkthrough.mp4" }
+    "media": {
+      "poster": "assets/pro-project-table-walkthrough-poster.png",
+      "walkthroughMp4": "assets/pro-project-table-walkthrough.mp4"
+    }
   },
   {
     "slug": "filtering",
@@ -97,7 +112,11 @@
     "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
     "pricingUrl": "https://rv-grid.com/pricing/",
     "frameworks": ["ts", "react", "vue", "angular"],
-    "highlights": ["Cross-column quick search", "Cascading selection filters", "Reusable filter presets"],
+    "highlights": [
+      "Cross-column quick search",
+      "Cascading selection filters",
+      "Reusable filter presets"
+    ],
     "media": { "poster": "assets/pro-filtering-poster.svg" }
   },
   {
@@ -111,7 +130,11 @@
     "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
     "pricingUrl": "https://rv-grid.com/pricing/",
     "frameworks": ["ts", "react", "vue", "angular"],
-    "highlights": ["Buffered remote loading", "Pinned rows", "Complete remote export"],
+    "highlights": [
+      "Buffered remote loading",
+      "Pinned rows",
+      "Complete remote export"
+    ],
     "media": { "poster": "assets/pro-infinity-scroll-poster.svg" }
   },
   {
@@ -125,7 +148,11 @@
     "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
     "pricingUrl": "https://rv-grid.com/pricing/",
     "frameworks": ["ts", "react", "vue", "angular"],
-    "highlights": ["Collapsible column groups", "Always-visible sealed columns", "Filter and selection integration"],
+    "highlights": [
+      "Collapsible column groups",
+      "Always-visible sealed columns",
+      "Filter and selection integration"
+    ],
     "media": { "poster": "assets/pro-column-collapse-poster.svg" }
   },
   {
@@ -139,7 +166,11 @@
     "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
     "pricingUrl": "https://rv-grid.com/pricing/",
     "frameworks": ["ts", "react", "vue", "angular"],
-    "highlights": ["Cell-over-column formatting", "Format-driven editors", "Readonly-aware clipboard and mutations"],
+    "highlights": [
+      "Cell-over-column formatting",
+      "Format-driven editors",
+      "Readonly-aware clipboard and mutations"
+    ],
     "media": { "poster": "assets/pro-data-grid-context-menu-poster.svg" }
   },
   {
@@ -153,7 +184,11 @@
     "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
     "pricingUrl": "https://rv-grid.com/pricing/",
     "frameworks": ["ts", "react", "vue", "angular"],
-    "highlights": ["Full-width master detail", "Tree and detail composition", "Async project insights"],
+    "highlights": [
+      "Full-width master detail",
+      "Tree and detail composition",
+      "Async project insights"
+    ],
     "media": { "poster": "assets/pro-row-master-poster.svg" }
   },
   {
@@ -167,7 +202,11 @@
     "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
     "pricingUrl": "https://rv-grid.com/pricing/",
     "frameworks": ["ts", "react", "vue", "angular"],
-    "highlights": ["Attributed change ledger", "Compare and restore workflows", "Audit export and filtering"],
+    "highlights": [
+      "Attributed change ledger",
+      "Compare and restore workflows",
+      "Audit export and filtering"
+    ],
     "media": { "poster": "assets/pro-audit-history-poster.svg" }
   },
   {
@@ -181,7 +220,11 @@
     "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
     "pricingUrl": "https://rv-grid.com/pricing/",
     "frameworks": ["ts", "react", "vue", "angular"],
-    "highlights": ["Expandable hierarchy", "Sticky parent rows", "Tree-aware row workflows"],
+    "highlights": [
+      "Expandable hierarchy",
+      "Sticky parent rows",
+      "Tree-aware row workflows"
+    ],
     "media": { "poster": "assets/pro-tree-data-poster.svg" }
   },
   {
@@ -195,7 +238,11 @@
     "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
     "pricingUrl": "https://rv-grid.com/pricing/",
     "frameworks": ["ts", "react", "vue", "angular"],
-    "highlights": ["Company-to-project drill-down", "Rolling two-week field control", "Gantt and Scheduler synchronization"],
+    "highlights": [
+      "Company-to-project drill-down",
+      "Rolling two-week field control",
+      "Gantt and Scheduler synchronization"
+    ],
     "media": { "poster": "assets/pro-construction-operations-poster.jpg" }
   },
   {
@@ -209,7 +256,11 @@
     "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
     "pricingUrl": "https://rv-grid.com/pricing/",
     "frameworks": ["ts", "react", "vue", "angular"],
-    "highlights": ["One persistent Gantt", "Project and date-range projections", "Unrestricted hierarchy reordering"],
+    "highlights": [
+      "One persistent Gantt",
+      "Project and date-range projections",
+      "Unrestricted hierarchy reordering"
+    ],
     "media": { "poster": "assets/pro-construction-gantt-simple-poster.svg" }
   },
   {
@@ -223,8 +274,15 @@
     "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
     "pricingUrl": "https://rv-grid.com/pricing/",
     "frameworks": ["ts", "react", "vue", "angular"],
-    "highlights": ["Shared task model", "Coordinated planning views", "Enterprise workflows"],
-    "media": { "poster": "assets/pro-advanced-planning-walkthrough-poster.png", "walkthroughMp4": "assets/pro-advanced-planning-walkthrough.mp4" }
+    "highlights": [
+      "Shared task model",
+      "Coordinated planning views",
+      "Enterprise workflows"
+    ],
+    "media": {
+      "poster": "assets/pro-advanced-planning-walkthrough-poster.png",
+      "walkthroughMp4": "assets/pro-advanced-planning-walkthrough.mp4"
+    }
   },
   {
     "slug": "advanced-grids",
@@ -234,12 +292,7 @@
     "sourceDir": "pro-advanced-grids",
     "repositoryUrl": "https://github.com/revolist/revogrid-demos/tree/main/pro-advanced-grids",
     "productUrl": "https://pro.rv-grid.com/",
-    "frameworks": [
-      "ts",
-      "react",
-      "vue",
-      "angular"
-    ],
+    "frameworks": ["ts", "react", "vue", "angular"],
     "highlights": [
       "Twelve scenarios",
       "Interactive grid controls",
@@ -257,12 +310,7 @@
     "sourceDir": "pro-category-forecast",
     "repositoryUrl": "https://github.com/revolist/revogrid-demos/tree/main/pro-category-forecast",
     "productUrl": "https://pro.rv-grid.com/",
-    "frameworks": [
-      "ts",
-      "react",
-      "vue",
-      "angular"
-    ],
+    "frameworks": ["ts", "react", "vue", "angular"],
     "highlights": [
       "Monthly forecasts",
       "Department assumptions",

@@ -3,7 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { transformWithEsbuild } from 'vite';
 
-const source = await readFile(new URL('../src/hr-performance.ts', import.meta.url), 'utf8');
+const source = await readFile(
+  new URL('../src/hr-performance.ts', import.meta.url),
+  'utf8',
+);
 const { code } = await transformWithEsbuild(source, 'hr-performance.ts', {
   format: 'esm',
   loader: 'ts',
@@ -17,7 +20,9 @@ const {
   formatMemory,
   getHRMetricTooltipId,
   HR_PERFORMANCE_METRICS,
-} = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+} = await import(
+  `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
+);
 
 test('calculates frame rate from animation frame timestamps', () => {
   const fps = calculateFrameRate([0, 16.67, 33.34, 50.01]);
@@ -53,7 +58,10 @@ test('defines calculation and meaning help for every displayed metric', () => {
     assert.ok(metric.description.length > 80);
     assert.equal(getHRMetricTooltipId(key), `hr-metric-${key}-tooltip`);
   }
-  assert.match(HR_PERFORMANCE_METRICS.scroll.description, /normalized to a 60 Hz maximum/);
+  assert.match(
+    HR_PERFORMANCE_METRICS.scroll.description,
+    /normalized to a 60 Hz maximum/,
+  );
   assert.match(HR_PERFORMANCE_METRICS.memory.description, /entire page/);
   assert.match(HR_PERFORMANCE_METRICS.dataset.description, /virtualizes/);
 });
@@ -68,7 +76,11 @@ test('measures only a sufficiently long visible grid scroll and retains the resu
   let nextFrame = 1;
   const frames = new Map();
   const visibility = new EventTarget();
-  Object.defineProperty(visibility, 'visibilityState', { configurable: true, value: 'visible', writable: true });
+  Object.defineProperty(visibility, 'visibilityState', {
+    configurable: true,
+    value: 'visible',
+    writable: true,
+  });
   globalThis.document = visibility;
   globalThis.window = {
     setInterval: () => 0,
@@ -76,15 +88,18 @@ test('measures only a sufficiently long visible grid scroll and retains the resu
     setTimeout: () => 0,
     clearTimeout: () => {},
   };
-  globalThis.requestAnimationFrame = callback => {
+  globalThis.requestAnimationFrame = (callback) => {
     const id = nextFrame++;
     frames.set(id, callback);
     return id;
   };
-  globalThis.cancelAnimationFrame = id => frames.delete(id);
-  Object.defineProperty(globalThis.performance, 'now', { configurable: true, value: () => now });
+  globalThis.cancelAnimationFrame = (id) => frames.delete(id);
+  Object.defineProperty(globalThis.performance, 'now', {
+    configurable: true,
+    value: () => now,
+  });
 
-  const renderFrame = timestamp => {
+  const renderFrame = (timestamp) => {
     const [id, callback] = frames.entries().next().value;
     frames.delete(id);
     callback(timestamp);
@@ -93,7 +108,9 @@ test('measures only a sufficiently long visible grid scroll and retains the resu
   try {
     const states = [];
     const grid = new EventTarget();
-    const monitor = createHRPerformanceMonitor(grid, state => states.push(state));
+    const monitor = createHRPerformanceMonitor(grid, (state) =>
+      states.push(state),
+    );
     assert.equal(states.at(-1).scrollFps, null);
 
     grid.dispatchEvent(new Event('viewportscroll'));
@@ -132,19 +149,29 @@ test('measures only a sufficiently long visible grid scroll and retains the resu
     globalThis.document = originalDocument;
     globalThis.requestAnimationFrame = originalRequestAnimationFrame;
     globalThis.cancelAnimationFrame = originalCancelAnimationFrame;
-    Object.defineProperty(globalThis.performance, 'now', { configurable: true, value: originalNow });
+    Object.defineProperty(globalThis.performance, 'now', {
+      configurable: true,
+      value: originalNow,
+    });
   }
 });
 
 test('polls heap while visible, pauses while hidden, and cleans up', () => {
   const originalWindow = globalThis.window;
   const originalDocument = globalThis.document;
-  const originalMemory = Object.getOwnPropertyDescriptor(globalThis.performance, 'memory');
+  const originalMemory = Object.getOwnPropertyDescriptor(
+    globalThis.performance,
+    'memory',
+  );
   const callbacks = new Map();
   const cleared = [];
   let nextTimer = 1;
   const visibility = new EventTarget();
-  Object.defineProperty(visibility, 'visibilityState', { configurable: true, value: 'visible', writable: true });
+  Object.defineProperty(visibility, 'visibilityState', {
+    configurable: true,
+    value: 'visible',
+    writable: true,
+  });
   globalThis.document = visibility;
   globalThis.window = {
     setInterval(callback) {
@@ -164,7 +191,9 @@ test('polls heap while visible, pauses while hidden, and cleans up', () => {
 
   try {
     const states = [];
-    const monitor = createHRPerformanceMonitor(new EventTarget(), state => states.push(state));
+    const monitor = createHRPerformanceMonitor(new EventTarget(), (state) =>
+      states.push(state),
+    );
     assert.equal(callbacks.size, 1);
 
     Object.defineProperty(globalThis.performance, 'memory', {

@@ -22,11 +22,33 @@
   box-sizing: border-box;
 }
 
-.prompt-toolbar label { display: grid; gap: 5px; color: #667085; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-.prompt-toolbar input, .prompt-toolbar select { text-transform: none; letter-spacing: normal; }
-.prompt-search { flex: 1 1 320px; }
-.prompt-search input { width: 100%; box-sizing: border-box; }
-.prompt-hint { margin-left: auto; color: #667085; font-size: 12px; padding-bottom: 10px; }
+.prompt-toolbar label {
+  display: grid;
+  gap: 5px;
+  color: #667085;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.prompt-toolbar input,
+.prompt-toolbar select {
+  text-transform: none;
+  letter-spacing: normal;
+}
+.prompt-search {
+  flex: 1 1 320px;
+}
+.prompt-search input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.prompt-hint {
+  margin-left: auto;
+  color: #667085;
+  font-size: 12px;
+  padding-bottom: 10px;
+}
 
 .prompt-grid {
   --revo-grid-background: #fff;
@@ -51,12 +73,29 @@
   box-shadow: none;
 }
 
-.prompt-grid revogr-data .rgCell { white-space: normal; line-height: 1.42; padding-top: 10px !important; }
-.prompt-editor { width: 100%; resize: none; box-sizing: border-box; }
+.prompt-grid revogr-data .rgCell {
+  white-space: normal;
+  line-height: 1.42;
+  padding-top: 10px !important;
+}
+.prompt-editor {
+  width: 100%;
+  resize: none;
+  box-sizing: border-box;
+}
 
-.prompt-demo.is-dark { color: #f2f4f7; background: #1a1a20; }
-.prompt-demo.is-dark .prompt-toolbar label, .prompt-demo.is-dark .prompt-hint { color: #b7c0d0; }
-.prompt-demo.is-dark .prompt-toolbar input, .prompt-demo.is-dark .prompt-toolbar select { color-scheme: dark; }
+.prompt-demo.is-dark {
+  color: #f2f4f7;
+  background: #1a1a20;
+}
+.prompt-demo.is-dark .prompt-toolbar label,
+.prompt-demo.is-dark .prompt-hint {
+  color: #b7c0d0;
+}
+.prompt-demo.is-dark .prompt-toolbar input,
+.prompt-demo.is-dark .prompt-toolbar select {
+  color-scheme: dark;
+}
 .prompt-demo.is-dark .prompt-grid {
   --revo-grid-background: #212529;
   --revo-grid-foreground: #212529;
@@ -71,9 +110,18 @@
   --revo-grid-row-headers-color: #b7c0d0;
   border-color: #424242;
 }
-.prompt-demo.is-dark .prompt-editor { color-scheme: dark; }
+.prompt-demo.is-dark .prompt-editor {
+  color-scheme: dark;
+}
 
 @media (max-width: 720px) {
-  .prompt-toolbar { min-height: 96px; padding: 14px; }
-  .prompt-hint { width: 100%; margin-left: 0; padding-bottom: 0; }
+  .prompt-toolbar {
+    min-height: 96px;
+    padding: 14px;
+  }
+  .prompt-hint {
+    width: 100%;
+    margin-left: 0;
+    padding-bottom: 0;
+  }
 }

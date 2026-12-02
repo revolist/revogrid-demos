@@ -11,11 +11,11 @@
         class="project-tracker-grid skip-style color-grid cell-border"
         :theme="isDark ? 'darkMaterial' : 'material'"
         :can-move-columns="true"
-      :columns="columns"
-      :column-types="columnTypes"
-      :source="projectRows"
+        :columns="columns"
+        :column-types="columnTypes"
+        :source="projectRows"
         :grouping="grouping"
-      :plugins="plugins"
+        :plugins="plugins"
         :row-order.prop="projectRowOrder"
         :row-select.prop="projectRowSelect"
         stretch="last"
@@ -36,35 +36,88 @@
         @groupexpandclick="handleGroupExpandClick"
       />
 
-      <div v-if="isTaskModalOpen" class="project-modal-backdrop" @click.self="closeTaskModal">
+      <div
+        v-if="isTaskModalOpen"
+        class="project-modal-backdrop"
+        @click.self="closeTaskModal"
+      >
         <form class="project-modal" @submit.prevent="addTask">
           <div class="project-modal__header">
             <div>
               <p>New project</p>
               <h2>Pipeline details</h2>
             </div>
-            <button v-rv-control type="button" class="project-modal__close" aria-label="Close task dialog" @click="closeTaskModal">×</button>
+            <button
+              v-rv-control
+              type="button"
+              class="project-modal__close"
+              aria-label="Close task dialog"
+              @click="closeTaskModal"
+            >
+              ×
+            </button>
           </div>
 
           <label class="project-modal__field project-modal__field--wide">
             <span>Project</span>
-            <input v-rv-control v-model="taskDraft.task" required placeholder="Describe the project" />
+            <input
+              v-rv-control
+              v-model="taskDraft.task"
+              required
+              placeholder="Describe the project"
+            />
           </label>
           <label class="project-modal__field project-modal__field--wide">
             <span>AI summary</span>
-            <input v-rv-control v-model="taskDraft.summary" required placeholder="Short project summary" />
+            <input
+              v-rv-control
+              v-model="taskDraft.summary"
+              required
+              placeholder="Short project summary"
+            />
           </label>
 
           <div class="project-modal__grid">
-            <DraftSelect kind="owner" label="Owner" v-model="taskDraft.owner" :options="options.owners" />
-            <DraftChecks label="Skills" v-model="taskDraft.skills" :options="options.skills" />
-            <DraftSelect label="Priority" v-model="taskDraft.priority" :options="options.priorities" />
-            <DraftSelect label="Risk" v-model="taskDraft.risk" :options="options.risks" />
-            <DraftSelect label="Status" v-model="taskDraft.status" :options="options.statuses" />
-            <DraftSelect label="Department" v-model="taskDraft.department" :options="options.departments" />
+            <DraftSelect
+              kind="owner"
+              label="Owner"
+              v-model="taskDraft.owner"
+              :options="options.owners"
+            />
+            <DraftChecks
+              label="Skills"
+              v-model="taskDraft.skills"
+              :options="options.skills"
+            />
+            <DraftSelect
+              label="Priority"
+              v-model="taskDraft.priority"
+              :options="options.priorities"
+            />
+            <DraftSelect
+              label="Risk"
+              v-model="taskDraft.risk"
+              :options="options.risks"
+            />
+            <DraftSelect
+              label="Status"
+              v-model="taskDraft.status"
+              :options="options.statuses"
+            />
+            <DraftSelect
+              label="Department"
+              v-model="taskDraft.department"
+              :options="options.departments"
+            />
             <label class="project-modal__field">
               <span>Progress</span>
-              <input v-rv-control v-model.number="taskDraft.progress" type="number" min="0" max="100" />
+              <input
+                v-rv-control
+                v-model.number="taskDraft.progress"
+                type="number"
+                min="0"
+                max="100"
+              />
             </label>
             <label class="project-modal__field">
               <span>Start</span>
@@ -76,18 +129,39 @@
             </label>
             <label class="project-modal__field">
               <span>Budget</span>
-              <input v-rv-control v-model.number="taskDraft.budget" type="number" min="0" step="1000" />
+              <input
+                v-rv-control
+                v-model.number="taskDraft.budget"
+                type="number"
+                min="0"
+                step="1000"
+              />
             </label>
             <label class="project-modal__field">
               <span>Rating</span>
-              <input v-rv-control v-model.number="taskDraft.rating" type="number" min="0" max="5" step="1" />
+              <input
+                v-rv-control
+                v-model.number="taskDraft.rating"
+                type="number"
+                min="0"
+                max="5"
+                step="1"
+              />
             </label>
-            <DraftSelect label="Section" v-model="taskDraft.section" :options="options.sections" />
+            <DraftSelect
+              label="Section"
+              v-model="taskDraft.section"
+              :options="options.sections"
+            />
           </div>
 
           <div class="project-modal__footer">
-            <button v-rv-control type="button" @click="closeTaskModal">Cancel</button>
-            <button v-rv-control type="submit" class="project-grid-primary">Create project</button>
+            <button v-rv-control type="button" @click="closeTaskModal">
+              Cancel
+            </button>
+            <button v-rv-control type="submit" class="project-grid-primary">
+              Create project
+            </button>
           </div>
         </form>
       </div>
@@ -100,10 +174,22 @@ import { renderControl } from '@revolist/ui';
 import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';
 import './project-tracker.scss';
-import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref, shallowRef, watchEffect } from 'vue';
+import {
+  computed,
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watchEffect,
+} from 'vue';
 import RevoGrid from '@revolist/vue3-datagrid';
 import type { ColumnProp } from '@revolist/revogrid';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createProjectColumns,
   createProjectColumnTypes,
@@ -158,7 +244,9 @@ const groupBy = ref<ProjectGroupProp>('section');
 const groupsExpanded = ref(true);
 const collapsedGroups = shallowRef<Set<string>>(new Set());
 const sortBy = ref<ProjectSortValue>('');
-const gridRef = ref<{ $el?: HTMLRevoGridElement } | HTMLRevoGridElement | null>(null);
+const gridRef = ref<{ $el?: HTMLRevoGridElement } | HTMLRevoGridElement | null>(
+  null,
+);
 const toolbarRef = ref<ProjectTrackerToolbarElement | null>(null);
 const isTaskModalOpen = ref(false);
 const taskDraft = ref<ProjectTaskDraft>(createProjectTaskDraft());
@@ -167,48 +255,59 @@ const options = computed(() => getProjectFilterOptions(projectRows.value));
 const columns = shallowRef(createProjectColumns());
 const columnTypes = createProjectColumnTypes();
 const plugins = projectPlugins;
-const grouping = computed(() => createProjectGrouping(() => projectRows.value, groupBy.value, groupsExpanded.value, collapsedGroups.value));
-const contextMenus = computed(() => createProjectContextMenus({
-  getRows: () => projectRows.value,
-  setRows: (rows) => {
-    projectRows.value = rows;
-  },
-  getColumns: () => columns.value,
-  setColumns: (nextColumns) => {
-    columns.value = nextColumns as typeof columns.value;
-  },
-  getHiddenColumns: () => hiddenColumns.value,
-  setHiddenColumns: (nextHiddenColumns) => {
-    hiddenColumns.value = nextHiddenColumns;
-  },
-  getGrid: getGridElement,
-  getSelectedIndexes: () => selectedIndexes.value,
-  getGroupBy: () => groupBy.value,
-  clearSelection: resetSelection,
-  setSortBy: (value) => {
-    sortBy.value = value;
-  },
-}));
-const columnAddPopup = computed(() => createProjectColumnAddPopupConfig({
-  getRows: () => projectRows.value,
-  setRows: (rows) => {
-    projectRows.value = rows;
-  },
-  getColumns: () => columns.value,
-  setColumns: (nextColumns) => {
-    columns.value = nextColumns as typeof columns.value;
-  },
-  getHiddenColumns: () => hiddenColumns.value,
-  setHiddenColumns: (nextHiddenColumns) => {
-    hiddenColumns.value = nextHiddenColumns;
-  },
-  getGrid: getGridElement,
-  getSelectedIndexes: () => selectedIndexes.value,
-  clearSelection: resetSelection,
-  setSortBy: (value) => {
-    sortBy.value = value;
-  },
-}));
+const grouping = computed(() =>
+  createProjectGrouping(
+    () => projectRows.value,
+    groupBy.value,
+    groupsExpanded.value,
+    collapsedGroups.value,
+  ),
+);
+const contextMenus = computed(() =>
+  createProjectContextMenus({
+    getRows: () => projectRows.value,
+    setRows: (rows) => {
+      projectRows.value = rows;
+    },
+    getColumns: () => columns.value,
+    setColumns: (nextColumns) => {
+      columns.value = nextColumns as typeof columns.value;
+    },
+    getHiddenColumns: () => hiddenColumns.value,
+    setHiddenColumns: (nextHiddenColumns) => {
+      hiddenColumns.value = nextHiddenColumns;
+    },
+    getGrid: getGridElement,
+    getSelectedIndexes: () => selectedIndexes.value,
+    getGroupBy: () => groupBy.value,
+    clearSelection: resetSelection,
+    setSortBy: (value) => {
+      sortBy.value = value;
+    },
+  }),
+);
+const columnAddPopup = computed(() =>
+  createProjectColumnAddPopupConfig({
+    getRows: () => projectRows.value,
+    setRows: (rows) => {
+      projectRows.value = rows;
+    },
+    getColumns: () => columns.value,
+    setColumns: (nextColumns) => {
+      columns.value = nextColumns as typeof columns.value;
+    },
+    getHiddenColumns: () => hiddenColumns.value,
+    setHiddenColumns: (nextHiddenColumns) => {
+      hiddenColumns.value = nextHiddenColumns;
+    },
+    getGrid: getGridElement,
+    getSelectedIndexes: () => selectedIndexes.value,
+    clearSelection: resetSelection,
+    setSortBy: (value) => {
+      sortBy.value = value;
+    },
+  }),
+);
 const additionalData = computed(() => ({
   columnAddPopup: columnAddPopup.value,
 }));
@@ -222,14 +321,37 @@ const DraftSelect = defineComponent({
   },
   emits: ['update:modelValue'],
   setup(props, { emit }) {
-    return () => h('label', { class: 'project-modal__field project-modal__field--select' }, [
-      h('span', props.label),
-      renderControl(h, 'select', {
-        value: props.modelValue,
-        onChange: (event: Event) => emit('update:modelValue', (event.target as HTMLSelectElement).value),
-      }, props.options.map((option) => h('option', { value: option },
-        props.kind === 'owner' ? projectOwnerProfiles.find(owner => owner.value === option)?.label ?? option : option))),
-    ]);
+    return () =>
+      h(
+        'label',
+        { class: 'project-modal__field project-modal__field--select' },
+        [
+          h('span', props.label),
+          renderControl(
+            h,
+            'select',
+            {
+              value: props.modelValue,
+              onChange: (event: Event) =>
+                emit(
+                  'update:modelValue',
+                  (event.target as HTMLSelectElement).value,
+                ),
+            },
+            props.options.map((option) =>
+              h(
+                'option',
+                { value: option },
+                props.kind === 'owner'
+                  ? (projectOwnerProfiles.find(
+                      (owner) => owner.value === option,
+                    )?.label ?? option)
+                  : option,
+              ),
+            ),
+          ),
+        ],
+      );
   },
 });
 
@@ -247,24 +369,41 @@ const DraftChecks = defineComponent({
         : props.modelValue.filter((item) => item !== option);
       emit('update:modelValue', next.length ? next : props.modelValue);
     };
-    return () => h('fieldset', { class: 'project-modal__field project-modal__field--wide project-modal__checks' }, [
-      h('legend', props.label),
-      h('div', props.options.map((option) => h('label', { key: option }, [
-        renderControl(h, 'input', {
-          type: 'checkbox',
-          checked: props.modelValue.includes(option),
-          onChange: (event: Event) => {
-            const input = event.target as HTMLInputElement;
-            if (!input.checked && props.modelValue.length === 1 && props.modelValue.includes(option)) {
-              input.checked = true;
-              return;
-            }
-            toggle(option, input.checked);
-          },
-        }),
-        h('span', option),
-      ]))),
-    ]);
+    return () =>
+      h(
+        'fieldset',
+        {
+          class:
+            'project-modal__field project-modal__field--wide project-modal__checks',
+        },
+        [
+          h('legend', props.label),
+          h(
+            'div',
+            props.options.map((option) =>
+              h('label', { key: option }, [
+                renderControl(h, 'input', {
+                  type: 'checkbox',
+                  checked: props.modelValue.includes(option),
+                  onChange: (event: Event) => {
+                    const input = event.target as HTMLInputElement;
+                    if (
+                      !input.checked &&
+                      props.modelValue.length === 1 &&
+                      props.modelValue.includes(option)
+                    ) {
+                      input.checked = true;
+                      return;
+                    }
+                    toggle(option, input.checked);
+                  },
+                }),
+                h('span', option),
+              ]),
+            ),
+          ),
+        ],
+      );
   },
 });
 
@@ -278,7 +417,10 @@ function closeTaskModal() {
 }
 
 function addTask() {
-  projectRows.value = [createProjectTaskFromDraft(taskDraft.value), ...projectRows.value];
+  projectRows.value = [
+    createProjectTaskFromDraft(taskDraft.value),
+    ...projectRows.value,
+  ];
   closeTaskModal();
 }
 
@@ -289,7 +431,12 @@ function getGridElement() {
 
 function changeSort(value: string, additive = false) {
   sortBy.value = value as ProjectSortValue;
-  void applyProjectSort(getGridElement(), columns.value, sortBy.value, additive);
+  void applyProjectSort(
+    getGridElement(),
+    columns.value,
+    sortBy.value,
+    additive,
+  );
 }
 
 function toggleGroups() {
@@ -316,7 +463,12 @@ function resetSelection() {
 
 function runBulkAction(action: ProjectBulkAction) {
   if (!selectedIndexes.value.size) return;
-  projectRows.value = applyProjectBulkAction(projectRows.value, selectedIndexes.value, action, groupBy.value);
+  projectRows.value = applyProjectBulkAction(
+    projectRows.value,
+    selectedIndexes.value,
+    action,
+    groupBy.value,
+  );
   resetSelection();
 }
 
@@ -368,7 +520,9 @@ watchEffect(() => {
   };
 });
 
-function handleRowSelected(event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>) {
+function handleRowSelected(
+  event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>,
+) {
   selectedIndexes.value = getSelectedProjectIndexes(event);
   selectedRowsCount.value = event.detail.count;
 }
@@ -381,9 +535,13 @@ function handleSortingConfigChanged(event: CustomEvent<unknown>) {
   sortBy.value = resolveProjectSortValueFromConfig(event.detail);
 }
 
-function handleGroupExpandClick(event: CustomEvent<{ model?: Record<string, unknown> }>) {
+function handleGroupExpandClick(
+  event: CustomEvent<{ model?: Record<string, unknown> }>,
+) {
   queueMicrotask(() => {
-    const next = new Set(updateProjectCollapsedGroups(event, collapsedGroups.value));
+    const next = new Set(
+      updateProjectCollapsedGroups(event, collapsedGroups.value),
+    );
     collapsedGroups.value = next;
     groupsExpanded.value = next.size === 0;
   });

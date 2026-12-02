@@ -44,7 +44,10 @@
 }
 
 .hr-scale-grid[theme*='dark'] {
-  --revo-grid-background: var(--rv-ui-surface, var(--showcase-surface, #1f1f1f));
+  --revo-grid-background: var(
+    --rv-ui-surface,
+    var(--showcase-surface, #1f1f1f)
+  );
   --revo-grid-foreground: var(--showcase-text-1, #fff);
   --revo-grid-text: var(--showcase-text-1, rgba(255, 255, 255, 0.9));
   --revo-grid-border: var(--showcase-border, rgba(255, 255, 255, 0.2));
@@ -54,7 +57,10 @@
   --revo-grid-header-border: var(--showcase-border-strong, #505050);
   --revo-grid-row-hover: var(--showcase-hover, rgba(80, 80, 80, 0.5));
   --revo-grid-row-headers-bg: var(--revo-grid-background);
-  --revo-grid-row-headers-color: var(--showcase-text-3, rgba(255, 255, 255, 0.8));
+  --revo-grid-row-headers-color: var(
+    --showcase-text-3,
+    rgba(255, 255, 255, 0.8)
+  );
 }
 
 hr-demo-grid {

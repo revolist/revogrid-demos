@@ -8,7 +8,10 @@ import {
   RowOddPlugin,
   RowSelectPlugin,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createColumnCollapseColumns,
   createColumnCollapseRows,
@@ -17,22 +20,31 @@ import {
 import './column-collapse.scss';
 
 export default function ColumnCollapse({ rows }: { rows?: ContactRow[] }) {
-  const source = useMemo(() => rows?.length ? rows : createColumnCollapseRows(), [rows]);
+  const source = useMemo(
+    () => (rows?.length ? rows : createColumnCollapseRows()),
+    [rows],
+  );
   const columns = useMemo(() => createColumnCollapseColumns(), []);
-  const plugins = useMemo(() => [
-    ColumnMoveAdvancedPlugin,
-    ColumnCollapsePlugin,
-    AdvanceFilterPlugin,
-    FilterHeaderPlugin,
-    RowSelectPlugin,
-    RowOddPlugin,
-  ], []);
+  const plugins = useMemo(
+    () => [
+      ColumnMoveAdvancedPlugin,
+      ColumnCollapsePlugin,
+      AdvanceFilterPlugin,
+      FilterHeaderPlugin,
+      RowSelectPlugin,
+      RowOddPlugin,
+    ],
+    [],
+  );
   const [darkTheme, setDarkTheme] = useState(() => currentTheme().isDark());
 
   useEffect(() => observeCurrentTheme(setDarkTheme), []);
 
   return (
-    <section className="column-collapse-showcase" aria-label="Column Collapse contact workspace">
+    <section
+      className="column-collapse-showcase"
+      aria-label="Column Collapse contact workspace"
+    >
       <RevoGrid
         className="column-collapse-grid"
         theme={darkTheme ? 'darkMaterial' : 'material'}

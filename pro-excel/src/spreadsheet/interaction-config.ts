@@ -11,10 +11,14 @@ import {
 } from './models';
 
 function getColumnLabel(column: { name?: unknown; prop: string | number }) {
-  return typeof column.name === 'string' && column.name.trim() ? column.name : String(column.prop);
+  return typeof column.name === 'string' && column.name.trim()
+    ? column.name
+    : String(column.prop);
 }
 
-export function createSpreadsheetHistoryConfig(sourceId = SPREADSHEET_DEMO_ID): HistoryConfig {
+export function createSpreadsheetHistoryConfig(
+  sourceId = SPREADSHEET_DEMO_ID,
+): HistoryConfig {
   return {
     sourceId,
     maxStackSize: 80,
@@ -56,7 +60,7 @@ export function flashSpreadsheetSampleCells(
   }
 
   const columns = getSpreadsheetLeafColumns(workbook.columns)
-    .filter(column => column.readonly !== true)
+    .filter((column) => column.readonly !== true)
     .slice(0, 3);
   if (!columns.length) {
     return 'No editable cells are available to flash.';
@@ -67,19 +71,25 @@ export function flashSpreadsheetSampleCells(
   columns.forEach((column, index) => {
     const value = row[column.prop];
     data[String(column.prop)] = value;
-    previousData[String(column.prop)] = createSpreadsheetFlashPreviousValue(value, index);
+    previousData[String(column.prop)] = createSpreadsheetFlashPreviousValue(
+      value,
+      index,
+    );
   });
 
-  plugin.flashCells({
-    type: 'rgRow',
-    data: { 0: data },
-    previousData: { 0: previousData },
-    eventTypes: ['spreadsheet-demo-flash'],
-  }, {
-    mode: 'cell-and-row',
-    duration: 1250,
-    rowDuration: 1450,
-  });
+  plugin.flashCells(
+    {
+      type: 'rgRow',
+      data: { 0: data },
+      previousData: { 0: previousData },
+      eventTypes: ['spreadsheet-demo-flash'],
+    },
+    {
+      mode: 'cell-and-row',
+      duration: 1250,
+      rowDuration: 1450,
+    },
+  );
 
   const labels = columns.map(getColumnLabel).join(', ');
   return `Flashed ${labels} in row 1.`;
@@ -87,7 +97,14 @@ export function flashSpreadsheetSampleCells(
 
 export function createSpreadsheetFormulaDependencyHighlightConfig() {
   return {
-    dependencyColors: ['#2563eb', '#16a34a', '#dc2626', '#9333ea', '#0891b2', '#ca8a04'],
+    dependencyColors: [
+      '#2563eb',
+      '#16a34a',
+      '#dc2626',
+      '#9333ea',
+      '#0891b2',
+      '#ca8a04',
+    ],
     includeNamedRanges: true,
   };
 }
@@ -109,8 +126,10 @@ export function createSpreadsheetExportExcelConfig() {
   return {
     allowDrag: true,
     allowedExtensions: ['.csv'],
-    exportTransformers: [createFormulaExcelExportTransformer({
-      includeEvaluatedResult: true,
-    })],
+    exportTransformers: [
+      createFormulaExcelExportTransformer({
+        includeEvaluatedResult: true,
+      }),
+    ],
   };
 }

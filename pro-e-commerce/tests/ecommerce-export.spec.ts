@@ -18,17 +18,27 @@ function workbookEntries(archive: Buffer) {
     const extraLength = archive.readUInt16LE(offset + 30);
     const commentLength = archive.readUInt16LE(offset + 32);
     const localOffset = archive.readUInt32LE(offset + 42);
-    const name = archive.subarray(offset + 46, offset + 46 + nameLength).toString();
-    const start = localOffset + 30 + archive.readUInt16LE(localOffset + 26) + archive.readUInt16LE(localOffset + 28);
+    const name = archive
+      .subarray(offset + 46, offset + 46 + nameLength)
+      .toString();
+    const start =
+      localOffset +
+      30 +
+      archive.readUInt16LE(localOffset + 26) +
+      archive.readUInt16LE(localOffset + 28);
     const compressed = archive.subarray(start, start + size);
     expect([0, 8]).toContain(compression);
-    entries.set(name, (compression === 0 ? compressed : inflateRawSync(compressed)).toString());
+    entries.set(
+      name,
+      (compression === 0 ? compressed : inflateRawSync(compressed)).toString(),
+    );
     offset += 46 + nameLength + extraLength + commentLength;
   }
   return entries;
 }
 
-const rowsIn = (sheet: string) => [...sheet.matchAll(/<row\b[^>]*>[\s\S]*?<\/row>/g)].map(match => match[0]);
+const rowsIn = (sheet: string) =>
+  [...sheet.matchAll(/<row\b[^>]*>[\s\S]*?<\/row>/g)].map((match) => match[0]);
 
 async function downloadWorkbook(page: import('@playwright/test').Page) {
   const downloadPromise = page.waitForEvent('download');
@@ -39,9 +49,11 @@ async function downloadWorkbook(page: import('@playwright/test').Page) {
   return workbookEntries(await readFile((await download.path())!));
 }
 
-test('ecommerce exports a formatted workbook including every offscreen customer', async ({ page }) => {
+test('ecommerce exports a formatted workbook including every offscreen customer', async ({
+  page,
+}) => {
   const errors: string[] = [];
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await expect(page.locator('.analytics-avatar-select').first()).toBeVisible();
   const workbook = await downloadWorkbook(page);
@@ -60,14 +72,26 @@ test('ecommerce exports a formatted workbook including every offscreen customer'
   expect(errors).toEqual([]);
 });
 
-test('ecommerce exports only the currently filtered customers', async ({ page }) => {
+test('ecommerce exports only the currently filtered customers', async ({
+  page,
+}) => {
   const errors: string[] = [];
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await expect(page.locator('.analytics-avatar-select').first()).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search customers' }).fill('Fiona');
-  await expect.poll(() => page.locator('.analytics-avatar-select').count()).toBeGreaterThan(0);
-  await expect.poll(() => page.evaluate(async () => (await document.querySelector('revo-grid')!.getVisibleSource()).length)).toBe(153);
+  await expect
+    .poll(() => page.locator('.analytics-avatar-select').count())
+    .toBeGreaterThan(0);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        async () =>
+          (await document.querySelector('revo-grid')!.getVisibleSource())
+            .length,
+      ),
+    )
+    .toBe(153);
   const workbook = await downloadWorkbook(page);
   const sheet = workbook.get('xl/worksheets/sheet1.xml')!;
   // Overview has one header row; full dataset includes a grouped header row.
@@ -77,17 +101,23 @@ test('ecommerce exports only the currently filtered customers', async ({ page })
   expect(errors).toEqual([]);
 });
 
-test('ecommerce exports all fields with grouped headers and blank nullable values', async ({ page }) => {
+test('ecommerce exports all fields with grouped headers and blank nullable values', async ({
+  page,
+}) => {
   const errors: string[] = [];
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await expect(page.locator('.analytics-avatar-select').first()).toBeVisible();
   await page.getByRole('combobox', { name: 'Column view' }).click();
   await page.getByRole('option', { name: 'All fields', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => {
-    const columns = document.querySelector('revo-grid')!.columns;
-    return columns.some(column => 'children' in column);
-  })).toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const columns = document.querySelector('revo-grid')!.columns;
+        return columns.some((column) => 'children' in column);
+      }),
+    )
+    .toBe(true);
   const workbook = await downloadWorkbook(page);
   const sheet = workbook.get('xl/worksheets/sheet1.xml')!;
   const content = [...workbook.values()].join('\n');

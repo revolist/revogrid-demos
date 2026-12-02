@@ -48,26 +48,26 @@ initializes them and advances every checkout to the latest remote `main`.
 
 ## Showcases
 
-| Edition | Showcase | Source | Live route |
-| --- | --- | --- | --- |
-| Core | RevoGrid Core | [`core-free`](./core-free/) | [`/core/`](https://example.rv-grid.com/core/) |
-| Pro | Excel Workbench | [`pro-excel`](./pro-excel/) | [`/excel/`](https://example.rv-grid.com/excel/) |
-| Pro | E-commerce Analytics | [`pro-e-commerce`](./pro-e-commerce/) | [`/ecommerce/`](https://example.rv-grid.com/ecommerce/) |
-| Pro | Project Portfolio | [`pro-project-table`](./pro-project-table/) | [`/project-table/`](https://example.rv-grid.com/project-table/) |
-| Pro | Advanced Filtering: Order Explorer | [`pro-filtering`](./pro-filtering/) | [`/filtering/`](https://example.rv-grid.com/filtering/) |
-| Pro | Infinity Scroll: Remote Directory | [`pro-infinity-scroll`](./pro-infinity-scroll/) | [`/infinity-scroll/`](https://example.rv-grid.com/infinity-scroll/) |
-| Pro | Column Collapse: Contact Workspace | [`pro-column-collapse`](./pro-column-collapse/) | [`/column-collapse/`](https://example.rv-grid.com/column-collapse/) |
-| Pro | Data Grid Context Menu & Formatting | [`pro-data-grid-context-menu`](./pro-data-grid-context-menu/) | [`/data-grid-context-menu/`](https://example.rv-grid.com/data-grid-context-menu/) |
-| Pro | Row Master: Portfolio Explorer | [`pro-row-master`](./pro-row-master/) | [`/row-master/`](https://example.rv-grid.com/row-master/) |
-| Pro | Audit History: Invoice Ledger | [`pro-audit-history`](./pro-audit-history/) | [`/audit-history/`](https://example.rv-grid.com/audit-history/) |
-| Pro | Tree Data: Organization Explorer | [`pro-tree-data`](./pro-tree-data/) | [`/tree-data/`](https://example.rv-grid.com/tree-data/) |
-| Pro Advanced | Pivot | [`revolist/pivot`](https://github.com/revolist/pivot) | [`pivot.rv-grid.com`](https://pivot.rv-grid.com/demo/) |
-| Pro Advanced | Gantt | [`revolist/gantt`](https://github.com/revolist/gantt) | [`gantt.rv-grid.com`](https://gantt.rv-grid.com/) |
-| Pro Advanced | Kanban | [`revolist/kanban`](https://github.com/revolist/kanban) | [`kanban.rv-grid.com`](https://kanban.rv-grid.com/demo/) |
-| Pro Advanced | Scheduler | [`revolist/scheduler`](https://github.com/revolist/scheduler) | [`scheduler.rv-grid.com`](https://scheduler.rv-grid.com/demo/) |
-| Pro Advanced | Unified Planning Suite | [`pro-advanced-planning`](./pro-advanced-planning/) | [`/planning/`](https://example.rv-grid.com/planning/) |
-| Pro Advanced | Construction + Fabrication Operations | [`pro-construction-operations`](./pro-construction-operations/) | [`/construction-operations/`](https://example.rv-grid.com/construction-operations/) |
-| Pro Advanced | Construction Gantt: Simple Portfolio | [`pro-construction-gantt-simple`](./pro-construction-gantt-simple/) | [`/construction-gantt-simple/`](https://example.rv-grid.com/construction-gantt-simple/) |
+| Edition      | Showcase                              | Source                                                              | Live route                                                                              |
+| ------------ | ------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Core         | RevoGrid Core                         | [`core-free`](./core-free/)                                         | [`/core/`](https://example.rv-grid.com/core/)                                           |
+| Pro          | Excel Workbench                       | [`pro-excel`](./pro-excel/)                                         | [`/excel/`](https://example.rv-grid.com/excel/)                                         |
+| Pro          | E-commerce Analytics                  | [`pro-e-commerce`](./pro-e-commerce/)                               | [`/ecommerce/`](https://example.rv-grid.com/ecommerce/)                                 |
+| Pro          | Project Portfolio                     | [`pro-project-table`](./pro-project-table/)                         | [`/project-table/`](https://example.rv-grid.com/project-table/)                         |
+| Pro          | Advanced Filtering: Order Explorer    | [`pro-filtering`](./pro-filtering/)                                 | [`/filtering/`](https://example.rv-grid.com/filtering/)                                 |
+| Pro          | Infinity Scroll: Remote Directory     | [`pro-infinity-scroll`](./pro-infinity-scroll/)                     | [`/infinity-scroll/`](https://example.rv-grid.com/infinity-scroll/)                     |
+| Pro          | Column Collapse: Contact Workspace    | [`pro-column-collapse`](./pro-column-collapse/)                     | [`/column-collapse/`](https://example.rv-grid.com/column-collapse/)                     |
+| Pro          | Data Grid Context Menu & Formatting   | [`pro-data-grid-context-menu`](./pro-data-grid-context-menu/)       | [`/data-grid-context-menu/`](https://example.rv-grid.com/data-grid-context-menu/)       |
+| Pro          | Row Master: Portfolio Explorer        | [`pro-row-master`](./pro-row-master/)                               | [`/row-master/`](https://example.rv-grid.com/row-master/)                               |
+| Pro          | Audit History: Invoice Ledger         | [`pro-audit-history`](./pro-audit-history/)                         | [`/audit-history/`](https://example.rv-grid.com/audit-history/)                         |
+| Pro          | Tree Data: Organization Explorer      | [`pro-tree-data`](./pro-tree-data/)                                 | [`/tree-data/`](https://example.rv-grid.com/tree-data/)                                 |
+| Pro Advanced | Pivot                                 | [`revolist/pivot`](https://github.com/revolist/pivot)               | [`pivot.rv-grid.com`](https://pivot.rv-grid.com/demo/)                                  |
+| Pro Advanced | Gantt                                 | [`revolist/gantt`](https://github.com/revolist/gantt)               | [`gantt.rv-grid.com`](https://gantt.rv-grid.com/)                                       |
+| Pro Advanced | Kanban                                | [`revolist/kanban`](https://github.com/revolist/kanban)             | [`kanban.rv-grid.com`](https://kanban.rv-grid.com/demo/)                                |
+| Pro Advanced | Scheduler                             | [`revolist/scheduler`](https://github.com/revolist/scheduler)       | [`scheduler.rv-grid.com`](https://scheduler.rv-grid.com/demo/)                          |
+| Pro Advanced | Unified Planning Suite                | [`pro-advanced-planning`](./pro-advanced-planning/)                 | [`/planning/`](https://example.rv-grid.com/planning/)                                   |
+| Pro Advanced | Construction + Fabrication Operations | [`pro-construction-operations`](./pro-construction-operations/)     | [`/construction-operations/`](https://example.rv-grid.com/construction-operations/)     |
+| Pro Advanced | Construction Gantt: Simple Portfolio  | [`pro-construction-gantt-simple`](./pro-construction-gantt-simple/) | [`/construction-gantt-simple/`](https://example.rv-grid.com/construction-gantt-simple/) |
 
 The gallery links directly to demos at `/<showcase>/demo/`. Older
 `/<showcase>/` links redirect to the corresponding demo. Feature live-demo

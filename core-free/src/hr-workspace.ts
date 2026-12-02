@@ -23,7 +23,10 @@ export interface HRWorkspaceState {
 }
 
 export interface HRWorkspaceController {
-  save(settings: { rowCount: number; theme: string }): Promise<HRWorkspaceState>;
+  save(settings: {
+    rowCount: number;
+    theme: string;
+  }): Promise<HRWorkspaceState>;
   clear(): void;
   destroy(): void;
 }
@@ -41,21 +44,27 @@ function isGrouping(column: WorkspaceColumn): column is ColumnGrouping {
 }
 
 function getLeafProps(columns: WorkspaceColumn[]): string[] {
-  return columns.flatMap(column => isGrouping(column)
-    ? getLeafProps(column.children)
-    : [String(column.prop)]);
+  return columns.flatMap((column) =>
+    isGrouping(column) ? getLeafProps(column.children) : [String(column.prop)],
+  );
 }
 
 function getFirstRank(column: WorkspaceColumn, rank: Map<string, number>) {
-  const props = isGrouping(column) ? getLeafProps(column.children) : [String(column.prop)];
-  return Math.min(...props.map(prop => rank.get(prop) ?? Number.MAX_SAFE_INTEGER));
+  const props = isGrouping(column)
+    ? getLeafProps(column.children)
+    : [String(column.prop)];
+  return Math.min(
+    ...props.map((prop) => rank.get(prop) ?? Number.MAX_SAFE_INTEGER),
+  );
 }
 
 export function loadHRWorkspace(storage?: StorageLike): HRWorkspaceState {
   try {
     const value = getStorage(storage)?.getItem(HR_WORKSPACE_STORAGE_KEY);
     const parsed = value ? JSON.parse(value) : {};
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? parsed
+      : {};
   } catch {
     return {};
   }
@@ -69,7 +78,10 @@ export function clearHRWorkspace(storage?: StorageLike) {
   }
 }
 
-export function getHRWorkspaceRowCount(state: HRWorkspaceState, allowed: readonly number[]) {
+export function getHRWorkspaceRowCount(
+  state: HRWorkspaceState,
+  allowed: readonly number[],
+) {
   return state.rowCount && allowed.includes(state.rowCount)
     ? state.rowCount
     : HR_DEFAULT_ROW_COUNT;
@@ -79,11 +91,15 @@ export function applyHRWorkspaceToColumns(
   columns: WorkspaceColumn[],
   state: HRWorkspaceState,
 ): WorkspaceColumn[] {
-  const rank = new Map((state.columnOrder ?? []).map((prop, index) => [prop, index]));
-  const sorting = new Map((state.sorting?.columns ?? []).map(column => [column.prop, column.order]));
+  const rank = new Map(
+    (state.columnOrder ?? []).map((prop, index) => [prop, index]),
+  );
+  const sorting = new Map(
+    (state.sorting?.columns ?? []).map((column) => [column.prop, column.order]),
+  );
 
   return columns
-    .map(column => {
+    .map((column) => {
       if (isGrouping(column)) {
         return {
           ...column,
@@ -97,18 +113,27 @@ export function applyHRWorkspaceToColumns(
         order: sorting.get(prop),
       };
     })
-    .sort((left, right) => getFirstRank(left, rank) - getFirstRank(right, rank));
+    .sort(
+      (left, right) => getFirstRank(left, rank) - getFirstRank(right, rank),
+    );
 }
 
 function getColumnWidths(columns: ColumnRegular[]) {
-  return Object.fromEntries(columns.flatMap(column => typeof column.size === 'number'
-    ? [[String(column.prop), column.size]]
-    : []));
+  return Object.fromEntries(
+    columns.flatMap((column) =>
+      typeof column.size === 'number'
+        ? [[String(column.prop), column.size]]
+        : [],
+    ),
+  );
 }
 
 function writeHRWorkspace(state: HRWorkspaceState, storage?: StorageLike) {
   try {
-    getStorage(storage)?.setItem(HR_WORKSPACE_STORAGE_KEY, JSON.stringify(state));
+    getStorage(storage)?.setItem(
+      HR_WORKSPACE_STORAGE_KEY,
+      JSON.stringify(state),
+    );
   } catch {
     // The demo still works when storage is unavailable or full.
   }
@@ -124,10 +149,15 @@ export function createHRWorkspaceController(
 
   const markDirty = () => onDirty();
   const onColumnDrag = (event: CustomEvent<{ columns: ColumnRegular[] }>) => {
-    draft = { ...draft, columnOrder: event.detail.columns.map(column => String(column.prop)) };
+    draft = {
+      ...draft,
+      columnOrder: event.detail.columns.map((column) => String(column.prop)),
+    };
     markDirty();
   };
-  const onColumnResize = (event: CustomEvent<Record<number, ColumnRegular>>) => {
+  const onColumnResize = (
+    event: CustomEvent<Record<number, ColumnRegular>>,
+  ) => {
     draft = {
       ...draft,
       columnWidths: {
@@ -137,25 +167,35 @@ export function createHRWorkspaceController(
     };
     markDirty();
   };
-  const onSorting = (event: CustomEvent<{
-    sorting?: Record<ColumnProp, 'asc' | 'desc' | undefined>;
-    sortingOrder?: ColumnProp[];
-  }>) => {
-    const order = event.detail.sortingOrder ?? Object.keys(event.detail.sorting ?? {});
-    const columns = order.flatMap(prop => {
+  const onSorting = (
+    event: CustomEvent<{
+      sorting?: Record<ColumnProp, 'asc' | 'desc' | undefined>;
+      sortingOrder?: ColumnProp[];
+    }>,
+  ) => {
+    const order =
+      event.detail.sortingOrder ?? Object.keys(event.detail.sorting ?? {});
+    const columns = order.flatMap((prop) => {
       const value = event.detail.sorting?.[prop];
       return value ? [{ prop: String(prop), order: value }] : [];
     });
     const previous = draft.sorting?.columns ?? [];
-    if (previous.length === columns.length && previous.every((column, index) =>
-      column.prop === columns[index].prop && column.order === columns[index].order
-    )) {
+    if (
+      previous.length === columns.length &&
+      previous.every(
+        (column, index) =>
+          column.prop === columns[index].prop &&
+          column.order === columns[index].order,
+      )
+    ) {
       return;
     }
     draft = { ...draft, sorting: { columns } };
     markDirty();
   };
-  const onFilter = (event: CustomEvent<{ collection: Record<string, FilterCollectionItem> }>) => {
+  const onFilter = (
+    event: CustomEvent<{ collection: Record<string, FilterCollectionItem> }>,
+  ) => {
     draft = { ...draft, filter: { collection: event.detail.collection } };
     markDirty();
   };
@@ -171,7 +211,7 @@ export function createHRWorkspaceController(
       draft = {
         ...draft,
         ...settings,
-        columnOrder: columns.map(column => String(column.prop)),
+        columnOrder: columns.map((column) => String(column.prop)),
         columnWidths: getColumnWidths(columns),
       };
       writeHRWorkspace(draft, storage);
@@ -183,7 +223,10 @@ export function createHRWorkspaceController(
     },
     destroy() {
       grid.removeEventListener('columndragend', onColumnDrag as EventListener);
-      grid.removeEventListener('aftercolumnresize', onColumnResize as EventListener);
+      grid.removeEventListener(
+        'aftercolumnresize',
+        onColumnResize as EventListener,
+      );
       grid.removeEventListener('aftersortingapply', onSorting as EventListener);
       grid.removeEventListener('beforefilterapply', onFilter as EventListener);
     },

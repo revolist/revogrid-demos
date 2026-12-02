@@ -7,16 +7,30 @@ import vue from '@vitejs/plugin-vue';
 import { trialCssAliases } from '../vite.trial-aliases';
 
 const localBuilds = {
-  proEntry: fileURLToPath(new URL('../../../packages/pro/dist/revogrid-pro.js', import.meta.url)),
-  proCss: fileURLToPath(new URL('../../../packages/pro/dist/revogrid-pro.css', import.meta.url)),
-  ganttEntry: fileURLToPath(new URL('../../../packages/gantt/dist/gantt.js', import.meta.url)),
-  ganttCss: fileURLToPath(new URL('../../../packages/gantt/dist/gantt.css', import.meta.url)),
-  schedulerEntry: fileURLToPath(new URL('../../../packages/scheduler/dist/scheduler.js', import.meta.url)),
-  schedulerCss: fileURLToPath(new URL('../../../packages/scheduler/dist/scheduler.css', import.meta.url)),
+  proEntry: fileURLToPath(
+    new URL('../../../packages/pro/dist/revogrid-pro.js', import.meta.url),
+  ),
+  proCss: fileURLToPath(
+    new URL('../../../packages/pro/dist/revogrid-pro.css', import.meta.url),
+  ),
+  ganttEntry: fileURLToPath(
+    new URL('../../../packages/gantt/dist/gantt.js', import.meta.url),
+  ),
+  ganttCss: fileURLToPath(
+    new URL('../../../packages/gantt/dist/gantt.css', import.meta.url),
+  ),
+  schedulerEntry: fileURLToPath(
+    new URL('../../../packages/scheduler/dist/scheduler.js', import.meta.url),
+  ),
+  schedulerCss: fileURLToPath(
+    new URL('../../../packages/scheduler/dist/scheduler.css', import.meta.url),
+  ),
 };
 
 function localBuildAliases() {
-  const missing = Object.values(localBuilds).filter((entry) => !existsSync(entry));
+  const missing = Object.values(localBuilds).filter(
+    (entry) => !existsSync(entry),
+  );
   if (missing.length) {
     return trialCssAliases;
   }
@@ -33,22 +47,31 @@ function localBuildAliases() {
 
 export default defineConfig(async ({ command, mode }) => {
   let angular;
-  if (mode === 'angular') angular = (await import('@analogjs/vite-plugin-angular')).default;
+  if (mode === 'angular')
+    angular = (await import('@analogjs/vite-plugin-angular')).default;
   return {
     base: './',
     esbuild: { jsx: 'automatic' },
     resolve: {
-      alias: process.env.LOCAL_PACKAGES === 'true'
-        ? localBuildAliases()
-        : trialCssAliases,
+      alias:
+        process.env.LOCAL_PACKAGES === 'true'
+          ? localBuildAliases()
+          : trialCssAliases,
       dedupe: ['@revolist/revogrid'],
       ...(mode === 'angular' ? { mainFields: ['module'] } : {}),
     },
     plugins: [
-    optionalPdf(),
+      optionalPdf(),
       ...(angular ? [angular()] : []),
       react(),
-      vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('revo-') || tag.startsWith('revogr-') } } }),
+      vue({
+        template: {
+          compilerOptions: {
+            isCustomElement: (tag) =>
+              tag.startsWith('revo-') || tag.startsWith('revogr-'),
+          },
+        },
+      }),
     ],
     test: { environment: 'jsdom', include: ['tests/unit/**/*.test.ts'] },
   };

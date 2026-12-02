@@ -11,7 +11,7 @@ import {
 } from '../src/tree.shared.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../src');
-const readSource = file => readFile(join(root, file), 'utf8');
+const readSource = (file) => readFile(join(root, file), 'utf8');
 
 test('tree showcase includes hierarchy, interaction, and export plugins', async () => {
   const source = await readSource('tree.shared.ts');
@@ -48,7 +48,10 @@ test('all four frameworks expose matching tree controls', async () => {
     assert.match(source, /TREE_COLLAPSE_ALL_EVENT/);
     assert.match(source, /ExportExcelPlugin/);
     assert.match(source, /mountTreeToolbar/);
-    assert.doesNotMatch(source, /Organization explorer|Interactive hierarchy|tree-(?:toolbar__intro|eyebrow)/);
+    assert.doesNotMatch(
+      source,
+      /Organization explorer|Interactive hierarchy|tree-(?:toolbar__intro|eyebrow)/,
+    );
   }
 
   const toolbar = await readSource('tree.toolbar.ts');
@@ -103,12 +106,21 @@ test('all framework variants enable the formatting context menu', async () => {
 
   assert.match(shared, /DataGridFormattingPlugin/);
   assert.match(shared, /TREE_DATA_GRID_CONTEXT_MENU[\s\S]*?formatting:\s*\{\}/);
-  assert.match(typescript, /grid\.dataGridFormatting = TREE_DATA_GRID_FORMATTING/);
-  assert.match(typescript, /grid\.dataGridContextMenu = TREE_DATA_GRID_CONTEXT_MENU/);
+  assert.match(
+    typescript,
+    /grid\.dataGridFormatting = TREE_DATA_GRID_FORMATTING/,
+  );
+  assert.match(
+    typescript,
+    /grid\.dataGridContextMenu = TREE_DATA_GRID_CONTEXT_MENU/,
+  );
   assert.match(react, /dataGridFormatting=\{dataGridFormatting\}/);
   assert.match(react, /dataGridContextMenu=\{dataGridContextMenu\}/);
   assert.match(vue, /:data-grid-formatting\.prop="TREE_DATA_GRID_FORMATTING"/);
-  assert.match(vue, /:data-grid-context-menu\.prop="TREE_DATA_GRID_CONTEXT_MENU"/);
+  assert.match(
+    vue,
+    /:data-grid-context-menu\.prop="TREE_DATA_GRID_CONTEXT_MENU"/,
+  );
   assert.match(angular, /\[dataGridFormatting\]="dataGridFormatting"/);
   assert.match(angular, /\[dataGridContextMenu\]="dataGridContextMenu"/);
 });
@@ -117,16 +129,19 @@ test('expanded tree has enough rows to exercise internal sticky scrolling', () =
   const rows = createTreeRows();
 
   assert.ok(rows.length >= 24);
-  assert.ok(rows.filter(row => row.parentId !== null).length >= 20);
+  assert.ok(rows.filter((row) => row.parentId !== null).length >= 20);
 });
 
 test('status selection templates preserve the display label casing', () => {
   const filter = createTreeFilterConfig(createTreeRows());
   const template = filter.selection.itemTemplate.status;
-  const rendered = template((tag, props, content) => ({ tag, props, content }), {
-    value: 'at risk',
-    label: 'At risk',
-  });
+  const rendered = template(
+    (tag, props, content) => ({ tag, props, content }),
+    {
+      value: 'at risk',
+      label: 'At risk',
+    },
+  );
 
   assert.equal(rendered.content, 'At risk');
   assert.match(rendered.props.class, /tree-status--at-risk/);
@@ -134,7 +149,9 @@ test('status selection templates preserve the display label casing', () => {
 
 test('salary uses a currency-formatted slider filter', () => {
   const rows = createTreeRows();
-  const salaryColumn = createTreeColumns(rows).find(({ prop }) => prop === 'salary');
+  const salaryColumn = createTreeColumns(rows).find(
+    ({ prop }) => prop === 'salary',
+  );
   const filter = createTreeFilterConfig(rows);
 
   assert.deepEqual(salaryColumn?.filter, ['slider']);
@@ -149,16 +166,20 @@ test('Excel export preserves tree presentation and native salary values', () => 
   const salary = columns.find(({ prop }) => prop === 'salary');
 
   const root = teamMember?.excelExport?.cellProperties?.({
-    value: 'Maya Chen', model: rows[0],
+    value: 'Maya Chen',
+    model: rows[0],
   });
   const nested = teamMember?.excelExport?.cellProperties?.({
-    value: 'Eva Green', model: rows[2],
+    value: 'Eva Green',
+    model: rows[2],
   });
   const statusCell = status?.excelExport?.cellProperties?.({
-    value: 'At risk', model: rows[2],
+    value: 'At risk',
+    model: rows[2],
   });
   const salaryCell = salary?.excelExport?.cellProperties?.({
-    value: 154000, model: rows[2],
+    value: 154000,
+    model: rows[2],
   });
 
   assert.equal(root?.indent, 0);
@@ -187,7 +208,10 @@ test('selection filters reuse team member and status cell templates', () => {
   const rows = createTreeRows();
   const selection = createTreeFilterConfig(rows).selection;
 
-  assert.deepEqual(selection?.syncCellTemplate, { fullName: true, status: true });
+  assert.deepEqual(selection?.syncCellTemplate, {
+    fullName: true,
+    status: true,
+  });
   assert.equal(typeof selection?.itemTemplate?.fullName, 'function');
   assert.equal(typeof selection?.itemTemplate?.status, 'function');
   assert.equal(selection?.sortDirection, 'asc');
@@ -221,10 +245,20 @@ test('plugins are applied before columns so tree sticky decorators see the initi
     readSource('tree.angular.ts'),
   ]);
 
-  assert.ok(typescript.indexOf('grid.plugins = TREE_PLUGINS') < typescript.indexOf('grid.columns = createTreeColumns('));
-  assert.ok(react.indexOf('plugins={plugins}') < react.indexOf('columns={columns}'));
-  assert.ok(vue.indexOf(':plugins="plugins"') < vue.indexOf(':columns="columns"'));
-  assert.ok(angular.indexOf('[plugins]="plugins"') < angular.indexOf('[columns]="columns"'));
+  assert.ok(
+    typescript.indexOf('grid.plugins = TREE_PLUGINS') <
+      typescript.indexOf('grid.columns = createTreeColumns('),
+  );
+  assert.ok(
+    react.indexOf('plugins={plugins}') < react.indexOf('columns={columns}'),
+  );
+  assert.ok(
+    vue.indexOf(':plugins="plugins"') < vue.indexOf(':columns="columns"'),
+  );
+  assert.ok(
+    angular.indexOf('[plugins]="plugins"') <
+      angular.indexOf('[columns]="columns"'),
+  );
 });
 
 test('frameworks configure tree plugins declaratively without readiness workarounds', async () => {
@@ -237,7 +271,10 @@ test('frameworks configure tree plugins declaratively without readiness workarou
   ]);
 
   for (const source of [shared, typescript, react, vue, angular]) {
-    assert.doesNotMatch(source, /customElements\.whenDefined|componentOnReady|initializeTreeStickyColumns|Object\.assign/);
+    assert.doesNotMatch(
+      source,
+      /customElements\.whenDefined|componentOnReady|initializeTreeStickyColumns|Object\.assign/,
+    );
   }
 });
 
@@ -246,7 +283,10 @@ test('framework variants retain expansion state after reactive tree refreshes', 
   const sources = await Promise.all(files.map(readSource));
 
   for (const source of sources) {
-    assert.match(source, /TREE_STATE_CHANGED_EVENT|[Tt]ree-state-changed|onTreeStateChanged/);
+    assert.match(
+      source,
+      /TREE_STATE_CHANGED_EVENT|[Tt]ree-state-changed|onTreeStateChanged/,
+    );
     assert.match(source, /expandedRowIds/);
     assert.match(source, /createTreeConfig\([\s\S]*?expandedRowIds/);
   }
@@ -261,11 +301,26 @@ test('tree columns explicitly track sticky parent IDs and toggle changes', async
     readSource('tree.angular.ts'),
   ]);
 
-  assert.match(shared, /createTreeColumns\(\s*rows:[\s\S]*?parentIds[\s\S]*?stickyCell:[\s\S]*?stickyParents/);
-  assert.match(typescript, /toggleSticky[\s\S]*?grid\.columns = createTreeColumns/);
-  assert.match(react, /createTreeColumns\(source, stickyParents\)[\s\S]*?\[source, stickyParents\]/);
-  assert.match(vue, /computed\(\(\) => createTreeColumns\(rows\.value, stickyParents\.value\)\)/);
-  assert.match(angular, /setStickyParents[\s\S]*?this\.columns = createTreeColumns/);
+  assert.match(
+    shared,
+    /createTreeColumns\(\s*rows:[\s\S]*?parentIds[\s\S]*?stickyCell:[\s\S]*?stickyParents/,
+  );
+  assert.match(
+    typescript,
+    /toggleSticky[\s\S]*?grid\.columns = createTreeColumns/,
+  );
+  assert.match(
+    react,
+    /createTreeColumns\(source, stickyParents\)[\s\S]*?\[source, stickyParents\]/,
+  );
+  assert.match(
+    vue,
+    /computed\(\(\) => createTreeColumns\(rows\.value, stickyParents\.value\)\)/,
+  );
+  assert.match(
+    angular,
+    /setStickyParents[\s\S]*?this\.columns = createTreeColumns/,
+  );
 });
 
 test('framework variants follow demo lifecycle conventions', async () => {
@@ -276,7 +331,10 @@ test('framework variants follow demo lifecycle conventions', async () => {
     readSource('tree.angular.ts'),
   ]);
 
-  assert.ok(typescript.indexOf('parent.appendChild(container)') < typescript.indexOf('grid.source = source'));
+  assert.ok(
+    typescript.indexOf('parent.appendChild(container)') <
+      typescript.indexOf('grid.source = source'),
+  );
   assert.match(react, /const plugins = useMemo/);
   assert.match(react, /const columnTypes = useMemo/);
   assert.match(vue, /const rows = ref/);

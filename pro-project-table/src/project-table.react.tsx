@@ -1,11 +1,17 @@
 import '@revolist/ui/styles.css';
-import { ButtonControl as UiButton, Input as UiInput } from '@revolist/ui/react-control';
+import {
+  ButtonControl as UiButton,
+  Input as UiInput,
+} from '@revolist/ui/react-control';
 import { Dropdown as UiDropdown } from '@revolist/ui/react';
 import './project-tracker.scss';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
 import type { ColumnProp } from '@revolist/revogrid';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createProjectColumns,
   createProjectColumnTypes,
@@ -49,22 +55,42 @@ function Color() {
   const shellRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLRevoGridElement>(null);
   const toolbarRef = useRef<ProjectTrackerToolbarElement>(null);
-  const [projectRows, setProjectRows] = useState<ProjectRow[]>(() => createProjectRows());
+  const [projectRows, setProjectRows] = useState<ProjectRow[]>(() =>
+    createProjectRows(),
+  );
   const [hiddenColumns, setHiddenColumns] = useState<ColumnProp[]>([]);
-  const [selectedIndexes, setSelectedIndexes] = useState<Set<number>>(() => new Set());
+  const [selectedIndexes, setSelectedIndexes] = useState<Set<number>>(
+    () => new Set(),
+  );
   const [selectedRowsCount, setSelectedRowsCount] = useState(0);
   const [groupBy, setGroupBy] = useState<ProjectGroupProp>('section');
   const [groupsExpanded, setGroupsExpanded] = useState(true);
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(() => new Set());
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
+    () => new Set(),
+  );
   const [sortBy, setSortBy] = useState<ProjectSortValue>('');
   const [isTaskModalOpen, setTaskModalOpen] = useState(false);
-  const [taskDraft, setTaskDraft] = useState<ProjectTaskDraft>(() => createProjectTaskDraft());
+  const [taskDraft, setTaskDraft] = useState<ProjectTaskDraft>(() =>
+    createProjectTaskDraft(),
+  );
 
-  const options = useMemo(() => getProjectFilterOptions(projectRows), [projectRows]);
+  const options = useMemo(
+    () => getProjectFilterOptions(projectRows),
+    [projectRows],
+  );
   const [columns, setColumns] = useState(() => createProjectColumns());
   const columnTypes = useMemo(() => createProjectColumnTypes(), []);
   const plugins = useMemo(() => projectPlugins, []);
-  const grouping = useMemo(() => createProjectGrouping(() => projectRows, groupBy, groupsExpanded, collapsedGroups), [projectRows, groupBy, groupsExpanded, collapsedGroups]);
+  const grouping = useMemo(
+    () =>
+      createProjectGrouping(
+        () => projectRows,
+        groupBy,
+        groupsExpanded,
+        collapsedGroups,
+      ),
+    [projectRows, groupBy, groupsExpanded, collapsedGroups],
+  );
   const RevoGridComponent = RevoGrid as any;
 
   useEffect(() => {
@@ -80,7 +106,15 @@ function Color() {
       hiddenColumns,
       hideableColumns: getProjectHideableColumns(columns),
     };
-  }, [columns, groupBy, groupsExpanded, hiddenColumns, projectRows.length, selectedRowsCount, sortBy]);
+  }, [
+    columns,
+    groupBy,
+    groupsExpanded,
+    hiddenColumns,
+    projectRows.length,
+    selectedRowsCount,
+    sortBy,
+  ]);
 
   const openTaskModal = () => {
     setTaskDraft(createProjectTaskDraft());
@@ -99,42 +133,57 @@ function Color() {
     setSelectedRowsCount(0);
   };
 
-  const contextMenus = useMemo(() => createProjectContextMenus({
-    getRows: () => projectRows,
-    setRows: setProjectRows,
-    getColumns: () => columns,
-    setColumns: (nextColumns) => setColumns(nextColumns as ReturnType<typeof createProjectColumns>),
-    getHiddenColumns: () => hiddenColumns,
-    setHiddenColumns,
-    getGrid: () => gridRef.current,
-    getSelectedIndexes: () => selectedIndexes,
-    getGroupBy: () => groupBy,
-    clearSelection: resetSelection,
-    setSortBy,
-  }), [columns, groupBy, hiddenColumns, projectRows, selectedIndexes]);
+  const contextMenus = useMemo(
+    () =>
+      createProjectContextMenus({
+        getRows: () => projectRows,
+        setRows: setProjectRows,
+        getColumns: () => columns,
+        setColumns: (nextColumns) =>
+          setColumns(nextColumns as ReturnType<typeof createProjectColumns>),
+        getHiddenColumns: () => hiddenColumns,
+        setHiddenColumns,
+        getGrid: () => gridRef.current,
+        getSelectedIndexes: () => selectedIndexes,
+        getGroupBy: () => groupBy,
+        clearSelection: resetSelection,
+        setSortBy,
+      }),
+    [columns, groupBy, hiddenColumns, projectRows, selectedIndexes],
+  );
 
-  const columnAddPopup = useMemo(() => createProjectColumnAddPopupConfig({
-    getRows: () => projectRows,
-    setRows: setProjectRows,
-    getColumns: () => columns,
-    setColumns: (nextColumns) => setColumns(nextColumns as ReturnType<typeof createProjectColumns>),
-    getHiddenColumns: () => hiddenColumns,
-    setHiddenColumns,
-    getGrid: () => gridRef.current,
-    getSelectedIndexes: () => selectedIndexes,
-    clearSelection: resetSelection,
-    setSortBy,
-  }), [columns, hiddenColumns, projectRows, selectedIndexes]);
+  const columnAddPopup = useMemo(
+    () =>
+      createProjectColumnAddPopupConfig({
+        getRows: () => projectRows,
+        setRows: setProjectRows,
+        getColumns: () => columns,
+        setColumns: (nextColumns) =>
+          setColumns(nextColumns as ReturnType<typeof createProjectColumns>),
+        getHiddenColumns: () => hiddenColumns,
+        setHiddenColumns,
+        getGrid: () => gridRef.current,
+        getSelectedIndexes: () => selectedIndexes,
+        clearSelection: resetSelection,
+        setSortBy,
+      }),
+    [columns, hiddenColumns, projectRows, selectedIndexes],
+  );
 
-  const additionalData = useMemo(() => ({
-    columnAddPopup,
-  }), [columnAddPopup]);
+  const additionalData = useMemo(
+    () => ({
+      columnAddPopup,
+    }),
+    [columnAddPopup],
+  );
 
   useEffect(() => observeCurrentTheme(setIsDark), []);
 
   const runBulkAction = (action: ProjectBulkAction) => {
     if (!selectedIndexes.size) return;
-    setProjectRows((next) => applyProjectBulkAction(next, selectedIndexes, action, groupBy));
+    setProjectRows((next) =>
+      applyProjectBulkAction(next, selectedIndexes, action, groupBy),
+    );
     resetSelection();
   };
 
@@ -144,9 +193,11 @@ function Color() {
   };
 
   const toggleHiddenColumn = (prop: ColumnProp, visible: boolean) => {
-    setHiddenColumns((next) => visible
-      ? next.filter((column) => column !== prop)
-      : Array.from(new Set([...next, prop])));
+    setHiddenColumns((next) =>
+      visible
+        ? next.filter((column) => column !== prop)
+        : Array.from(new Set([...next, prop])),
+    );
   };
 
   useEffect(() => {
@@ -185,8 +236,15 @@ function Color() {
         toggleHiddenColumn(detail.prop, detail.visible);
       }
     };
-    toolbar.addEventListener(PROJECT_TRACKER_TOOLBAR_ACTION_EVENT, handleToolbarAction);
-    return () => toolbar.removeEventListener(PROJECT_TRACKER_TOOLBAR_ACTION_EVENT, handleToolbarAction);
+    toolbar.addEventListener(
+      PROJECT_TRACKER_TOOLBAR_ACTION_EVENT,
+      handleToolbarAction,
+    );
+    return () =>
+      toolbar.removeEventListener(
+        PROJECT_TRACKER_TOOLBAR_ACTION_EVENT,
+        handleToolbarAction,
+      );
   }, [columns, selectedIndexes]);
 
   return (
@@ -216,7 +274,9 @@ function Color() {
           rowSize={44}
           resize
           hideAttribution
-          onToggleHideColumn={(event: CustomEvent<ColumnProp[]>) => setHiddenColumns([...event.detail])}
+          onToggleHideColumn={(event: CustomEvent<ColumnProp[]>) =>
+            setHiddenColumns([...event.detail])
+          }
           onCelleditapply={(event: CustomEvent) => {
             setProjectRows((next) => syncProjectCellEdit(next, event.detail));
           }}
@@ -226,14 +286,20 @@ function Color() {
           onSortingconfigchanged={(event: CustomEvent<unknown>) => {
             setSortBy(resolveProjectSortValueFromConfig(event.detail));
           }}
-          onRowselected={(event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>) => {
+          onRowselected={(
+            event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>,
+          ) => {
             setSelectedIndexes(getSelectedProjectIndexes(event));
             setSelectedRowsCount(event.detail.count);
           }}
-          onGroupexpandclick={(event: CustomEvent<{ model?: Record<string, unknown> }>) => {
+          onGroupexpandclick={(
+            event: CustomEvent<{ model?: Record<string, unknown> }>,
+          ) => {
             queueMicrotask(() => {
               setCollapsedGroups((current) => {
-                const next = new Set(updateProjectCollapsedGroups(event, current));
+                const next = new Set(
+                  updateProjectCollapsedGroups(event, current),
+                );
                 setGroupsExpanded(next.size === 0);
                 return next;
               });
@@ -254,7 +320,14 @@ function Color() {
                   <p>New project</p>
                   <h2>Pipeline details</h2>
                 </div>
-                <UiButton type="button" className="project-modal__close" aria-label="Close task dialog" onClick={() => setTaskModalOpen(false)}>×</UiButton>
+                <UiButton
+                  type="button"
+                  className="project-modal__close"
+                  aria-label="Close task dialog"
+                  onClick={() => setTaskModalOpen(false)}
+                >
+                  ×
+                </UiButton>
               </div>
 
               <label className="project-modal__field project-modal__field--wide">
@@ -263,7 +336,12 @@ function Color() {
                   required
                   placeholder="Describe the project"
                   value={taskDraft.task}
-                  onChange={(event) => setTaskDraft((next) => ({ ...next, task: event.target.value }))}
+                  onChange={(event) =>
+                    setTaskDraft((next) => ({
+                      ...next,
+                      task: event.target.value,
+                    }))
+                  }
                 />
               </label>
               <label className="project-modal__field project-modal__field--wide">
@@ -272,17 +350,69 @@ function Color() {
                   required
                   placeholder="Short project summary"
                   value={taskDraft.summary}
-                  onChange={(event) => setTaskDraft((next) => ({ ...next, summary: event.target.value }))}
+                  onChange={(event) =>
+                    setTaskDraft((next) => ({
+                      ...next,
+                      summary: event.target.value,
+                    }))
+                  }
                 />
               </label>
 
               <div className="project-modal__grid">
-                <DraftSelect kind="owner" label="Owner" value={taskDraft.owner} options={options.owners} onChange={(owner) => setTaskDraft((next) => ({ ...next, owner }))} />
-                <DraftChecks label="Skills" value={taskDraft.skills} options={options.skills} onChange={(skills) => setTaskDraft((next) => ({ ...next, skills }))} />
-                <DraftSelect kind="block" label="Priority" value={taskDraft.priority} options={options.priorities} onChange={(priority) => setTaskDraft((next) => ({ ...next, priority }))} />
-                <DraftSelect kind="block" label="Risk" value={taskDraft.risk} options={options.risks} onChange={(risk) => setTaskDraft((next) => ({ ...next, risk }))} />
-                <DraftSelect kind="block" label="Status" value={taskDraft.status} options={options.statuses} onChange={(status) => setTaskDraft((next) => ({ ...next, status }))} />
-                <DraftSelect kind="department" label="Department" value={taskDraft.department} options={options.departments} onChange={(department) => setTaskDraft((next) => ({ ...next, department }))} />
+                <DraftSelect
+                  kind="owner"
+                  label="Owner"
+                  value={taskDraft.owner}
+                  options={options.owners}
+                  onChange={(owner) =>
+                    setTaskDraft((next) => ({ ...next, owner }))
+                  }
+                />
+                <DraftChecks
+                  label="Skills"
+                  value={taskDraft.skills}
+                  options={options.skills}
+                  onChange={(skills) =>
+                    setTaskDraft((next) => ({ ...next, skills }))
+                  }
+                />
+                <DraftSelect
+                  kind="block"
+                  label="Priority"
+                  value={taskDraft.priority}
+                  options={options.priorities}
+                  onChange={(priority) =>
+                    setTaskDraft((next) => ({ ...next, priority }))
+                  }
+                />
+                <DraftSelect
+                  kind="block"
+                  label="Risk"
+                  value={taskDraft.risk}
+                  options={options.risks}
+                  onChange={(risk) =>
+                    setTaskDraft((next) => ({ ...next, risk }))
+                  }
+                />
+                <DraftSelect
+                  kind="block"
+                  label="Status"
+                  value={taskDraft.status}
+                  options={options.statuses}
+                  onChange={(status) =>
+                    setTaskDraft((next) => ({ ...next, status }))
+                  }
+                />
+                <DraftSelect
+                  kind="department"
+                  label="Department"
+                  value={taskDraft.department}
+                  options={options.departments}
+                  onChange={(department) =>
+                    setTaskDraft((next) => ({ ...next, department }))
+                  }
+                />
                 <label className="project-modal__field">
                   <span>Progress</span>
                   <UiInput
@@ -290,16 +420,39 @@ function Color() {
                     type="number"
                     min="0"
                     max="100"
-                    onChange={(event) => setTaskDraft((next) => ({ ...next, progress: Number(event.target.value) }))}
+                    onChange={(event) =>
+                      setTaskDraft((next) => ({
+                        ...next,
+                        progress: Number(event.target.value),
+                      }))
+                    }
                   />
                 </label>
                 <label className="project-modal__field">
                   <span>Start</span>
-                  <UiInput value={taskDraft.from} type="date" onChange={(event) => setTaskDraft((next) => ({ ...next, from: event.target.value }))} />
+                  <UiInput
+                    value={taskDraft.from}
+                    type="date"
+                    onChange={(event) =>
+                      setTaskDraft((next) => ({
+                        ...next,
+                        from: event.target.value,
+                      }))
+                    }
+                  />
                 </label>
                 <label className="project-modal__field">
                   <span>End</span>
-                  <UiInput value={taskDraft.to} type="date" onChange={(event) => setTaskDraft((next) => ({ ...next, to: event.target.value }))} />
+                  <UiInput
+                    value={taskDraft.to}
+                    type="date"
+                    onChange={(event) =>
+                      setTaskDraft((next) => ({
+                        ...next,
+                        to: event.target.value,
+                      }))
+                    }
+                  />
                 </label>
                 <label className="project-modal__field">
                   <span>Budget</span>
@@ -308,7 +461,12 @@ function Color() {
                     type="number"
                     min="0"
                     step="1000"
-                    onChange={(event) => setTaskDraft((next) => ({ ...next, budget: Number(event.target.value) }))}
+                    onChange={(event) =>
+                      setTaskDraft((next) => ({
+                        ...next,
+                        budget: Number(event.target.value),
+                      }))
+                    }
                   />
                 </label>
                 <label className="project-modal__field">
@@ -319,7 +477,12 @@ function Color() {
                     min="0"
                     max="5"
                     step="1"
-                    onChange={(event) => setTaskDraft((next) => ({ ...next, rating: Number(event.target.value) }))}
+                    onChange={(event) =>
+                      setTaskDraft((next) => ({
+                        ...next,
+                        rating: Number(event.target.value),
+                      }))
+                    }
                   />
                 </label>
                 <DraftSelect
@@ -327,13 +490,19 @@ function Color() {
                   kind="section"
                   value={taskDraft.section}
                   options={options.sections}
-                  onChange={(section) => setTaskDraft((next) => ({ ...next, section }))}
+                  onChange={(section) =>
+                    setTaskDraft((next) => ({ ...next, section }))
+                  }
                 />
               </div>
 
               <div className="project-modal__footer">
-                <UiButton type="button" onClick={() => setTaskModalOpen(false)}>Cancel</UiButton>
-                <UiButton type="submit" className="project-grid-primary">Create project</UiButton>
+                <UiButton type="button" onClick={() => setTaskModalOpen(false)}>
+                  Cancel
+                </UiButton>
+                <UiButton type="submit" className="project-grid-primary">
+                  Create project
+                </UiButton>
               </div>
             </form>
           </div>
@@ -372,7 +541,7 @@ function DraftChecks({
               checked={value.includes(option)}
               onChange={(event) => toggle(option, event.target.checked)}
             />
-            <span >{option}</span>
+            <span>{option}</span>
           </label>
         ))}
       </div>
@@ -397,14 +566,27 @@ function DraftSelect({
     <label className="project-modal__field project-modal__field--select">
       <span>{label}</span>
       <span className="project-modal-select">
-        <UiDropdown className="project-modal-select__native" value={value} onChange={(nextValue) => onChange(String(nextValue))}
-          source={options.map(value => ({ value, label: kind === 'owner' ? projectOwnerProfiles.find(owner => owner.value === value)?.label ?? value : value }))}
-          config={{ nativeTabNavigation: true, topLayer: true, ariaLabel: label }}
+        <UiDropdown
+          className="project-modal-select__native"
+          value={value}
+          onChange={(nextValue) => onChange(String(nextValue))}
+          source={options.map((value) => ({
+            value,
+            label:
+              kind === 'owner'
+                ? (projectOwnerProfiles.find((owner) => owner.value === value)
+                    ?.label ?? value)
+                : value,
+          }))}
+          config={{
+            nativeTabNavigation: true,
+            topLayer: true,
+            ariaLabel: label,
+          }}
         />
       </span>
     </label>
   );
 }
-
 
 export default Color;

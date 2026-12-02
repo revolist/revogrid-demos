@@ -1,4 +1,10 @@
-import { Component, Input, NO_ERRORS_SCHEMA, OnDestroy, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  Input,
+  NO_ERRORS_SCHEMA,
+  OnDestroy,
+  ViewEncapsulation,
+} from '@angular/core';
 import { RevoGrid } from '@revolist/angular-datagrid';
 import {
   CellColumnFocusVerifyPlugin,
@@ -6,7 +12,10 @@ import {
   MasterRowPlugin,
   TreeDataPlugin,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createMasterColumns,
   createMasterRowConfig,
@@ -23,7 +32,10 @@ import {
   schemas: [NO_ERRORS_SCHEMA],
   styleUrls: ['./row-master.scss'],
   template: `
-    <section class="row-master-showcase" aria-label="Row Master portfolio explorer">
+    <section
+      class="row-master-showcase"
+      aria-label="Row Master portfolio explorer"
+    >
       <revo-grid
         class="row-master-grid"
         [theme]="theme"
@@ -46,11 +58,18 @@ export class RowMasterGridComponent implements OnDestroy {
     this.columns = createMasterColumns(this.source);
   }
 
-  theme: HTMLRevoGridElement['theme'] = currentTheme().isDark() ? 'darkMaterial' : 'material';
+  theme: HTMLRevoGridElement['theme'] = currentTheme().isDark()
+    ? 'darkMaterial'
+    : 'material';
   private readonly disconnectTheme = observeCurrentTheme((isDark) => {
     this.theme = isDark ? 'darkMaterial' : 'material';
   });
-  readonly plugins = [TreeDataPlugin, MasterRowPlugin, CellColumnFocusVerifyPlugin, ColumnStretchPlugin];
+  readonly plugins = [
+    TreeDataPlugin,
+    MasterRowPlugin,
+    CellColumnFocusVerifyPlugin,
+    ColumnStretchPlugin,
+  ];
   readonly masterRow = createMasterRowConfig();
   readonly tree = createMasterTreeConfig();
   source = createMasterRows();

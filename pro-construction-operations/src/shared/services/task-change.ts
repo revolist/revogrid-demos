@@ -9,7 +9,11 @@ export interface ConstructionTaskChangeResult {
 }
 
 const STRUCTURAL_TASK_ACTIONS = new Set([
-  'create', 'delete', 'indent', 'outdent', 'convert-to-milestone',
+  'create',
+  'delete',
+  'indent',
+  'outdent',
+  'convert-to-milestone',
 ]);
 
 /**
@@ -25,8 +29,9 @@ export function applyConstructionTaskChange(
     return { accepted: false, tasks, refreshProjection: false };
   }
   const patch = detail?.sourcePatch ?? detail?.changes;
-  const refreshProjection = STRUCTURAL_TASK_ACTIONS.has(detail?.action)
-    || Boolean(patch && ('parentId' in patch || 'type' in patch || 'id' in patch));
+  const refreshProjection =
+    STRUCTURAL_TASK_ACTIONS.has(detail?.action) ||
+    Boolean(patch && ('parentId' in patch || 'type' in patch || 'id' in patch));
   return {
     accepted: true,
     tasks: applyConstructionTaskPatch(tasks, detail),

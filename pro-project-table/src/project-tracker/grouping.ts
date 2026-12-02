@@ -19,10 +19,10 @@ export function createProjectGrouping(
 ): GroupingOptions {
   const prevExpanded = collapsedGroups.size
     ? Object.fromEntries(
-      getProjectGroupKeys(getRows(), groupProp)
-        .filter((key) => !collapsedGroups.has(key))
-        .map((key) => [key, true]),
-    )
+        getProjectGroupKeys(getRows(), groupProp)
+          .filter((key) => !collapsedGroups.has(key))
+          .map((key) => [key, true]),
+      )
     : expandedAll
       ? undefined
       : {};
@@ -34,48 +34,77 @@ export function createProjectGrouping(
     groupLabelTemplate: (_h, props) => {
       if (!groupProp) return '';
 
-      const groupRows = getRows().filter((row) => getGroupValue(row, groupProp) === props.name);
-      const inProgress = groupRows.filter((row) => row.status === 'New' || row.status === 'In Review').length;
+      const groupRows = getRows().filter(
+        (row) => getGroupValue(row, groupProp) === props.name,
+      );
+      const inProgress = groupRows.filter(
+        (row) => row.status === 'New' || row.status === 'In Review',
+      ).length;
       const ready = groupRows.filter((row) => row.status === 'Ready').length;
-      const blocked = groupRows.filter((row) => row.status === 'Blocked').length;
-      const budget = groupRows.reduce((sum, row) => sum + Number(row.budget || 0), 0);
+      const blocked = groupRows.filter(
+        (row) => row.status === 'Blocked',
+      ).length;
+      const budget = groupRows.reduce(
+        (sum, row) => sum + Number(row.budget || 0),
+        0,
+      );
       const avg = groupRows.length
-        ? Math.round(groupRows.reduce((sum, row) => sum + Number(row.progress || 0), 0) / groupRows.length)
+        ? Math.round(
+            groupRows.reduce((sum, row) => sum + Number(row.progress || 0), 0) /
+              groupRows.length,
+          )
         : 0;
       const label = formatGroupLabel(groupProp, props.name);
       const groupTone = groupValueTone(groupProp, props.name);
 
       if (props.colType === 'rgCol') {
-        return groupH('div', {
-          ...ignoreCellEvents,
-          class: 'project-group-metrics',
-        }, [
-          groupH('span', null, [`${inProgress} in progress`]),
-          groupH('span', null, [`${ready} ready`]),
-          blocked ? groupH('span', null, [`${blocked} blocked`]) : undefined,
-          groupH('span', { class: 'project-group-budget' }, [`${formatProjectBudget(budget)} sum`]),
-          groupH('span', null, [`${avg}% avg`]),
-        ]);
+        return groupH(
+          'div',
+          {
+            ...ignoreCellEvents,
+            class: 'project-group-metrics',
+          },
+          [
+            groupH('span', null, [`${inProgress} in progress`]),
+            groupH('span', null, [`${ready} ready`]),
+            blocked ? groupH('span', null, [`${blocked} blocked`]) : undefined,
+            groupH('span', { class: 'project-group-budget' }, [
+              `${formatProjectBudget(budget)} sum`,
+            ]),
+            groupH('span', null, [`${avg}% avg`]),
+          ],
+        );
       }
 
       if (props.colType !== 'colPinStart') {
         return '';
       }
 
-      return groupH('div', { class: `project-group-label project-group-label--${groupTone}` }, [
-        groupH('span', {
-          class: `project-group-chevron project-group-chevron--${props.expanded ? 'expanded' : 'collapsed'}`,
-          innerHTML: chevronDownIcon,
-        }),
-        groupH('span', { class: `project-group-dot project-group-dot--${groupTone}` }),
-        groupH('span', { class: 'project-group-title' }, [label]),
-        groupH('span', { class: 'project-group-count' }, [`${groupRows.length} projects`]),
-      ]);
+      return groupH(
+        'div',
+        { class: `project-group-label project-group-label--${groupTone}` },
+        [
+          groupH('span', {
+            class: `project-group-chevron project-group-chevron--${props.expanded ? 'expanded' : 'collapsed'}`,
+            innerHTML: chevronDownIcon,
+          }),
+          groupH('span', {
+            class: `project-group-dot project-group-dot--${groupTone}`,
+          }),
+          groupH('span', { class: 'project-group-title' }, [label]),
+          groupH('span', { class: 'project-group-count' }, [
+            `${groupRows.length} projects`,
+          ]),
+        ],
+      );
     },
   };
 }
 
-function getGroupValue(row: ProjectRow, groupProp: Exclude<ProjectGroupProp, ''>) {
+function getGroupValue(
+  row: ProjectRow,
+  groupProp: Exclude<ProjectGroupProp, ''>,
+) {
   return String(row[groupProp] ?? '');
 }
 

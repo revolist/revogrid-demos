@@ -1,5 +1,5 @@
-@use "sass:map";
-@use "./tokens" as *;
+@use 'sass:map';
+@use './tokens' as *;
 
 .project-grid-host {
   display: flex;
@@ -74,8 +74,7 @@
 
 .project-grid-icon-button {
   width: control(height);
-
-  }
+}
 
 .project-grid-select {
   @include panel-control;
@@ -84,25 +83,22 @@
   padding: 0 space(2);
 
   select {
-        min-width: 86px;
-                              }
+    min-width: 86px;
+  }
 }
 
 .project-grid-toolbar {
-
   .project-selection-count {
     border-color: token(border-strong);
     background: #f8faff;
   }
-
-  }
+}
 
 .project-grid-menu {
   position: relative;
 
   summary,
   &__trigger {
-
     gap: 8px;
     list-style: none;
 
@@ -151,12 +147,11 @@
     label {
       display: flex;
       width: 100%;
-            align-items: center;
+      align-items: center;
       justify-content: flex-start;
       gap: space(3);
-                                                text-align: left;
-
-          }
+      text-align: left;
+    }
   }
 
   &__hint {
@@ -190,14 +185,13 @@
     }
 
     @each $name, $color in $semantic-colors {
-      &--#{"" + $name} {
+      &--#{'' + $name} {
         background: rgba($color, 0.14);
         color: $color;
       }
     }
   }
-
-  }
+}
 
 .project-hide-menu .project-grid-menu__panel {
   top: 0;
@@ -205,7 +199,7 @@
 }
 
 .project-grid-primary {
-        display: inline-flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
 
@@ -257,7 +251,8 @@
 .project-grid-spacer {
   flex: 999 1 24px;
 }
-.project-grid-toolbar [data-toolbar-action='filter'][data-filter-active='true'] {
+.project-grid-toolbar
+  [data-toolbar-action='filter'][data-filter-active='true'] {
   background: var(--rv-ui-selected-bg, #e4ecff);
   color: var(--rv-ui-accent-text, #2563eb);
 }

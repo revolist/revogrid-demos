@@ -12,7 +12,10 @@ import {
 } from '@angular/core';
 import type { ColumnFilterConfig, MultiFilterItem } from '@revolist/revogrid';
 import { RevoGrid } from '@revolist/angular-datagrid';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createOrderExplorerColumns,
   createOrderExplorerColumnTypes,
@@ -36,23 +39,61 @@ import {
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['./filtering.scss'],
   template: `
-    <section class="order-explorer" aria-label="Advanced Filtering: Order Explorer">
+    <section
+      class="order-explorer"
+      aria-label="Advanced Filtering: Order Explorer"
+    >
       <div class="order-explorer__toolbar">
         <div class="order-explorer__presets" aria-label="Filter presets">
-
-          <button rvControl class="rv-btn" type="button" (click)="applyPreset('high-value-europe')">High-value Europe</button>
-          <button rvControl class="rv-btn" type="button" (click)="applyPreset('recent-expedited')">Recent expedited</button>
-          <button rvControl class="rv-btn" type="button" (click)="applyPreset('review-queue')">Review queue</button>
+          <button
+            rvControl
+            class="rv-btn"
+            type="button"
+            (click)="applyPreset('high-value-europe')"
+          >
+            High-value Europe
+          </button>
+          <button
+            rvControl
+            class="rv-btn"
+            type="button"
+            (click)="applyPreset('recent-expedited')"
+          >
+            Recent expedited
+          </button>
+          <button
+            rvControl
+            class="rv-btn"
+            type="button"
+            (click)="applyPreset('review-queue')"
+          >
+            Review queue
+          </button>
         </div>
         <div class="order-explorer__search">
-          <rv-ui component="SearchInput"
-            [props]="{ rootClassName: 'order-explorer__search-field', value: quickText, placeholder: 'Search all orders', 'aria-label': 'Search all visible columns' }"
-            (valueChange)="applyQuickFilter($any($event))" />
-          <button rvControl class="rv-btn" type="button" (click)="applyQuickFilter(quickFilterExample)">Try example</button>
+          <rv-ui
+            component="SearchInput"
+            [props]="{
+              rootClassName: 'order-explorer__search-field',
+              value: quickText,
+              placeholder: 'Search all orders',
+              'aria-label': 'Search all visible columns',
+            }"
+            (valueChange)="applyQuickFilter($any($event))"
+          />
+          <button
+            rvControl
+            class="rv-btn"
+            type="button"
+            (click)="applyQuickFilter(quickFilterExample)"
+          >
+            Try example
+          </button>
         </div>
         <div class="order-explorer__summary">
           <span class="order-explorer__count" aria-live="polite">
-            {{ visibleCount.toLocaleString() }} of {{ source.length.toLocaleString() }} orders
+            {{ visibleCount.toLocaleString() }} of
+            {{ source.length.toLocaleString() }} orders
           </span>
         </div>
       </div>
@@ -79,13 +120,17 @@ import {
 export class FilteringGridComponent implements AfterViewInit, OnDestroy {
   @ViewChild('gridRef') gridRef?: any;
 
-  theme: HTMLRevoGridElement['theme'] = currentTheme().isDark() ? 'darkMaterial' : 'material';
+  theme: HTMLRevoGridElement['theme'] = currentTheme().isDark()
+    ? 'darkMaterial'
+    : 'material';
   readonly source = createOrderExplorerRows();
   columns = createOrderExplorerColumns();
   readonly plugins = orderExplorerPlugins;
   readonly columnTypes = createOrderExplorerColumnTypes();
   readonly stretch = 'all';
-  filter: ColumnFilterConfig = createOrderExplorerFilter(createOrderExplorerInitialFilters());
+  filter: ColumnFilterConfig = createOrderExplorerFilter(
+    createOrderExplorerInitialFilters(),
+  );
   readonly filterBadges = orderExplorerFilterBadgeOptions;
   visibleCount = this.source.length;
   quickText = '';
@@ -100,7 +145,10 @@ export class FilteringGridComponent implements AfterViewInit, OnDestroy {
   }
 
   private readonly syncFilterState = async () => {
-    const count = await getOrderExplorerVisibleCount(this.grid, this.source.length);
+    const count = await getOrderExplorerVisibleCount(
+      this.grid,
+      this.source.length,
+    );
     if (this.disposed) return;
     this.visibleCount = count;
     // Grid events can resolve outside Angular's change-detection notification.
@@ -129,7 +177,6 @@ export class FilteringGridComponent implements AfterViewInit, OnDestroy {
   applyPreset(preset: OrderExplorerPreset) {
     this.applyFilterItems(createOrderExplorerPreset(preset));
   }
-
 
   applyQuickFilter(text: string) {
     this.quickText = text;

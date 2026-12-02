@@ -24,7 +24,7 @@ export default defineConfig(async ({ mode }) => {
       ...(mode === 'angular' ? { mainFields: ['module'] } : {}),
     },
     plugins: [
-    optionalPdf(),
+      optionalPdf(),
       ...(angular ? [angular()] : []),
       react(),
       vue({

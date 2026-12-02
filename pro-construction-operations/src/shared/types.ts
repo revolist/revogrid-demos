@@ -1,6 +1,11 @@
 import type { GanttTaskSourceRow } from '@revolist/gantt';
 
-export type ConstructionDepartment = 'projects' | 'fabrication' | 'installation' | 'procurement' | 'external';
+export type ConstructionDepartment =
+  | 'projects'
+  | 'fabrication'
+  | 'installation'
+  | 'procurement'
+  | 'external';
 export type ConstructionView = 'master' | 'project' | 'lookahead';
 export type ConstructionScale = 'day-week' | 'week-month' | 'month-quarter';
 
@@ -41,8 +46,14 @@ export type ConstructionTask = Omit<
   notes?: string;
 };
 
-export interface LookAheadPeriod { start: string; end: string; }
-export interface LookAheadFilters { department: 'all' | 'fabrication' | 'installation'; workArea: string; }
+export interface LookAheadPeriod {
+  start: string;
+  end: string;
+}
+export interface LookAheadFilters {
+  department: 'all' | 'fabrication' | 'installation';
+  workArea: string;
+}
 export type ProjectDepartmentFilter = 'all' | 'fabrication' | 'installation';
 
 export interface ConstructionModel {

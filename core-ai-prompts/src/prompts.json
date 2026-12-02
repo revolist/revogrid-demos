@@ -1,102 +1,702 @@
 [
-  {"id":1,"title":"Minimal grid starter","category":"Setup","tags":"quickstart, typescript","prompt":"Create the smallest working RevoGrid example in {framework}. Include package imports, typed row data, column definitions, mounting, and cleanup. Use only public APIs available in the installed version."},
-  {"id":2,"title":"Package choice guide","category":"Setup","tags":"packages, licensing","prompt":"Given these requirements: {requirements}, identify the RevoGrid Core, Pro, or Enterprise packages needed. Explain why each package is required and flag any feature that needs a commercial license."},
-  {"id":3,"title":"Vanilla TypeScript setup","category":"Setup","tags":"vanilla, typescript","prompt":"Build a Vanilla TypeScript RevoGrid setup for {use_case}. Create the element, assign columns and options, append it before setting source, and return a complete cleanup function."},
-  {"id":4,"title":"Vue grid setup","category":"Setup","tags":"vue, wrapper","prompt":"Create a Vue 3 RevoGrid component for {use_case} using script setup and reactive data. Distinguish native wrapper props from custom-element or plugin properties and avoid direct internal DOM access."},
-  {"id":5,"title":"React grid setup","category":"Setup","tags":"react, wrapper","prompt":"Create a typed React RevoGrid component for {use_case}. Memoize stable column, plugin, and object configuration, show the relevant event bindings, and prevent unnecessary grid reconfiguration."},
-  {"id":6,"title":"Angular grid setup","category":"Setup","tags":"angular, wrapper","prompt":"Create a standalone Angular RevoGrid component for {use_case}. Include the wrapper import, typed inputs, property bindings, event handlers, and any cleanup required by the current API."},
-  {"id":7,"title":"First column model","category":"Setup","tags":"columns, schema","prompt":"Turn this sample row into a maintainable RevoGrid column model: {row}. Choose clear labels, widths, editability, sorting, and suitable column types, then explain each decision."},
-  {"id":8,"title":"Editable grid baseline","category":"Setup","tags":"editing, events","prompt":"Configure RevoGrid for safe inline editing of {fields}. Show how to validate changes, accept or cancel edits, update application state, and keep read-only fields protected."},
-  {"id":9,"title":"Grid sizing diagnosis","category":"Setup","tags":"layout, css","prompt":"Diagnose why this RevoGrid does not fill or shrink inside its container: {layout_code}. Provide a minimal CSS and component fix that respects flex or grid min-size constraints."},
-  {"id":10,"title":"Theme integration","category":"Setup","tags":"theme, dark mode","prompt":"Integrate RevoGrid into this design system: {tokens}. Map light and dark surfaces, text, borders, focus, selection, and hover states without patching grid internals."},
-  {"id":11,"title":"Accessibility baseline","category":"Setup","tags":"accessibility, keyboard","prompt":"Review this RevoGrid setup for keyboard access, focus visibility, labels, contrast, screen-reader context, and zoom behavior. Return prioritized fixes and concrete verification steps."},
-  {"id":12,"title":"Responsive grid shell","category":"Setup","tags":"responsive, layout","prompt":"Design a responsive shell for this RevoGrid: {requirements}. Keep controls reachable on narrow screens, contain horizontal overflow, and preserve a useful viewport height."},
-  {"id":13,"title":"Loading and empty states","category":"Setup","tags":"loading, empty state","prompt":"Add accessible loading, empty, and error states around RevoGrid for this data flow: {data_flow}. Avoid treating an empty result as a loading state and include retry behavior."},
-  {"id":14,"title":"Reactive source updates","category":"Setup","tags":"source, state","prompt":"Show the correct way to update RevoGrid when {framework} application data changes. Preserve row identity where possible and explain when to replace source versus apply targeted updates."},
-  {"id":15,"title":"Event wiring map","category":"Setup","tags":"events, lifecycle","prompt":"Map the RevoGrid events needed for {workflow}. For each event, show payload typing, cancellation if supported, state ownership, listener attachment, and cleanup."},
-  {"id":16,"title":"Row headers setup","category":"Setup","tags":"row headers, numbering","prompt":"Configure RevoGrid row headers for {use_case}. Cover numbering, sizing, selection expectations, accessibility, and whether row headers should remain visible on small screens."},
-  {"id":17,"title":"Pinned columns starter","category":"Setup","tags":"pinning, columns","prompt":"Pin the {columns} columns in RevoGrid while keeping the remaining table scrollable. Explain width constraints, mobile behavior, and how to test alignment across pinned sections."},
-  {"id":18,"title":"Version migration starter","category":"Setup","tags":"upgrade, migration","prompt":"Migrate this RevoGrid setup from {old_version} to {new_version}: {code}. Verify changes against local types and release notes, then provide a minimal diff and regression checklist."},
-  {"id":19,"title":"Grid configuration audit","category":"Setup","tags":"review, configuration","prompt":"Audit this RevoGrid configuration: {code}. Identify obsolete, conflicting, duplicated, or unstable options and propose the smallest public-API-based cleanup."},
-  {"id":20,"title":"Reproduction sandbox","category":"Setup","tags":"debugging, reproduction","prompt":"Reduce this RevoGrid issue to a standalone reproduction in {framework}: {issue}. Include deterministic data, exact interactions, expected versus actual behavior, and no unrelated dependencies."},
-  {"id":21,"title":"Schema to columns","category":"Data","tags":"schema, columns","prompt":"Generate typed RevoGrid columns from this data schema: {schema}. Handle optional and nested fields, sensible widths, display names, editability, and reusable column types."},
-  {"id":22,"title":"Nested field strategy","category":"Data","tags":"nested data, mapping","prompt":"Recommend a RevoGrid data and column strategy for nested records shaped like {record}. Compare flattening, accessors, and derived display fields while keeping edits predictable."},
-  {"id":23,"title":"Reusable column types","category":"Data","tags":"column types, reuse","prompt":"Create reusable RevoGrid column types for {field_kinds}. Centralize shared formatting and editing behavior, keep per-column overrides possible, and include typed usage examples."},
-  {"id":24,"title":"Value formatter","category":"Data","tags":"formatting, cells","prompt":"Implement a RevoGrid formatter for {value_type} with these display rules: {rules}. Handle null, invalid, and boundary values without mutating source data."},
-  {"id":25,"title":"Custom cell renderer","category":"Data","tags":"renderer, vnode","prompt":"Build a lightweight RevoGrid cell renderer for {visual}. Use the supported rendering API, preserve selection and focus behavior, avoid per-cell listeners where possible, and include cleanup notes."},
-  {"id":26,"title":"Custom cell editor","category":"Data","tags":"editor, validation","prompt":"Create a RevoGrid editor for {field_type}. Define initial value, keyboard commit and cancel behavior, validation, focus handling, and how the value is written back."},
-  {"id":27,"title":"Cell validation flow","category":"Data","tags":"validation, editing","prompt":"Design validation for these RevoGrid fields: {rules}. Separate parsing from validation, prevent invalid commits, expose useful feedback, and cover paste as well as direct editing."},
-  {"id":28,"title":"Multi-column sorting","category":"Data","tags":"sorting, comparator","prompt":"Configure and test RevoGrid sorting for {columns}. Include null ordering, locale or numeric comparison, stable tie handling, and keeping complete row records attached."},
-  {"id":29,"title":"Filter configuration","category":"Data","tags":"filtering, predicates","prompt":"Implement RevoGrid filters for {fields_and_rules}. Normalize user input, handle empty values, combine conditions clearly, and keep filtering efficient on {row_count} rows."},
-  {"id":30,"title":"External search","category":"Data","tags":"search, filtering","prompt":"Add an external search control for this RevoGrid dataset: {schema}. Search selected fields case-insensitively, combine with grid filters, debounce if justified, and restore the full source cleanly."},
-  {"id":31,"title":"Row grouping plan","category":"Data","tags":"grouping, hierarchy","prompt":"Design RevoGrid row grouping for {dataset} by {group_fields}. Define group identity, labels, default expansion, aggregation needs, sorting behavior, and framework state ownership."},
-  {"id":32,"title":"Tree data model","category":"Data","tags":"tree, hierarchy","prompt":"Transform this hierarchical domain model into a RevoGrid tree-friendly source: {data}. Preserve stable identities, parent-child order, expansion state, and lazy-loading constraints."},
-  {"id":33,"title":"Aggregation design","category":"Data","tags":"aggregation, totals","prompt":"Define RevoGrid aggregations for {metrics} grouped by {dimensions}. Specify null handling, precision, subtotal and grand-total placement, and tests for recalculation after edits."},
-  {"id":34,"title":"Conditional cell properties","category":"Data","tags":"cell properties, rules","prompt":"Apply conditional RevoGrid cell properties for these business rules: {rules}. Keep the logic data-driven, typed, testable, and free from manual DOM class mutation."},
-  {"id":35,"title":"Row styling rules","category":"Data","tags":"row style, status","prompt":"Create maintainable RevoGrid row styling for {statuses}. Choose the supported hook or renderer, preserve theme compatibility, and avoid recomputing expensive rules for every render."},
-  {"id":36,"title":"Async data loading","category":"Data","tags":"async, pagination","prompt":"Design an async data-loading flow around RevoGrid for {api}. Cover initial load, paging or incremental fetch, cancellation, errors, duplicate requests, stable row identity, and loading indicators."},
-  {"id":37,"title":"Targeted row updates","category":"Data","tags":"updates, provider","prompt":"Update only the affected RevoGrid rows and cells for this event stream: {events}. Use the public grid or data-provider APIs, preserve viewport state, and avoid replacing the full dataset unnecessarily."},
-  {"id":38,"title":"Clipboard data mapping","category":"Data","tags":"clipboard, paste","prompt":"Design copy and paste mapping for these RevoGrid columns: {columns}. Handle headers, hidden or read-only fields, parsing, validation, partial failure, and user feedback."},
-  {"id":39,"title":"Date column contract","category":"Data","tags":"dates, timezone","prompt":"Define a RevoGrid date column for values stored as {storage_format} and displayed in {locale}. Preserve timezone semantics, handle invalid values, and keep editing round trips lossless."},
-  {"id":40,"title":"Column state persistence","category":"Data","tags":"column state, storage","prompt":"Persist RevoGrid column order, width, pinning, sorting, and visibility for {scope}. Version the saved state, validate it on restore, and tolerate added or removed columns."},
-  {"id":41,"title":"Selection workflow","category":"Interaction","tags":"selection, ranges","prompt":"Configure RevoGrid selection for {workflow}. Define focus, single versus range selection, row or column headers, keyboard behavior, and how application state observes changes."},
-  {"id":42,"title":"Programmatic focus","category":"Interaction","tags":"focus, navigation","prompt":"Focus and reveal the RevoGrid cell at row {row} and column {column} after {trigger}. Use public selection and viewport APIs, wait for the correct lifecycle point, and handle missing targets."},
-  {"id":43,"title":"Edit lifecycle guard","category":"Interaction","tags":"editing, lifecycle","prompt":"Implement this RevoGrid edit policy: {policy}. Show pre-edit checks, commit validation, cancellation, external persistence, optimistic failure recovery, and event ordering."},
-  {"id":44,"title":"Keyboard navigation","category":"Interaction","tags":"keyboard, accessibility","prompt":"Customize or verify RevoGrid keyboard navigation for {workflow}. Cover Tab, Enter, Escape, arrows, range extension, editing conflicts, and accessible focus visibility."},
-  {"id":45,"title":"Range operation","category":"Interaction","tags":"range, bulk action","prompt":"Apply {operation} to the current RevoGrid selection. Read ranges through the supported selection API, skip protected cells, batch data updates, and report partial failures."},
-  {"id":46,"title":"Multi-range command","category":"Interaction","tags":"multi-range, selection","prompt":"Design a command that works across multiple RevoGrid ranges for {use_case}. Normalize overlaps, preserve selection, update data efficiently, and define undo boundaries."},
-  {"id":47,"title":"Row drag workflow","category":"Interaction","tags":"row drag, ordering","prompt":"Add RevoGrid row reordering for {dataset}. Enforce allowed drop rules, update the canonical source order, preserve identity, and cover filtered or grouped states."},
-  {"id":48,"title":"Column move policy","category":"Interaction","tags":"column move, pinning","prompt":"Implement a RevoGrid column movement policy for {rules}. Prevent invalid moves across pinned or grouped regions, persist valid order, and provide regression scenarios."},
-  {"id":49,"title":"Column resize behavior","category":"Interaction","tags":"resize, layout","prompt":"Tune RevoGrid column resizing for {layout}. Define minimum and maximum widths, flex or autosize expectations, persistence, and behavior when the viewport narrows."},
-  {"id":50,"title":"Context menu actions","category":"Interaction","tags":"context menu, commands","prompt":"Create context-sensitive actions for a RevoGrid cell or range: {actions}. Derive context from public events and selection state, enforce permissions, and restore focus after the menu closes."},
-  {"id":51,"title":"Cell tooltip design","category":"Interaction","tags":"tooltip, overflow","prompt":"Add accessible tooltips for truncated RevoGrid values in {columns}. Avoid creating unnecessary overlays, handle scrolling and virtualization, and keep keyboard users supported."},
-  {"id":52,"title":"Read-only policy","category":"Interaction","tags":"readonly, permissions","prompt":"Enforce RevoGrid edit permissions from {permission_model}. Keep display and selection available, block keyboard and paste edits consistently, and update permissions reactively."},
-  {"id":53,"title":"Conditional editing","category":"Interaction","tags":"editing, business rules","prompt":"Allow editing in RevoGrid only when {conditions}. Centralize the rule, explain how editors receive it, and test direct edit, keyboard entry, and paste paths."},
-  {"id":54,"title":"Undo and redo plan","category":"Interaction","tags":"history, commands","prompt":"Design undo and redo for these RevoGrid mutations: {mutations}. Define transaction boundaries, inverse data, selection restoration, memory limits, and external-save interactions."},
-  {"id":55,"title":"Row action column","category":"Interaction","tags":"actions, renderer","prompt":"Build a RevoGrid action column for {actions}. Keep buttons keyboard accessible, stop unintended selection or editing, use stable handlers, and enforce row permissions."},
-  {"id":56,"title":"Paste sanitization","category":"Interaction","tags":"paste, security","prompt":"Sanitize and validate pasted RevoGrid data for {schema}. Prevent formula or markup surprises, parse locale-sensitive values, keep invalid cells unchanged, and summarize rejected input."},
-  {"id":57,"title":"Accessible grid audit","category":"Interaction","tags":"a11y, audit","prompt":"Audit this RevoGrid interaction for WCAG-relevant keyboard, focus, semantics, announcements, contrast, touch target, and zoom issues: {implementation}. Prioritize reproducible findings."},
-  {"id":58,"title":"Touch interaction plan","category":"Interaction","tags":"mobile, touch","prompt":"Adapt this RevoGrid workflow for touch devices: {workflow}. Address scrolling, selection, editing, resize handles, context actions, and narrow-screen controls without breaking desktop input."},
-  {"id":59,"title":"Event sequence debugger","category":"Interaction","tags":"events, debugging","prompt":"Trace this RevoGrid interaction bug from user input through events, providers, stores, and rendering: {symptom}. Separate observed evidence from hypotheses and propose minimal probes."},
-  {"id":60,"title":"Workspace state restore","category":"Interaction","tags":"state, persistence","prompt":"Restore a RevoGrid workspace containing {state}. Define initialization order for source, columns, filters, selection, and viewport so restored state is valid and does not flash or race."},
-  {"id":61,"title":"Large dataset benchmark","category":"Performance","tags":"benchmark, virtualization","prompt":"Create a fair RevoGrid benchmark for {row_count} rows and {column_count} columns. Measure startup, scroll responsiveness, edit latency, memory, and update cost with reproducible data and thresholds."},
-  {"id":62,"title":"Virtualization diagnosis","category":"Performance","tags":"virtualization, viewport","prompt":"Diagnose this RevoGrid virtualization issue: {symptom}. Inspect source size, dimensions, viewport state, row and column sizing, renderers, and update patterns before proposing a fix."},
-  {"id":63,"title":"Renderer cost review","category":"Performance","tags":"renderer, profiling","prompt":"Review these RevoGrid cell renderers for hot-path cost: {code}. Identify allocations, listeners, layout reads, unstable closures, and work that can be cached or moved outside render."},
-  {"id":64,"title":"Batch update strategy","category":"Performance","tags":"batching, updates","prompt":"Design an efficient RevoGrid update strategy for {updates_per_second} updates per second. Coalesce changes, use targeted provider APIs, protect user editing, and define refresh cadence."},
-  {"id":65,"title":"Memory usage audit","category":"Performance","tags":"memory, cleanup","prompt":"Audit this RevoGrid page for memory growth after repeated mount, scroll, edit, and unmount cycles: {code}. Check listeners, plugins, renderers, overlays, references, and cleanup."},
-  {"id":66,"title":"Startup optimization","category":"Performance","tags":"startup, loading","prompt":"Reduce RevoGrid time-to-usable for {dataset}. Separate fetch, parsing, column construction, plugin setup, mounting, and first render; recommend changes backed by measurements."},
-  {"id":67,"title":"Scroll jank investigation","category":"Performance","tags":"scroll, profiling","prompt":"Investigate RevoGrid scroll jank in {browser_and_device}. Define a profiling capture, correlate long tasks with renderers or layout, and propose the smallest measurable optimizations."},
-  {"id":68,"title":"Variable row sizing","category":"Performance","tags":"row size, layout","prompt":"Evaluate whether variable row heights are appropriate for this RevoGrid content: {content}. Compare readability, measurement cost, virtualization impact, and simpler fixed-height alternatives."},
-  {"id":69,"title":"Wide grid optimization","category":"Performance","tags":"columns, horizontal scroll","prompt":"Optimize a RevoGrid with {column_count} columns. Review column virtualization, pinned width, renderer cost, autosizing, hidden columns, and horizontal navigation."},
-  {"id":70,"title":"Framework reactivity audit","category":"Performance","tags":"reactivity, wrappers","prompt":"Audit how {framework} state updates propagate into RevoGrid: {code}. Remove accidental full-array or full-configuration churn while preserving correct reactive updates."},
-  {"id":71,"title":"React render audit","category":"Performance","tags":"react, memoization","prompt":"Review this React RevoGrid component for unstable props and rerenders: {code}. Identify what should be memoized, which callbacks need stable identity, and what must remain reactive."},
-  {"id":72,"title":"Vue reactivity audit","category":"Performance","tags":"vue, reactivity","prompt":"Review this Vue RevoGrid component for unnecessary deep reactivity or source replacement: {code}. Recommend appropriate refs, computed values, stable plugin arrays, and property bindings."},
-  {"id":73,"title":"Angular change detection","category":"Performance","tags":"angular, change detection","prompt":"Review this Angular RevoGrid integration for change-detection overhead: {code}. Keep inputs stable, handle grid events efficiently, and isolate high-frequency work when appropriate."},
-  {"id":74,"title":"Dataset generator","category":"Performance","tags":"fixtures, benchmark","prompt":"Generate deterministic RevoGrid benchmark data matching {schema} for {row_count} rows. Include edge values, stable IDs, realistic distributions, and a seed so results are repeatable."},
-  {"id":75,"title":"Performance trace plan","category":"Performance","tags":"profiling, metrics","prompt":"Create a browser performance-trace plan for this RevoGrid scenario: {scenario}. Specify actions, markers, metrics, representative hardware, repetitions, and how to distinguish noise from regression."},
-  {"id":76,"title":"Formatter hot path","category":"Performance","tags":"formatting, optimization","prompt":"Optimize this RevoGrid formatter without changing output: {formatter}. Measure parsing and allocation cost, handle invalid values, and avoid premature caching that can go stale."},
-  {"id":77,"title":"Filter latency review","category":"Performance","tags":"filtering, latency","prompt":"Reduce filter latency for this RevoGrid dataset and predicate set: {details}. Profile normalization, debounce external input, avoid duplicate scans, and define acceptable response time."},
-  {"id":78,"title":"Pinned section alignment","category":"Performance","tags":"pinning, dimensions","prompt":"Diagnose RevoGrid header or row misalignment between pinned and scrolling sections: {reproduction}. Inspect dimension ownership, row sizing, fonts, borders, and timing rather than patching DOM offsets."},
-  {"id":79,"title":"Unmount leak test","category":"Performance","tags":"lifecycle, testing","prompt":"Write a regression test that mounts and unmounts this RevoGrid integration repeatedly: {component}. Verify listener, timer, overlay, and plugin cleanup without relying on fragile internal markup."},
-  {"id":80,"title":"Performance regression gate","category":"Performance","tags":"ci, regression","prompt":"Design a stable RevoGrid performance regression gate for {workflow}. Choose metrics and tolerances, warm-up strategy, dataset, environment controls, artifact capture, and failure triage."},
-  {"id":81,"title":"Plugin scaffold","category":"Extensions","tags":"plugin, architecture","prompt":"Scaffold a RevoGrid plugin for {behavior}. Define lifecycle, public methods, configuration, provider dependencies, event cleanup, types, exports, and focused tests using existing plugin patterns."},
-  {"id":82,"title":"Data provider extension","category":"Extensions","tags":"provider, data","prompt":"Implement {behavior} through RevoGrid's data provider rather than DOM inspection. Identify the owning state, supported update methods, refresh implications, and regression coverage."},
-  {"id":83,"title":"Dimension provider task","category":"Extensions","tags":"provider, dimensions","prompt":"Design this RevoGrid sizing behavior with the dimension provider: {behavior}. Explain indexes, sizes, trimmed items, viewport recalculation, lifecycle timing, and test cases."},
-  {"id":84,"title":"Selection provider task","category":"Extensions","tags":"provider, selection","prompt":"Implement {selection_behavior} with RevoGrid's selection provider and stores. Preserve focus, edit state, ranges, keyboard behavior, and compatibility with virtualization."},
-  {"id":85,"title":"Column provider task","category":"Extensions","tags":"provider, columns","prompt":"Implement {column_behavior} through RevoGrid's column provider. Cover lookup, raw column state, updates, grouping or pinning implications, and public configuration."},
-  {"id":86,"title":"Viewport provider task","category":"Extensions","tags":"provider, viewport","prompt":"Implement {scroll_behavior} with RevoGrid's viewport provider. Avoid direct scroll mutation, account for virtual coordinates, and define lifecycle and boundary tests."},
-  {"id":87,"title":"Plugin discovery API","category":"Extensions","tags":"plugins, public api","prompt":"Show how application code can locate and call the RevoGrid plugin {plugin_name}. Use the plugin registry or public plugin list, type the instance, and handle missing or not-yet-ready plugins."},
-  {"id":88,"title":"Plugin listener cleanup","category":"Extensions","tags":"plugin, lifecycle","prompt":"Audit this RevoGrid plugin for event-listener leaks: {code}. Pair every attachment with lifecycle-safe cleanup and cover reconnect or repeated initialization behavior."},
-  {"id":89,"title":"External overlay","category":"Extensions","tags":"overlay, ui","prompt":"Build an external overlay for RevoGrid that displays {content}. Anchor it safely across scrolling and virtualization, manage focus and dismissal, and keep grid state provider-backed."},
-  {"id":90,"title":"Shared column type","category":"Extensions","tags":"column type, editor","prompt":"Package a reusable RevoGrid column type for {domain_value}. Combine formatter, editor, validation, defaults, overrides, exports, documentation, and contract tests."},
-  {"id":91,"title":"Editor extension review","category":"Extensions","tags":"custom editor, review","prompt":"Review this custom RevoGrid editor: {code}. Check lifecycle, value parsing, commit and cancel keys, focus, validation, cleanup, accessibility, and compatibility with scrolling."},
-  {"id":92,"title":"Theme extension","category":"Extensions","tags":"theme, css","prompt":"Create a maintainable RevoGrid theme extension for {brand}. Use supported variables and selectors, cover light and dark modes, and test focus, selection, editing, pinned areas, and disabled states."},
-  {"id":93,"title":"Core or Pro decision","category":"Extensions","tags":"core, pro","prompt":"Assess whether {feature_request} belongs in RevoGrid Core, Pro, Enterprise, or application code. Compare existing capabilities, ownership, licensing, reuse, and maintenance tradeoffs."},
-  {"id":94,"title":"Pivot configuration","category":"Extensions","tags":"pivot, enterprise","prompt":"Create a RevoGrid Pivot configuration for rows {rows}, columns {columns}, and values {values}. Define aggregators, totals, expansion, formatting, and validation against the installed Enterprise API."},
-  {"id":95,"title":"Export workflow","category":"Extensions","tags":"export, excel","prompt":"Design a RevoGrid export workflow for {format}. Specify visible versus full data, column order, formatting, formulas, hidden fields, large-data behavior, errors, and the package required."},
-  {"id":96,"title":"MCP implementation brief","category":"Extensions","tags":"mcp, ai","prompt":"Use the RevoGrid MCP and local source to plan {feature}. Retrieve relevant public APIs first, verify them against the installed code, identify ownership, and return a minimal implementation and test plan."},
-  {"id":97,"title":"Framework parity review","category":"Extensions","tags":"wrappers, parity","prompt":"Compare this RevoGrid example across Vanilla TypeScript, React, Vue, and Angular: {files}. Find behavioral or configuration drift and propose idiomatic equivalent fixes."},
-  {"id":98,"title":"Plugin contract tests","category":"Extensions","tags":"plugin, testing","prompt":"Write focused contract tests for the RevoGrid plugin {plugin_name}. Cover lifecycle, configuration, provider interactions, public methods, cleanup, invalid input, and one consumer integration path."},
-  {"id":99,"title":"Extension migration plan","category":"Extensions","tags":"migration, plugin","prompt":"Migrate this RevoGrid customization away from internal DOM or private APIs: {code}. Locate the owning provider, event, grid property, or plugin API and preserve behavior with regression tests."},
-  {"id":100,"title":"RevoGrid change review","category":"Extensions","tags":"review, architecture","prompt":"Review this RevoGrid change for correctness, regressions, performance, framework parity, provider ownership, public API compatibility, and missing tests. Return only actionable findings with file and line evidence."}
+  {
+    "id": 1,
+    "title": "Minimal grid starter",
+    "category": "Setup",
+    "tags": "quickstart, typescript",
+    "prompt": "Create the smallest working RevoGrid example in {framework}. Include package imports, typed row data, column definitions, mounting, and cleanup. Use only public APIs available in the installed version."
+  },
+  {
+    "id": 2,
+    "title": "Package choice guide",
+    "category": "Setup",
+    "tags": "packages, licensing",
+    "prompt": "Given these requirements: {requirements}, identify the RevoGrid Core, Pro, or Enterprise packages needed. Explain why each package is required and flag any feature that needs a commercial license."
+  },
+  {
+    "id": 3,
+    "title": "Vanilla TypeScript setup",
+    "category": "Setup",
+    "tags": "vanilla, typescript",
+    "prompt": "Build a Vanilla TypeScript RevoGrid setup for {use_case}. Create the element, assign columns and options, append it before setting source, and return a complete cleanup function."
+  },
+  {
+    "id": 4,
+    "title": "Vue grid setup",
+    "category": "Setup",
+    "tags": "vue, wrapper",
+    "prompt": "Create a Vue 3 RevoGrid component for {use_case} using script setup and reactive data. Distinguish native wrapper props from custom-element or plugin properties and avoid direct internal DOM access."
+  },
+  {
+    "id": 5,
+    "title": "React grid setup",
+    "category": "Setup",
+    "tags": "react, wrapper",
+    "prompt": "Create a typed React RevoGrid component for {use_case}. Memoize stable column, plugin, and object configuration, show the relevant event bindings, and prevent unnecessary grid reconfiguration."
+  },
+  {
+    "id": 6,
+    "title": "Angular grid setup",
+    "category": "Setup",
+    "tags": "angular, wrapper",
+    "prompt": "Create a standalone Angular RevoGrid component for {use_case}. Include the wrapper import, typed inputs, property bindings, event handlers, and any cleanup required by the current API."
+  },
+  {
+    "id": 7,
+    "title": "First column model",
+    "category": "Setup",
+    "tags": "columns, schema",
+    "prompt": "Turn this sample row into a maintainable RevoGrid column model: {row}. Choose clear labels, widths, editability, sorting, and suitable column types, then explain each decision."
+  },
+  {
+    "id": 8,
+    "title": "Editable grid baseline",
+    "category": "Setup",
+    "tags": "editing, events",
+    "prompt": "Configure RevoGrid for safe inline editing of {fields}. Show how to validate changes, accept or cancel edits, update application state, and keep read-only fields protected."
+  },
+  {
+    "id": 9,
+    "title": "Grid sizing diagnosis",
+    "category": "Setup",
+    "tags": "layout, css",
+    "prompt": "Diagnose why this RevoGrid does not fill or shrink inside its container: {layout_code}. Provide a minimal CSS and component fix that respects flex or grid min-size constraints."
+  },
+  {
+    "id": 10,
+    "title": "Theme integration",
+    "category": "Setup",
+    "tags": "theme, dark mode",
+    "prompt": "Integrate RevoGrid into this design system: {tokens}. Map light and dark surfaces, text, borders, focus, selection, and hover states without patching grid internals."
+  },
+  {
+    "id": 11,
+    "title": "Accessibility baseline",
+    "category": "Setup",
+    "tags": "accessibility, keyboard",
+    "prompt": "Review this RevoGrid setup for keyboard access, focus visibility, labels, contrast, screen-reader context, and zoom behavior. Return prioritized fixes and concrete verification steps."
+  },
+  {
+    "id": 12,
+    "title": "Responsive grid shell",
+    "category": "Setup",
+    "tags": "responsive, layout",
+    "prompt": "Design a responsive shell for this RevoGrid: {requirements}. Keep controls reachable on narrow screens, contain horizontal overflow, and preserve a useful viewport height."
+  },
+  {
+    "id": 13,
+    "title": "Loading and empty states",
+    "category": "Setup",
+    "tags": "loading, empty state",
+    "prompt": "Add accessible loading, empty, and error states around RevoGrid for this data flow: {data_flow}. Avoid treating an empty result as a loading state and include retry behavior."
+  },
+  {
+    "id": 14,
+    "title": "Reactive source updates",
+    "category": "Setup",
+    "tags": "source, state",
+    "prompt": "Show the correct way to update RevoGrid when {framework} application data changes. Preserve row identity where possible and explain when to replace source versus apply targeted updates."
+  },
+  {
+    "id": 15,
+    "title": "Event wiring map",
+    "category": "Setup",
+    "tags": "events, lifecycle",
+    "prompt": "Map the RevoGrid events needed for {workflow}. For each event, show payload typing, cancellation if supported, state ownership, listener attachment, and cleanup."
+  },
+  {
+    "id": 16,
+    "title": "Row headers setup",
+    "category": "Setup",
+    "tags": "row headers, numbering",
+    "prompt": "Configure RevoGrid row headers for {use_case}. Cover numbering, sizing, selection expectations, accessibility, and whether row headers should remain visible on small screens."
+  },
+  {
+    "id": 17,
+    "title": "Pinned columns starter",
+    "category": "Setup",
+    "tags": "pinning, columns",
+    "prompt": "Pin the {columns} columns in RevoGrid while keeping the remaining table scrollable. Explain width constraints, mobile behavior, and how to test alignment across pinned sections."
+  },
+  {
+    "id": 18,
+    "title": "Version migration starter",
+    "category": "Setup",
+    "tags": "upgrade, migration",
+    "prompt": "Migrate this RevoGrid setup from {old_version} to {new_version}: {code}. Verify changes against local types and release notes, then provide a minimal diff and regression checklist."
+  },
+  {
+    "id": 19,
+    "title": "Grid configuration audit",
+    "category": "Setup",
+    "tags": "review, configuration",
+    "prompt": "Audit this RevoGrid configuration: {code}. Identify obsolete, conflicting, duplicated, or unstable options and propose the smallest public-API-based cleanup."
+  },
+  {
+    "id": 20,
+    "title": "Reproduction sandbox",
+    "category": "Setup",
+    "tags": "debugging, reproduction",
+    "prompt": "Reduce this RevoGrid issue to a standalone reproduction in {framework}: {issue}. Include deterministic data, exact interactions, expected versus actual behavior, and no unrelated dependencies."
+  },
+  {
+    "id": 21,
+    "title": "Schema to columns",
+    "category": "Data",
+    "tags": "schema, columns",
+    "prompt": "Generate typed RevoGrid columns from this data schema: {schema}. Handle optional and nested fields, sensible widths, display names, editability, and reusable column types."
+  },
+  {
+    "id": 22,
+    "title": "Nested field strategy",
+    "category": "Data",
+    "tags": "nested data, mapping",
+    "prompt": "Recommend a RevoGrid data and column strategy for nested records shaped like {record}. Compare flattening, accessors, and derived display fields while keeping edits predictable."
+  },
+  {
+    "id": 23,
+    "title": "Reusable column types",
+    "category": "Data",
+    "tags": "column types, reuse",
+    "prompt": "Create reusable RevoGrid column types for {field_kinds}. Centralize shared formatting and editing behavior, keep per-column overrides possible, and include typed usage examples."
+  },
+  {
+    "id": 24,
+    "title": "Value formatter",
+    "category": "Data",
+    "tags": "formatting, cells",
+    "prompt": "Implement a RevoGrid formatter for {value_type} with these display rules: {rules}. Handle null, invalid, and boundary values without mutating source data."
+  },
+  {
+    "id": 25,
+    "title": "Custom cell renderer",
+    "category": "Data",
+    "tags": "renderer, vnode",
+    "prompt": "Build a lightweight RevoGrid cell renderer for {visual}. Use the supported rendering API, preserve selection and focus behavior, avoid per-cell listeners where possible, and include cleanup notes."
+  },
+  {
+    "id": 26,
+    "title": "Custom cell editor",
+    "category": "Data",
+    "tags": "editor, validation",
+    "prompt": "Create a RevoGrid editor for {field_type}. Define initial value, keyboard commit and cancel behavior, validation, focus handling, and how the value is written back."
+  },
+  {
+    "id": 27,
+    "title": "Cell validation flow",
+    "category": "Data",
+    "tags": "validation, editing",
+    "prompt": "Design validation for these RevoGrid fields: {rules}. Separate parsing from validation, prevent invalid commits, expose useful feedback, and cover paste as well as direct editing."
+  },
+  {
+    "id": 28,
+    "title": "Multi-column sorting",
+    "category": "Data",
+    "tags": "sorting, comparator",
+    "prompt": "Configure and test RevoGrid sorting for {columns}. Include null ordering, locale or numeric comparison, stable tie handling, and keeping complete row records attached."
+  },
+  {
+    "id": 29,
+    "title": "Filter configuration",
+    "category": "Data",
+    "tags": "filtering, predicates",
+    "prompt": "Implement RevoGrid filters for {fields_and_rules}. Normalize user input, handle empty values, combine conditions clearly, and keep filtering efficient on {row_count} rows."
+  },
+  {
+    "id": 30,
+    "title": "External search",
+    "category": "Data",
+    "tags": "search, filtering",
+    "prompt": "Add an external search control for this RevoGrid dataset: {schema}. Search selected fields case-insensitively, combine with grid filters, debounce if justified, and restore the full source cleanly."
+  },
+  {
+    "id": 31,
+    "title": "Row grouping plan",
+    "category": "Data",
+    "tags": "grouping, hierarchy",
+    "prompt": "Design RevoGrid row grouping for {dataset} by {group_fields}. Define group identity, labels, default expansion, aggregation needs, sorting behavior, and framework state ownership."
+  },
+  {
+    "id": 32,
+    "title": "Tree data model",
+    "category": "Data",
+    "tags": "tree, hierarchy",
+    "prompt": "Transform this hierarchical domain model into a RevoGrid tree-friendly source: {data}. Preserve stable identities, parent-child order, expansion state, and lazy-loading constraints."
+  },
+  {
+    "id": 33,
+    "title": "Aggregation design",
+    "category": "Data",
+    "tags": "aggregation, totals",
+    "prompt": "Define RevoGrid aggregations for {metrics} grouped by {dimensions}. Specify null handling, precision, subtotal and grand-total placement, and tests for recalculation after edits."
+  },
+  {
+    "id": 34,
+    "title": "Conditional cell properties",
+    "category": "Data",
+    "tags": "cell properties, rules",
+    "prompt": "Apply conditional RevoGrid cell properties for these business rules: {rules}. Keep the logic data-driven, typed, testable, and free from manual DOM class mutation."
+  },
+  {
+    "id": 35,
+    "title": "Row styling rules",
+    "category": "Data",
+    "tags": "row style, status",
+    "prompt": "Create maintainable RevoGrid row styling for {statuses}. Choose the supported hook or renderer, preserve theme compatibility, and avoid recomputing expensive rules for every render."
+  },
+  {
+    "id": 36,
+    "title": "Async data loading",
+    "category": "Data",
+    "tags": "async, pagination",
+    "prompt": "Design an async data-loading flow around RevoGrid for {api}. Cover initial load, paging or incremental fetch, cancellation, errors, duplicate requests, stable row identity, and loading indicators."
+  },
+  {
+    "id": 37,
+    "title": "Targeted row updates",
+    "category": "Data",
+    "tags": "updates, provider",
+    "prompt": "Update only the affected RevoGrid rows and cells for this event stream: {events}. Use the public grid or data-provider APIs, preserve viewport state, and avoid replacing the full dataset unnecessarily."
+  },
+  {
+    "id": 38,
+    "title": "Clipboard data mapping",
+    "category": "Data",
+    "tags": "clipboard, paste",
+    "prompt": "Design copy and paste mapping for these RevoGrid columns: {columns}. Handle headers, hidden or read-only fields, parsing, validation, partial failure, and user feedback."
+  },
+  {
+    "id": 39,
+    "title": "Date column contract",
+    "category": "Data",
+    "tags": "dates, timezone",
+    "prompt": "Define a RevoGrid date column for values stored as {storage_format} and displayed in {locale}. Preserve timezone semantics, handle invalid values, and keep editing round trips lossless."
+  },
+  {
+    "id": 40,
+    "title": "Column state persistence",
+    "category": "Data",
+    "tags": "column state, storage",
+    "prompt": "Persist RevoGrid column order, width, pinning, sorting, and visibility for {scope}. Version the saved state, validate it on restore, and tolerate added or removed columns."
+  },
+  {
+    "id": 41,
+    "title": "Selection workflow",
+    "category": "Interaction",
+    "tags": "selection, ranges",
+    "prompt": "Configure RevoGrid selection for {workflow}. Define focus, single versus range selection, row or column headers, keyboard behavior, and how application state observes changes."
+  },
+  {
+    "id": 42,
+    "title": "Programmatic focus",
+    "category": "Interaction",
+    "tags": "focus, navigation",
+    "prompt": "Focus and reveal the RevoGrid cell at row {row} and column {column} after {trigger}. Use public selection and viewport APIs, wait for the correct lifecycle point, and handle missing targets."
+  },
+  {
+    "id": 43,
+    "title": "Edit lifecycle guard",
+    "category": "Interaction",
+    "tags": "editing, lifecycle",
+    "prompt": "Implement this RevoGrid edit policy: {policy}. Show pre-edit checks, commit validation, cancellation, external persistence, optimistic failure recovery, and event ordering."
+  },
+  {
+    "id": 44,
+    "title": "Keyboard navigation",
+    "category": "Interaction",
+    "tags": "keyboard, accessibility",
+    "prompt": "Customize or verify RevoGrid keyboard navigation for {workflow}. Cover Tab, Enter, Escape, arrows, range extension, editing conflicts, and accessible focus visibility."
+  },
+  {
+    "id": 45,
+    "title": "Range operation",
+    "category": "Interaction",
+    "tags": "range, bulk action",
+    "prompt": "Apply {operation} to the current RevoGrid selection. Read ranges through the supported selection API, skip protected cells, batch data updates, and report partial failures."
+  },
+  {
+    "id": 46,
+    "title": "Multi-range command",
+    "category": "Interaction",
+    "tags": "multi-range, selection",
+    "prompt": "Design a command that works across multiple RevoGrid ranges for {use_case}. Normalize overlaps, preserve selection, update data efficiently, and define undo boundaries."
+  },
+  {
+    "id": 47,
+    "title": "Row drag workflow",
+    "category": "Interaction",
+    "tags": "row drag, ordering",
+    "prompt": "Add RevoGrid row reordering for {dataset}. Enforce allowed drop rules, update the canonical source order, preserve identity, and cover filtered or grouped states."
+  },
+  {
+    "id": 48,
+    "title": "Column move policy",
+    "category": "Interaction",
+    "tags": "column move, pinning",
+    "prompt": "Implement a RevoGrid column movement policy for {rules}. Prevent invalid moves across pinned or grouped regions, persist valid order, and provide regression scenarios."
+  },
+  {
+    "id": 49,
+    "title": "Column resize behavior",
+    "category": "Interaction",
+    "tags": "resize, layout",
+    "prompt": "Tune RevoGrid column resizing for {layout}. Define minimum and maximum widths, flex or autosize expectations, persistence, and behavior when the viewport narrows."
+  },
+  {
+    "id": 50,
+    "title": "Context menu actions",
+    "category": "Interaction",
+    "tags": "context menu, commands",
+    "prompt": "Create context-sensitive actions for a RevoGrid cell or range: {actions}. Derive context from public events and selection state, enforce permissions, and restore focus after the menu closes."
+  },
+  {
+    "id": 51,
+    "title": "Cell tooltip design",
+    "category": "Interaction",
+    "tags": "tooltip, overflow",
+    "prompt": "Add accessible tooltips for truncated RevoGrid values in {columns}. Avoid creating unnecessary overlays, handle scrolling and virtualization, and keep keyboard users supported."
+  },
+  {
+    "id": 52,
+    "title": "Read-only policy",
+    "category": "Interaction",
+    "tags": "readonly, permissions",
+    "prompt": "Enforce RevoGrid edit permissions from {permission_model}. Keep display and selection available, block keyboard and paste edits consistently, and update permissions reactively."
+  },
+  {
+    "id": 53,
+    "title": "Conditional editing",
+    "category": "Interaction",
+    "tags": "editing, business rules",
+    "prompt": "Allow editing in RevoGrid only when {conditions}. Centralize the rule, explain how editors receive it, and test direct edit, keyboard entry, and paste paths."
+  },
+  {
+    "id": 54,
+    "title": "Undo and redo plan",
+    "category": "Interaction",
+    "tags": "history, commands",
+    "prompt": "Design undo and redo for these RevoGrid mutations: {mutations}. Define transaction boundaries, inverse data, selection restoration, memory limits, and external-save interactions."
+  },
+  {
+    "id": 55,
+    "title": "Row action column",
+    "category": "Interaction",
+    "tags": "actions, renderer",
+    "prompt": "Build a RevoGrid action column for {actions}. Keep buttons keyboard accessible, stop unintended selection or editing, use stable handlers, and enforce row permissions."
+  },
+  {
+    "id": 56,
+    "title": "Paste sanitization",
+    "category": "Interaction",
+    "tags": "paste, security",
+    "prompt": "Sanitize and validate pasted RevoGrid data for {schema}. Prevent formula or markup surprises, parse locale-sensitive values, keep invalid cells unchanged, and summarize rejected input."
+  },
+  {
+    "id": 57,
+    "title": "Accessible grid audit",
+    "category": "Interaction",
+    "tags": "a11y, audit",
+    "prompt": "Audit this RevoGrid interaction for WCAG-relevant keyboard, focus, semantics, announcements, contrast, touch target, and zoom issues: {implementation}. Prioritize reproducible findings."
+  },
+  {
+    "id": 58,
+    "title": "Touch interaction plan",
+    "category": "Interaction",
+    "tags": "mobile, touch",
+    "prompt": "Adapt this RevoGrid workflow for touch devices: {workflow}. Address scrolling, selection, editing, resize handles, context actions, and narrow-screen controls without breaking desktop input."
+  },
+  {
+    "id": 59,
+    "title": "Event sequence debugger",
+    "category": "Interaction",
+    "tags": "events, debugging",
+    "prompt": "Trace this RevoGrid interaction bug from user input through events, providers, stores, and rendering: {symptom}. Separate observed evidence from hypotheses and propose minimal probes."
+  },
+  {
+    "id": 60,
+    "title": "Workspace state restore",
+    "category": "Interaction",
+    "tags": "state, persistence",
+    "prompt": "Restore a RevoGrid workspace containing {state}. Define initialization order for source, columns, filters, selection, and viewport so restored state is valid and does not flash or race."
+  },
+  {
+    "id": 61,
+    "title": "Large dataset benchmark",
+    "category": "Performance",
+    "tags": "benchmark, virtualization",
+    "prompt": "Create a fair RevoGrid benchmark for {row_count} rows and {column_count} columns. Measure startup, scroll responsiveness, edit latency, memory, and update cost with reproducible data and thresholds."
+  },
+  {
+    "id": 62,
+    "title": "Virtualization diagnosis",
+    "category": "Performance",
+    "tags": "virtualization, viewport",
+    "prompt": "Diagnose this RevoGrid virtualization issue: {symptom}. Inspect source size, dimensions, viewport state, row and column sizing, renderers, and update patterns before proposing a fix."
+  },
+  {
+    "id": 63,
+    "title": "Renderer cost review",
+    "category": "Performance",
+    "tags": "renderer, profiling",
+    "prompt": "Review these RevoGrid cell renderers for hot-path cost: {code}. Identify allocations, listeners, layout reads, unstable closures, and work that can be cached or moved outside render."
+  },
+  {
+    "id": 64,
+    "title": "Batch update strategy",
+    "category": "Performance",
+    "tags": "batching, updates",
+    "prompt": "Design an efficient RevoGrid update strategy for {updates_per_second} updates per second. Coalesce changes, use targeted provider APIs, protect user editing, and define refresh cadence."
+  },
+  {
+    "id": 65,
+    "title": "Memory usage audit",
+    "category": "Performance",
+    "tags": "memory, cleanup",
+    "prompt": "Audit this RevoGrid page for memory growth after repeated mount, scroll, edit, and unmount cycles: {code}. Check listeners, plugins, renderers, overlays, references, and cleanup."
+  },
+  {
+    "id": 66,
+    "title": "Startup optimization",
+    "category": "Performance",
+    "tags": "startup, loading",
+    "prompt": "Reduce RevoGrid time-to-usable for {dataset}. Separate fetch, parsing, column construction, plugin setup, mounting, and first render; recommend changes backed by measurements."
+  },
+  {
+    "id": 67,
+    "title": "Scroll jank investigation",
+    "category": "Performance",
+    "tags": "scroll, profiling",
+    "prompt": "Investigate RevoGrid scroll jank in {browser_and_device}. Define a profiling capture, correlate long tasks with renderers or layout, and propose the smallest measurable optimizations."
+  },
+  {
+    "id": 68,
+    "title": "Variable row sizing",
+    "category": "Performance",
+    "tags": "row size, layout",
+    "prompt": "Evaluate whether variable row heights are appropriate for this RevoGrid content: {content}. Compare readability, measurement cost, virtualization impact, and simpler fixed-height alternatives."
+  },
+  {
+    "id": 69,
+    "title": "Wide grid optimization",
+    "category": "Performance",
+    "tags": "columns, horizontal scroll",
+    "prompt": "Optimize a RevoGrid with {column_count} columns. Review column virtualization, pinned width, renderer cost, autosizing, hidden columns, and horizontal navigation."
+  },
+  {
+    "id": 70,
+    "title": "Framework reactivity audit",
+    "category": "Performance",
+    "tags": "reactivity, wrappers",
+    "prompt": "Audit how {framework} state updates propagate into RevoGrid: {code}. Remove accidental full-array or full-configuration churn while preserving correct reactive updates."
+  },
+  {
+    "id": 71,
+    "title": "React render audit",
+    "category": "Performance",
+    "tags": "react, memoization",
+    "prompt": "Review this React RevoGrid component for unstable props and rerenders: {code}. Identify what should be memoized, which callbacks need stable identity, and what must remain reactive."
+  },
+  {
+    "id": 72,
+    "title": "Vue reactivity audit",
+    "category": "Performance",
+    "tags": "vue, reactivity",
+    "prompt": "Review this Vue RevoGrid component for unnecessary deep reactivity or source replacement: {code}. Recommend appropriate refs, computed values, stable plugin arrays, and property bindings."
+  },
+  {
+    "id": 73,
+    "title": "Angular change detection",
+    "category": "Performance",
+    "tags": "angular, change detection",
+    "prompt": "Review this Angular RevoGrid integration for change-detection overhead: {code}. Keep inputs stable, handle grid events efficiently, and isolate high-frequency work when appropriate."
+  },
+  {
+    "id": 74,
+    "title": "Dataset generator",
+    "category": "Performance",
+    "tags": "fixtures, benchmark",
+    "prompt": "Generate deterministic RevoGrid benchmark data matching {schema} for {row_count} rows. Include edge values, stable IDs, realistic distributions, and a seed so results are repeatable."
+  },
+  {
+    "id": 75,
+    "title": "Performance trace plan",
+    "category": "Performance",
+    "tags": "profiling, metrics",
+    "prompt": "Create a browser performance-trace plan for this RevoGrid scenario: {scenario}. Specify actions, markers, metrics, representative hardware, repetitions, and how to distinguish noise from regression."
+  },
+  {
+    "id": 76,
+    "title": "Formatter hot path",
+    "category": "Performance",
+    "tags": "formatting, optimization",
+    "prompt": "Optimize this RevoGrid formatter without changing output: {formatter}. Measure parsing and allocation cost, handle invalid values, and avoid premature caching that can go stale."
+  },
+  {
+    "id": 77,
+    "title": "Filter latency review",
+    "category": "Performance",
+    "tags": "filtering, latency",
+    "prompt": "Reduce filter latency for this RevoGrid dataset and predicate set: {details}. Profile normalization, debounce external input, avoid duplicate scans, and define acceptable response time."
+  },
+  {
+    "id": 78,
+    "title": "Pinned section alignment",
+    "category": "Performance",
+    "tags": "pinning, dimensions",
+    "prompt": "Diagnose RevoGrid header or row misalignment between pinned and scrolling sections: {reproduction}. Inspect dimension ownership, row sizing, fonts, borders, and timing rather than patching DOM offsets."
+  },
+  {
+    "id": 79,
+    "title": "Unmount leak test",
+    "category": "Performance",
+    "tags": "lifecycle, testing",
+    "prompt": "Write a regression test that mounts and unmounts this RevoGrid integration repeatedly: {component}. Verify listener, timer, overlay, and plugin cleanup without relying on fragile internal markup."
+  },
+  {
+    "id": 80,
+    "title": "Performance regression gate",
+    "category": "Performance",
+    "tags": "ci, regression",
+    "prompt": "Design a stable RevoGrid performance regression gate for {workflow}. Choose metrics and tolerances, warm-up strategy, dataset, environment controls, artifact capture, and failure triage."
+  },
+  {
+    "id": 81,
+    "title": "Plugin scaffold",
+    "category": "Extensions",
+    "tags": "plugin, architecture",
+    "prompt": "Scaffold a RevoGrid plugin for {behavior}. Define lifecycle, public methods, configuration, provider dependencies, event cleanup, types, exports, and focused tests using existing plugin patterns."
+  },
+  {
+    "id": 82,
+    "title": "Data provider extension",
+    "category": "Extensions",
+    "tags": "provider, data",
+    "prompt": "Implement {behavior} through RevoGrid's data provider rather than DOM inspection. Identify the owning state, supported update methods, refresh implications, and regression coverage."
+  },
+  {
+    "id": 83,
+    "title": "Dimension provider task",
+    "category": "Extensions",
+    "tags": "provider, dimensions",
+    "prompt": "Design this RevoGrid sizing behavior with the dimension provider: {behavior}. Explain indexes, sizes, trimmed items, viewport recalculation, lifecycle timing, and test cases."
+  },
+  {
+    "id": 84,
+    "title": "Selection provider task",
+    "category": "Extensions",
+    "tags": "provider, selection",
+    "prompt": "Implement {selection_behavior} with RevoGrid's selection provider and stores. Preserve focus, edit state, ranges, keyboard behavior, and compatibility with virtualization."
+  },
+  {
+    "id": 85,
+    "title": "Column provider task",
+    "category": "Extensions",
+    "tags": "provider, columns",
+    "prompt": "Implement {column_behavior} through RevoGrid's column provider. Cover lookup, raw column state, updates, grouping or pinning implications, and public configuration."
+  },
+  {
+    "id": 86,
+    "title": "Viewport provider task",
+    "category": "Extensions",
+    "tags": "provider, viewport",
+    "prompt": "Implement {scroll_behavior} with RevoGrid's viewport provider. Avoid direct scroll mutation, account for virtual coordinates, and define lifecycle and boundary tests."
+  },
+  {
+    "id": 87,
+    "title": "Plugin discovery API",
+    "category": "Extensions",
+    "tags": "plugins, public api",
+    "prompt": "Show how application code can locate and call the RevoGrid plugin {plugin_name}. Use the plugin registry or public plugin list, type the instance, and handle missing or not-yet-ready plugins."
+  },
+  {
+    "id": 88,
+    "title": "Plugin listener cleanup",
+    "category": "Extensions",
+    "tags": "plugin, lifecycle",
+    "prompt": "Audit this RevoGrid plugin for event-listener leaks: {code}. Pair every attachment with lifecycle-safe cleanup and cover reconnect or repeated initialization behavior."
+  },
+  {
+    "id": 89,
+    "title": "External overlay",
+    "category": "Extensions",
+    "tags": "overlay, ui",
+    "prompt": "Build an external overlay for RevoGrid that displays {content}. Anchor it safely across scrolling and virtualization, manage focus and dismissal, and keep grid state provider-backed."
+  },
+  {
+    "id": 90,
+    "title": "Shared column type",
+    "category": "Extensions",
+    "tags": "column type, editor",
+    "prompt": "Package a reusable RevoGrid column type for {domain_value}. Combine formatter, editor, validation, defaults, overrides, exports, documentation, and contract tests."
+  },
+  {
+    "id": 91,
+    "title": "Editor extension review",
+    "category": "Extensions",
+    "tags": "custom editor, review",
+    "prompt": "Review this custom RevoGrid editor: {code}. Check lifecycle, value parsing, commit and cancel keys, focus, validation, cleanup, accessibility, and compatibility with scrolling."
+  },
+  {
+    "id": 92,
+    "title": "Theme extension",
+    "category": "Extensions",
+    "tags": "theme, css",
+    "prompt": "Create a maintainable RevoGrid theme extension for {brand}. Use supported variables and selectors, cover light and dark modes, and test focus, selection, editing, pinned areas, and disabled states."
+  },
+  {
+    "id": 93,
+    "title": "Core or Pro decision",
+    "category": "Extensions",
+    "tags": "core, pro",
+    "prompt": "Assess whether {feature_request} belongs in RevoGrid Core, Pro, Enterprise, or application code. Compare existing capabilities, ownership, licensing, reuse, and maintenance tradeoffs."
+  },
+  {
+    "id": 94,
+    "title": "Pivot configuration",
+    "category": "Extensions",
+    "tags": "pivot, enterprise",
+    "prompt": "Create a RevoGrid Pivot configuration for rows {rows}, columns {columns}, and values {values}. Define aggregators, totals, expansion, formatting, and validation against the installed Enterprise API."
+  },
+  {
+    "id": 95,
+    "title": "Export workflow",
+    "category": "Extensions",
+    "tags": "export, excel",
+    "prompt": "Design a RevoGrid export workflow for {format}. Specify visible versus full data, column order, formatting, formulas, hidden fields, large-data behavior, errors, and the package required."
+  },
+  {
+    "id": 96,
+    "title": "MCP implementation brief",
+    "category": "Extensions",
+    "tags": "mcp, ai",
+    "prompt": "Use the RevoGrid MCP and local source to plan {feature}. Retrieve relevant public APIs first, verify them against the installed code, identify ownership, and return a minimal implementation and test plan."
+  },
+  {
+    "id": 97,
+    "title": "Framework parity review",
+    "category": "Extensions",
+    "tags": "wrappers, parity",
+    "prompt": "Compare this RevoGrid example across Vanilla TypeScript, React, Vue, and Angular: {files}. Find behavioral or configuration drift and propose idiomatic equivalent fixes."
+  },
+  {
+    "id": 98,
+    "title": "Plugin contract tests",
+    "category": "Extensions",
+    "tags": "plugin, testing",
+    "prompt": "Write focused contract tests for the RevoGrid plugin {plugin_name}. Cover lifecycle, configuration, provider interactions, public methods, cleanup, invalid input, and one consumer integration path."
+  },
+  {
+    "id": 99,
+    "title": "Extension migration plan",
+    "category": "Extensions",
+    "tags": "migration, plugin",
+    "prompt": "Migrate this RevoGrid customization away from internal DOM or private APIs: {code}. Locate the owning provider, event, grid property, or plugin API and preserve behavior with regression tests."
+  },
+  {
+    "id": 100,
+    "title": "RevoGrid change review",
+    "category": "Extensions",
+    "tags": "review, architecture",
+    "prompt": "Review this RevoGrid change for correctness, regressions, performance, framework parity, provider ownership, public API compatibility, and missing tests. Return only actionable findings with file and line evidence."
+  }
 ]

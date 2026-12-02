@@ -24,7 +24,12 @@ it('requires host authentication and blocks over-quota calls before the interpre
     throw new Error('Provider failed');
   });
   const server = createServer(
-    createAiReferenceHandler(interpret, config.origins, { mode: 'live' }, guard),
+    createAiReferenceHandler(
+      interpret,
+      config.origins,
+      { mode: 'live' },
+      guard,
+    ),
   );
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   try {

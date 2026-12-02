@@ -1,10 +1,21 @@
 import type { ColumnData, ColumnProp } from '@revolist/revogrid';
 
-export type ProjectSection = 'New requests' | 'Under review' | 'Launch ready' | 'Blocked';
+export type ProjectSection =
+  | 'New requests'
+  | 'Under review'
+  | 'Launch ready'
+  | 'Blocked';
 export type ProjectStatus = 'New' | 'In Review' | 'Ready' | 'Blocked';
 export type ProjectPriority = 'High' | 'Medium' | 'Low';
 export type ProjectRisk = 'High' | 'Medium' | 'Low';
-export type ProjectGroupProp = '' | 'section' | 'status' | 'priority' | 'risk' | 'department' | 'owner';
+export type ProjectGroupProp =
+  | ''
+  | 'section'
+  | 'status'
+  | 'priority'
+  | 'risk'
+  | 'department'
+  | 'owner';
 export type ProjectSortValue =
   | ''
   | 'task:asc'
@@ -18,7 +29,11 @@ export type ProjectSortValue =
   | 'budget:asc'
   | 'rating:desc'
   | 'rating:asc';
-export type ProjectBulkAction = 'delete' | 'markReady' | 'markBlocked' | 'moveLaunch';
+export type ProjectBulkAction =
+  | 'delete'
+  | 'markReady'
+  | 'markBlocked'
+  | 'moveLaunch';
 
 export type ProjectRow = Record<string, any> & {
   id: string;

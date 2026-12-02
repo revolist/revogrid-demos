@@ -51,12 +51,18 @@ const projectDateRenderer: CellTemplate = (h, { value }) => [
     class: { calendar: true },
     innerHTML: calendarIcon,
     onClick: (event: MouseEvent) => {
-      if (typeof window === 'undefined' || !(event.target instanceof EventTarget)) return;
-      event.target.dispatchEvent(new MouseEvent('dblclick', {
-        bubbles: true,
-        cancelable: true,
-        view: window,
-      }));
+      if (
+        typeof window === 'undefined' ||
+        !(event.target instanceof EventTarget)
+      )
+        return;
+      event.target.dispatchEvent(
+        new MouseEvent('dblclick', {
+          bubbles: true,
+          cancelable: true,
+          view: window,
+        }),
+      );
     },
   }),
 ];
@@ -87,8 +93,12 @@ function getOptionLabel(option: unknown, key?: string) {
 
 const projectSelectRenderer: CellTemplate = (h, props) => {
   const column = props.column as SelectColumn;
-  const option = column.source?.find((item) => getOptionValue(item, column.valueKey) === props.value) ?? props.value;
-  if (typeof column.template === 'function') return column.template(h, option) as VNode;
+  const option =
+    column.source?.find(
+      (item) => getOptionValue(item, column.valueKey) === props.value,
+    ) ?? props.value;
+  if (typeof column.template === 'function')
+    return column.template(h, option) as VNode;
   const label = getOptionLabel(option, column.labelKey);
   return label == null ? '' : String(label);
 };

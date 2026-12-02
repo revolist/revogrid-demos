@@ -1,5 +1,8 @@
 <template>
-  <section class="row-master-showcase" aria-label="Row Master portfolio explorer">
+  <section
+    class="row-master-showcase"
+    aria-label="Row Master portfolio explorer"
+  >
     <RevoGrid
       class="row-master-grid"
       :theme="darkTheme ? 'darkMaterial' : 'material'"
@@ -24,7 +27,10 @@ import {
   MasterRowPlugin,
   TreeDataPlugin,
 } from '@revolist/revogrid-pro';
-import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
+import {
+  currentTheme,
+  observeCurrentTheme,
+} from '../../composables/useRandomData';
 import {
   createMasterColumns,
   createMasterRowConfig,
@@ -37,7 +43,12 @@ import './row-master.scss';
 const props = defineProps<{ rows?: MasterProjectRow[] }>();
 const rows = ref(props.rows?.length ? props.rows : createMasterRows());
 const columns = createMasterColumns(rows.value);
-const plugins = [TreeDataPlugin, MasterRowPlugin, CellColumnFocusVerifyPlugin, ColumnStretchPlugin];
+const plugins = [
+  TreeDataPlugin,
+  MasterRowPlugin,
+  CellColumnFocusVerifyPlugin,
+  ColumnStretchPlugin,
+];
 const masterRow = createMasterRowConfig();
 const tree = createMasterTreeConfig();
 const darkTheme = ref(typeof window !== 'undefined' && currentTheme().isDark());

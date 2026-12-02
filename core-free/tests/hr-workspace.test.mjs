@@ -3,7 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { transformWithEsbuild } from 'vite';
 
-const source = await readFile(new URL('../src/hr-workspace.ts', import.meta.url), 'utf8');
+const source = await readFile(
+  new URL('../src/hr-workspace.ts', import.meta.url),
+  'utf8',
+);
 const { code } = await transformWithEsbuild(source, 'hr-workspace.ts', {
   format: 'esm',
   loader: 'ts',
@@ -17,19 +20,25 @@ const {
   HR_DEFAULT_ROW_COUNT,
   HR_WORKSPACE_STORAGE_KEY,
   loadHRWorkspace,
-} = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+} = await import(
+  `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
+);
 
 function createStorage(initialValue) {
-  const values = new Map(initialValue ? [[HR_WORKSPACE_STORAGE_KEY, initialValue]] : []);
+  const values = new Map(
+    initialValue ? [[HR_WORKSPACE_STORAGE_KEY, initialValue]] : [],
+  );
   return {
-    getItem: key => values.get(key) ?? null,
+    getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, value),
-    removeItem: key => values.delete(key),
+    removeItem: (key) => values.delete(key),
   };
 }
 
 test('loads valid state and safely ignores invalid storage', () => {
-  assert.deepEqual(loadHRWorkspace(createStorage('{"rowCount":1000}')), { rowCount: 1000 });
+  assert.deepEqual(loadHRWorkspace(createStorage('{"rowCount":1000}')), {
+    rowCount: 1000,
+  });
   assert.deepEqual(loadHRWorkspace(createStorage('{broken')), {});
   assert.deepEqual(loadHRWorkspace(createStorage('null')), {});
 });
@@ -45,7 +54,13 @@ test('validates saved row counts against the demo choices', () => {
 
 test('reapplies grouped column order, widths, and sorting without losing groups', () => {
   const columns = [
-    { name: 'Employee', children: [{ prop: 'name', size: 200 }, { prop: 'company', size: 150 }] },
+    {
+      name: 'Employee',
+      children: [
+        { prop: 'name', size: 200 },
+        { prop: 'company', size: 150 },
+      ],
+    },
     { prop: 'salary', size: 120 },
   ];
   const result = applyHRWorkspaceToColumns(columns, {
@@ -57,7 +72,10 @@ test('reapplies grouped column order, widths, and sorting without losing groups'
   assert.equal(result[0].prop, 'salary');
   assert.equal(result[0].order, 'desc');
   assert.equal(result[1].name, 'Employee');
-  assert.deepEqual(result[1].children.map(column => column.prop), ['company', 'name']);
+  assert.deepEqual(
+    result[1].children.map((column) => column.prop),
+    ['company', 'name'],
+  );
   assert.equal(result[1].children[0].size, 240);
 });
 
@@ -71,10 +89,20 @@ test('does not mark a saved workspace dirty when sorting is repeated', async () 
   const grid = new EventTarget();
   grid.getColumns = async () => [{ prop: 'name', size: 210 }];
   let dirty = 0;
-  const controller = createHRWorkspaceController(grid, {}, () => { dirty++; }, createStorage());
-  const sorting = (order) => grid.dispatchEvent(new CustomEvent('aftersortingapply', {
-    detail: { sorting: { name: order }, sortingOrder: ['name'] },
-  }));
+  const controller = createHRWorkspaceController(
+    grid,
+    {},
+    () => {
+      dirty++;
+    },
+    createStorage(),
+  );
+  const sorting = (order) =>
+    grid.dispatchEvent(
+      new CustomEvent('aftersortingapply', {
+        detail: { sorting: { name: order }, sortingOrder: ['name'] },
+      }),
+    );
   sorting('asc');
   assert.equal(dirty, 1);
   await controller.save({ rowCount: 1000, theme: 'default' });

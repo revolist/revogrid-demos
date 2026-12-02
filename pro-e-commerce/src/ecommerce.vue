@@ -3,44 +3,75 @@
 <template>
   <div class="ecommerce-shell grow" :data-view="columnView">
     <header class="ecommerce-heading">
-      <div><h1>Customer analytics</h1><p>Explore spending, loyalty, and purchase behavior.</p></div>
+      <div>
+        <h1>Customer analytics</h1>
+        <p>Explore spending, loyalty, and purchase behavior.</p>
+      </div>
     </header>
     <div class="ecommerce-toolbar" aria-label="Customer controls">
-      <SearchInput root-class-name="ecommerce-search" :value="quickSearch"
-        aria-label="Search customers" placeholder="Search customers, cities, products…"
-        :on-value-change="applyQuickSearch" />
-      <Dropdown class-name="rv-select ecommerce-preset" :source="segmentOptions" :value="activePreset"
-        :config="{ ariaLabel: 'Saved segments', nativeTabNavigation: true }" :on-change="applyPreset" />
-      <Dropdown class-name="rv-select ecommerce-view" :source="viewOptions" :value="columnView"
-        :config="{ ariaLabel: 'Column view', nativeTabNavigation: true }" :on-change="setColumnView" />
-      <button v-rv-control type="button" class="ecommerce-export" aria-label="Export" title="Export to Excel" @click="exportToExcel"><img :src="exportIcon" alt="" /></button>
+      <SearchInput
+        root-class-name="ecommerce-search"
+        :value="quickSearch"
+        aria-label="Search customers"
+        placeholder="Search customers, cities, products…"
+        :on-value-change="applyQuickSearch"
+      />
+      <Dropdown
+        class-name="rv-select ecommerce-preset"
+        :source="segmentOptions"
+        :value="activePreset"
+        :config="{ ariaLabel: 'Saved segments', nativeTabNavigation: true }"
+        :on-change="applyPreset"
+      />
+      <Dropdown
+        class-name="rv-select ecommerce-view"
+        :source="viewOptions"
+        :value="columnView"
+        :config="{ ariaLabel: 'Column view', nativeTabNavigation: true }"
+        :on-change="setColumnView"
+      />
+      <button
+        v-rv-control
+        type="button"
+        class="ecommerce-export"
+        aria-label="Export"
+        title="Export to Excel"
+        @click="exportToExcel"
+      >
+        <img :src="exportIcon" alt="" />
+      </button>
     </div>
     <div class="ecommerce-table">
-    <RevoGrid
-      class="ecommerce-grid skip-style cell-border"
-      range
-      :can-move-columns="true"
-      :row-size="48"
-      ref="grid"
-      :theme="isDark.value ? 'darkMaterial' : 'material'"
-      :columns="visibleColumns"
-      :source="localRows"
-      :plugins="plugins"
-      :row-context-menu.prop="contextMenus.rowContextMenu"
-      :column-context-menu.prop="contextMenus.columnContextMenu"
-      stretch="last"
-      :column-types="columnTypes"
-      :filter="ecommerceFilterConfig"
-      :hide-columns="hiddenColumns"
-      style="min-height: 0"
-      resize
-      hide-attribution
-      @rowselected="handleRowSelected"
-    />
-    <div v-if="empty" class="ecommerce-empty" role="status" aria-live="polite">
-      <strong>No customers found</strong><span>Try another search or choose a different segment.</span>
-
-    </div>
+      <RevoGrid
+        class="ecommerce-grid skip-style cell-border"
+        range
+        :can-move-columns="true"
+        :row-size="48"
+        ref="grid"
+        :theme="isDark.value ? 'darkMaterial' : 'material'"
+        :columns="visibleColumns"
+        :source="localRows"
+        :plugins="plugins"
+        :row-context-menu.prop="contextMenus.rowContextMenu"
+        :column-context-menu.prop="contextMenus.columnContextMenu"
+        stretch="last"
+        :column-types="columnTypes"
+        :filter="ecommerceFilterConfig"
+        :hide-columns="hiddenColumns"
+        style="min-height: 0"
+        resize
+        hide-attribution
+        @rowselected="handleRowSelected"
+      />
+      <div
+        v-if="empty"
+        class="ecommerce-empty"
+        role="status"
+        aria-live="polite"
+      >
+        <strong>No customers found</strong
+        ><span>Try another search or choose a different segment.</span>
+      </div>
     </div>
   </div>
 </template>
@@ -58,9 +89,7 @@ import type {
   ColumnGrouping,
   ColumnRegular,
 } from '@revolist/revogrid';
-import {
-  ExportExcelPlugin,
-} from '@revolist/revogrid-pro';
+import { ExportExcelPlugin } from '@revolist/revogrid-pro';
 import {
   createEcommerceAnalyticsColumns,
   createEcommerceContextMenus,
@@ -97,7 +126,9 @@ const props = defineProps({
 
 const grid = ref<{ $el: HTMLRevoGridElement } | null>(null);
 const columnTypes = ecommerceColumnTypes;
-const columns = ref<(ColumnRegular | ColumnGrouping)[]>(createEcommerceAnalyticsColumns());
+const columns = ref<(ColumnRegular | ColumnGrouping)[]>(
+  createEcommerceAnalyticsColumns(),
+);
 const plugins = ecommercePlugins;
 const hiddenColumns = ref<ColumnProp[]>([]);
 const localRows = ref<any[]>([]);
@@ -123,34 +154,49 @@ const resetSelection = () => {
   clearEcommerceSelection(grid.value?.$el);
 };
 
-const contextMenus = computed(() => createEcommerceContextMenus({
-  getRows: () => localRows.value,
-  setRows: (rows) => {
-    localRows.value = rows;
-    visibleRows.value = rows;
-    empty.value = rows.length === 0;
-    if (grid.value?.$el) grid.value.$el.source = rows;
-    void syncVisibleSource?.();
-  },
-  getColumns: () => columns.value,
-  setColumns: (nextColumns) => {
-    columns.value = nextColumns;
-  },
-  getHiddenColumns: () => hiddenColumns.value,
-  setHiddenColumns: (nextHiddenColumns) => {
-    hiddenColumns.value = nextHiddenColumns;
-  },
-  getGrid: () => grid.value?.$el,
-  getSelectedIndexes: () => selectedIndexes.value,
-  clearSelection: resetSelection,
-  exportExcel: exportToExcel,
-}));
+const contextMenus = computed(() =>
+  createEcommerceContextMenus({
+    getRows: () => localRows.value,
+    setRows: (rows) => {
+      localRows.value = rows;
+      visibleRows.value = rows;
+      empty.value = rows.length === 0;
+      if (grid.value?.$el) grid.value.$el.source = rows;
+      void syncVisibleSource?.();
+    },
+    getColumns: () => columns.value,
+    setColumns: (nextColumns) => {
+      columns.value = nextColumns;
+    },
+    getHiddenColumns: () => hiddenColumns.value,
+    setHiddenColumns: (nextHiddenColumns) => {
+      hiddenColumns.value = nextHiddenColumns;
+    },
+    getGrid: () => grid.value?.$el,
+    getSelectedIndexes: () => selectedIndexes.value,
+    clearSelection: resetSelection,
+    exportExcel: exportToExcel,
+  }),
+);
 
 const quickSearch = ref('');
 const activePreset = ref('');
-const segmentOptions = [{ value: '', label: 'Saved segments' }, ...Object.entries(ECOMMERCE_FILTER_PRESETS).map(([value, preset]) => ({ value, label: preset.label }))];
-const viewOptions = [{ value: 'overview', label: 'Customer overview' }, { value: 'all', label: 'All fields' }];
-function setColumnView(value: string | string[]) { columnView.value = (Array.isArray(value) ? value[0] : value) as EcommerceColumnView; }
+const segmentOptions = [
+  { value: '', label: 'Saved segments' },
+  ...Object.entries(ECOMMERCE_FILTER_PRESETS).map(([value, preset]) => ({
+    value,
+    label: preset.label,
+  })),
+];
+const viewOptions = [
+  { value: 'overview', label: 'Customer overview' },
+  { value: 'all', label: 'All fields' },
+];
+function setColumnView(value: string | string[]) {
+  columnView.value = (
+    Array.isArray(value) ? value[0] : value
+  ) as EcommerceColumnView;
+}
 const columnView = ref<EcommerceColumnView>('overview');
 
 const selectedRowsCount = ref(0);
@@ -171,7 +217,6 @@ const rowsCountLabel = computed(() =>
     ? String(visibleRows.value.length)
     : `${selectedRowsCount.value}/${visibleRows.value.length}`,
 );
-
 
 let syncVisibleSource: EcommerceVisibleSourceSync | undefined;
 
@@ -196,27 +241,43 @@ async function applyPreset(next: string | string[]) {
   activePreset.value = value;
 }
 
-watch(grid, (instance, _previous, onCleanup) => {
-  const element = instance?.$el;
-  if (!element) return;
-  syncVisibleSource = createEcommerceVisibleSourceSync(element, (state) => {
-    visibleRows.value = state.visibleRows;
-    empty.value = state.empty;
-    selectedRowsCount.value = state.visibleSelectedIds.size;
-  }, () => new Set([...selectedIndexes.value].map(index =>
-    getEcommerceRowId(localRows.value[index]))));
-  for (const name of ['afterfilterapply', 'aftertrimmed', 'aftersourceset']) {
-    element.addEventListener(name, syncFilterState);
-  }
-  const sync = syncVisibleSource;
-  onCleanup(() => {
+watch(
+  grid,
+  (instance, _previous, onCleanup) => {
+    const element = instance?.$el;
+    if (!element) return;
+    syncVisibleSource = createEcommerceVisibleSourceSync(
+      element,
+      (state) => {
+        visibleRows.value = state.visibleRows;
+        empty.value = state.empty;
+        selectedRowsCount.value = state.visibleSelectedIds.size;
+      },
+      () =>
+        new Set(
+          [...selectedIndexes.value].map((index) =>
+            getEcommerceRowId(localRows.value[index]),
+          ),
+        ),
+    );
     for (const name of ['afterfilterapply', 'aftertrimmed', 'aftersourceset']) {
-      element.removeEventListener(name, syncFilterState);
+      element.addEventListener(name, syncFilterState);
     }
-    sync.cancel();
-  });
-  void sync();
-}, { flush: 'post' });
+    const sync = syncVisibleSource;
+    onCleanup(() => {
+      for (const name of [
+        'afterfilterapply',
+        'aftertrimmed',
+        'aftersourceset',
+      ]) {
+        element.removeEventListener(name, syncFilterState);
+      }
+      sync.cancel();
+    });
+    void sync();
+  },
+  { flush: 'post' },
+);
 
 onBeforeUnmount(() => {
   const element = grid.value?.$el;
@@ -245,6 +306,9 @@ async function resetFilters() {
 }
 
 const visibleColumns = computed(() =>
-  getVisibleEcommerceColumns(getEcommerceViewColumns(columns.value, columnView.value), hiddenColumns.value),
+  getVisibleEcommerceColumns(
+    getEcommerceViewColumns(columns.value, columnView.value),
+    hiddenColumns.value,
+  ),
 );
 </script>

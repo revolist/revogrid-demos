@@ -1,5 +1,8 @@
 import type { ColumnProp } from '@revolist/revogrid';
-import type { ColumnAddPopupSection, ColumnAddPopupTone } from '@revolist/revogrid-pro';
+import type {
+  ColumnAddPopupSection,
+  ColumnAddPopupTone,
+} from '@revolist/revogrid-pro';
 import banIcon from '@fortawesome/fontawesome-free/svgs/solid/ban.svg?raw';
 import checkboxIcon from '@fortawesome/fontawesome-free/svgs/solid/square-check.svg?raw';
 import checkIcon from '@fortawesome/fontawesome-free/svgs/solid/circle-check.svg?raw';
@@ -23,7 +26,15 @@ import statusIcon from '@fortawesome/fontawesome-free/svgs/solid/circle-half-str
 import textIcon from '@fortawesome/fontawesome-free/svgs/solid/font.svg?raw';
 import timelineIcon from '@fortawesome/fontawesome-free/svgs/solid/timeline.svg?raw';
 import trashIcon from '@fortawesome/fontawesome-free/svgs/solid/trash.svg?raw';
-import type { ProjectBulkAction, ProjectGroupProp, ProjectPriority, ProjectRisk, ProjectSection, ProjectSortValue, ProjectStatus } from './types';
+import type {
+  ProjectBulkAction,
+  ProjectGroupProp,
+  ProjectPriority,
+  ProjectRisk,
+  ProjectSection,
+  ProjectSortValue,
+  ProjectStatus,
+} from './types';
 
 export type ProjectToolbarOption<T extends string = string> = {
   value: T;
@@ -44,23 +55,95 @@ export function createProjectColumnAddPopupSections(): ColumnAddPopupSection[] {
     {
       title: 'Essentials',
       items: [
-        { id: 'status', label: 'Status', description: 'Color blocks for workflow state', icon: statusIcon, tone: 'green' },
-        { id: 'dropdown', label: 'Dropdown', description: 'Single or multi choice values', icon: dropdownIcon, tone: 'red' },
-        { id: 'text', label: 'Text', description: 'Flexible notes and names', icon: textIcon, tone: 'blue' },
-        { id: 'date', label: 'Date', description: 'Deadlines and milestones', icon: dateIcon, tone: 'green' },
-        { id: 'people', label: 'People', description: 'Owners, reviewers, teams', icon: peopleIcon, tone: 'cyan' },
-        { id: 'numbers', label: 'Numbers', description: 'Budgets, scores, quantities', icon: numberIcon, tone: 'yellow' },
+        {
+          id: 'status',
+          label: 'Status',
+          description: 'Color blocks for workflow state',
+          icon: statusIcon,
+          tone: 'green',
+        },
+        {
+          id: 'dropdown',
+          label: 'Dropdown',
+          description: 'Single or multi choice values',
+          icon: dropdownIcon,
+          tone: 'red',
+        },
+        {
+          id: 'text',
+          label: 'Text',
+          description: 'Flexible notes and names',
+          icon: textIcon,
+          tone: 'blue',
+        },
+        {
+          id: 'date',
+          label: 'Date',
+          description: 'Deadlines and milestones',
+          icon: dateIcon,
+          tone: 'green',
+        },
+        {
+          id: 'people',
+          label: 'People',
+          description: 'Owners, reviewers, teams',
+          icon: peopleIcon,
+          tone: 'cyan',
+        },
+        {
+          id: 'numbers',
+          label: 'Numbers',
+          description: 'Budgets, scores, quantities',
+          icon: numberIcon,
+          tone: 'yellow',
+        },
       ],
     },
     {
       title: 'Super useful',
       items: [
-        { id: 'files', label: 'Files', description: 'Attachments and assets', icon: filesIcon, tone: 'cyan' },
-        { id: 'formula', label: 'Formula', description: 'Calculated values', icon: formulaIcon, tone: 'blue' },
-        { id: 'connect', label: 'Connect boards', description: 'Linked records and boards', icon: linkIcon, tone: 'red' },
-        { id: 'checkbox', label: 'Checkbox', description: 'Simple yes or no states', icon: checkboxIcon, tone: 'yellow' },
-        { id: 'timeline', label: 'Timeline', description: 'Date ranges with progress', icon: timelineIcon, tone: 'violet' },
-        { id: 'label', label: 'Label', description: 'Bright categorical tags', icon: labelIcon, tone: 'violet' },
+        {
+          id: 'files',
+          label: 'Files',
+          description: 'Attachments and assets',
+          icon: filesIcon,
+          tone: 'cyan',
+        },
+        {
+          id: 'formula',
+          label: 'Formula',
+          description: 'Calculated values',
+          icon: formulaIcon,
+          tone: 'blue',
+        },
+        {
+          id: 'connect',
+          label: 'Connect boards',
+          description: 'Linked records and boards',
+          icon: linkIcon,
+          tone: 'red',
+        },
+        {
+          id: 'checkbox',
+          label: 'Checkbox',
+          description: 'Simple yes or no states',
+          icon: checkboxIcon,
+          tone: 'yellow',
+        },
+        {
+          id: 'timeline',
+          label: 'Timeline',
+          description: 'Date ranges with progress',
+          icon: timelineIcon,
+          tone: 'violet',
+        },
+        {
+          id: 'label',
+          label: 'Label',
+          description: 'Bright categorical tags',
+          icon: labelIcon,
+          tone: 'violet',
+        },
       ],
     },
   ];
@@ -68,8 +151,8 @@ export function createProjectColumnAddPopupSections(): ColumnAddPopupSection[] {
 
 const columnAddVisuals = new Map(
   createProjectColumnAddPopupSections()
-    .flatMap(section => section.items)
-    .map(item => [item.id, { icon: item.icon, tone: item.tone }] as const),
+    .flatMap((section) => section.items)
+    .map((item) => [item.id, { icon: item.icon, tone: item.tone }] as const),
 );
 
 export function projectColumnTypeVisual(type: string) {
@@ -107,7 +190,11 @@ export const projectPriorityOptions = [
   { value: 'High', label: 'High', tone: 'red' },
   { value: 'Medium', label: 'Medium', tone: 'orange' },
   { value: 'Low', label: 'Low', tone: 'violet' },
-] satisfies Array<{ value: ProjectPriority; label: ProjectPriority; tone: string }>;
+] satisfies Array<{
+  value: ProjectPriority;
+  label: ProjectPriority;
+  tone: string;
+}>;
 
 export const projectRiskOptions = [
   { value: 'High', label: 'High', tone: 'red' },
@@ -144,23 +231,67 @@ export const projectGroupOptions: ProjectToolbarOption<ProjectGroupProp>[] = [
   { value: 'status', label: 'Status', ...projectColumnTypeVisual('status') },
   { value: 'priority', label: 'Priority', ...projectColumnTypeVisual('label') },
   { value: 'risk', label: 'Risk', ...projectColumnTypeVisual('label') },
-  { value: 'department', label: 'Department', ...projectColumnTypeVisual('label') },
+  {
+    value: 'department',
+    label: 'Department',
+    ...projectColumnTypeVisual('label'),
+  },
   { value: 'owner', label: 'Owner', ...projectColumnTypeVisual('people') },
 ];
 
 export const projectSortOptions: ProjectToolbarOption<ProjectSortValue>[] = [
   { value: '', label: 'No sort' },
-  { value: 'task:asc', label: 'Project A-Z', ...projectColumnTypeVisual('text') },
-  { value: 'task:desc', label: 'Project Z-A', ...projectColumnTypeVisual('text') },
-  { value: 'status:asc', label: 'Status', ...projectColumnTypeVisual('status') },
-  { value: 'priority:asc', label: 'Priority', ...projectColumnTypeVisual('label') },
+  {
+    value: 'task:asc',
+    label: 'Project A-Z',
+    ...projectColumnTypeVisual('text'),
+  },
+  {
+    value: 'task:desc',
+    label: 'Project Z-A',
+    ...projectColumnTypeVisual('text'),
+  },
+  {
+    value: 'status:asc',
+    label: 'Status',
+    ...projectColumnTypeVisual('status'),
+  },
+  {
+    value: 'priority:asc',
+    label: 'Priority',
+    ...projectColumnTypeVisual('label'),
+  },
   { value: 'risk:asc', label: 'Risk', ...projectColumnTypeVisual('label') },
-  { value: 'department:asc', label: 'Department', ...projectColumnTypeVisual('label') },
-  { value: 'progress:desc', label: 'Progress high', ...projectColumnTypeVisual('formula') },
-  { value: 'budget:desc', label: 'Budget high', ...projectColumnTypeVisual('numbers') },
-  { value: 'budget:asc', label: 'Budget low', ...projectColumnTypeVisual('numbers') },
-  { value: 'rating:desc', label: 'Rating high', ...projectColumnTypeVisual('numbers') },
-  { value: 'rating:asc', label: 'Rating low', ...projectColumnTypeVisual('numbers') },
+  {
+    value: 'department:asc',
+    label: 'Department',
+    ...projectColumnTypeVisual('label'),
+  },
+  {
+    value: 'progress:desc',
+    label: 'Progress high',
+    ...projectColumnTypeVisual('formula'),
+  },
+  {
+    value: 'budget:desc',
+    label: 'Budget high',
+    ...projectColumnTypeVisual('numbers'),
+  },
+  {
+    value: 'budget:asc',
+    label: 'Budget low',
+    ...projectColumnTypeVisual('numbers'),
+  },
+  {
+    value: 'rating:desc',
+    label: 'Rating high',
+    ...projectColumnTypeVisual('numbers'),
+  },
+  {
+    value: 'rating:asc',
+    label: 'Rating low',
+    ...projectColumnTypeVisual('numbers'),
+  },
 ];
 
 export const projectHideableColumns: ProjectHideableColumnOption[] = [
@@ -169,10 +300,22 @@ export const projectHideableColumns: ProjectHideableColumnOption[] = [
   { prop: 'status', label: 'Status', ...projectColumnTypeVisual('status') },
   { prop: 'priority', label: 'Priority', ...projectColumnTypeVisual('label') },
   { prop: 'risk', label: 'Risk', ...projectColumnTypeVisual('label') },
-  { prop: 'department', label: 'Department', ...projectColumnTypeVisual('label') },
+  {
+    prop: 'department',
+    label: 'Department',
+    ...projectColumnTypeVisual('label'),
+  },
   { prop: 'skills', label: 'Skills', ...projectColumnTypeVisual('dropdown') },
-  { prop: 'timeline', label: 'Timeline', ...projectColumnTypeVisual('timeline') },
-  { prop: 'progress', label: 'Progress', ...projectColumnTypeVisual('formula') },
+  {
+    prop: 'timeline',
+    label: 'Timeline',
+    ...projectColumnTypeVisual('timeline'),
+  },
+  {
+    prop: 'progress',
+    label: 'Progress',
+    ...projectColumnTypeVisual('formula'),
+  },
   { prop: 'budget', label: 'Budget', ...projectColumnTypeVisual('numbers') },
   { prop: 'rating', label: 'Rating', ...projectColumnTypeVisual('numbers') },
 ];
