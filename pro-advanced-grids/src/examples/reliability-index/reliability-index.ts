@@ -270,8 +270,7 @@ export const reliabilityIndex: Example = {
     let chartView: 'History' | 'Compare' = 'Compare';
     let disposed = false;
     let activeChart:
-      | Awaited<ReturnType<typeof createLollipopChart>>
-      | undefined;
+      Awaited<ReturnType<typeof createLollipopChart>> | undefined;
     let chartGeneration = 0;
     const scope = select(
       'Measure at objective',
@@ -292,8 +291,7 @@ export const reliabilityIndex: Example = {
     shell.append(chartPanel);
     const tabBar = make('div');
     let statusTabs:
-      | ReturnType<typeof mountTabs<'All' | ViewRow['status']>>
-      | undefined;
+      ReturnType<typeof mountTabs<'All' | ViewRow['status']>> | undefined;
     bench.heading.insertAdjacentElement('afterend', tabBar);
     const windows = make('div', '', 'reliability-windows');
     const windowsRoot = createRoot(windows);
@@ -843,14 +841,17 @@ export const reliabilityIndex: Example = {
           )
             return false;
           if (row)
-            Object.assign(data.find((item) => item.id === row.id)!, {
-              name: name.value.trim(),
-              service: service.value.trim(),
-              objective: goal,
-              window: Number(length.value),
-              owner: owner.value,
-              team: group.value,
-            });
+            Object.assign(
+              data.find((item) => item.id === row.id)!,
+              {
+                name: name.value.trim(),
+                service: service.value.trim(),
+                objective: goal,
+                window: Number(length.value),
+                owner: owner.value,
+                team: group.value,
+              },
+            );
           else
             data.push({
               id: `slo-${Date.now()}`,

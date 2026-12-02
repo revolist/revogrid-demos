@@ -6,6 +6,7 @@ import { applyControlPresentation, createControlId } from '@revolist/ui';
 import '@revolist/ui/styles.css';
 import type { ColumnProp } from '@revolist/revogrid';
 import chevronDownIcon from '@fortawesome/fontawesome-free/svgs/solid/chevron-down.svg?raw';
+import searchIcon from '@fortawesome/fontawesome-free/svgs/solid/magnifying-glass.svg?raw';
 import {
   projectBulkActions,
   projectGroupOptions,
@@ -82,6 +83,8 @@ export function createProjectTrackerToolbar(
 }
 
 export class ProjectTrackerToolbarElement extends HTMLElement {
+  private searchValue = '';
+  private readonly searchFilterId = 'project-toolbar-search';
   private readonly menuClass = createControlId('project-toolbar-menu');
   private readonly mountedMenus = new Set<HTMLElement>();
   private currentState: ProjectTrackerToolbarState = { ...defaultToolbarState };
@@ -201,12 +204,17 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
       '.project-grid-menu[open]',
     )?.dataset.toolbarMenu;
 
+    const searchInput = this.querySelector<HTMLInputElement>('[data-project-search]');
+    const searchFocused = this.ownerDocument.activeElement === searchInput;
+    const cursor = searchInput?.selectionStart ?? this.searchValue.length;
     this.disposeMenuContent();
     this.innerHTML = `
       <div class="project-grid-toolbar">
         <button data-toolbar-action="new" type="button" class="project-grid-primary rv-btn-solid rv-btn-icon" aria-label="New project" title="New project">
           ${renderToolbarIcon(projectToolbarIcons.add)}
         </button>
+        <div class="project-search-actions">
+          <label class="project-search">${renderToolbarIcon(searchIcon)}<input data-project-search type="search" aria-label="Search projects" placeholder="Search projects" value="${escapeAttr(this.searchValue)}" /></label>
         ${renderMenuControl('Group', 'group', projectToolbarIcons.group)}
         <button
           data-toolbar-action="toggleGroups"
@@ -217,12 +225,12 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
           ${groupBy ? '' : 'disabled'}
         >${renderToolbarIcon(groupsExpanded ? projectToolbarIcons.collapse : projectToolbarIcons.expand)}</button>
         ${renderMenuControl('Sort', 'sort', projectToolbarIcons.sort)}
-        <button data-toolbar-action="filter" data-filter-active="${filterActive}" type="button" class="project-grid-menu__trigger project-grid-menu__trigger--button rv-btn-ghost">
+        <button aria-label="Filter" title="Filter" data-toolbar-action="filter" data-filter-active="${filterActive}" type="button" class="project-grid-menu__trigger project-grid-menu__trigger--button rv-btn-ghost">
           ${renderToolbarIcon(projectToolbarIcons.filter)}
-          <span>Filter</span>
+          <span class="project-toolbar-label">Filter</span>
         </button>
         <details class="project-grid-menu project-hide-menu" data-toolbar-menu="hide">
-          <summary class="rv-btn-ghost">${renderToolbarIcon(projectToolbarIcons.hide)}<span>Hide</span></summary>
+          <summary class="rv-btn-ghost" aria-label="Hide columns" title="Hide columns">${renderToolbarIcon(projectToolbarIcons.hide)}<span class="project-toolbar-label">Hide</span></summary>
           <div class="project-grid-menu__panel project-grid-menu__panel--columns">
             ${hideableColumns
               .map(
@@ -237,6 +245,7 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
               .join('')}
           </div>
         </details>
+        </div>
         <span class="project-grid-spacer"></span>
         <div class="project-bulk-bar">
           <span class="project-selection-count">${getProjectSelectionLabel(selectedRowsCount, totalRows)}</span>
@@ -258,6 +267,11 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
     applyControlPresentation(this);
 
     this.bindEvents();
+    if (searchFocused) {
+      const input = this.querySelector<HTMLInputElement>('[data-project-search]');
+      input?.focus();
+      input?.setSelectionRange(cursor, cursor);
+    }
     if (openMenu) {
       const menu = this.querySelector<HTMLDetailsElement>(
         `.project-grid-menu[data-toolbar-menu="${openMenu}"]`,
@@ -366,7 +380,28 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
     );
   }
 
+  private async applySearch(value: string) {
+    const grid = this.closest('.project-grid-shell')?.querySelector('revo-grid');
+    if (!grid) return;
+    const plugins = await grid.getPlugins();
+    if (value !== this.searchValue) return;
+    const filter = plugins.find((plugin) =>
+      typeof (plugin as any).onFilterChange === 'function' && (plugin as any).multiFilterItems,
+    ) as { multiFilterItems: Record<string, any[]>; onFilterChange(items: Record<string, any[]>): Promise<void> } | undefined;
+    if (!filter) return;
+    const items = { ...filter.multiFilterItems };
+    const conditions = (items.task ?? []).filter((item) => item.id !== this.searchFilterId);
+    if (value.trim()) conditions.push({ id: this.searchFilterId, type: 'contains', value: value.trim(), relation: 'and' });
+    if (conditions.length) items.task = conditions;
+    else delete items.task;
+    await filter.onFilterChange(items);
+  }
+
   private bindEvents() {
+    this.querySelector<HTMLInputElement>('[data-project-search]')?.addEventListener('input', (event) => {
+      this.searchValue = (event.target as HTMLInputElement).value;
+      void this.applySearch(this.searchValue);
+    });
     this.querySelectorAll<HTMLDetailsElement>('.project-grid-menu').forEach(
       (menu) => {
         menu.addEventListener('toggle', () => {
@@ -423,7 +458,7 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
 function renderMenuControl(label: string, id: string, icon: string) {
   return `
     <details class="project-grid-menu" data-toolbar-menu="${id}">
-      <summary class="rv-btn-ghost">${renderToolbarIcon(icon)}<span>${label}</span>${renderChevronIcon()}</summary>
+      <summary class="rv-btn-ghost" aria-label="${label}" title="${label}">${renderToolbarIcon(icon)}<span class="project-toolbar-label">${label}</span>${renderChevronIcon()}</summary>
       <div data-menu-host="${id}"></div>
     </details>
   `;

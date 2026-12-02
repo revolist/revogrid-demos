@@ -680,9 +680,7 @@ export const scaleUpIndex: Example = {
                   'Q3 2026',
                 ].map((label, index) => {
                   const current = model.staffSeries?.[index + 1] as
-                    | number
-                    | null
-                    | undefined;
+                    number | null | undefined;
                   const direction = quarterDirectionLabel(
                     model.staffHistory?.[index],
                   );

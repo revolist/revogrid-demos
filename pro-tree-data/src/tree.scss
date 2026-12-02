@@ -40,6 +40,10 @@
   box-shadow: none;
 }
 
+.tree-toolbar__actions.rv-btn-group > .rv-btn + .rv-btn {
+  border-inline-start: 0;
+}
+
 .tree-toolbar > .rv-switch {
   margin-inline-start: auto;
 }

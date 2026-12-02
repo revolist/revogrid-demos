@@ -63,3 +63,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 640px) {
+  .project-search-actions { flex: 1 1 100%; }
+  .project-search { flex: 1; }
+  .project-search input { width: 100%; }
+}

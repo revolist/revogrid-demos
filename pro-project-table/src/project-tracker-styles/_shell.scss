@@ -256,3 +256,49 @@
   background: var(--rv-ui-selected-bg, #e4ecff);
   color: var(--rv-ui-accent-text, #2563eb);
 }
+
+.project-search-actions {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--pipeline-border);
+  border-radius: 8px;
+  background: var(--rv-ui-surface, #fff);
+
+  > .project-grid-menu,
+  > button {
+    border-left: 1px solid var(--pipeline-border);
+  }
+
+  .project-grid-menu summary,
+  > button {
+    height: 40px;
+    padding-inline: 10px;
+    border-radius: 0;
+  }
+
+  .project-toolbar-label,
+  .project-chevron-icon {
+    display: none;
+  }
+}
+
+.project-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  min-width: 0;
+
+  input {
+    width: 180px;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--pipeline-text);
+    font: inherit;
+  }
+
+  &:focus-within { outline: 2px solid var(--rv-ui-focus, #2563eb); outline-offset: -2px; }
+}

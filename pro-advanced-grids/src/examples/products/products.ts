@@ -2048,10 +2048,14 @@ export const productKpis: Example = {
               promotionRules: [],
               activity: [{ text: 'Product added', by: ownerId, when: 'Today' }],
               data: Array(52).fill(0),
-              weeks: Array.from(
-                { length: 52 },
-                (): ProductWeek => [0, 0, 0, 0, 0, null],
-              ),
+              weeks: Array.from({ length: 52 }, (): ProductWeek => [
+                0,
+                0,
+                0,
+                0,
+                0,
+                null,
+              ]),
               markdown: 0,
               promo: Array(52).fill(0),
             };

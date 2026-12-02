@@ -1005,50 +1005,48 @@ export const brandScorecard: Example = {
             },
           },
         },
-        ...visible.map(
-          (brand): ColumnRegular => ({
-            prop: brand.id,
-            name: brand.label,
-            size: 78,
-            columnType: 'number',
-            columnTemplate(h) {
-              return h(
-                'div',
-                { class: 'brand-heading', style: { '--brand': brand.color } },
-                [
-                  h(
-                    'svg',
-                    {
-                      class: 'brand-symbol',
-                      viewBox:
-                        brandMarks[brands.indexOf(brand) % brandMarks.length]
-                          .viewBox,
-                      fill: 'currentColor',
-                      'aria-hidden': 'true',
-                    },
-                    [
-                      h('path', {
-                        d: brandMarks[brands.indexOf(brand) % brandMarks.length]
-                          .path,
-                      }),
-                    ],
-                  ),
-                  cellAction(
-                    h,
-                    `Open ${brand.label}`,
-                    brand.label.split(' ')[0],
-                    () => showBrand(brand),
-                  ),
-                ],
-              );
-            },
-            cellTemplate: visualCellRenderer,
-            visualCell: {
-              format: (_value, model) => brandPresentation(brand, model),
-              onActivate: () => edit(brand),
-            },
-          }),
-        ),
+        ...visible.map((brand): ColumnRegular => ({
+          prop: brand.id,
+          name: brand.label,
+          size: 78,
+          columnType: 'number',
+          columnTemplate(h) {
+            return h(
+              'div',
+              { class: 'brand-heading', style: { '--brand': brand.color } },
+              [
+                h(
+                  'svg',
+                  {
+                    class: 'brand-symbol',
+                    viewBox:
+                      brandMarks[brands.indexOf(brand) % brandMarks.length]
+                        .viewBox,
+                    fill: 'currentColor',
+                    'aria-hidden': 'true',
+                  },
+                  [
+                    h('path', {
+                      d: brandMarks[brands.indexOf(brand) % brandMarks.length]
+                        .path,
+                    }),
+                  ],
+                ),
+                cellAction(
+                  h,
+                  `Open ${brand.label}`,
+                  brand.label.split(' ')[0],
+                  () => showBrand(brand),
+                ),
+              ],
+            );
+          },
+          cellTemplate: visualCellRenderer,
+          visualCell: {
+            format: (_value, model) => brandPresentation(brand, model),
+            onActivate: () => edit(brand),
+          },
+        })),
         {
           prop: 'spread',
           name: 'Spread',

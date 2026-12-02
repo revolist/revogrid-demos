@@ -488,17 +488,15 @@ export const visitPlanner: Example = {
                 ? visit
                 : { ...visit, status: effectiveStatus(visit), original: visit },
             );
-          if (
-            !(
-              !query ||
-              matches(
-                query,
-                kitchen.label,
-                kitchen.manager,
-                ...schedule.map((visit) => visit.crew),
-              )
+          if (!(
+            !query ||
+            matches(
+              query,
+              kitchen.label,
+              kitchen.manager,
+              ...schedule.map((visit) => visit.crew),
             )
-          )
+          ))
             return [];
           if (
             applyStatus &&
