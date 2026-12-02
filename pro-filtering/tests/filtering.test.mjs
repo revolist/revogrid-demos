@@ -157,7 +157,7 @@ test('frameworks configure advanced filters without custom-element readiness wor
   );
   assert.match(
     angular,
-    /filter: ColumnFilterConfig = createOrderExplorerFilter\(createOrderExplorerInitialFilters\(\)\)/,
+    /filter:\s*ColumnFilterConfig\s*=\s*createOrderExplorerFilter\(\s*createOrderExplorerInitialFilters\(\)\s*,?\s*\)/,
   );
 });
 
@@ -215,7 +215,7 @@ test('Vite uses monorepo-local Core and Pro aliases only when explicitly enabled
   );
   assert.match(
     config,
-    /const aliases = process\.env\.LOCAL_PACKAGES === 'true' && existsSync\(localProEntry\)[\s\S]*?\? \[[\s\S]*?localCoreLoader[\s\S]*?localCoreEntry[\s\S]*?localProCss[\s\S]*?localProEntry[\s\S]*?: Object\.entries\(trialCssAliases\)/,
+    /const aliases\s*=\s*process\.env\.LOCAL_PACKAGES === 'true' && existsSync\(localProEntry\)[\s\S]*?\? \[[\s\S]*?localCoreLoader[\s\S]*?localCoreEntry[\s\S]*?localProCss[\s\S]*?localProEntry[\s\S]*?: Object\.entries\(trialCssAliases\)/,
   );
   assert.match(config, /alias: aliases/);
   assert.match(tsconfig, /\.\.\/\.\.\/\.\.\/packages\/pro\/dist\/index\.d\.ts/);
