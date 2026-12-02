@@ -30,7 +30,7 @@
     "@revolist/angular-datagrid": "4.32.4",
     "@revolist/react-datagrid": "4.32.4",
     "@revolist/revogrid": "4.32.4",
-    "@revolist/revogrid-pro": "npm:@revolist/rv-pro-trial@4.4.3",
+    "@revolist/revogrid-pro": "npm:@revolist/rv-pro-trial@4.4.5",
     "@revolist/vue3-datagrid": "4.32.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -40,8 +40,8 @@
     "zone.js": "~0.15.0",
     "@revolist/ui": "4.4.3",
     "preact": "10.29.1",
-    "@revolist/pivot": "npm:@revolist/pivot-trial@4.4.3",
-    "@revolist/charts": "npm:@revolist/charts-trial@4.4.3"
+    "@revolist/pivot": "npm:@revolist/pivot-trial@4.4.5",
+    "@revolist/charts": "npm:@revolist/charts-trial@4.4.5"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",
