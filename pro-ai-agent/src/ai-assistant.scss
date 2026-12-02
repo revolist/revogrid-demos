@@ -88,8 +88,8 @@
 @media (max-width: 760px) {
   .ai-view-demo {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(320px, 1fr) minmax(320px, 1fr);
-    min-height: 640px;
+    grid-template-rows: minmax(320px, 1fr) minmax(500px, 1fr);
+    min-height: 820px;
   }
   .ai-view-demo__resize {
     display: none;

@@ -94,6 +94,7 @@
             :gantt-resources.prop="ganttResources"
             :gantt-assignments.prop="ganttAssignments"
             :filter.prop="ganttFilterConfig"
+            @aftergridrender="configureGanttPanel"
             @gridedit="handlePlanningEdit"
             @filterastchange="
                 $event.detail.origin === 'ui' &&
@@ -122,6 +123,7 @@
 
 <script setup lang="ts">
 import searchIcon from '@fortawesome/fontawesome-free/svgs/solid/magnifying-glass.svg?url'
+import { onBeforeUnmount } from 'vue'
 import { Dropdown, SearchInput, SegmentedSwitch } from '@revolist/ui/vue';
 import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';
@@ -129,6 +131,17 @@ import RevoGrid from '@revolist/vue3-datagrid'
 import { usePlanningWorkspace } from './composables/usePlanningWorkspace'
 import './planning.scss'
 import { planningFilterDropdowns, type PlanningFilters } from './data'
+import { configureMobileGanttPanel } from '../../composables/mobile-gantt-panel'
+
+let configuredGantt: HTMLElement | undefined
+let disconnectGanttPanel: (() => void) | undefined
+function configureGanttPanel(event: Event) {
+    if (!(event.target instanceof HTMLElement) || event.target === configuredGantt) return
+    disconnectGanttPanel?.()
+    configuredGantt = event.target
+    disconnectGanttPanel = configureMobileGanttPanel(event.target as HTMLRevoGridElement)
+}
+onBeforeUnmount(() => disconnectGanttPanel?.())
 
 const {
     activeView,

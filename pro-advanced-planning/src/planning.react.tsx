@@ -1,10 +1,11 @@
 import '@revolist/ui/styles.css';
 import { Dropdown, SearchInput } from '@revolist/ui/react';
 import { ButtonControl as UiButton } from '@revolist/ui/react-control';
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { RevoGrid } from '@revolist/react-datagrid'
 import type { ColumnFilterConfig } from '@revolist/revogrid'
 import { GanttPlugin } from '@revolist/gantt'
+import { configureMobileGanttPanel } from '../../composables/mobile-gantt-panel'
 import { KanbanPlugin } from '@revolist/kanban'
 import { EventSchedulerPlugin } from '@revolist/scheduler'
 import {
@@ -84,6 +85,8 @@ export default function PlanningViews() {
         []
     )
     const [activeView, setActiveView] = useState<PlanningView>('grid')
+    const disconnectGanttPanel = useRef<(() => void) | undefined>(undefined)
+    useEffect(() => () => { disconnectGanttPanel.current?.(); disconnectGanttPanel.current = undefined }, [activeView])
     const [tasks, setTasks] = useState(() => planningStore.createSnapshot())
     const [currentGanttDependencies, setCurrentGanttDependencies] = useState(
         () => [...ganttDependencies]
@@ -291,6 +294,11 @@ export default function PlanningViews() {
                     ganttResources={ganttResources}
                     ganttAssignments={ganttAssignments}
                     filter={filterConfigs.gantt}
+                    onAftergridinit={(event) => {
+                        if (!disconnectGanttPanel.current && event.target instanceof HTMLElement) {
+                            disconnectGanttPanel.current = configureMobileGanttPanel(event.target as HTMLRevoGridElement)
+                        }
+                    }}
                     onFilterastchange={(event) => {
                         if (event.detail.origin === 'ui') {
                             filterConfigs.gantt.filterAst = event.detail.filterAst

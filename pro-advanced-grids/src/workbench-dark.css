@@ -235,6 +235,12 @@
 :is([data-theme='dark'], .dark) .workbench--brand-scorecard .brand-portfolio b {
   color: var(--demo-ink, #f5f5f5);
 }
+:is([data-theme='dark'], .dark) .workbench--brand-scorecard .brand-portfolio > strong {
+  color: var(--rv-ui-text, var(--demo-palette-hex-f5f5f5));
+}
+:is([data-theme='dark'], .dark) .workbench--brand-scorecard .brand-axis {
+  color: var(--rv-ui-text-muted, var(--demo-palette-hex-a3a3a3));
+}
 :is([data-theme='dark'], .dark) .workbench--brand-scorecard :is(.brand-section, .brand-section-compact).sales { --brand-dark-accent: #ffb66c; }
 :is([data-theme='dark'], .dark) .workbench--brand-scorecard :is(.brand-section, .brand-section-compact).margin { --brand-dark-accent: #9dbfff; }
 :is([data-theme='dark'], .dark) .workbench--brand-scorecard :is(.brand-section, .brand-section-compact).customers { --brand-dark-accent: #7ce0bb; }

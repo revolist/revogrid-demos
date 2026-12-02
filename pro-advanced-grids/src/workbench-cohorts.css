@@ -258,7 +258,17 @@
   .workbench--patient-cohorts .cohort-group small {
     display: none;
   }
-  .cohort-signal { padding-left: 33px; }
+  .cohort-signal { padding-left: 6px; gap: 5px; }
+  .cohort-signal .cohort-id { width: 22px; font-size: 10px; }
+  .cohort-signal strong {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: 13px;
+    line-height: 16px;
+  }
 }
 @media (min-width: 651px) {
   .cohort-group { padding-left: 5px; }

@@ -78,7 +78,7 @@ export default function Filtering({ rows }: { rows?: OrderExplorerRow[] }) {
           <SearchInput
             rootClassName="order-explorer__search-field"
             value={quickText}
-            placeholder="Global search — try “Lisbon pending”"
+            placeholder="Search all orders"
             aria-label="Search all visible columns"
             onValueChange={applyQuickFilter}
           />

@@ -529,8 +529,8 @@ export const scaleUpIndex: Example = {
       bench.stats([
         [
           '2026 Index, FY25 vs FY24',
-          `🇳🇱  ${visible.length} companies`,
-          `in ${rankings.length} provinces · ${visible.filter(row => row.stage === "Shortlisted" || row.stage === "In Talks").length} shortlisted or in talks`,
+          `🇳🇱  ${visible.length} ${visible.length === 1 ? 'company' : 'companies'}`,
+          `in ${rankings.length} ${rankings.length === 1 ? 'province' : 'provinces'} · ${visible.filter(row => row.stage === "Shortlisted" || row.stage === "In Talks").length} shortlisted or in talks`,
         ],
         [
           'Screen',

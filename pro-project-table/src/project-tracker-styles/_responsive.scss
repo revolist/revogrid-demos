@@ -17,27 +17,44 @@
     border-radius: 0;
   }
 
+  .project-grid-toolbar {
+    gap: space(1);
+  }
+
+  .project-grid-menu {
+    flex: 0 0 auto;
+  }
+
+  .project-grid-spacer {
+    display: none;
+  }
+
   .project-grid-select,
   .project-grid-menu summary,
   .project-grid-menu__trigger {
-    flex: 1 1 136px;
+    flex: 0 0 auto;
+    padding-inline: space(1);
   }
 
   .project-bulk-bar {
-    display: grid;
+    display: flex;
     width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-    gap: space(2);
+    justify-content: flex-start;
+    overflow-x: auto;
+    gap: space(1);
+
+    &:not(:has(.project-bulk-action:not(:disabled))) {
+      display: none;
+    }
 
     .project-selection-count {
-      grid-column: 1 / -1;
-      justify-content: flex-start;
+      flex: 0 0 auto;
     }
 
     .project-bulk-action {
-      width: 100%;
-      min-width: 0;
+      flex: 0 0 auto;
+      width: auto;
+      white-space: nowrap;
       padding: 0 space(2);
     }
   }

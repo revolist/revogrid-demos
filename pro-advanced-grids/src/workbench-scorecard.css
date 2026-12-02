@@ -86,9 +86,10 @@
 }
 @media (max-width: 650px) {
   .workbench--brand-scorecard .brand-portfolio > strong {
-    font-size: 18px;
+    max-width: calc(100% - 34px);
+    font-size: 14px;
     color: var(--demo-palette-hex-737373);
-    text-align: center;
+    text-align: left;
     transform: translateY(7px);
   }
   .workbench--brand-scorecard .brand-portfolio > div:not(.brand-axis) {

@@ -41,7 +41,7 @@ test('contact data and grouped column definitions are deterministic', () => {
   assert.equal(personalColumns[1].sealed, true);
   assert.equal(personalColumns[1].pin, 'colPinStart');
   assert.equal(personalColumns[1].rowSelect, undefined);
-  assert.equal(personalColumns[1].size, 125);
+  assert.equal(personalColumns[1].size, 160);
   assert.notStrictEqual(createColumnCollapseRows()[0], rows[0]);
 });
 

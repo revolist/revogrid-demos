@@ -46,7 +46,7 @@ import {
         </div>
         <div class="order-explorer__search">
           <rv-ui component="SearchInput"
-            [props]="{ rootClassName: 'order-explorer__search-field', value: quickText, placeholder: 'Global search — try “Lisbon pending”', 'aria-label': 'Search all visible columns' }"
+            [props]="{ rootClassName: 'order-explorer__search-field', value: quickText, placeholder: 'Search all orders', 'aria-label': 'Search all visible columns' }"
             (valueChange)="applyQuickFilter($any($event))" />
           <button rvControl class="rv-btn" type="button" (click)="applyQuickFilter(quickFilterExample)">Try example</button>
         </div>

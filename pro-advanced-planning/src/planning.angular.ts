@@ -10,6 +10,7 @@ import {
 import { RevoGrid } from '@revolist/angular-datagrid'
 import type { AdvancedFilterConfig } from '@revolist/revogrid-pro'
 import { GanttPlugin } from '@revolist/gantt'
+import { configureMobileGanttPanel } from '../../composables/mobile-gantt-panel'
 import { KanbanPlugin } from '@revolist/kanban'
 import { EventSchedulerPlugin } from '@revolist/scheduler'
 import {
@@ -195,6 +196,7 @@ import {
                         [ganttResources]="ganttResources"
                         [ganttAssignments]="ganttAssignments"
                         [filter]="ganttFilterConfig"
+                        (aftergridinit)="configureGanttPanel($event)"
                         (gridedit)="handlePlanningEdit($event)"
                         (filterastchange)="
                             $any($event).detail.origin === 'ui' &&
@@ -254,6 +256,15 @@ import {
     `,
 })
 export class PlanningViewsGridComponent {
+    private disconnectGanttPanel?: () => void
+    private configuredGantt?: HTMLElement
+    configureGanttPanel(event: Event) {
+        if (!(event.target instanceof HTMLElement) || event.target === this.configuredGantt) return
+        this.disconnectGanttPanel?.()
+        this.configuredGantt = event.target
+        this.disconnectGanttPanel = configureMobileGanttPanel(event.target as HTMLRevoGridElement)
+    }
+    ngOnDestroy() { this.disconnectGanttPanel?.() }
     theme = currentTheme().isDark() ? 'darkCompact' : 'compact'
     activeView: PlanningView = 'grid'
     private readonly planningStore = new PlanningWorkspaceStore(createTasks())

@@ -53,7 +53,7 @@ export function createColumnCollapseColumns(): ColumnData {
         {
           prop: 'age',
           name: 'Age',
-          size: 125,
+          size: 160,
           sealed: true,
           filterPlaceholder: 'Age?',
           pin: 'colPinStart',

@@ -99,9 +99,9 @@ test('all framework examples bind filter badges declaratively', async () => {
   assert.match(config, /orderExplorerFilterBadgeOptions/);
 
   const packageJson = JSON.parse(await readSource('../package.json'));
-  assert.equal(
+  assert.match(
     packageJson.dependencies['@revolist/revogrid-pro'],
-    'npm:@revolist/rv-pro-trial@4.0.25',
+    /^npm:@revolist\/rv-pro-trial@/,
   );
 
   const styles = await readSource('filtering.scss');

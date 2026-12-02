@@ -11,7 +11,7 @@
         <SearchInput
           :value="quickText"
           root-class-name="order-explorer__search-field"
-          placeholder="Global search — try “Lisbon pending”"
+          placeholder="Search all orders"
           aria-label="Search all visible columns"
           @update:model-value="setQuickText"
         />

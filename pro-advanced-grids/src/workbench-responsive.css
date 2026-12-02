@@ -485,30 +485,67 @@
 
 /* Wrap the action line below the search when the joined controls run out of room. */
 @media (max-width: 860px) {
-  :is(.workbench--service-visits, .workbench--product-kpis) .workbench-search-tools {
+  :is(.workbench--service-visits, .workbench--product-kpis, .workbench--brand-scorecard, .workbench--project-budget, .workbench--campaign-performance) .workbench-search-tools {
     flex: 1 1 100%;
     flex-wrap: wrap;
     height: auto;
     min-height: var(--rv-search-action-height);
   }
-  :is(.workbench--service-visits, .workbench--product-kpis) .workbench-search-tools > .workbench-search {
+  :is(.workbench--service-visits, .workbench--product-kpis, .workbench--brand-scorecard, .workbench--project-budget, .workbench--campaign-performance) .workbench-search-tools > .workbench-search {
     flex: 1 1 100%;
     height: var(--rv-search-action-height);
   }
-  :is(.workbench--service-visits, .workbench--product-kpis) .workbench-search-tools > .rv-search-action-bar__actions {
+  :is(.workbench--service-visits, .workbench--product-kpis, .workbench--brand-scorecard, .workbench--project-budget, .workbench--campaign-performance) .workbench-search-tools > .rv-search-action-bar__actions {
     flex: 1 1 100%;
     flex-wrap: wrap;
     border-block-start: 1px solid var(--rv-ui-border);
   }
-  :is(.workbench--service-visits, .workbench--product-kpis) .rv-search-action-bar__actions > * {
+  :is(.workbench--service-visits, .workbench--product-kpis, .workbench--brand-scorecard, .workbench--project-budget, .workbench--campaign-performance) .rv-search-action-bar__actions > * {
     min-height: var(--rv-search-action-height);
   }
-  :is(.workbench--service-visits, .workbench--product-kpis) .workbench-search-tools .workbench-search input {
+  :is(.workbench--service-visits, .workbench--product-kpis, .workbench--brand-scorecard, .workbench--project-budget, .workbench--campaign-performance) .workbench-search-tools .workbench-search input {
     border-radius: 8px 8px 0 0 !important;
   }
   .workbench--service-visits .rv-search-action-bar .visit-status-controls {
-    flex: 1 1 75px;
+    flex: 1 1 130px;
     width: auto;
+  }
+}
+
+@media (max-width: 650px) {
+  .workbench--job-schedule .workbench-search-tools {
+    flex: 1 1 100%;
+  }
+  .workbench--job-schedule .workbench-search-tools .workbench-search {
+    flex: 1 1 auto;
+  }
+  :is(.workbench--product-kpis, .workbench--service-visits, .workbench--sales-to-target, .workbench--project-budget) .workbench-toolbar {
+    border-radius: 0;
+  }
+  .workbench--service-visits .workbench-toolbar {
+    flex-wrap: wrap;
+  }
+  .workbench--service-visits .workbench-toolbar button[data-icon='calendar-add'] {
+    width: auto;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .workbench--service-visits .workbench-toolbar button[data-icon='calendar-add']::before {
+    margin-inline-end: 6px;
+  }
+  .workbench--service-visits .workbench-search-tools {
+    flex-basis: 100%;
+  }
+  :is(.workbench--service-visits, .workbench--project-budget) .workbench-search-tools .workbench-search input {
+    font-size: 14px;
+    padding-inline-start: 32px !important;
+  }
+  :is(.workbench--service-visits, .workbench--brand-scorecard, .workbench--project-budget) .rv-search-action-bar__actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  :is(.workbench--service-visits, .workbench--brand-scorecard, .workbench--project-budget) .rv-search-action-bar__actions > * {
+    flex-shrink: 0;
   }
 }
 
@@ -521,6 +558,12 @@
 .workbench--project-budget.demo-shell .demo-shell__body > .workbench-toolbar {
   border: 1px solid var(--border);
   border-radius: 16px 16px 0 0;
+}
+
+@media (max-width: 650px) {
+  .workbench--project-budget.demo-shell .demo-shell__body > .workbench-toolbar {
+    border-radius: 0;
+  }
 }
 .workbench--project-budget .demo-shell__body > .workbench-grid {
   border: 1px solid var(--border);

@@ -89,7 +89,7 @@ export function load(parentSelector: string, rows?: OrderExplorerRow[]) {
     rootClassName: 'order-explorer__search-field',
     iconSvg: searchIcon,
     inputAttributes: {
-      placeholder: 'Global search — try “Lisbon pending”',
+      placeholder: 'Search all orders',
       'aria-label': 'Search all visible columns',
     },
   });

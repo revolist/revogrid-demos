@@ -389,15 +389,16 @@ export const patientCohorts: Example = {
       expand.querySelector('svg')?.setAttribute('aria-hidden', 'true');
       expand.setAttribute('aria-label', expandLabel);
       expand.title = expandLabel;
+      const signalRowSize = window.matchMedia('(max-width: 650px)').matches ? 84 : 56;
       bench.grid.rowDefinitions = [
         ...rows.map((row, index) => ({
           type: 'rgRow' as const,
           index,
-          size: row.group ? 44 : 56,
+          size: row.group ? 44 : signalRowSize,
         })),
         { type: 'rowPinEnd' as const, index: 0, size: 32 },
       ];
-      bench.grid.style.height = `${32 + rows.reduce((sum, row) => sum + (row.group ? 44 : 56), 0) + (filtered.length ? 32 : 0)}px`;
+      bench.grid.style.height = `${32 + rows.reduce((sum, row) => sum + (row.group ? 44 : signalRowSize), 0) + (filtered.length ? 32 : 0)}px`;
       const activeColumns = [{ ...columns[0], size: signalWidth }, ...columns.slice(1)];
       bench.render(
         activeColumns,
@@ -415,7 +416,9 @@ export const patientCohorts: Example = {
       );
     }
     const observer = new ResizeObserver(() => {
-      const minimum = window.matchMedia('(max-width: 650px)').matches ? 260 : 292;
+      const minimum = window.matchMedia('(max-width: 650px)').matches
+        ? Math.max(150, Math.min(260, bench.grid.clientWidth - 143))
+        : 292;
       const next = stretchedColumnWidth(bench.grid.clientWidth, 127 + outcomes.length * 145, minimum);
       if (next !== signalWidth) { signalWidth = next; refresh(); }
     });

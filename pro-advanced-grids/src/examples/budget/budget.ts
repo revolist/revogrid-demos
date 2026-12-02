@@ -490,7 +490,7 @@ export const projectBudget: Example = {
       }
       const compact = window.matchMedia('(max-width: 650px)').matches;
       const activeColumns = compact
-        ? [{ ...columns[0], size: 160 }, ...columns.slice(1)]
+        ? [{ ...columns[0], size: 210 }, ...columns.slice(1)]
         : columns;
       bench.render(
         activeColumns,

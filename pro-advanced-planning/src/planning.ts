@@ -5,6 +5,7 @@ import '@revolist/ui/styles.css';
 import { defineCustomElements } from '@revolist/revogrid/loader'
 import type { ColumnFilterConfig } from '@revolist/revogrid'
 import { GanttPlugin } from '@revolist/gantt'
+import { configureMobileGanttPanel } from '../../composables/mobile-gantt-panel'
 import { KanbanPlugin } from '@revolist/kanban'
 import { EventSchedulerPlugin } from '@revolist/scheduler'
 import {
@@ -219,6 +220,8 @@ export function load(parentSelector: string): (() => void) | undefined {
             grid.kanban = createKanbanConfig()
             grid.filter = filterConfigs.kanban
         } else if (view === 'gantt') {
+            const disconnectMobilePanel = configureMobileGanttPanel(grid)
+            activeGridAbort.signal.addEventListener('abort', disconnectMobilePanel, { once: true })
             grid.plugins = [GanttPlugin, AdvanceFilterPlugin]
             grid.columns = ganttColumns
             grid.rowSize = 40
