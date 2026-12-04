@@ -784,7 +784,11 @@
   inset-inline: 1px;
   bottom: 1px;
   height: 24px;
-  background: linear-gradient(to bottom, transparent, var(--rv-ui-surface, #fff));
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--rv-ui-surface, #fff)
+  );
   pointer-events: none;
 }
 .quality-rail--compact {

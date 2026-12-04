@@ -507,7 +507,8 @@ export const projectBudget: Example = {
         range: { start: 0, end: 100 },
         timeline: (model) => {
           const row = (model.line ?? model.schedule) as
-            (Line & { finish?: number }) | undefined;
+            | (Line & { finish?: number })
+            | undefined;
           if (!row) return;
           const finish = row.finish ?? projectedFinish(row);
           const completed = model.actual > 0 && model.actual >= model.forecast;
@@ -1348,7 +1349,8 @@ export const projectBudget: Example = {
           (point) => point.billed + point.ahead > 0,
         );
         const choices = (hasHours ? ['spend', 'hours'] : ['spend']) as (
-          'spend' | 'hours'
+          | 'spend'
+          | 'hours'
         )[];
         const controls = choices.map((key) => {
           const data = key === 'spend' ? spend : hours;

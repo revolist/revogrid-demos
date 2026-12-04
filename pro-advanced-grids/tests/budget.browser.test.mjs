@@ -464,7 +464,9 @@ test('budget editor preserves billed history and supports mixed pricing', async 
     await dialog.getByRole('tab', { name: 'Activity' }).click();
     await dialog.getByRole('button', { name: 'Edit Line' }).click();
     assert.equal(
-      await dialog.getByRole('textbox', { name: 'Starts', exact: true }).isDisabled(),
+      await dialog
+        .getByRole('textbox', { name: 'Starts', exact: true })
+        .isDisabled(),
       true,
     );
     assert.equal(
@@ -895,16 +897,29 @@ test('budget summary sits outside the bordered grid section', async () => {
   }
 });
 test('budget group selection follows child checkbox state', async () => {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  });
   try {
     await page.goto(url);
-    const group = page.getByRole('checkbox', { name: 'Select Build', exact: true });
-    const child = page.getByRole('checkbox', { name: 'Select Main studio construction', exact: true });
+    const group = page.getByRole('checkbox', {
+      name: 'Select Build',
+      exact: true,
+    });
+    const child = page.getByRole('checkbox', {
+      name: 'Select Main studio construction',
+      exact: true,
+    });
     await group.click();
     assert.equal(await child.isChecked(), true);
     await child.click();
-    assert.equal(await group.evaluate(el => el.indeterminate), true);
-    assert.match(await page.getByRole('toolbar', { name: 'Selected budget lines' }).innerText(), /4 lines selected/);
+    assert.equal(await group.evaluate((el) => el.indeterminate), true);
+    assert.match(
+      await page
+        .getByRole('toolbar', { name: 'Selected budget lines' })
+        .innerText(),
+      /4 lines selected/,
+    );
   } finally {
     await page.close();
   }
