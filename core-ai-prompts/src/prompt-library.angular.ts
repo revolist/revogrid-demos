@@ -16,7 +16,7 @@ import {
   PROMPTS,
 } from './prompt-library.shared';
 import { PROMPT_EDITORS } from './prompt-editor';
-import './prompt-library.css';
+import './prompt-library.scss';
 
 @Component({
   selector: 'prompt-library-demo',

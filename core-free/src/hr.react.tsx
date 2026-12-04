@@ -5,7 +5,7 @@ import {
   Dropdown as UiDropdown,
   IconButton,
 } from '@revolist/ui/react';
-import './hr.css';
+import './hr.scss';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';

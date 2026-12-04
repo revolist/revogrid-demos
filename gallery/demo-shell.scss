@@ -1,0 +1,27 @@
+@use '../pro-advanced-pivot/src/standalone-demo-shell.scss';
+
+.gallery-project-shell {
+  .standalone-demo-shell__heading {
+    gap: 8px;
+  }
+
+  .gallery-project-add {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .project-grid-toolbar [data-toolbar-action='new'] {
+    display: none;
+  }
+
+  .project-grid-toolbar {
+    padding-inline: 16px;
+  }
+}

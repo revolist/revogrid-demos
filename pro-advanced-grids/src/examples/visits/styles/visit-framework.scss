@@ -1,0 +1,16 @@
+@use '../../../styles/breakpoints' as breakpoints;
+
+@include breakpoints.short-viewport {
+  .visit-popover:has(.visit-calendar-form) {
+    top: 8px !important;
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+  }
+}
+
+.workbench--service-visits
+  .workbench-grid
+  revogr-header
+  .header-rgRow:not(.group) {
+  box-shadow: none;
+}

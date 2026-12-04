@@ -13,7 +13,7 @@ before(async () => {
     },
     preview: { host: '127.0.0.1', port: 0, strictPort: false },
   });
-  url = `${server.resolvedUrls.local[0]}#scale-up-index`;
+  url = `${server.resolvedUrls.local[0]}previews/scale-up-index/javascript/`;
   browser = await chromium.launch({ headless: true });
 });
 after(async () => {
@@ -185,7 +185,6 @@ test('company view shows active shortlist and restores all companies', async () 
   });
   try {
     await page.goto(url);
-    await page.getByRole('button', { name: 'Filter', exact: true }).click();
     const view = page.getByRole('combobox', { name: 'Company view' });
     await view.click();
     await page
@@ -220,7 +219,6 @@ test('company view shows active shortlist and restores all companies', async () 
       }),
     );
     assert.equal(clipped, false);
-    await page.getByRole('button', { name: 'Filter', exact: true }).click();
     const info = page.getByRole('button', {
       name: 'View North Holland details',
     });
@@ -251,7 +249,6 @@ test('company view shows active shortlist and restores all companies', async () 
       await page.screenshot({ path: process.env.DEMO_SCREENSHOT_PATH });
     assert.match(await details.innerText(), /Companies\s+2/);
     await details.getByRole('button', { name: 'Close', exact: true }).click();
-    await page.getByRole('button', { name: 'Filter', exact: true }).click();
     await view.click();
     await page
       .getByRole('option', { name: 'All companies', exact: true })

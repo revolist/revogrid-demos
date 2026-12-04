@@ -716,18 +716,12 @@ test('add actions insert and focus editable rows in the right department', async
       'rgba(0, 0, 0, 0)',
     );
     await add.click();
-    const input = page.getByRole('textbox', { name: 'Line name' });
+    const input = page.locator('revogr-edit input');
     await input.waitFor();
     await page.waitForFunction(() =>
-      document.activeElement?.classList.contains('forecast-line-input'),
+      document.activeElement?.matches('revogr-edit input'),
     );
-    assert.equal(
-      await input.evaluate(
-        (node) =>
-          node.selectionStart === 0 && node.selectionEnd === node.value.length,
-      ),
-      true,
-    );
+    assert.equal(await input.evaluate((node) => getComputedStyle(node).padding), '0px');
     assert.equal(
       await grid.evaluate(
         (node) =>
@@ -761,11 +755,11 @@ test('add actions insert and focus editable rows in the right department', async
           .source.some((row) => row.label === 'Field Test'),
     );
     await page.getByRole('button', { name: 'Add Line', exact: true }).click();
-    const next = page.getByRole('textbox', { name: 'Line name' });
+    const next = page.locator('revogr-edit input');
     await next.waitFor();
     await next.press('Escape');
     await page.waitForFunction(
-      () => !document.querySelector('.forecast-line-input'),
+      () => !document.querySelector('revogr-edit input'),
     );
     assert.equal(
       await grid.evaluate((node) =>
@@ -779,7 +773,7 @@ test('add actions insert and focus editable rows in the right department', async
       .locator('.forecast-name--group')
       .getByRole('button', { name: 'Add Line · Camp' })
       .click();
-    const filteredDraft = page.getByRole('textbox', { name: 'Line name' });
+    const filteredDraft = page.locator('revogr-edit input');
     await filteredDraft.waitFor();
     assert.equal(await search.inputValue(), '');
     await filteredDraft.press('Escape');
@@ -834,14 +828,14 @@ test('compact growth slider previews changes and cancel restores them', async ()
     );
     assert.equal(await value(), initial);
     await page.getByRole('button', { name: 'Add Line', exact: true }).click();
-    const input = page.getByRole('textbox', { name: 'Line name' });
+    const input = page.locator('revogr-edit input');
     await input.waitFor();
     await page.waitForFunction(() =>
-      document.activeElement?.classList.contains('forecast-line-input'),
+      document.activeElement?.matches('revogr-edit input'),
     );
     await input.press('Escape');
     await page.waitForFunction(
-      () => !document.querySelector('.forecast-line-input'),
+      () => !document.querySelector('revogr-edit input'),
     );
   } finally {
     await page.close();
@@ -1099,6 +1093,48 @@ test('stretched forecast leaves room for the vertical scrollbar', async () => {
         'revo-grid revogr-scroll-virtual.horizontal',
       );
       return node.scrollWidth > node.clientWidth;
+    });
+  } finally {
+    await page.close();
+  }
+});
+
+test('new-line editor uses the grid surface in light and dark themes', async () => {
+  for (const dark of [false, true]) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    try {
+      await page.goto(url);
+      await page.evaluate((value) => document.documentElement.classList.toggle('dark', value), dark);
+      await page.getByRole('button', { name: 'Add Line', exact: true }).click();
+      const input = page.locator('revogr-edit input');
+      await input.waitFor();
+      const styles = await input.evaluate((element) => {
+        const inputStyle = getComputedStyle(element);
+        const editorStyle = getComputedStyle(element.closest('revogr-edit'));
+        return { background: inputStyle.backgroundColor, editor: editorStyle.backgroundColor, padding: inputStyle.padding };
+      });
+      assert.equal(styles.padding, '0px');
+      assert.equal(styles.background, styles.editor);
+      if (dark) assert.notEqual(styles.background, 'rgb(255, 255, 255)');
+      await input.press('Escape');
+    } finally {
+      await page.close();
+    }
+  }
+});
+
+test('new-line editor saves with Tab and restores read-only mode', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  try {
+    await page.goto(url);
+    await page.getByRole('button', { name: 'Add Line', exact: true }).click();
+    const input = page.locator('revogr-edit input');
+    await input.waitFor();
+    await input.fill('Tab saved line');
+    await input.press('Tab');
+    await page.waitForFunction(() => {
+      const grid = document.querySelector('revo-grid');
+      return grid?.readonly && grid.source.some((row) => row.label === 'Tab saved line');
     });
   } finally {
     await page.close();

@@ -3,6 +3,7 @@ import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { featureSlugs, loadCatalog, root } from './catalog.mjs';
+import { galleryStyle } from './gallery-styles.mjs';
 
 const output = join(root, 'dist');
 const uiBrowserBundle = createRequire(import.meta.url).resolve(
@@ -136,8 +137,14 @@ function escapeHtml(value = '') {
     .replaceAll('"', '&quot;');
 }
 
+const galleryFontHead = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=optional"><style>html { font-family: Poppins, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }</style>`;
+
+function withGalleryFont(html) {
+  return html.replace('</head>', `${galleryFontHead}</head>`);
+}
+
 function page({ title, description, content }) {
-  return `<!doctype html>
+  return withGalleryFont(`<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -159,7 +166,7 @@ function page({ title, description, content }) {
     <main>${content}</main>
     <footer class="site-footer"><div class="shell">Production-style examples for RevoGrid Core, Pro, and Pro Advanced.</div></footer>
   </body>
-</html>`;
+</html>`);
 }
 
 function posterName(showcase) {
@@ -235,33 +242,43 @@ const framedByDemo = new Set([
   'category-forecast',
 ]);
 export function galleryDemoHtml(html, showcase) {
+  html = withGalleryFont(html);
   if (framedByDemo.has(showcase.slug)) return html;
-  const frame = `<main class="standalone-demo-shell gallery-demo-shell"><header class="standalone-demo-shell__heading"><div><h1>${escapeHtml(showcaseTitle(showcase))}</h1><p>${escapeHtml(demoSummary(showcase))}</p></div></header><div class="standalone-demo-shell__body"><div id="app"></div></div></main>`;
+  const projectHeader = showcase.slug === 'project-table';
+  const addButton = projectHeader
+    ? '<button class="rv-btn rv-btn-primary rv-btn-icon gallery-project-add" type="button" aria-label="New project" title="New project"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>'
+    : '';
+  const frame = `<main class="standalone-demo-shell gallery-demo-shell${projectHeader ? ' gallery-project-shell' : ''}"><header class="standalone-demo-shell__heading">${addButton}<div><h1>${escapeHtml(showcaseTitle(showcase))}</h1><p>${escapeHtml(demoSummary(showcase))}</p></div></header><div class="standalone-demo-shell__body"><div id="app"></div></div></main>`;
   const wrapped = html.replace(/<main\s+id=["']app["']\s*><\/main>/, frame);
   if (wrapped === html)
     throw new Error(`Cannot locate demo host for ${showcase.slug}`);
-  return wrapped.replace(
+  const result = wrapped.replace(
     '</head>',
     '<link rel="stylesheet" href="/assets/standalone-demo-shell.css" /></head>',
   );
+  return projectHeader
+    ? result.replace('</body>', '<script>document.querySelector(".gallery-project-add").addEventListener("click", () => document.querySelector("[data-toolbar-action=new]")?.click());</script></body>')
+    : result;
 }
 
 export function standaloneExampleHtml(html) {
-  return html.replaceAll('./assets/', '/advanced-grids/demo/assets/');
+  return withGalleryFont(
+    html.replaceAll('../../../assets/', '/advanced-grids/demo/assets/'),
+  );
 }
 
 export async function buildGallery() {
   await rm(output, { recursive: true, force: true });
   await mkdir(join(output, 'assets'), { recursive: true });
-  await cp(
-    join(root, 'gallery/gallery.css'),
+  await writeFile(
     join(output, 'assets/gallery.css'),
+    await galleryStyle('/assets/gallery.css'),
   );
   await cp(join(root, 'gallery/gallery.js'), join(output, 'assets/gallery.js'));
   await cp(uiBrowserBundle, join(output, 'assets/revo-ui.js'));
-  await cp(
-    join(root, 'pro-advanced-pivot/src/standalone-demo-shell.css'),
+  await writeFile(
     join(output, 'assets/standalone-demo-shell.css'),
+    await galleryStyle('/assets/standalone-demo-shell.css'),
   );
   await cp(
     join(root, 'gallery/frameworks'),
@@ -280,28 +297,34 @@ export async function buildGallery() {
       recursive: true,
     });
     const demoIndex = join(route, 'demo/index.html');
-    await writeFile(
-      demoIndex,
-      galleryDemoHtml(await readFile(demoIndex, 'utf8'), showcase),
-    );
+    if (showcase.slug === 'advanced-grids') {
+      await writeFile(
+        demoIndex,
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><script>const examples = ${JSON.stringify(advancedGridExamples.map(([id]) => id))}; const id = location.hash.slice(1); location.replace('/examples/' + (examples.includes(id) ? id : examples[0]) + '/' + location.search);</script><title>Opening demo</title></head><body><a href="/examples/campaign-performance/">Open demo</a></body></html>`,
+      );
+    } else {
+      await writeFile(
+        demoIndex,
+        galleryDemoHtml(await readFile(demoIndex, 'utf8'), showcase),
+      );
+    }
     await cp(join(source, 'assets'), join(route, 'media'), { recursive: true });
     await writeFile(join(route, 'index.html'), legacyRedirect(showcase));
   }
 
-  const exampleHtml = standaloneExampleHtml(
-    await readFile(
-      join(root, 'pro-advanced-grids', 'dist', 'index.html'),
-      'utf8',
-    ),
-  );
   for (const scenario of scenarioShowcases) {
+    const id = scenario.slug.slice('advanced:'.length);
     const route = join(
       output,
       'examples',
-      scenario.slug.slice('advanced:'.length),
+      id,
     );
     await mkdir(route, { recursive: true });
-    await writeFile(join(route, 'index.html'), exampleHtml);
+    const exampleHtml = await readFile(
+      join(root, 'pro-advanced-grids', 'dist', 'previews', id, 'javascript', 'index.html'),
+      'utf8',
+    );
+    await writeFile(join(route, 'index.html'), standaloneExampleHtml(exampleHtml));
   }
 
   await writeFile(join(output, 'index.html'), home);

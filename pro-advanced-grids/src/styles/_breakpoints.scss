@@ -1,0 +1,15 @@
+// Shared viewport thresholds for all advanced-grid framework variants.
+$compact-width: 650px !default;
+$short-height: 700px !default;
+
+@mixin compact {
+  @media (max-width: $compact-width) {
+    @content;
+  }
+}
+
+@mixin short-viewport {
+  @media (max-height: $short-height) {
+    @content;
+  }
+}

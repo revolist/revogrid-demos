@@ -7,7 +7,7 @@ import {
   PROJECTS,
 } from './project-portfolio.shared';
 import '@fortawesome/fontawesome-free/css/all.min.css';
-import './project-portfolio.css';
+import './project-portfolio.scss';
 defineCustomElements();
 
 export async function load(

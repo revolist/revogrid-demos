@@ -11,7 +11,8 @@ const targets = [
 
 for (const [demo, selector] of targets) {
   test(`${demo} ${selector} has sufficient dark contrast`, async ({ page }) => {
-    await page.goto(`/tests/metric-contrast.html?demo=${demo}`);
+    await page.goto(`/previews/${demo}/javascript/`);
+    await page.evaluate(() => document.documentElement.classList.add('dark'));
     const target = page.locator(selector).first();
     await expect(target).toBeVisible();
     const contrast = await target.evaluate((element) => {

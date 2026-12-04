@@ -3,6 +3,7 @@ import { access, readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { featureSlugs, loadCatalog, root } from '../scripts/catalog.mjs';
+import { galleryStyle } from '../scripts/gallery-styles.mjs';
 
 const output = join(root, 'dist');
 const featureLiveDemoUrls = {
@@ -11,6 +12,15 @@ const featureLiveDemoUrls = {
   kanban: 'https://kanban.rv-grid.com/demo/',
   scheduler: 'https://scheduler.rv-grid.com/demo/',
 };
+
+test('gallery styles compile for the gallery and standalone shell', async () => {
+  assert.match(await galleryStyle('/assets/gallery.css'), /\.showcase-card\s*\{/);
+  assert.match(
+    await galleryStyle('/assets/standalone-demo-shell.css'),
+    /\.standalone-demo-shell\s*\{/,
+  );
+  assert.equal(await galleryStyle('/assets/unknown.css'), undefined);
+});
 
 test('feature repositories track their public main branches', async () => {
   const modules = await readFile(join(root, '.gitmodules'), 'utf8');
@@ -92,6 +102,7 @@ test('all generated internal links and media references resolve', async () => {
 
 test('home page renders a keyboard-reachable link for each showcase', async () => {
   const html = await readFile(join(output, 'index.html'), 'utf8');
+  assert.match(html, /family=Poppins:wght@400;500;600;700;800/);
   const catalog = await loadCatalog();
   assert.equal(
     (html.match(/class="showcase-card"/g) ?? []).length,
@@ -110,12 +121,16 @@ test('standalone example pages load assets from the shared example build', async
     ([, route]) => route,
   );
   assert.equal(new Set(routes).size, 12);
+  const scripts = new Set();
   for (const route of routes) {
     const example = await readFile(join(output, route, 'index.html'), 'utf8');
+    assert.match(example, /family=Poppins:wght@400;500;600;700;800/);
     const script = example.match(
       /src="(\/advanced-grids\/demo\/assets\/[^\"]+\.js)"/,
     );
     assert.ok(script, route);
+    scripts.add(script[1]);
     await access(join(output, script[1]));
   }
+  assert.equal(scripts.size, routes.length);
 });

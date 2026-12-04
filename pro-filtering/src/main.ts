@@ -1,4 +1,4 @@
-import '../../demo-host.css';
+import '../../demo-host.scss';
 import '@revolist/revogrid-pro/dist/revogrid-pro.css';
 
 const framework =

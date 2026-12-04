@@ -1,9 +1,44 @@
 import {
+  budgetPlugins,
+  budgetSelectionColumn,
+} from '../examples/budget/budget-config';
+import {
+  visitPlugins,
+  visitSelectionColumn,
+  visitKeyedSelection,
+  visitColumnDialog,
+  visitTooltip,
+} from '../examples/visits/visit-config';
+import { scaleUpPlugins } from '../examples/scale-ups/scale-up-config';
+import { brandPlugins } from '../examples/brands/brand-config';
+import { salesPlugins } from '../examples/sales-targets/sales-config';
+import {
+  productPlugins,
+  productSelectionColumn,
+  productStatusLine,
+} from '../examples/products/product-config';
+import {
+  campaignPlugins,
+  campaignSelectionColumn,
+} from '../examples/campaigns/campaign-config';
+import { reliabilityPlugins } from '../examples/reliability-index/reliability-config';
+import { supplierQualityPlugins } from '../examples/supplier-quality/supplier-quality-config';
+import { cohortPlugins } from '../examples/patient-cohorts/cohort-config';
+import {
+  jobSchedulePlugins,
+  jobScheduleKeyedSelection,
+  jobScheduleTooltip,
+  jobScheduleColumnDialog,
+  jobScheduleSelectionColumn,
+  jobSchedulePageSize,
+  jobSchedulePagination,
+} from '../examples/job-schedule/job-schedule-config';
+import {
   createWorkbenchHeaderSlots,
   type WorkbenchMountOptions,
 } from './workbench-header-slots';
 import plusIcon from '@fortawesome/fontawesome-free/svgs/solid/plus.svg?raw';
-import '../../../composables/demo-palette.css';
+import '../../../composables/demo-palette.scss';
 import { advancedColumnMenu } from '../../../pro-category-forecast/src/advanced-column-menu';
 import { TooltipController } from '@revolist/ui/core/popover-controller';
 import { createSearchActionBar } from '@revolist/ui/native';
@@ -13,9 +48,8 @@ import {
   mountToaster,
   type ToastController,
 } from '@revolist/ui/toaster';
-import { personPortrait } from '../../../composables/demo-portraits';
 import { observeCurrentTheme } from '../../../composables/useRandomData';
-import '../campaign-rich-options.css';
+import '../styles/campaign-rich-options.scss';
 import {
   applyDemoChartColors,
   demoColors,
@@ -32,9 +66,6 @@ import {
   createDemoHeading,
 } from '../../../composables/demo-shell';
 import {
-  createButtonElement,
-  createTextControl,
-  createDropdownControl,
   createDialogCloseButton,
   mountDialogActionFooter,
   type NativeDialogAction,
@@ -42,7 +73,6 @@ import {
 import { releasePreactElement } from '@revolist/ui/preact-mount';
 import type { ColumnData, ColumnRegular, DataType } from '@revolist/revogrid';
 import {
-  renderCellAction,
   ColumnNumber,
   ColumnCurrency,
   ColumnPercentage,
@@ -65,241 +95,47 @@ import {
   PaginationPlugin,
   type PaginationFullConfig,
   RowSelectPlugin,
+  TreeDataPlugin,
   type ColumnDialogConfig,
   type MergeData,
 } from '@revolist/revogrid-pro';
 import '@revolist/revogrid-pro/styles.css';
 import '@fortawesome/fontawesome-free/css/fontawesome.css';
 import '@fortawesome/fontawesome-free/css/brands.css';
-import '../workbench.css';
+import '../styles/workbench.scss';
 import { arrangeToolbar, layouts } from './workbench-layout';
 import { campaignPage } from '../examples/campaigns/campaign-paging';
 import { productPage } from '../examples/products/product-paging';
 import { visitPage } from '../examples/visits/visit-paging';
 
-export const make = <K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  text = '',
-  className = '',
-) => {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  node.className = className;
-  return node;
-};
-export const money = (value: number) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  }).format(value);
-export const number = (value: number) =>
-  new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(value);
-export const pct = (value: number) => `${number(value)}%`;
-export const total = <T>(rows: readonly T[], get: (row: T) => number) =>
-  rows.reduce((sum, row) => sum + get(row), 0);
-export const matches = (query: string, ...values: string[]) =>
-  values.some((value) => value.toLowerCase().includes(query));
-export const fixedDate = (offset: number) => {
-  const date = new Date(Date.UTC(2026, 9, 12 + offset));
-  return date;
-};
+import { make, money, number, total } from './workbench-values';
+export {
+  make,
+  money,
+  number,
+  total,
+  pct,
+  compactMoney,
+  matches,
+  fixedDate,
+} from './workbench-values';
 
-export function button(text: string, click: () => void, primary = false) {
-  const control = createButtonElement(document, {
-    label: text,
-    className: primary ? 'rv-btn rv-btn-primary primary' : 'rv-btn',
-    onClick: click,
-  });
-  // The visible text may change later; let it remain the accessible name.
-  control.removeAttribute('aria-label');
-  return control;
-}
+import { button, disposeDropdowns, field, select } from './workbench-controls';
+export {
+  button,
+  deleteButton,
+  dropdown,
+  select,
+  personSelect,
+  selectOptions,
+  input,
+  field,
+  type SharedSelectElement,
+} from './workbench-controls';
 
-export function deleteButton(text: string, click: () => void) {
-  const control = button(text, click);
-  control.classList.add('rv-btn-danger');
-  control.dataset.icon = 'trash';
-  return control;
-}
+export { cellAction } from './workbench-columns';
 
-const dropdownOwners = new WeakMap<
-  HTMLElement,
-  ReturnType<typeof createDropdownControl<string>>
->();
-function disposeDropdowns(root: ParentNode) {
-  const elements = [
-    ...root.querySelectorAll<HTMLElement>('[data-demo-dropdown]'),
-  ];
-  if (root instanceof HTMLElement && root.matches('[data-demo-dropdown]'))
-    elements.unshift(root);
-  elements.forEach((element) => {
-    dropdownOwners.get(element)?.destroy();
-    dropdownOwners.delete(element);
-  });
-}
-/** Shared select control; the workbench releases it with its containing surface. */
-export function dropdown(
-  label: string,
-  values: readonly string[],
-  initial: string,
-) {
-  const control = createDropdownControl(document, {
-    source: values.map((value) => ({ value, label: value })),
-    value: initial,
-    config: { ariaLabel: label, topLayer: true, nativeTabNavigation: true },
-  });
-  control.element.dataset.demoDropdown = '';
-  dropdownOwners.set(control.element, control);
-  return control;
-}
-export type SharedSelectElement = HTMLDivElement & {
-  value: string;
-  disabled: boolean;
-  required: boolean;
-  setOptionLabel: (index: number, label: string) => void;
-  setOptions: (options: readonly { value: string; label: string }[]) => void;
-};
-/** DOM-facing adapter for existing workbench form and toolbar handlers. */
-export function select(
-  label: string,
-  values: readonly string[],
-  initial: string,
-  change?: (value: string) => void,
-): SharedSelectElement {
-  const control = dropdown(label, values, initial);
-  const element = control.element as SharedSelectElement;
-  let required = false;
-  Object.defineProperties(element, {
-    value: {
-      get: () => control.value,
-      set: (value) => {
-        control.value = value;
-      },
-    },
-    disabled: {
-      get: () => control.disabled,
-      set: (value) => {
-        control.disabled = value;
-      },
-    },
-    required: {
-      get: () => required,
-      set: (value) => {
-        required = !!value;
-        control.update({
-          triggerAttributes: { 'aria-required': required ? 'true' : undefined },
-        });
-      },
-    },
-  });
-  element.setOptionLabel = (index, nextLabel) => {
-    control.source = control.source.map((item, i) =>
-      i === index ? { ...item, label: nextLabel } : item,
-    );
-  };
-  element.setOptions = (options) => {
-    control.source = options.map((option) => ({ ...option }));
-  };
-  if (change) element.onchange = () => change(element.value);
-  control.onChange = () =>
-    element.dispatchEvent(new Event('change', { bubbles: true }));
-  return element;
-}
-
-/** Render a person's portrait in both the selected value and the menu. */
-export function personSelect(
-  label: string,
-  values: readonly string[],
-  initial: string,
-): SharedSelectElement {
-  const element = select(label, values, initial);
-  const owner = dropdownOwners.get(element)!;
-  const render = (
-    h: (...args: any[]) => any,
-    option: { label: string; value: string },
-  ) =>
-    h('span', { class: 'campaign-rich-option' }, [
-      ...(option.value
-        ? [
-            h('img', {
-              class: 'campaign-owner-photo',
-              src: personPortrait(option.label),
-              alt: '',
-            }),
-          ]
-        : []),
-      h('span', {}, option.label),
-    ]);
-  owner.update({
-    renderOption: (h, option) => render(h, option),
-    renderValue: (h, option) => render(h, option),
-  });
-  return element;
-}
-
-export function selectOptions(
-  label: string,
-  options: readonly { value: string; label: string }[],
-  initial: string,
-): SharedSelectElement {
-  const control = select(
-    label,
-    options.map((option) => option.value),
-    initial,
-  );
-  control.setOptions(options);
-  return control;
-}
-
-export function input(label: string, value = '', type = 'text') {
-  const control = createTextControl(document, '');
-  control.removeAttribute('placeholder');
-  control.setAttribute('aria-label', label);
-  control.type = type;
-  control.value = value;
-  return control;
-}
-
-export function field(label: string, control: HTMLElement) {
-  const wrapper = make(
-    control.hasAttribute('data-demo-dropdown') ? 'div' : 'label',
-    '',
-    'workbench-field',
-  );
-  wrapper.append(make('span', label), control);
-  return wrapper;
-}
-
-type Template = NonNullable<ColumnRegular['cellTemplate']>;
-export function cellAction(
-  h: Parameters<Template>[0],
-  title: string,
-  label: string | ReturnType<Parameters<Template>[0]>,
-  callback: () => void,
-) {
-  return renderCellAction(h, {
-    label: title,
-    className: 'cell-action',
-    ...(typeof label === 'string' ? { text: label } : { content: () => label }),
-    onActivate: callback,
-  });
-}
-export const compactMoney = (value: number) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(value);
-
-export function groupedMetrics(columns: ColumnData): ColumnData {
-  return columns.map((column) =>
-    'children' in column
-      ? { ...column, children: groupedMetrics(column.children) }
-      : { ...column, sortable: false },
-  );
-}
+export { groupedMetrics } from './workbench-columns';
 
 export interface WorkbenchFormOptions {
   cancel?: false | { label?: string };
@@ -492,11 +328,16 @@ export function mountScreen(
       'product-kpis',
     ].includes(example.id)
   )
+    grid.keyedRowSelection =
+      example.id === 'job-schedule'
+        ? jobScheduleKeyedSelection
+        : example.id === 'service-visits'
+          ? visitKeyedSelection
+          : { key: 'id' };
+  if (example.id === 'project-budget') {
     grid.keyedRowSelection = { key: 'id' };
-  if (example.id === 'project-budget')
-    grid.keyedRowSelection = {
-      key: (row) => (row.group ? `group:${String(row.label)}` : row.id),
-    };
+    grid.tree = { expandedRowIds: new Set() };
+  }
   if (
     [
       'job-schedule',
@@ -514,61 +355,105 @@ export function mountScreen(
       'stretch',
       window.matchMedia('(max-width: 650px)').matches ? 0 : 1,
     );
-  grid.tooltip = { showDelayMs: 200, animation: true };
+  grid.tooltip =
+    example.id === 'job-schedule'
+      ? jobScheduleTooltip
+      : example.id === 'service-visits'
+        ? visitTooltip
+        : { showDelayMs: 200, animation: true };
   grid.dataGridContextMenu = advancedColumnMenu;
-  grid.plugins = [
-    ColumnDialogPlugin,
-    ExportExcelPlugin,
-    ColumnHeaderMenuPlugin,
-    ...([
-      'product-kpis',
-      'scale-up-index',
-      'brand-scorecard',
-      'supplier-quality',
-      'job-schedule',
-    ].includes(example.id)
-      ? [TooltipPlugin]
-      : []),
-    ...(example.id === 'reliability-index' ? [RowChartHoverPlugin] : []),
-    ...([
-      'job-schedule',
-      'service-visits',
-      'campaign-performance',
-      'product-kpis',
-      'supplier-quality',
-      'scale-up-index',
-      'reliability-index',
-    ].includes(example.id)
-      ? [ColumnStretchPlugin]
-      : []),
-    ...(['service-visits', 'job-schedule', 'product-kpis'].includes(example.id)
-      ? [GridPopoverPlugin]
-      : []),
-    ...(['service-visits', 'job-schedule'].includes(example.id)
-      ? [DateRangeColumnsPlugin]
-      : []),
-    ...(['campaign-performance', 'product-kpis'].includes(example.id)
-      ? [AdvanceFilterPlugin]
-      : []),
-    ...(example.id === 'campaign-performance' ? [GridConfiguratorPlugin] : []),
-    ...(layout.checks ? [RowSelectPlugin] : []),
-    ...([
-      'service-visits',
-      'campaign-performance',
-      'job-schedule',
-      'product-kpis',
-      'project-budget',
-    ].includes(example.id)
-      ? [KeyedRowSelectionPlugin]
-      : []),
-    ...(layout.merges ? [CellMergePlugin] : []),
-    ...(example.id === 'product-kpis'
-      ? [GridStatusLinePlugin]
+  grid.plugins =
+    example.id === 'service-visits'
+      ? visitPlugins
       : example.id === 'scale-up-index'
-        ? [GridStatePlugin]
-        : []),
-    ...(layout.page ? [PaginationPlugin] : []),
-  ];
+        ? scaleUpPlugins
+        : example.id === 'brand-scorecard'
+          ? brandPlugins
+          : example.id === 'sales-to-target'
+            ? salesPlugins
+            : example.id === 'product-kpis'
+              ? productPlugins
+              : example.id === 'campaign-performance'
+                ? campaignPlugins
+                : example.id === 'job-schedule'
+                  ? jobSchedulePlugins
+                  : example.id === 'patient-cohorts'
+                    ? cohortPlugins
+                    : example.id === 'supplier-quality'
+                      ? supplierQualityPlugins
+                      : example.id === 'reliability-index'
+                        ? reliabilityPlugins
+                        : example.id === 'project-budget'
+                          ? budgetPlugins
+                          : [
+                              ColumnDialogPlugin,
+                              ExportExcelPlugin,
+                              ColumnHeaderMenuPlugin,
+                              ...([
+                                'product-kpis',
+                                'scale-up-index',
+                                'brand-scorecard',
+                                'supplier-quality',
+                                'job-schedule',
+                              ].includes(example.id)
+                                ? [TooltipPlugin]
+                                : []),
+                              ...(example.id === 'reliability-index'
+                                ? [RowChartHoverPlugin]
+                                : []),
+                              ...([
+                                'job-schedule',
+                                'service-visits',
+                                'campaign-performance',
+                                'product-kpis',
+                                'supplier-quality',
+                                'scale-up-index',
+                                'reliability-index',
+                              ].includes(example.id)
+                                ? [ColumnStretchPlugin]
+                                : []),
+                              ...([
+                                'service-visits',
+                                'job-schedule',
+                                'product-kpis',
+                              ].includes(example.id)
+                                ? [GridPopoverPlugin]
+                                : []),
+                              ...(['service-visits', 'job-schedule'].includes(
+                                example.id,
+                              )
+                                ? [DateRangeColumnsPlugin]
+                                : []),
+                              ...([
+                                'campaign-performance',
+                                'product-kpis',
+                              ].includes(example.id)
+                                ? [AdvanceFilterPlugin]
+                                : []),
+                              ...(example.id === 'campaign-performance'
+                                ? [GridConfiguratorPlugin]
+                                : []),
+                              ...(example.id === 'project-budget'
+                                ? [TreeDataPlugin]
+                                : []),
+                              ...(layout.checks ? [RowSelectPlugin] : []),
+                              ...([
+                                'service-visits',
+                                'campaign-performance',
+                                'job-schedule',
+                                'product-kpis',
+                                'project-budget',
+                              ].includes(example.id)
+                                ? [KeyedRowSelectionPlugin]
+                                : []),
+                              ...(layout.merges ? [CellMergePlugin] : []),
+                              ...(example.id === 'product-kpis'
+                                ? [GridStatusLinePlugin]
+                                : example.id === 'scale-up-index'
+                                  ? [GridStatePlugin]
+                                  : []),
+                              ...(layout.page ? [PaginationPlugin] : []),
+                            ];
   if (example.id === 'campaign-performance')
     grid.filter = {
       columnFilterButton: false,
@@ -576,53 +461,7 @@ export function mountScreen(
       groupedFilter: {},
       slider: { showRangeInputs: true },
     };
-  if (example.id === 'product-kpis') {
-    const names: Record<string, string> = {
-      label: 'Product',
-      revenue: 'Revenue',
-      profit: 'Profit',
-      status: 'KPI Status',
-    };
-    grid.gridStatusLine = {
-      sortLabel: (sort) => {
-        const entry = Object.entries(sort)[0];
-        return entry
-          ? `Sorted by ${names[entry[0]] ?? entry[0]}${entry[1] === 'desc' ? ', descending' : ''}`
-          : '';
-      },
-      legends: [
-        {
-          label: 'Promo Calendar legend',
-          items: [
-            { id: 'promo', label: 'Promo week', color: demoColors.purpleLight },
-            { id: 'loss', label: 'Promo at a loss', color: demoColors.pink },
-            {
-              id: 'met',
-              label: 'At target, full price',
-              color: demoColors.teal,
-            },
-          ],
-        },
-        {
-          label: 'Revenue Trend legend',
-          items: [
-            {
-              id: 'current',
-              label: 'This period',
-              color: demoColors.purple,
-              marker: 'line',
-            },
-            {
-              id: 'prior',
-              label: 'Period before',
-              color: demoColors.purpleLight,
-              marker: 'line',
-            },
-          ],
-        },
-      ],
-    };
-  }
+  if (example.id === 'product-kpis') grid.gridStatusLine = productStatusLine;
   if (layout.merges) options.cellMerge = [];
   let currentRows: DataType[] = [];
   const remotePage = [
@@ -631,7 +470,7 @@ export function mountScreen(
     'service-visits',
   ].includes(example.id);
   let page = 0;
-  let itemCount = 10;
+  let itemCount = example.id === 'job-schedule' ? jobSchedulePageSize : 10;
   const productPageInfo = make('div', '', 'product-page-info');
   const updateProductPageInfo = () => {
     const start = currentRows.length ? page * itemCount + 1 : 0;
@@ -640,18 +479,20 @@ export function mountScreen(
   };
   if (layout.page) {
     options.pagination = {
-      itemsPerPage: itemCount,
-      initialPage: 0,
-      total: 0,
-      buttonCount: 3,
-      pageSizes: false,
-      info: true,
-      totalInfo: true,
-      ...(example.id === 'service-visits'
-        ? { locales: { items: 'sites' } }
-        : example.id === 'job-schedule'
-          ? { locales: { items: 'jobs' } }
-          : {}),
+      ...(example.id === 'job-schedule'
+        ? jobSchedulePagination(0, 0)
+        : {
+            itemsPerPage: itemCount,
+            initialPage: 0,
+            total: 0,
+            buttonCount: 3,
+            pageSizes: false,
+            info: true,
+            totalInfo: true,
+            ...(example.id === 'service-visits'
+              ? { locales: { items: 'sites' } }
+              : {}),
+          }),
       ...(remotePage
         ? {
             // These loaders read mutable demo state.
@@ -690,11 +531,16 @@ export function mountScreen(
   const viewportListeners: (() => void)[] = [];
   const resize = () => viewportListeners.forEach((listener) => listener());
   viewport.addEventListener('change', resize);
-  options.columnDialog = {
-    title: 'Visible columns',
-    disableDrag: true,
-    hideAttribution: true,
-  };
+  options.columnDialog =
+    example.id === 'job-schedule'
+      ? jobScheduleColumnDialog
+      : example.id === 'service-visits'
+        ? visitColumnDialog
+        : {
+            title: 'Visible columns',
+            disableDrag: true,
+            hideAttribution: true,
+          };
   const report = (message: string, undo?: () => void) => {
     toaster.show({
       title: message,
@@ -881,28 +727,43 @@ export function mountScreen(
         suppliedColumns = columns;
         grid.columns = layout.checks
           ? [
-              {
-                prop: 'selected',
-                columnChooser: false,
-                name: '',
-                filter: false,
-                size: 49,
-                rowSelect: ({ model }: { model: DataType }) =>
-                  !model.total && !model.footer,
-                ...([
-                  'service-visits',
-                  'job-schedule',
-                  'product-kpis',
-                  'project-budget',
-                ].includes(example.id)
-                  ? {
-                      rowSelectLabel: ({ model }: { model: DataType }) =>
-                        `Select ${model.label}`,
-                      rowSelectAllLabel: `Select all ${example.id === 'job-schedule' ? 'jobs' : example.id === 'service-visits' ? 'sites' : example.id === 'product-kpis' ? 'products' : 'lines'}`,
-                    }
-                  : {}),
-                pin: 'colPinStart',
-              },
+              ...(example.id === 'job-schedule'
+                ? [jobScheduleSelectionColumn]
+                : example.id === 'service-visits'
+                  ? [visitSelectionColumn]
+                  : example.id === 'campaign-performance'
+                    ? [campaignSelectionColumn]
+                    : example.id === 'product-kpis'
+                      ? [productSelectionColumn]
+                      : example.id === 'project-budget'
+                        ? [budgetSelectionColumn]
+                        : [
+                            {
+                              prop: 'selected',
+                              columnChooser: false,
+                              name: '',
+                              filter: false,
+                              size: 49,
+                              rowSelect: ({ model }: { model: DataType }) =>
+                                !model.total && !model.footer,
+                              ...([
+                                'service-visits',
+                                'job-schedule',
+                                'product-kpis',
+                                'project-budget',
+                              ].includes(example.id)
+                                ? {
+                                    rowSelectLabel: ({
+                                      model,
+                                    }: {
+                                      model: DataType;
+                                    }) => `Select ${model.label}`,
+                                    rowSelectAllLabel: `Select all ${example.id === 'job-schedule' ? 'jobs' : example.id === 'service-visits' ? 'sites' : example.id === 'product-kpis' ? 'products' : 'lines'}`,
+                                  }
+                                : {}),
+                              pin: 'colPinStart' as const,
+                            },
+                          ]),
               ...columns,
             ]
           : columns;
@@ -910,6 +771,7 @@ export function mountScreen(
       if (
         example.id === 'project-budget' ||
         example.id === 'scale-up-index' ||
+        example.id === 'sales-to-target' ||
         example.id === 'patient-cohorts'
       )
         grid.pinnedBottomSource = pinned;

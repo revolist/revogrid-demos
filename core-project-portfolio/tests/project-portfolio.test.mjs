@@ -70,13 +70,13 @@ test('all framework shells bind the host dark-mode state', async () => {
   ])
     assert.match(await readFile(new URL(file, sourceRoot), 'utf8'), /is-dark/);
   assert.match(
-    await readFile(new URL('project-portfolio.css', sourceRoot), 'utf8'),
+    await readFile(new URL('project-portfolio.scss', sourceRoot), 'utf8'),
     /\.portfolio-demo\.is-dark/,
   );
 });
 test('the demo and grid can shrink inside the viewport workspace', async () => {
   const css = await readFile(
-    new URL('project-portfolio.css', sourceRoot),
+    new URL('project-portfolio.scss', sourceRoot),
     'utf8',
   );
   assert.match(css, /\.portfolio-demo\s*\{[^}]*min-height:\s*0/);
@@ -84,7 +84,7 @@ test('the demo and grid can shrink inside the viewport workspace', async () => {
 });
 test('adapts every status pill for the dark theme', async () => {
   const css = await readFile(
-    new URL('project-portfolio.css', sourceRoot),
+    new URL('project-portfolio.scss', sourceRoot),
     'utf8',
   );
   assert.match(

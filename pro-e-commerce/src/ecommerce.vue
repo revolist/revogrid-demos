@@ -14,21 +14,21 @@
         :value="quickSearch"
         aria-label="Search customers"
         placeholder="Search customers, cities, products…"
-        :on-value-change="applyQuickSearch"
+        @value-change="applyQuickSearch"
       />
       <Dropdown
         class-name="rv-select ecommerce-preset"
         :source="segmentOptions"
         :value="activePreset"
         :config="{ ariaLabel: 'Saved segments', nativeTabNavigation: true }"
-        :on-change="applyPreset"
+        @change="applyPreset"
       />
       <Dropdown
         class-name="rv-select ecommerce-view"
         :source="viewOptions"
         :value="columnView"
         :config="{ ariaLabel: 'Column view', nativeTabNavigation: true }"
-        :on-change="setColumnView"
+        @change="setColumnView"
       />
       <button
         v-rv-control

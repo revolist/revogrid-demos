@@ -1,0 +1,36 @@
+@use '../../../../../composables/demo-layout' as demo-layout;
+
+@use '../../../styles/breakpoints' as breakpoints;
+
+.cohort-filter {
+  flex: 0 0 auto;
+  min-width: 0;
+
+  .dropdown-container {
+    width: auto;
+    min-width: 0;
+  }
+}
+.cohort-search-tools {
+  @include demo-layout.row;
+  gap: 8px;
+  min-width: 0;
+  & > button {
+    svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+  }
+}
+@include breakpoints.compact {
+  .cohort-filter,
+  .cohort-filter .dropdown-container,
+  .cohort-search-tools {
+    width: 100%;
+  }
+  .cohort-search-tools > [data-rv-vue-host] {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}

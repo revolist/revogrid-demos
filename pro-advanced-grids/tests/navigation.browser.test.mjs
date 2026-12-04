@@ -30,34 +30,24 @@ test('direct example routes mount and clean up without a navigation strip', asyn
   try {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(`${url}#category-forecast`);
+    await page.goto(`${url}previews/category-forecast/javascript/`);
     await page.locator('.forecast-grid').waitFor();
     assert.equal(await page.locator('.workbench-nav').count(), 0);
-    await page.evaluate(() => {
-      location.hash = 'reliability-index';
-    });
+    await page.goto(new URL('/previews/reliability-index/javascript/', url).href);
     await page
       .getByRole('button', { name: 'Open Order journal durability' })
       .waitFor();
-    await page.evaluate(() => {
-      location.hash = 'supplier-quality';
-    });
+    await page.goto(new URL('/previews/supplier-quality/javascript/', url).href);
     await page
       .getByRole('button', { name: 'Open Aster Circuit Works' })
       .waitFor();
-    await page.evaluate(() => {
-      location.hash = 'job-schedule';
-    });
+    await page.goto(new URL('/previews/job-schedule/javascript/', url).href);
     await page
       .getByRole('button', { name: 'Open Lantern Festival Setup' })
       .waitFor();
-    await page.evaluate(() => {
-      location.hash = 'category-forecast';
-    });
+    await page.goto(new URL('/previews/category-forecast/javascript/', url).href);
     await page.locator('.forecast-grid').waitFor();
-    await page.evaluate(() => {
-      location.hash = 'campaign-performance';
-    });
+    await page.goto(new URL('/previews/campaign-performance/javascript/', url).href);
 
     await page
       .getByRole('button', { name: 'Open Community Plan Member Event' })
@@ -65,9 +55,7 @@ test('direct example routes mount and clean up without a navigation strip', asyn
     assert.equal(await page.locator('.forecast').count(), 0);
     assert.equal(await page.locator('.workbench-grid').count(), 1);
     assert.equal(await page.locator('.forecast-grid').count(), 0);
-    await page.evaluate(() => {
-      location.hash = 'category-forecast';
-    });
+    await page.goto(new URL('/previews/category-forecast/javascript/', url).href);
     await page.locator('.forecast-grid').waitFor();
     assert.equal(await page.locator('.forecast-grid').count(), 1);
     assert.equal(await page.locator('.workbench-grid').count(), 0);
@@ -101,7 +89,7 @@ test('trial sparklines render unpinned cells in each trend view', async () => {
       'product-kpis',
       'supplier-quality',
     ]) {
-      await page.goto(`${url}#${id}`);
+      await page.goto(`${url}previews/${id}/javascript/`);
       await page.locator('.rgCol .rgCell').first().waitFor();
       await page.locator('.rgCol .rv-comparison-sparkline').first().waitFor();
     }
@@ -116,7 +104,7 @@ test('brand delivery calendar stays inside the editor and saves the selected day
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(`${url}#brand-scorecard`);
+    await page.goto(`${url}previews/brand-scorecard/javascript/`);
     await page.getByRole('button', { name: 'Add Brand' }).click();
     const dialog = page.getByRole('dialog').first();
     await dialog.getByLabel('Brand name').fill('Example Outdoor');
@@ -155,7 +143,7 @@ test('all advanced demo views use shared dropdowns instead of native selects', a
       'project-budget',
       'patient-cohorts',
     ]) {
-      await page.goto(`${url}#${id}`);
+      await page.goto(`${url}previews/${id}/javascript/`);
       await page.locator('revo-grid').first().waitFor();
       assert.equal(
         await page.locator('select').count(),
@@ -187,7 +175,7 @@ test('shared demo palette is available in every advanced view', async () => {
       'project-budget',
       'patient-cohorts',
     ]) {
-      await page.goto(`${url}#${id}`);
+      await page.goto(`${url}previews/${id}/javascript/`);
       const view = page.locator('.workbench, .forecast').first();
       await view.waitFor();
       if (id === 'category-forecast' && process.env.PALETTE_SCREENSHOT_PATH) {
@@ -223,7 +211,7 @@ test('forecast bullet markers stay circular and centered at different track heig
     viewport: { width: 1600, height: 1000 },
   });
   try {
-    await page.goto(`${url}#category-forecast`);
+    await page.goto(`${url}previews/category-forecast/javascript/`);
     await page.getByText('Coastal Walking Shoes', { exact: true }).waitFor();
     const chart = page.locator('.forecast-grid .rv-bullet-chart').first();
     const measure = () =>
@@ -266,7 +254,7 @@ test('brand scorecard leaders open their detail', async () => {
     viewport: { width: 1600, height: 1000 },
   });
   try {
-    await page.goto(`${url}#brand-scorecard`);
+    await page.goto(`${url}previews/brand-scorecard/javascript/`);
     await page.locator('.brand-heading .brand-symbol').first().waitFor();
     const section = page.locator('.brand-section.sales');
     await section.locator('.brand-leaders > span').first().waitFor();
@@ -321,7 +309,7 @@ test('demo headers open the shared column menu', async () => {
       ['reliability-index', 'Owner'],
     ];
     for (const [id, label] of examples) {
-      await page.goto(`${url}#${id}`);
+      await page.goto(`${url}previews/${id}/javascript/`);
       const header = page
         .locator('.rgHeaderCell')
         .filter({ hasText: label })
@@ -361,7 +349,7 @@ test('cohort column menu sorts groups without mixing their rows', async () => {
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(`${url}#patient-cohorts`);
+    await page.goto(`${url}previews/patient-cohorts/javascript/`);
     const trigger = page.getByRole('button', { name: 'Answers column menu' });
     const groups = () =>
       page
@@ -415,17 +403,10 @@ test('group controls toggle their current state', async () => {
       ],
     ];
     for (const [id, initial, after] of examples) {
-      await page.goto(`${url}#${id}`);
+      await page.goto(`${url}previews/${id}/javascript/`);
       if (id === 'scale-up-index') {
         // The grid virtualizes rows, so filter to the province under test.
-        await page
-          .locator('.rv-search-action-bar')
-          .getByLabel('Filter', { exact: true })
-          .click();
-        await page
-          .locator('.workbench-filter-panel')
-          .getByRole('combobox', { name: 'Province' })
-          .click();
+        await page.getByRole('combobox', { name: 'Province', exact: true }).click();
         await page
           .getByRole('option', { name: 'South Holland', exact: true })
           .click();
@@ -451,7 +432,7 @@ test('embedded forecast uses the shared summary controls', async () => {
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(`${url}#category-forecast`);
+    await page.goto(`${url}previews/category-forecast/javascript/`);
     await page.locator('.rv-dotted-comparison').first().waitFor();
     assert.equal(await page.locator('.rv-metric-tile--summary').count(), 3);
     assert.equal(
@@ -462,7 +443,7 @@ test('embedded forecast uses the shared summary controls', async () => {
     await page
       .getByRole('button', { name: 'Dec 2025, every line in view' })
       .hover();
-    await page.getByRole('tooltip').getByText('$7,956,200').waitFor();
+    await page.getByRole('tooltip').getByText('$4,353,200').waitFor();
   } finally {
     await page.close();
   }
@@ -484,7 +465,7 @@ test('row action cells share the same accessible Font Awesome icon', async () =>
       'sales-to-target',
       'project-budget',
     ]) {
-      await page.goto(`${url}#${id}`);
+      await page.goto(`${url}previews/${id}/javascript/`);
       const grid = page.locator('revo-grid').first();
       await grid.waitFor();
       await page.waitForFunction(() =>
@@ -531,7 +512,7 @@ test('product column chooser omits utility columns and uses the standard icon', 
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(`${url}#product-kpis`);
+    await page.goto(`${url}previews/product-kpis/javascript/`);
     const button = page.getByRole('button', { name: 'Columns', exact: true });
     await button.waitFor();
     await button.click();
@@ -567,7 +548,7 @@ test('campaign filter suggestions remain usable after switching demos', async ()
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(`${url}#campaign-performance`);
+    await page.goto(`${url}previews/campaign-performance/javascript/`);
     const checkSuggestions = async () => {
       await page.getByRole('button', { name: 'Filter', exact: true }).click();
       await page.getByRole('button', { name: 'Add condition' }).click();
@@ -599,23 +580,10 @@ test('campaign filter suggestions remain usable after switching demos', async ()
       'project-budget',
       'patient-cohorts',
     ]) {
-      await page.evaluate((id) => {
-        location.hash = id;
-      }, id);
-      await page.waitForFunction(
-        (id) =>
-          document.querySelector('.workbench-content')?.dataset.exampleId ===
-          id,
-        id,
-      );
-      await page.evaluate(() => {
-        location.hash = 'campaign-performance';
-      });
-      await page.waitForFunction(
-        () =>
-          document.querySelector('.workbench-content')?.dataset.exampleId ===
-          'campaign-performance',
-      );
+      await page.goto(new URL(`/previews/${id}/javascript/`, url).href);
+      await page.locator('revo-grid .rgCell').first().waitFor();
+      await page.goto(new URL('/previews/campaign-performance/javascript/', url).href);
+      await page.locator('revo-grid .rgCell').first().waitFor();
       await checkSuggestions();
     }
     await page
@@ -633,7 +601,7 @@ test('action notifications are cleared when navigating between demos', async () 
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(`${url}#service-visits`);
+    await page.goto(`${url}previews/service-visits/javascript/`);
     await page
       .getByRole('button', { name: /Book all .*unbooked visits/ })
       .click();
@@ -641,9 +609,7 @@ test('action notifications are cleared when navigating between demos', async () 
       .locator('.rv-toast')
       .getByText(/visits booked/)
       .waitFor();
-    await page.evaluate(() => {
-      location.hash = 'campaign-performance';
-    });
+    await page.goto(new URL('/previews/campaign-performance/javascript/', url).href);
 
     await page
       .getByRole('button', { name: 'Open Community Plan Member Event' })
@@ -672,7 +638,7 @@ test('all demos use the shared search and action bar', async () => {
       'project-budget',
       'patient-cohorts',
     ]) {
-      await page.goto(`${url}#${id}`);
+      await page.goto(`${url}previews/${id}/javascript/`);
       const bar = page.locator('.rv-search-action-bar');
       await bar.waitFor();
       await bar.locator('.rv-search-input-icon svg').waitFor();
@@ -692,16 +658,20 @@ test('all demos use the shared search and action bar', async () => {
 test('service visit toolbar keeps search usable on mobile', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    await page.goto(`${url}#service-visits`);
+    await page.goto(`${url}previews/service-visits/javascript/`);
     const bar = page.locator('.rv-search-action-bar');
     const input = bar.getByRole('searchbox');
     await input.waitFor();
     const box = await input.boundingBox();
     assert.ok(box.width >= 100, `mobile search width was ${box.width}`);
-    await input.fill('Orchard');
-    await page.getByRole('button', { name: 'Open Orchard Hearth' }).waitFor();
+    await input.fill('Riverside');
+    await page
+      .getByRole('button', { name: 'Open Riverside Arts Hall' })
+      .waitFor();
     assert.equal(
-      await page.getByRole('button', { name: 'Open Alder Table' }).count(),
+      await page
+        .getByRole('button', { name: 'Open Harbor Learning Centre' })
+        .count(),
       0,
     );
   } finally {
@@ -709,12 +679,12 @@ test('service visit toolbar keeps search usable on mobile', async () => {
   }
 });
 
-test('search focus ring stays outside and supplier actions precede the dropdown', async () => {
+test('search focus ring stays outside and supplier actions remain grouped', async () => {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(`${url}#supplier-quality`);
+    await page.goto(`${url}previews/supplier-quality/javascript/`);
     const bar = page.locator('.rv-search-action-bar');
     const search = bar.getByRole('searchbox');
     await search.focus();
@@ -742,8 +712,11 @@ test('search focus ring stays outside and supplier actions precede the dropdown'
             item.querySelector('[role=combobox]')?.getAttribute('aria-label'),
         ),
       );
-    assert.deepEqual(order.slice(0, 3), ['Columns', 'Export XLSX', 'Division']);
-    await search.fill('Cobalt');
+    assert.deepEqual(order, ['Columns', 'Export XLSX']);
+    await page
+      .getByRole('combobox', { name: 'Division', exact: true })
+      .waitFor();
+    await search.fill('Aster');
     await page
       .getByRole('button', { name: 'Open Aster Circuit Works' })
       .waitFor();
@@ -752,41 +725,24 @@ test('search focus ring stays outside and supplier actions precede the dropdown'
   }
 });
 
-test('toolbar filters and columns popups close when switching actions', async () => {
+test('province filter and columns controls remain usable', async () => {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(`${url}#scale-up-index`);
+    await page.goto(`${url}previews/scale-up-index/javascript/`);
     const bar = page.locator('.rv-search-action-bar');
-    const filter = bar.getByLabel('Filter', { exact: true });
     const columns = bar.getByRole('button', { name: 'Columns' });
-    const panel = page.locator('.workbench-filter-panel');
-    await filter.click();
-    await panel.waitFor({ state: 'visible' });
-    await panel.getByRole('combobox', { name: 'Province' }).click();
+    await page.getByRole('combobox', { name: 'Province', exact: true }).click();
     await page.getByRole('option', { name: 'Drenthe', exact: true }).click();
-    assert.equal(await panel.isVisible(), true);
     await columns.focus();
     await page.keyboard.press('Enter');
     await page
       .getByPlaceholder('Search...')
       .last()
       .waitFor({ state: 'visible' });
-    assert.equal(await panel.isVisible(), false);
-    await filter.focus();
-    await page.keyboard.press('Enter');
-    await panel.waitFor({ state: 'visible' });
-    assert.equal(
-      await page.getByPlaceholder('Search...').last().isVisible(),
-      false,
-    );
     await page.keyboard.press('Escape');
-    await panel.waitFor({ state: 'hidden' });
-    assert.equal(
-      await filter.evaluate((el) => document.activeElement === el),
-      true,
-    );
+    await page.getByPlaceholder('Search...').last().waitFor({ state: 'hidden' });
   } finally {
     await page.close();
   }
@@ -799,7 +755,7 @@ test('demo creation actions expose accessible buttons', async () => {
     for (const [id, label] of [
       ['campaign-performance', 'New Campaign'],
       ['product-kpis', 'Add Product'],
-      ['service-visits', 'Add Kitchen'],
+      ['service-visits', 'Add Site'],
       ['category-forecast', 'Add Line'],
       ['job-schedule', 'Add Job'],
       ['supplier-quality', 'Add Supplier'],
@@ -809,7 +765,7 @@ test('demo creation actions expose accessible buttons', async () => {
       ['brand-scorecard', 'Add Brand'],
       ['project-budget', 'Add Line'],
     ]) {
-      await page.goto(`${url}#${id}`);
+      await page.goto(`${url}previews/${id}/javascript/`);
       const button = page.getByRole('button', { name: label, exact: true });
       await button.waitFor();
       await button.evaluate((el) =>
@@ -833,7 +789,7 @@ test('brand scorecard section toggles remain usable', async () => {
     viewport: { width: 1600, height: 1000 },
   });
   try {
-    await page.goto(`${url}#brand-scorecard`);
+    await page.goto(`${url}previews/brand-scorecard/javascript/`);
     const toggle = page.getByRole('button', { name: 'Collapse Sales' });
     await toggle.waitFor();
     await toggle.click();
@@ -858,7 +814,7 @@ test('stretched demo columns leave room for vertical scrollbars', async () => {
       'product-kpis',
       'service-visits',
     ]) {
-      await page.goto(`${url}#${demo}`);
+      await page.goto(`${url}previews/${demo}/javascript/`);
       await page.locator('revo-grid .rgCell').first().waitFor();
       await page.waitForFunction(() => {
         const grid = document.querySelector('revo-grid');
@@ -891,7 +847,7 @@ test('supplier and job action columns scroll with aligned headers and cells', as
   try {
     for (const demo of ['supplier-quality', 'job-schedule']) {
       await page.setViewportSize({ width: 1600, height: 900 });
-      await page.goto(`${url}#${demo}`);
+      await page.goto(`${url}previews/${demo}/javascript/`);
       const grid = page.locator('revo-grid.workbench-grid').first();
       await grid.locator('.rgCell').first().waitFor();
       await page.waitForFunction(async () => {
@@ -899,9 +855,9 @@ test('supplier and job action columns scroll with aligned headers and cells', as
         const column = (await grid.getColumns()).find(
           (item) =>
             item.prop ===
-            (location.hash.includes('supplier') ? 'division' : 'label'),
+            (location.pathname.includes('supplier') ? 'division' : 'label'),
         );
-        return column?.size > (location.hash.includes('supplier') ? 170 : 230);
+        return column?.size > (location.pathname.includes('supplier') ? 170 : 230);
       });
       assert.equal(
         await grid.evaluate(
@@ -952,7 +908,7 @@ test('patient cohort stretches the signal column inside a single frame', async (
     viewport: { width: 1600, height: 900 },
   });
   try {
-    await page.goto(`${url}#patient-cohorts`);
+    await page.goto(`${url}previews/patient-cohorts/javascript/`);
     const grid = page.locator('revo-grid.workbench-grid');
     await grid.locator('.rgCell').first().waitFor();
     await page.waitForFunction(
@@ -1003,7 +959,7 @@ test('column header toggles its menu and switches to another header', async () =
     viewport: { width: 1440, height: 900 },
   });
   try {
-    await page.goto(`${url}#campaign-performance`);
+    await page.goto(`${url}previews/campaign-performance/javascript/`);
     const grid = page.locator('revo-grid.workbench-grid');
     const spend = grid
       .locator('.rgHeaderCell')
@@ -1036,7 +992,7 @@ test('service visits expose the due status', async () => {
     viewport: { width: 1440, height: 900 },
   });
   try {
-    await page.goto(`${url}#service-visits`);
+    await page.goto(`${url}previews/service-visits/javascript/`);
     const marked = page.locator('.visit-cell--due').first();
     await marked.waitFor();
     assert.notEqual(
@@ -1053,7 +1009,7 @@ test('reliability names and avatars have larger readable sizes', async () => {
     viewport: { width: 1440, height: 900 },
   });
   try {
-    await page.goto(`${url}#reliability-index`);
+    await page.goto(`${url}previews/reliability-index/javascript/`);
     const name = page.getByRole('button', {
       name: 'Open Order journal durability',
     });
@@ -1071,7 +1027,7 @@ test('province controls expand groups without a duplicate company expand icon', 
     viewport: { width: 1440, height: 900 },
   });
   try {
-    await page.goto(`${url}#scale-up-index`);
+    await page.goto(`${url}previews/scale-up-index/javascript/`);
     const summaries = page.locator('.scale-company--summary');
     await summaries.first().waitFor();
     assert.equal(await summaries.locator('.rv-expand-icon, button').count(), 0);
@@ -1112,7 +1068,7 @@ test('demos fit the viewport and let the grid fill the available height', async 
         'project-budget',
         'patient-cohorts',
       ]) {
-        await page.goto(`${url}#${id}`);
+        await page.goto(`${url}previews/${id}/javascript/`);
         const grid = page.locator('revo-grid').first();
         await grid.waitFor();
         const sizes = await page.evaluate(() => {
@@ -1146,11 +1102,9 @@ test('all sales country labels and store counts fit within their cells', async (
     viewport: { width: 1440, height: 900 },
   });
   try {
-    await page.goto(`${url}#sales-to-target`);
+    await page.goto(`${url}previews/sales-to-target/javascript/`);
     const grid = page.locator('revo-grid.workbench-grid');
-    await page
-      .getByRole('button', { name: 'Open Denver Union Station' })
-      .waitFor();
+    await grid.locator('.rgCell').first().waitFor();
     const countries = await grid.evaluate(async (element) => [
       ...new Set(
         (await element.getVisibleSource())
@@ -1197,7 +1151,7 @@ test('brand scorecard view switches datasets', async () => {
     viewport: { width: 1440, height: 900 },
   });
   try {
-    await page.goto(`${url}#brand-scorecard`);
+    await page.goto(`${url}previews/brand-scorecard/javascript/`);
     const group = page.getByRole('group', { name: 'Scorecard view' });
     await group.waitFor();
     await group.getByRole('button', { name: 'Styles' }).click();
@@ -1218,7 +1172,7 @@ test('sales status filter can be cleared', async () => {
     viewport: { width: 1440, height: 900 },
   });
   try {
-    await page.goto(`${url}#sales-to-target`);
+    await page.goto(`${url}previews/sales-to-target/javascript/`);
     const scale = page.getByRole('img', {
       name: 'Target attainment from behind to ahead',
     });
@@ -1227,19 +1181,20 @@ test('sales status filter can be cleared', async () => {
     const control = page.getByRole('group', { name: 'Store attainment' });
     const behind = control.getByRole('button', { name: /^Behind/ });
     await behind.waitFor();
-    await behind.click();
-    await page.waitForFunction(
-      () =>
-        document
-          .querySelector('[data-status="Behind"]')
-          ?.getAttribute('aria-pressed') === 'true',
-    );
+    assert.equal(await behind.getAttribute('aria-pressed'), 'true');
     await behind.click();
     await page.waitForFunction(
       () =>
         document
           .querySelector('[data-status="Behind"]')
           ?.getAttribute('aria-pressed') === 'false',
+    );
+    await behind.click();
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector('[data-status="Behind"]')
+          ?.getAttribute('aria-pressed') === 'true',
     );
   } finally {
     await page.close();
@@ -1252,9 +1207,10 @@ test('selection-enabled demos do not show checkboxes on total rows', async () =>
   });
   try {
     for (const demo of ['project-budget', 'job-schedule']) {
-      await page.goto(`${url}#${demo}`);
+      await page.goto(`${url}previews/${demo}/javascript/`);
       const grid = page.locator('revo-grid.workbench-grid').first();
-      const total = grid.locator('revogr-data[type="rowPinEnd"]');
+      const pin = demo === 'job-schedule' ? 'rowPinStart' : 'rowPinEnd';
+      const total = grid.locator(`revogr-data[type="${pin}"]`);
       await total.locator('.rgCell').first().waitFor();
       assert.equal(await total.getByRole('checkbox').count(), 0, demo);
       await grid
@@ -1282,7 +1238,7 @@ test('dark headers and rejected counts remain readable', async () => {
       ['brand-scorecard', '.brand-portfolio b', '.rgCell'],
       ['sales-to-target', '.sales-variance.bad', '.rgCell'],
     ]) {
-      await page.goto(`${url}#${id}`);
+      await page.goto(`${url}previews/${id}/javascript/`);
       await page.evaluate(() => document.documentElement.classList.add('dark'));
       const target = page.locator(selector).first();
       await target.waitFor();

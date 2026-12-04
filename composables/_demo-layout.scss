@@ -1,0 +1,20 @@
+// Layout primitives shared by the standalone demo surfaces.
+@mixin row {
+  display: flex;
+  align-items: center;
+}
+
+@mixin inline-row {
+  display: inline-flex;
+  align-items: center;
+}
+
+@mixin column {
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin centered-grid {
+  display: grid;
+  place-items: center;
+}

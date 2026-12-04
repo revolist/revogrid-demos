@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { after, before, test } from 'node:test';
 import { preview } from 'vite';
-import { initialJobs } from '../src/examples/job-schedule/job-schedule-data.ts';
+import { initialJobs } from '../src/examples/job-schedule/data/job-schedule-data.ts';
 const { chromium } = createRequire(import.meta.url)('playwright');
 let server, browser, url;
 before(async () => {
@@ -14,7 +14,7 @@ before(async () => {
     },
     preview: { host: '127.0.0.1', port: 0, strictPort: false },
   });
-  url = `${server.resolvedUrls.local[0]}#job-schedule`;
+  url = `${server.resolvedUrls.local[0]}previews/job-schedule/javascript/`;
   browser = await chromium.launch({ headless: true });
 });
 after(async () => {

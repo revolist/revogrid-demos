@@ -13,7 +13,7 @@ revo-grid.project-tracker-grid {
   --revo-grid-header-border: var(--pipeline-border);
   --revo-grid-text: var(--pipeline-text);
   --revo-grid-cell-border: var(--pipeline-border);
-  --revo-grid-header-bg: #{token(surface)};
+  --revo-grid-header-bg: transparent;
   --revo-grid-row-hover: #f8faff;
   --rv-column-add-trigger-bg: #f2f6ff;
   --rv-column-add-trigger-hover: #e6f0ff;

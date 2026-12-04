@@ -41,7 +41,7 @@ import {
   loadHRWorkspace,
   type HRWorkspaceState,
 } from './hr-workspace';
-import './hr.css';
+import './hr.scss';
 
 defineCustomElements();
 

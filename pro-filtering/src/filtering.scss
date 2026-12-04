@@ -72,6 +72,12 @@ revo-grid.order-explorer__grid {
   height: 100%;
 }
 
+.order-explorer__grid revo-grid.filter-header[theme],
+revo-grid.order-explorer__grid.filter-header[theme] {
+  --rv-filter-active-column-bg: transparent;
+  --rv-filter-active-column-focused-bg: transparent;
+}
+
 @media (max-width: 720px) {
   .order-explorer__toolbar,
   .order-explorer__search {

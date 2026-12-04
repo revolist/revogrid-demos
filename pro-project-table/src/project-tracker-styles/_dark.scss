@@ -25,7 +25,6 @@
     --pipeline-muted: #{token(dark-muted)};
     --revo-grid-background: #{token(dark-surface)};
     --revo-grid-foreground: #{token(dark-surface)};
-    --revo-grid-header-bg: #{token(dark-surface)};
     --revo-grid-border: var(--rv-ui-border, #3a3a3a);
     --revo-grid-cell-border: var(--rv-ui-border, #3a3a3a);
     --revo-grid-text: #{token(dark-text)};
@@ -67,7 +66,7 @@
       }
     }
 
-    .cell-checkbox,
+    .rgCell.cell-checkbox,
     .rv-column-add-cell-host {
       background: #101521;
     }
@@ -254,7 +253,6 @@
   revo-grid.color-grid revogr-header {
     .rgHeaderCell {
       border-color: #30394a !important;
-      background: token(dark-surface) !important;
     }
 
     .filter-header-content {

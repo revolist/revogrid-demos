@@ -93,7 +93,7 @@ test('all framework shells bind the host dark-mode state', async () => {
   }
   assert.match(
     await readFile(
-      new URL('../src/prompt-library.css', import.meta.url),
+      new URL('../src/prompt-library.scss', import.meta.url),
       'utf8',
     ),
     /\.prompt-demo\.is-dark/,
@@ -102,7 +102,7 @@ test('all framework shells bind the host dark-mode state', async () => {
 
 test('the demo and grid can shrink inside the viewport workspace', async () => {
   const css = await readFile(
-    new URL('../src/prompt-library.css', import.meta.url),
+    new URL('../src/prompt-library.scss', import.meta.url),
     'utf8',
   );
   assert.match(css, /\.prompt-demo\s*\{[^}]*min-height:\s*0/);

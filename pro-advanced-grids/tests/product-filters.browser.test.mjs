@@ -14,7 +14,7 @@ before(async () => {
     },
     preview: { host: '127.0.0.1', port: 0 },
   });
-  url = `${server.resolvedUrls.local[0]}#product-kpis`;
+  url = `${server.resolvedUrls.local[0]}previews/product-kpis/javascript/`;
   browser = await chromium.launch({ headless: true });
 });
 after(async () => {
@@ -66,7 +66,7 @@ test('generated product photos load in the grid and product details', async () =
     );
     assert.match(background, /catalog-generated\.png/);
     const response = await page.request.get(
-      new URL('product-photos/catalog-generated.png', page.url()).href,
+      new URL('../../../product-photos/catalog-generated.png', page.url()).href,
     );
     assert.equal(response.status(), 200);
     assert.match(response.headers()['content-type'], /image\/png/);
@@ -755,9 +755,7 @@ test('performance target dropdowns are cleaned up when switching demos', async (
     await page
       .getByRole('option', { name: '$20K / wk', exact: true })
       .waitFor();
-    await page.evaluate(() => {
-      location.hash = 'campaign-performance';
-    });
+    await page.goto(new URL('/previews/campaign-performance/javascript/', url).href);
     await page.getByRole('button', { name: 'New Campaign' }).waitFor();
     assert.equal(
       await page.locator('.product-targets-popover:visible').count(),
@@ -769,9 +767,7 @@ test('performance target dropdowns are cleaned up when switching demos', async (
         .count(),
       0,
     );
-    await page.evaluate(() => {
-      location.hash = 'product-kpis';
-    });
+    await page.goto(new URL('/previews/product-kpis/javascript/', url).href);
     await page.getByRole('button', { name: 'Performance targets' }).click();
     assert.equal(
       await page

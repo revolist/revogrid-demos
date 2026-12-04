@@ -6,7 +6,7 @@ async function bootstrap() {
         await Promise.all([
           import('react'),
           import('react-dom/client'),
-          import('./forecast.react'),
+          import('./react/Forecast'),
         ]);
       createRoot(host).render(createElement(Demo));
       break;
@@ -14,25 +14,27 @@ async function bootstrap() {
     case 'vue': {
       const [{ createApp }, { default: Demo }] = await Promise.all([
         import('vue'),
-        import('./forecast.vue'),
+        import('./vue/Forecast.vue'),
       ]);
       createApp(Demo).mount(host);
       break;
     }
     case 'angular': {
       await import('zone.js');
-      await import('@angular/compiler');
-      host.append(document.createElement('category-forecast-demo'));
-      const [{ bootstrapApplication }, { CategoryForecastComponent }] =
-        await Promise.all([
+      const compiler = await import('@angular/compiler');
+      compiler.publishFacade(globalThis);
+      host.append(document.createElement('forecast-angular'));
+      const [{ bootstrapApplication }, { ForecastAngular }] = await Promise.all(
+        [
           import('@angular/platform-browser'),
-          import('./forecast.angular'),
-        ]);
-      await bootstrapApplication(CategoryForecastComponent);
+          import('./angular/forecast.angular'),
+        ],
+      );
+      await bootstrapApplication(ForecastAngular);
       break;
     }
     default: {
-      const { load } = await import('./forecast');
+      const { load } = await import('./javascript/forecast');
       load('#app');
     }
   }

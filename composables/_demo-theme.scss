@@ -1,0 +1,6 @@
+// The host and standalone demos use the same dark-theme selectors.
+@mixin dark {
+  :is([data-theme='dark'], .dark) {
+    @content;
+  }
+}

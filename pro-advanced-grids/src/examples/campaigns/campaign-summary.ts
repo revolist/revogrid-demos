@@ -1,4 +1,4 @@
-import type { Campaign } from './campaign-fixtures';
+import type { Campaign } from './data/campaign-fixtures';
 
 /** Recompute the visible campaign totals using only comparable prior periods. */
 export function summarizeCampaigns(rows: readonly Campaign[]) {

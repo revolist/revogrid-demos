@@ -184,7 +184,7 @@ import {
   type HRWorkspaceController,
   type HRWorkspaceState,
 } from './hr-workspace';
-import './hr.css';
+import './hr.scss';
 
 const props = defineProps<{
   isDark?: boolean;

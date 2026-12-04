@@ -132,6 +132,9 @@ export function arrangeToolbar({
   );
   glyph(download, 'download', !!layout.inline);
   if (id === 'reliability-index') {
+    glyph(columns, 'columns', true);
+    glyph(download, 'download', true);
+    searchBar.setActions([columns, download]);
     toolbar.replaceChildren(search, spacer, ...controls);
     return;
   }
@@ -139,18 +142,64 @@ export function arrangeToolbar({
     glyph(columns, 'columns', true);
     glyph(download, 'download', true);
     const [division, group, period, exceptions] = controls;
-    searchBar.setActions(
-      embeddedHeader
-        ? [columns, download]
-        : [division, exceptions, columns, download],
+    searchBar.setActions([columns, download]);
+    toolbar.classList.add('supplier-quality-toolbar');
+    toolbar.replaceChildren(
+      division,
+      exceptions,
+      group,
+      period,
+      spacer,
+      search,
     );
-    if (embeddedHeader)
-      heading.append(division, exceptions, group, period, search);
-    else heading.append(search, group, period);
-    if (headerActions instanceof HTMLButtonElement) {
+    const summary = section.querySelector('.quality-summary');
+    if (summary) summary.before(toolbar);
+    toolbar.hidden = false;
+    return;
+  }
+  if (id === 'brand-scorecard') {
+    const modes = heading.querySelector('.brand-view-switch');
+    const chartControls = section.querySelector('.brand-chart-controls');
+    glyph(columns, 'columns', true);
+    glyph(download, 'download', true);
+    searchBar.setActions([columns, download]);
+    toolbar.replaceChildren(
+      ...(chartControls ? [chartControls] : []),
+      ...controls,
+      spacer,
+      search,
+      ...(modes ? [modes] : []),
+    );
+    return;
+  }
+  if (id === 'sales-to-target') {
+    const [statusBar, status, sort, fold, region] = controls;
+    status.setAttribute('hidden', '');
+    glyph(columns, 'columns', true);
+    glyph(download, 'download', true);
+    searchBar.setActions([columns, download]);
+    toolbar.replaceChildren(
+      statusBar,
+      status,
+      sort,
+      fold,
+      region,
+      spacer,
+      search,
+    );
+    return;
+  }
+  if (id === 'scale-up-index') {
+    const filters = document.createElement('div');
+    filters.className = 'growth-search-filters';
+    filters.append(...controls);
+    glyph(columns, 'columns', true);
+    glyph(download, 'download', true);
+    searchBar.setActions([columns, download]);
+    heading.insertBefore(filters, heading.children[1] ?? null);
+    heading.insertBefore(search, filters.nextSibling);
+    if (headerActions instanceof HTMLButtonElement)
       headerActions.dataset.icon = 'plus';
-      heading.append(headerActions);
-    }
     toolbar.hidden = true;
     return;
   }
@@ -238,6 +287,7 @@ export function arrangeToolbar({
     download.textContent = 'Export';
     glyph(download, 'download', true);
     const [cohort, risk, stage, notes, expand] = controls;
+    expand.classList.add('workbench-icon');
     searchBar.setActions([expand, download]);
     toolbar.replaceChildren(cohort, risk, stage, notes, spacer, search);
   } else if (id === 'campaign-performance') {
@@ -263,9 +313,7 @@ export function arrangeToolbar({
     columns.classList.add('workbench-icon');
     columns.setAttribute('aria-label', 'Columns');
     searchBar.setActions([columns]);
-    const weeks = embeddedHeader
-      ? heading.querySelector('.job-schedule__weeks')
-      : null;
+    const weeks = heading.querySelector('.job-schedule__weeks');
     toolbar.replaceChildren(
       ...controls,
       ...(weeks ? [weeks] : []),
@@ -277,23 +325,18 @@ export function arrangeToolbar({
       headerActions.dataset.icon = 'calendar-add';
     glyph(download, 'download', true);
     const [service, status, bookAll, selection] = controls;
-    if (embeddedHeader) {
-      if (headerActions instanceof HTMLButtonElement)
-        headerActions.classList.remove('rv-btn-primary', 'primary');
-      searchBar.setActions([columns, download]);
-      toolbar.replaceChildren(
-        ...(headerActions instanceof HTMLButtonElement ? [headerActions] : []),
-        bookAll,
-        service,
-        status,
-        spacer,
-        search,
-        selection,
-      );
-    } else {
-      searchBar.setActions([service, status, bookAll, columns, download]);
-      toolbar.replaceChildren(search, selection);
-    }
+    if (headerActions instanceof HTMLButtonElement)
+      headerActions.classList.remove('rv-btn-primary', 'primary');
+    searchBar.setActions([columns, download]);
+    toolbar.replaceChildren(
+      ...(headerActions instanceof HTMLButtonElement ? [headerActions] : []),
+      bookAll,
+      service,
+      status,
+      spacer,
+      search,
+      selection,
+    );
   } else if (id === 'project-budget') {
     glyph(columns, 'columns', true);
     glyph(download, 'download', true);

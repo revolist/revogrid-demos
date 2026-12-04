@@ -11,7 +11,7 @@ revo-grid.color-grid {
       box-sizing: border-box;
       border-right: 1px solid var(--pipeline-border);
       border-bottom: 1px solid var(--pipeline-border);
-      background: token(surface);
+      background: transparent;
       box-shadow: none;
 
       .filter-header-content,

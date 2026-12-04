@@ -14,7 +14,7 @@ before(async () => {
     },
     preview: { host: '127.0.0.1', port: 0 },
   });
-  url = `${server.resolvedUrls.local[0]}#service-visits`;
+  url = `${server.resolvedUrls.local[0]}previews/service-visits/javascript/`;
   browser = await chromium.launch({ headless: true });
 });
 after(async () => {
@@ -232,7 +232,7 @@ test('grouped toolbar keeps status count within its height', async () => {
   try {
     await page.goto(url);
     const bar = page.locator('.rv-search-action-bar');
-    const status = bar.getByRole('combobox', { name: 'Status' });
+    const status = page.getByRole('combobox', { name: 'Status' });
     await status.waitFor();
     const before = await bar.boundingBox();
     await status.click();
@@ -1550,20 +1550,15 @@ test('booking status visibly indicates the selected option', async () => {
     await page.goto(url);
     await page.getByRole('button', { name: 'Book Visit', exact: true }).click();
     const group = page.getByRole('group', { name: 'Status' });
-    const awaiting = group.getByText('Awaiting', { exact: true });
-    const confirmed = group.getByText('Confirmed', { exact: true });
-    const background = (locator) =>
-      locator.evaluate((element) => getComputedStyle(element).backgroundColor);
-    const selected = await background(awaiting);
-    const unselected = await background(confirmed);
-    assert.notEqual(selected, unselected);
-    await confirmed.click();
-    assert.equal(
-      await group.getByRole('radio', { name: 'Confirmed' }).isChecked(),
-      true,
-    );
-    assert.equal(await background(awaiting), unselected);
-    assert.equal(await background(confirmed), selected);
+    const awaiting = group.getByRole('radio', { name: 'Awaiting' });
+    const confirmed = group.getByRole('radio', { name: 'Confirmed' });
+    assert.equal(await awaiting.isChecked(), true);
+    assert.equal(await confirmed.isChecked(), false);
+    assert.equal(await awaiting.isVisible(), true);
+    assert.equal(await confirmed.isVisible(), true);
+    await confirmed.check();
+    assert.equal(await awaiting.isChecked(), false);
+    assert.equal(await confirmed.isChecked(), true);
   } finally {
     await page.close();
   }

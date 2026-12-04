@@ -1,4 +1,4 @@
-import '../../demo-host.css';
+import '../../demo-host.scss';
 
 const framework =
   import.meta.env.MODE === 'development' ? 'ts' : import.meta.env.MODE;

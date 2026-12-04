@@ -12,7 +12,7 @@ before(async () => {
     build: { outDir: process.env.SUPPLIER_TEST_OUT_DIR ?? 'dist/browser-test' },
     preview: { host: '127.0.0.1', port: 0, strictPort: false },
   });
-  url = `${server.resolvedUrls.local[0]}#supplier-quality`;
+  url = `${server.resolvedUrls.local[0]}previews/supplier-quality/javascript/`;
   browser = await chromium.launch({ headless: true });
 });
 after(async () => {

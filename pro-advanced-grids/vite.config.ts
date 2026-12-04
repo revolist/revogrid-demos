@@ -4,7 +4,7 @@ import angular from '@analogjs/vite-plugin-angular';
 import react from '@vitejs/plugin-react';
 import vue from '@vitejs/plugin-vue';
 import { fileURLToPath } from 'node:url';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const localPro = fileURLToPath(
   new URL('../../../packages/pro/dist/', import.meta.url),
@@ -26,8 +26,36 @@ const localUiAliases = Object.entries(localUiExports).map(([key, path]) => ({
 
 export default defineConfig(({ mode, command }) => ({
   base: './',
+  build: {
+    rollupOptions: {
+      input: [
+        ...readdirSync(new URL('./previews/', import.meta.url)).map((id) =>
+          fileURLToPath(
+            new URL(
+              `./previews/${id}/${['vue', 'react', 'angular'].includes(mode) ? mode : 'javascript'}/index.html`,
+              import.meta.url,
+            ),
+          ),
+        ),
+      ],
+    },
+  },
   resolve: {
-    dedupe: ['@revolist/revogrid', '@revolist/ui', 'react', 'react-dom'],
+    dedupe: [
+      '@revolist/revogrid',
+      '@revolist/ui',
+      'react',
+      'react-dom',
+      ...(mode === 'angular'
+        ? [
+            '@angular/core',
+            '@angular/common',
+            '@angular/compiler',
+            '@angular/forms',
+            '@angular/platform-browser',
+          ]
+        : []),
+    ],
     ...(command === 'serve'
       ? {
           alias: [

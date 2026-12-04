@@ -14,7 +14,7 @@ before(async () => {
     },
     preview: { host: '127.0.0.1', port: 0, strictPort: false },
   });
-  url = `${server.resolvedUrls.local[0]}#reliability-index`;
+  url = `${server.resolvedUrls.local[0]}previews/reliability-index/javascript/`;
   browser = await chromium.launch({ headless: true });
 });
 after(async () => {
@@ -524,5 +524,36 @@ test('rolling window switches the selected period', async () => {
     );
   } finally {
     await page.close();
+  }
+});
+
+test('status tab counts use the shared rounded badges in both themes', async () => {
+  for (const dark of [false, true]) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    try {
+      await page.goto(url);
+      await page.evaluate((value) => document.documentElement.classList.toggle('dark', value), dark);
+      const tabs = page.getByRole('tablist', { name: 'Reliability status' });
+      const counts = tabs.locator('.rv-segmented-switch-count');
+      await counts.first().waitFor();
+      assert.deepEqual(await counts.allTextContents(), ['18', '5', '3', '10']);
+      const styles = await counts.evaluateAll((elements) => elements.map((element) => {
+        const style = getComputedStyle(element);
+        return {
+          rounded: element.classList.contains('rv-badge--rounded'),
+          neutral: element.classList.contains('rv-badge--neutral'),
+          background: style.backgroundColor,
+          border: style.borderWidth,
+          radius: style.borderRadius,
+        };
+      }));
+      assert.ok(styles.every((style) => style.rounded && style.neutral));
+      assert.ok(styles.every((style) => style.border === '0px' && style.radius === '4px'));
+      assert.ok(styles.every((style) => style.background === styles[0].background));
+      await tabs.getByRole('tab', { name: /^Exhausted/ }).click();
+      assert.equal(await tabs.getByRole('tab', { name: /^Exhausted/ }).getAttribute('aria-selected'), 'true');
+    } finally {
+      await page.close();
+    }
   }
 });

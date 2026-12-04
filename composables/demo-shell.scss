@@ -1,0 +1,175 @@
+@use './demo-layout' as demo-layout;
+@use './demo-tokens' as demo-tokens;
+
+// Component display rules must not reveal panels hidden by their owning demo.
+.demo-shell [hidden]:not([hidden='until-found']) {
+  display: none !important;
+}
+
+// Framework adapters project action slots through a display: contents host.
+// Apply the UI action bar's segment rules to the projected children as well.
+.demo-shell
+  .rv-search-action-bar__actions
+  > [style*='display: contents']
+  > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 100%;
+  min-height: 0;
+  padding: 0 9px;
+  border: 0;
+  border-inline-start: 1px solid
+    var(--rv-search-action-border, var(--rv-ui-border));
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+.demo-shell
+  .rv-search-action-bar__actions
+  > [style*='display: contents']
+  > button:is(.workbench-icon, .forecast-icon, .forecast-filter__trigger) {
+  padding: 0;
+}
+.demo-shell
+  .rv-search-action-bar__actions
+  > [style*='display: contents']
+  > button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.demo-shell
+  .rv-search-action-bar__actions
+  > [style*='display: contents']
+  > button:hover {
+  background: var(--rv-ui-surface-hover);
+}
+
+.demo-shell {
+  border: 0;
+  border-radius: demo-tokens.$surface-radius;
+  background: #f8f8f8;
+}
+.demo-shell__heading {
+  @include demo-layout.row;
+  gap: 8px;
+  min-height: 53px;
+  padding: 8px 16px;
+}
+:is(.dark, [data-theme^='dark']) .demo-shell.demo-shell.demo-shell {
+  background: var(--rv-ui-surface-hover, #2b2b2b);
+}
+.demo-shell__heading > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.demo-shell__body {
+  border: 1px solid var(--border, var(--outline, #e4e4e4));
+  border-radius: demo-tokens.$surface-radius;
+  overflow: clip;
+}
+.demo-shell
+  .demo-shell__body
+  > :is(.workbench-stats, .workbench-toolbar, .forecast-summary) {
+  border-top: 0;
+}
+
+.demo-shell .demo-shell__heading button.demo-shell__add {
+  @include demo-layout.inline-row;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 !important;
+  border-radius: demo-tokens.$control-radius;
+}
+.demo-shell .demo-shell__heading button.demo-shell__add::before {
+  content: none !important;
+}
+.demo-shell .demo-shell__heading button.demo-shell__add svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+/* The grid theme supplies column separators; the shell adds one header baseline. */
+.demo-shell revo-grid revogr-header .rgHeaderCell {
+  border-bottom: 1px solid var(--border, var(--outline, var(--rv-ui-border)));
+}
+
+/* Compact add actions inside grid cells. */
+.demo-shell button.demo-cell-add {
+  @include demo-layout.inline-row;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--rv-ui-surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rv-ui-focus-ring);
+    outline-offset: 1px;
+  }
+}
+.demo-shell
+  .rv-search-action-bar__actions
+  :is(button, summary)[data-filter-active='true'] {
+  background: var(--rv-ui-selected-bg, #e4ecff);
+  color: var(--rv-ui-accent-text, #2563eb);
+}
+
+// Keep text controls consistent across the framework demos. Grid cell actions
+// and icon-only buttons retain their own sizing.
+.demo-shell:is(.workbench, .forecast) {
+  --demo-control-font-size: 13px;
+  --rv-control-font-size: var(--demo-control-font-size);
+
+  :is(
+    .rv-btn:not(
+      .workbench-icon,
+      .forecast-icon,
+      .forecast-filter__trigger,
+      .budget-density,
+      .demo-shell__add,
+      .rv-dot-histogram__dot,
+      .rv-stacked-dot-plot__point
+    ),
+    .rv-segmented-switch-item,
+    .dropdown-trigger,
+    input:not([type='checkbox'], [type='radio']),
+    select,
+    textarea,
+    .rv-calendar-navigator button
+  ):not(revo-grid *) {
+    font-size: var(--demo-control-font-size) !important;
+  }
+}
+
+@media (max-width: 650px) {
+  .demo-shell.workbench {
+    &.workbench--campaign-performance .workbench-toolbar > button,
+    &.workbench--product-kpis
+      .workbench-toolbar
+      button:not(.workbench-quick-filter),
+    &.workbench--project-budget .workbench-toolbar button:has([data-icon]),
+    &.workbench--project-budget .workbench-toolbar button[data-icon],
+    &.workbench--service-visits .workbench-heading > button:not(.primary),
+    &.workbench--service-visits
+      .workbench-toolbar
+      button[data-icon='calendar-add'] {
+      font-size: 0 !important;
+    }
+  }
+}

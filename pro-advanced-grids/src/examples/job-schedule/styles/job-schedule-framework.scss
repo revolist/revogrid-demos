@@ -1,0 +1,19 @@
+.job-toolbar-select {
+  flex: 0 0 112px;
+  min-width: 0;
+  height: 32px;
+}
+.job-native-dialog {
+  position: relative;
+  background: var(--rv-ui-surface, white);
+  max-height: 90vh;
+  overflow: auto;
+}
+.job-native-dialog form,
+.job-native-dialog label:not([data-part='option']) {
+  display: grid;
+  gap: 0.5rem;
+}
+.job-native-dialog form {
+  gap: 0.75rem;
+}

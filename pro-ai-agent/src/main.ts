@@ -1,6 +1,6 @@
-import '../../demo-host.css';
-import '../../pro-advanced-pivot/src/standalone-demo-shell.css';
-import './ai-demo-shell.css';
+import '../../demo-host.scss';
+import '../../pro-advanced-pivot/src/standalone-demo-shell.scss';
+import './ai-demo-shell.scss';
 import '@revolist/revogrid-pro/styles.css';
 import '@revolist/ui/styles.css';
 

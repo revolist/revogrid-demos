@@ -150,9 +150,6 @@ interface ColumnOptions {
   hasGrowthDraft: (department: Department) => boolean;
   saveGrowth: (department: Department) => void;
   revertGrowth: (department: Department) => void;
-  isEditingLine: (id: string) => boolean;
-  focusNewLine: (id: string, element: HTMLInputElement | null) => void;
-  finishNewLine: (id: string, value: string, cancel: boolean) => void;
   edit: (line: Line) => void;
   open: (line: Line) => void;
   addLine: (department: Department) => void;
@@ -333,38 +330,6 @@ export function createColumns(options: ColumnOptions): ColumnData {
     cellTemplate(h, { model }) {
       const row = model as ForecastRow;
       if (row.kind === 'line') {
-        if (row.line && options.isEditingLine(row.line.id)) {
-          const id = row.line.id;
-          return h('div', { class: 'forecast-name forecast-name--child' }, [
-            renderControl(h, 'input', {
-              class: 'forecast-line-input',
-              type: 'text',
-              value: row.label,
-              maxLength: 60,
-              'aria-label': text.name,
-              ref: (element: HTMLInputElement | null) =>
-                options.focusNewLine(id, element),
-              onMouseDown: (event: MouseEvent) => event.stopPropagation(),
-              onKeyDown: (event: KeyboardEvent) => {
-                event.stopPropagation();
-                if (event.key === 'Enter') {
-                  event.preventDefault();
-                  (event.currentTarget as HTMLInputElement).blur();
-                }
-                if (event.key === 'Escape') {
-                  event.preventDefault();
-                  options.finishNewLine(id, '', true);
-                }
-              },
-              onBlur: (event: FocusEvent) =>
-                options.finishNewLine(
-                  id,
-                  (event.currentTarget as HTMLInputElement).value,
-                  false,
-                ),
-            }),
-          ]);
-        }
         const status = row.line?.status;
         return renderIdentityCell(h, {
           className: 'forecast-name forecast-name--child',

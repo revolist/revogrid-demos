@@ -27,5 +27,6 @@
     "types": ["vite/client"],
     "strict": true
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx"]
+  "files": ["src/typecheck-grid.d.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "tests/fixtures/**/*.ts", "../pro-category-forecast/src/angular/**/*.ts"]
 }

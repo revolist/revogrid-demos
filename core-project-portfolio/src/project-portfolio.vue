@@ -46,7 +46,7 @@ import {
   PROJECTS,
 } from './project-portfolio.shared';
 import '@fortawesome/fontawesome-free/css/all.min.css';
-import './project-portfolio.css';
+import './project-portfolio.scss';
 defineProps<{ isDark?: boolean }>();
 const expanded = ref(true);
 const grouping = computed(() => createGrouping(expanded.value));

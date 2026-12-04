@@ -1,5 +1,5 @@
-import '../../demo-host.css';
-import './excel-host.css';
+import '../../demo-host.scss';
+import './excel-host.scss';
 import '@revolist/revogrid-pro/dist/revogrid-pro.css';
 
 const framework =

@@ -1,4 +1,4 @@
-import '../../demo-host.css';
+import '../../demo-host.scss';
 import '@revolist/gantt/styles.css';
 
 const framework =

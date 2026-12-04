@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { compile } from 'sass-embedded';
+import { fileURLToPath } from 'node:url';
 
-const css = readFileSync(new URL('../src/hr.css', import.meta.url), 'utf8');
+const css = compile(
+  fileURLToPath(new URL('../src/hr.scss', import.meta.url)),
+).css;
 
 test('the HR grid paints the selected theme surface', () => {
   assert.match(

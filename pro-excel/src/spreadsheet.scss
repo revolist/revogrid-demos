@@ -134,7 +134,7 @@
     --revo-grid-foreground: var(--sheet-panel-strong);
     --revo-grid-text: var(--sheet-text);
     --revo-grid-row-hover: var(--sheet-row-hover);
-    --revo-grid-header-bg: var(--sheet-panel-strong);
+    --revo-grid-header-bg: transparent;
     --revo-grid-header-color: var(--sheet-text);
     --revo-grid-cell-disabled-bg: var(--sheet-panel-strong);
   }
@@ -482,7 +482,7 @@ revo-grid.spreadsheet-grid {
   --progress-bar-medium-color: var(--sheet-warning);
   --progress-bar-neutral-color: var(--sheet-muted);
   --revo-grid-border: var(--sheet-border);
-  --revo-grid-header-bg: var(--sheet-panel);
+  --revo-grid-header-bg: transparent;
   --row-even-background-color: transparent;
   --row-odd-background-color: color-mix(
     in srgb,
@@ -617,7 +617,6 @@ revo-grid.spreadsheet-grid {
 }
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-group {
-  background: var(--sheet-panel);
   border-color: var(--sheet-border);
   color: var(--sheet-faint);
   font-family: inherit;
@@ -628,12 +627,10 @@ revo-grid.spreadsheet-grid {
 }
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-group-root {
-  background: var(--sheet-panel);
   box-shadow: none;
 }
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-group-nested {
-  background: var(--sheet-panel-strong);
   color: var(--sheet-muted);
   font-size: 11px;
   text-transform: none;
@@ -641,13 +638,11 @@ revo-grid.spreadsheet-grid {
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-group-formulas {
   color: var(--sheet-active-text);
-  background: var(--sheet-accent-soft);
   box-shadow: inset 2px 0 0 var(--sheet-accent-border);
 }
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-group-governance {
   color: var(--sheet-warning);
-  background: rgba(218, 193, 5, 0.08);
   box-shadow: inset 2px 0 0 rgba(161, 92, 0, 0.2);
 }
 
@@ -658,7 +653,6 @@ revo-grid.spreadsheet-grid {
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-group-trend {
   color: var(--sheet-positive);
-  background: color-mix(in srgb, var(--sheet-positive) 8%, transparent);
   box-shadow: inset 1px 0 0
     color-mix(in srgb, var(--sheet-positive) 22%, transparent);
 }
@@ -758,7 +752,6 @@ revo-grid.spreadsheet-grid {
 }
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-leaf {
-  background: var(--sheet-panel);
   color: var(--sheet-muted);
   font-family: inherit;
   font-size: 10px;
@@ -814,12 +807,10 @@ revo-grid.spreadsheet-grid {
 }
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-leaf-actual {
-  background: var(--sheet-panel-strong);
   color: var(--sheet-text);
 }
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-leaf-q1 {
-  background: var(--sheet-accent-soft);
   color: var(--sheet-active-text);
   box-shadow: inset 1px 0 0 var(--sheet-accent-border);
 }

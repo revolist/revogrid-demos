@@ -7,7 +7,7 @@ export default defineConfig({
   webServer: {
     command: 'pnpm exec vite --host 127.0.0.1 --port 4184 --strictPort',
     cwd: import.meta.dirname,
-    url: 'http://127.0.0.1:4184',
+    url: 'http://127.0.0.1:4184/previews/campaign-performance/javascript/',
     reuseExistingServer: !process.env.CI,
   },
 });

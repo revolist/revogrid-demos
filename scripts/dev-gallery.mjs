@@ -9,6 +9,7 @@ import {
   loadCatalog,
   root,
 } from './catalog.mjs';
+import { galleryStyle } from './gallery-styles.mjs';
 
 const host = '127.0.0.1';
 const port = Number(process.env.PORT ?? 4173);
@@ -92,12 +93,14 @@ createServer(async (request, response) => {
       });
       return response.end(bundle);
     }
-    if (pathname === '/assets/standalone-demo-shell.css')
-      return await serveFile(
-        response,
-        join(root, 'pro-advanced-pivot/src'),
-        'standalone-demo-shell.css',
-      );
+    const style = await galleryStyle(pathname);
+    if (style !== undefined) {
+      response.writeHead(200, {
+        'Content-Type': 'text/css; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      return response.end(style);
+    }
     if (pathname.startsWith('/assets/'))
       return await serveFile(
         response,
@@ -118,7 +121,7 @@ createServer(async (request, response) => {
       )
         return response.writeHead(404).end('Not found');
       const html = await readFile(
-        join(root, 'pro-advanced-grids', 'dist', 'index.html'),
+        join(root, 'pro-advanced-grids', 'dist', 'previews', section, 'javascript', 'index.html'),
         'utf8',
       );
       response.writeHead(200, {

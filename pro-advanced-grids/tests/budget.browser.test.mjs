@@ -17,7 +17,7 @@ before(async () => {
     },
     preview: { host: '127.0.0.1', port: 0, strictPort: false },
   });
-  url = `${server.resolvedUrls.local[0]}#project-budget`;
+  url = `${server.resolvedUrls.local[0]}previews/project-budget/javascript/`;
   browser = await chromium.launch({ headless: true });
 });
 after(async () => {
@@ -137,7 +137,7 @@ test('compact budget cards show full details on hover and focus', async () => {
     await page.keyboard.press('Escape');
     assert.equal(await tooltip.isVisible(), false);
     await page.goto(
-      url.replace('#project-budget', '?compactMetrics=0#project-budget'),
+      `${url}?compactMetrics=0`,
     );
     await page.locator('.rv-metric-tile--visual').first().waitFor();
     assert.equal(await page.locator('.rv-metric-tile-compact').count(), 0);
@@ -731,7 +731,7 @@ test('budget metrics reuse visual tiles with accessible progress', async () => {
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url);
+    await page.goto(`${url}?compactMetrics=0`);
     const cards = page.locator('.rv-metric-tile--visual');
     await cards.first().waitFor();
     assert.equal(await cards.count(), 4);
@@ -799,20 +799,20 @@ test('budget risk filters and counts follow search', async () => {
   }
 });
 
-test('over-budget group drill retains all lines in each affected group', async () => {
+test('over-budget filter keeps grouped lines expandable', async () => {
   const page = await browser.newPage({
     viewport: { width: 1600, height: 1000 },
   });
   try {
     await page.goto(url);
-    await page.locator('[data-budget-status="Over-budget groups"]').click();
+    await page.locator('[data-budget-status="Over budget"]').click();
     const source = () =>
       page.locator('revo-grid').evaluate((grid) => grid.getVisibleSource());
     let rows = await source();
     assert.ok(rows.filter((row) => row.group).every((row) => row.delta < 0));
     assert.ok(
       rows.some(
-        (row) => row.label === 'Studio layout studies' && row.delta > 0,
+        (row) => row.label === 'Construction drawings' && row.delta < 0,
       ),
     );
     assert.ok(!rows.some((row) => row.label === 'Site planning'));
@@ -823,12 +823,12 @@ test('over-budget group drill retains all lines in each affected group', async (
       .getByRole('button', { name: 'Expand Design', exact: true })
       .waitFor();
     rows = await source();
-    assert.ok(!rows.some((row) => row.label === 'Studio layout studies'));
+    assert.ok(!rows.some((row) => row.label === 'Construction drawings'));
     await page
       .getByRole('button', { name: 'Expand Design', exact: true })
       .click();
     await page
-      .getByRole('button', { name: 'Open Studio layout studies' })
+      .getByRole('button', { name: 'Open Construction drawings' })
       .waitFor();
     await chooseSelect(
       page.getByRole('combobox', { name: 'Group lines by' }),
@@ -890,6 +890,26 @@ test('budget summary sits outside the bordered grid section', async () => {
     assert.ok(summaryBox.y + summaryBox.height <= toolbarBox.y + 1);
     if (process.env.DEMO_SCREENSHOT_PATH)
       await page.screenshot({ path: process.env.DEMO_SCREENSHOT_PATH });
+  } finally {
+    await page.close();
+  }
+});
+test('budget group selection follows child checkbox state', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  try {
+    await page.goto(url);
+    const group = page.getByRole('checkbox', { name: 'Select Build', exact: true });
+    const child = page.getByRole('checkbox', { name: 'Select Main studio construction', exact: true });
+    await group.click();
+    assert.equal(await child.isChecked(), true);
+    const borders = await page.locator('.campaign-bulk-host').evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [style.borderLeftWidth, style.borderRightWidth];
+    });
+    assert.deepEqual(borders, ['1px', '1px']);
+    await child.click();
+    assert.equal(await group.evaluate(el => el.indeterminate), true);
+    assert.match(await page.getByRole('toolbar', { name: 'Selected budget lines' }).innerText(), /4 lines selected/);
   } finally {
     await page.close();
   }

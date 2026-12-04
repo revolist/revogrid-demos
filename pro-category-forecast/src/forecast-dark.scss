@@ -1,0 +1,125 @@
+@use '../../composables/demo-theme' as demo-theme;
+
+@include demo-theme.dark {
+  .forecast.forecast {
+    --ink: var(--rv-ui-text, var(--demo-palette-hex-f5f5f5));
+    --muted: var(--rv-ui-text-muted, var(--demo-palette-hex-a3a3a3));
+    --outline: var(--rv-ui-border, var(--demo-palette-hex-3a3a3a));
+    --demo-ink: var(--rv-ui-text, var(--demo-palette-hex-f5f5f5));
+    --demo-border: var(--rv-ui-border, var(--demo-palette-hex-3a3a3a));
+    background: var(--rv-ui-surface, var(--demo-palette-hex-1f1f1f));
+    color: var(--ink);
+  }
+
+  .forecast .forecast-grid {
+    --revo-grid-cell-border: var(--outline);
+    --revo-grid-header-border: var(--outline);
+    --revo-grid-text: var(--ink);
+    --revo-grid-foreground: var(--ink);
+    --revo-grid-header-color: var(--ink);
+    color-scheme: dark;
+  }
+  .forecast .forecast-grid revogr-edit {
+    --rg-theme-background: var(--rv-ui-surface, var(--demo-palette-hex-1f1f1f));
+  }
+  .forecast
+    .forecast-grid
+    :is(revogr-scroll-virtual, revogr-viewport-scroll, .vertical-inner) {
+    color-scheme: dark;
+  }
+  .forecast .forecast-grid .forecast-heat {
+    color: var(--ink);
+  }
+  .forecast .rv-dotted-comparison {
+    background-image: radial-gradient(
+      circle,
+      var(--rv-ui-border, #3a3a3a) 1px,
+      transparent 1.1px
+    );
+  }
+  .forecast .rv-dotted-comparison__column {
+    border-color: var(--rv-ui-border, #3a3a3a);
+  }
+
+  .forecast .forecast-grid .rgCell:has(.rv-bullet-chart__empty) {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--rv-ui-surface-hover) 0 2px,
+      var(--rv-ui-surface) 2px 3px
+    );
+  }
+
+  .forecast .forecast-department-card.is-collapsed {
+    background: color-mix(in srgb, var(--tint) 10%, var(--rv-ui-surface));
+  }
+
+  .forecast
+    :is(
+      .forecast-department-details dd,
+      .forecast-planner,
+      .forecast-profile-tabs .forecast-button[aria-selected='true']
+    ) {
+    color: var(--rv-ui-text, var(--demo-palette-hex-f5f5f5));
+  }
+
+  .forecast .forecast-share {
+    background: var(--rv-ui-surface-hover, var(--demo-palette-hex-2f2f2f));
+    color: var(--rv-ui-text-muted, var(--demo-palette-hex-a3a3a3));
+  }
+
+  .forecast .summary-end {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--rv-ui-surface-hover) 0 2px,
+      var(--rv-ui-surface) 2px 3px
+    );
+  }
+
+  .forecast .forecast-grid .rv-bullet-chart {
+    --rv-bullet-track: var(--demo-palette-hex-3a3a40);
+    --rv-bullet-actual: var(--demo-palette-hex-74747c);
+    --rv-bullet-outlook: var(--demo-palette-hex-565660);
+    --rv-bullet-target: var(--demo-palette-hex-a3a3ad);
+  }
+
+  .forecast :is(.forecast-missing, .rgCell:has(.forecast-no-plan)) {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--rv-ui-surface-hover) 0 2px,
+      var(--rv-ui-surface) 2px 5px
+    );
+  }
+
+  .forecast
+    :is(
+      .demo-shell__body,
+      .forecast-summary,
+      .forecast-grid,
+      .forecast-filter-panel,
+      .forecast-profile-card-body,
+      .forecast-profile-navigation
+    ) {
+    background: var(--rv-ui-surface, var(--demo-palette-hex-1f1f1f));
+    color: var(--rv-ui-text, var(--demo-palette-hex-f5f5f5));
+    border-color: var(--rv-ui-border, var(--demo-palette-hex-3a3a3a));
+  }
+
+  .forecast
+    :is(
+      .forecast-name--group,
+      .forecast-grid revogr-data[type='rowPinEnd'] .rgCell,
+      .forecast-profile-card,
+      .forecast-profile-footer,
+      .forecast-profile-editor .forecast-form-actions
+    ) {
+    background: var(--rv-ui-surface-hover, var(--demo-palette-hex-2f2f2f));
+    color: var(--rv-ui-text, var(--demo-palette-hex-f5f5f5));
+    border-color: var(--rv-ui-border, var(--demo-palette-hex-3a3a3a));
+  }
+
+  .forecast :where(input:not([type='range'], revogr-edit input), select, summary) {
+    background: var(--rv-ui-surface, var(--demo-palette-hex-1f1f1f));
+    color: var(--rv-ui-text, var(--demo-palette-hex-f5f5f5));
+    border-color: var(--rv-ui-border, var(--demo-palette-hex-3a3a3a));
+  }
+}

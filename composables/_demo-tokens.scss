@@ -1,0 +1,4 @@
+// Shared geometry for demo controls and surfaces. Runtime theme colors stay
+// as CSS custom properties so embedded demos can react to theme changes.
+$control-radius: 8px !default;
+$surface-radius: 16px !default;

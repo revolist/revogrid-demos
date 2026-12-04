@@ -55,7 +55,7 @@ import {
   type HRWorkspaceController,
   type HRWorkspaceState,
 } from './hr-workspace';
-import './hr.css';
+import './hr.scss';
 
 @Component({
   selector: 'hr-demo-grid',

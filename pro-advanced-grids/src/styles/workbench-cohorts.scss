@@ -1,0 +1,360 @@
+@use '../../../composables/demo-layout' as demo-layout;
+
+@use './breakpoints' as breakpoints;
+
+/* Patient access cohort: grouped signal matrix and its compact toolbar. */
+.workbench--patient-cohorts {
+  width: calc(100% - 128px);
+  margin-top: 80px;
+  & .workbench-heading {
+    min-height: 64px;
+    padding: 10px 19px;
+  }
+  & .workbench-heading h1 {
+    font-weight: 500;
+  }
+  & .workbench-heading p {
+    margin-top: 2px;
+  }
+  & .workbench-dialog:has(.cohort-checkpoint) {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    width: min(420px, 100vw);
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    padding: 24px;
+    background: var(--rv-ui-surface);
+    color: var(--rv-ui-text);
+  }
+  & .cohort-checkpoint {
+    margin-top: 24px;
+  }
+  & .cohort-transition {
+    display: grid;
+    gap: 4px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rv-ui-border);
+  }
+  & .cohort-transition span {
+    color: var(--rv-ui-text-muted);
+  }
+  & .workbench-dialog:has(.cohort-checkpoint) .workbench-actions {
+    margin-top: 24px;
+  }
+}
+.workbench--patient-cohorts .workbench-heading button,
+.workbench--patient-cohorts .workbench-toolbar :is(button, input, select),
+.workbench .cohort-tabs button {
+  font-size: 14px;
+}
+.workbench--patient-cohorts .cohort-tab-bar,
+.workbench--patient-cohorts .workbench-toolbar {
+  width: calc(100% - 8px);
+  margin-inline: 4px;
+}
+.workbench--patient-cohorts .cohort-stage-summary {
+  display: flex;
+  padding: 8px 16px;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  border-block-end: 1px solid var(--rv-ui-border);
+  background: var(--rv-ui-surface);
+  color: var(--rv-ui-text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.workbench--patient-cohorts .cohort-tab-bar {
+  display: block;
+  min-height: 41px;
+  border-radius: 10px 10px 0 0;
+  padding: 0 20px;
+}
+.cohort-tabs {
+  display: flex;
+  height: 40px;
+  gap: 22px;
+  overflow: auto;
+}
+.workbench--patient-cohorts .workbench-toolbar {
+  min-height: 49px;
+  padding: 8px 16px;
+  gap: 8px;
+}
+.workbench--patient-cohorts .workbench-search {
+  width: 208px;
+}
+.workbench--patient-cohorts .workbench-search-tools button svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.workbench--patient-cohorts .workbench-toolbar > select:first-child {
+  width: 176px;
+}
+.workbench--patient-cohorts .workbench-toolbar > select:nth-child(2) {
+  width: 160px;
+}
+.cohort-notes {
+  @include demo-layout.row;
+  gap: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.workbench--patient-cohorts .workbench-grid {
+  width: calc(100% - 8px);
+  margin: 0 4px 4px;
+  border-radius: 0 0 10px 10px;
+  font-size: 14px;
+  background: var(--rv-ui-surface);
+}
+.workbench--patient-cohorts
+  .workbench-grid
+  revogr-data[type='rowPinStart']
+  .rgCell {
+  background: var(--rv-ui-surface);
+}
+.workbench--patient-cohorts .rgCell {
+  padding-inline: 12px !important;
+}
+.workbench .cohort-sort-header {
+  @include demo-layout.row;
+  gap: 5px;
+  width: 100%;
+  min-height: 24px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--demo-palette-hex-525252);
+}
+.workbench--patient-cohorts .workbench-grid .rgHeaderCell .header-content {
+  @include demo-layout.row;
+  height: 100%;
+}
+.workbench .cohort-sort-header.numeric {
+  justify-content: flex-end;
+}
+.cohort-sort-header svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.workbench--patient-cohorts .rgCell:has(.cohort-group),
+.workbench--patient-cohorts .rgCell:has(.cohort-answers.is-group) {
+  background: var(--rv-ui-surface-sunken, var(--demo-palette-hex-f8f8f8));
+}
+.cohort-group {
+  @include demo-layout.row;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  white-space: nowrap;
+  & .cell-action {
+    @include demo-layout.centered-grid;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    min-height: 22px;
+    background: var(--rv-ui-surface-hover, var(--demo-palette-hex-f5f5f5));
+    color: var(--rv-ui-text, inherit);
+    border-radius: 6px;
+    font-size: 15px;
+  }
+  & small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--demo-palette-hex-737373);
+    font-size: 12px;
+  }
+}
+.cohort-wave {
+  color: var(--demo-palette-hex-737373);
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.cohort-count {
+  margin-left: auto;
+}
+.cohort-signal {
+  @include demo-layout.row;
+  gap: 12px;
+  padding-left: 36px;
+  min-width: 0;
+  & > div {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+}
+.cohort-id {
+  width: 28px;
+  flex: none;
+  text-align: center;
+  background: transparent;
+  border: 1px solid var(--rv-ui-border);
+  color: var(--rv-ui-text-muted);
+}
+.workbench--patient-cohorts .cohort-id.rv-badge {
+  background: transparent;
+}
+.cohort-signal strong,
+.cohort-signal small {
+  font-size: 14px;
+  line-height: 20px;
+}
+.cohort-signal small {
+  color: var(--demo-palette-hex-737373);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cohort-answers,
+.cohort-total {
+  display: block;
+  width: 100%;
+}
+.cohort-total.risk {
+  color: var(--demo-palette-hex-e00028);
+}
+.workbench .cohort-heat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: calc(100% + 24px);
+  height: 100%;
+  margin-inline: -12px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset -1px -1px
+    var(--rv-ui-border, var(--demo-palette-hex-e4e4e4));
+  color: var(--demo-palette-hex-006b50);
+  font-size: 12px;
+}
+.workbench .cohort-heat.high {
+  background: var(--demo-palette-hex-5ee9b5);
+}
+.workbench .cohort-heat.medium {
+  background: var(--demo-palette-hex-a4f4cf);
+}
+.workbench .cohort-heat.low {
+  background: var(--demo-palette-hex-d0fae5);
+}
+.workbench .cohort-heat.very-low {
+  background: var(--demo-palette-hex-ecfdf5);
+}
+.workbench .cohort-heat.risk-low {
+  background: var(--demo-palette-hex-fffbeb);
+  color: var(--demo-palette-hex-aa4d00);
+}
+.workbench .cohort-heat.risk-caution {
+  background: var(--demo-palette-hex-fef3c6);
+  color: var(--demo-palette-hex-aa4d00);
+}
+.workbench .cohort-heat.risk-watch {
+  background: var(--demo-palette-hex-ffe2e2);
+  color: var(--demo-palette-hex-c90024);
+}
+.workbench .cohort-heat.risk-high {
+  background: var(--demo-palette-hex-ffc9c9);
+  color: var(--demo-palette-hex-c90024);
+}
+@include breakpoints.compact {
+  .workbench--patient-cohorts {
+    width: calc(100% - 96px);
+    margin-top: 80px;
+    & .workbench-heading {
+      min-height: 153px;
+      padding: 11px 19px 10px;
+      gap: 8px;
+      align-content: flex-start;
+    }
+    & .workbench-heading > div:first-child {
+      flex: 1 1 100%;
+    }
+    & .cohort-tab-bar {
+      padding: 0 20px;
+    }
+    & .cohort-tabs {
+      overflow: hidden;
+    }
+    & .workbench-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      min-height: 173px;
+      padding: 8px 16px;
+    }
+  }
+  .workbench--patient-cohorts .workbench-toolbar > select:first-child,
+  .workbench--patient-cohorts .workbench-toolbar > select:nth-child(2),
+  .workbench--patient-cohorts .workbench-search {
+    width: 100%;
+  }
+  .workbench--patient-cohorts .workbench-toolbar-spacer {
+    display: none;
+  }
+  .workbench--patient-cohorts .cohort-group small {
+    display: none;
+  }
+  .cohort-signal {
+    padding-left: 6px;
+    gap: 5px;
+    & .cohort-id {
+      width: 22px;
+      font-size: 10px;
+    }
+    & strong {
+      display: -webkit-box;
+      overflow: hidden;
+      white-space: normal;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      font-size: 13px;
+      line-height: 16px;
+    }
+  }
+}
+@media (min-width: 651px) {
+  .cohort-group {
+    padding-left: 5px;
+  }
+}
+.cohort-stage-summary b {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 3px 6px;
+  color: var(--rv-ui-text);
+  background: var(--rv-ui-surface-hover);
+  border-radius: 5px;
+  font-weight: 500;
+}
+.cohort-stage-summary .cohort-stage-summary__hold b {
+  background: var(--rv-ui-danger-surface);
+  color: var(--rv-ui-danger);
+}
+.cohort-signal strong {
+  font-weight: 500;
+}
+.cohort-group strong {
+  font-weight: 500;
+}
+.cohort-heat {
+  box-shadow: inset -1px 0 var(--demo-palette-rgb-rgba-255-255-255-0-55);
+}
+@include breakpoints.compact {
+  .workbench--patient-cohorts .workbench-heading p {
+    max-width: 254px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .workbench--patient-cohorts .cohort-count {
+    margin-left: 0;
+  }
+}

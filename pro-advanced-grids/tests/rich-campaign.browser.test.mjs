@@ -12,7 +12,7 @@ before(async () => {
     },
     preview: { host: '127.0.0.1', port: 0 },
   });
-  url = `${server.resolvedUrls.local[0]}#campaign-performance`;
+  url = `${server.resolvedUrls.local[0]}previews/campaign-performance/javascript/`;
   browser = await chromium.launch({ headless: true });
 });
 after(async () => {
@@ -64,7 +64,7 @@ test('campaign editor and detail show matching channel, flag and owner images', 
     await page.getByRole('option', { name: 'TikTok', exact: true }).click();
     assert.equal(await channel.locator('.fa-tiktok').count(), 1);
     const market = dialog.getByRole('combobox', { name: 'Market' });
-    assert.match(await market.innerText(), /🇧🇷/);
+    assert.match(await market.innerText(), /🇨🇦/);
     await market.click();
     assert.match(
       await page

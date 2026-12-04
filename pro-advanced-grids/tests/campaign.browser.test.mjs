@@ -16,7 +16,7 @@ before(async () => {
     },
     preview: { host: '127.0.0.1', port: 0, strictPort: false },
   });
-  url = `${server.resolvedUrls.local[0]}#campaign-performance`;
+  url = `${server.resolvedUrls.local[0]}previews/campaign-performance/javascript/`;
   browser = await chromium.launch({ headless: true });
 });
 after(async () => {
@@ -32,7 +32,7 @@ test('sales regional navigation reports filtered attainment and expands the chos
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#sales-to-target'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/sales-to-target/javascript/'));
     const navigation = page.getByRole('combobox', { name: 'Jump to region' });
     await navigation.waitFor();
     await navigation.click();
@@ -103,7 +103,7 @@ test('sales insight follows the status switch', async () => {
     viewport: { width: 1600, height: 1000 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#sales-to-target'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/sales-to-target/javascript/'));
     const tools = page.locator('.sales-status-tools');
     const switcher = tools.locator('.rv-segmented-switch');
     const insight = tools.locator(':scope > span');
@@ -122,7 +122,7 @@ test('brand review queue combines trim and exit calls and follows search', async
     viewport: { width: 1600, height: 1000 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#brand-scorecard'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/brand-scorecard/javascript/'));
     const queue = page.getByRole('button', {
       name: /Review trim and exit calls/,
     });
@@ -180,7 +180,7 @@ test('sales comparison filter identifies stores without current sales or plans',
     viewport: { width: 1600, height: 1000 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#sales-to-target'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/sales-to-target/javascript/'));
     await page.getByRole('button', { name: /No comparison 2/ }).click();
     await page.getByText('• Refit · No sales').waitFor();
     await page.getByText('• Pre-opening · No sales').waitFor();
@@ -411,7 +411,7 @@ test('scale-up expand control updates its accessible name', async () => {
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     await page
       .getByRole('button', { name: 'Add Company', exact: true })
       .waitFor();
@@ -439,7 +439,7 @@ test('expanded provinces show a complete map when there is room', async () => {
     viewport: { width: 1600, height: 1000 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     const map = page
       .locator('.province-cell.is-expanded .rv-group-cell__map')
       .first();
@@ -495,7 +495,7 @@ test('focus follows a province cell when its merged height changes', async () =>
     viewport: { width: 1600, height: 1000 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     const toggle = page.getByRole('button', { name: 'Expand Drenthe' });
     await toggle.waitFor();
     const cell = toggle
@@ -505,7 +505,7 @@ test('focus follows a province cell when its merged height changes', async () =>
       .first();
     await cell.click({ position: { x: 10, y: 15 } });
     const focus = page.locator('revo-grid revogr-focus.focused-cell');
-    await focus.waitFor();
+    await focus.waitFor({ state: 'attached' });
     await toggle.click();
     await page.getByRole('button', { name: 'Collapse Drenthe' }).waitFor();
     await page.waitForFunction(
@@ -522,7 +522,7 @@ test('focus follows a province cell when its merged height changes', async () =>
           focus &&
           Math.abs(
             cell.getBoundingClientRect().height -
-              focus.getBoundingClientRect().height,
+              parseFloat(focus.style.height),
           ) < 2
         );
       },
@@ -541,8 +541,8 @@ test('focus follows a province cell when its merged height changes', async () =>
           focus &&
           range &&
           Math.abs(
-            focus.getBoundingClientRect().height -
-              range.getBoundingClientRect().height,
+            parseFloat(focus.style.height) -
+              parseFloat(range.style.height),
           ) < 2
         );
       },
@@ -565,8 +565,8 @@ test('focus follows a province cell when its merged height changes', async () =>
           focus &&
           range &&
           Math.abs(
-            focus.getBoundingClientRect().height -
-              range.getBoundingClientRect().height,
+            parseFloat(focus.style.height) -
+              parseFloat(range.style.height),
           ) < 2
         );
       },
@@ -584,16 +584,9 @@ test('scale-up province shading follows expansion', async () => {
   });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     // Filter the virtualized grid so South Holland is rendered before checking its color.
-    await page
-      .locator('.rv-search-action-bar')
-      .getByLabel('Filter', { exact: true })
-      .click();
-    await page
-      .locator('.workbench-filter-panel')
-      .getByRole('combobox', { name: 'Province' })
-      .click();
+    await page.getByRole('combobox', { name: 'Province', exact: true }).click();
     await page
       .getByRole('option', { name: 'South Holland', exact: true })
       .click();
@@ -636,12 +629,12 @@ test('cohort heat colors distinguish intermediate hold and low outcome rates', a
   });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#patient-cohorts'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/patient-cohorts/javascript/'));
     const hold = page.getByRole('button', {
-      name: 'Imaging results available, hold: 62 of 694 answers, 9%',
+      name: 'Referral priority recorded, hold: 61 of 812 answers, 8%',
     });
     const started = page.getByRole('button', {
-      name: 'Authorization confirmed, started: 229 of 676 answers, 34%',
+      name: 'Clinical Fit, started: 649 of 1,450 answers, 45%',
     });
     await hold.waitFor();
     assert.notEqual(
@@ -658,7 +651,7 @@ test('product stock cover uses on-hand inventory and recent demand', async () =>
     viewport: { width: 1600, height: 1000 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#product-kpis'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/product-kpis/javascript/'));
     const grid = page.locator('revo-grid.workbench-grid');
     await page
       .getByRole('button', { name: 'Open Alder Summit Boot' })
@@ -689,14 +682,14 @@ test('product KPI periods use the sample weekly sales and health', async () => {
   });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#product-kpis'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/product-kpis/javascript/'));
     await page
       .getByRole('button', { name: 'Open Alder Summit Boot' })
       .waitFor();
     assert.ok(
       (
         await page.request.get(
-          new URL('product-photos/catalog-generated.png', page.url()).href,
+          new URL('../../../product-photos/catalog-generated.png', page.url()).href,
         )
       ).ok(),
     );
@@ -781,7 +774,7 @@ test('product KPI periods use the sample weekly sales and health', async () => {
       .getByRole('button', { name: 'Close', exact: true })
       .click();
     const { productFixtures } =
-      await import('../src/examples/products/product-fixtures.ts');
+      await import('../src/examples/products/data/product-fixtures.ts');
     const fixture = productFixtures.find(
       (row) => row.label === 'Alder Summit Boot',
     );
@@ -889,7 +882,7 @@ test('product paging and page size work on mobile', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#product-kpis'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/product-kpis/javascript/'));
     await page
       .locator('.product-page-info')
       .getByText('1 - 10 of 29 products')
@@ -936,7 +929,7 @@ test('product status line displays shared legends without reset', async () => {
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#product-kpis'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/product-kpis/javascript/'));
     const footer = page.locator('.rv-grid-status-line');
     assert.equal(
       await footer.locator('.rv-grid-status-line__sort').innerText(),
@@ -960,6 +953,14 @@ test('product status line displays shared legends without reset', async () => {
         .count(),
       2,
     );
+    await page.waitForFunction(() => {
+      const root = document.querySelector('.workbench--product-kpis');
+      const primary = root?.style.getPropertyValue('--demo-chart-primary').trim();
+      const secondary = root?.style.getPropertyValue('--demo-chart-secondary').trim();
+      const strokes = [...(root?.querySelectorAll('.rv-comparison-sparkline__line') ?? [])]
+        .map((line) => line.getAttribute('stroke'));
+      return strokes.includes(primary) && strokes.includes(secondary);
+    });
     const colors = await page
       .locator('.workbench--product-kpis')
       .evaluate((root) => {
@@ -1015,7 +1016,7 @@ test('product columns remain resizable without appearance settings', async () =>
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#product-kpis'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/product-kpis/javascript/'));
     await page
       .getByRole('button', { name: 'Open Alder Summit Boot' })
       .waitFor();
@@ -1053,7 +1054,7 @@ test('scale-up index uses financial data and screening does not change scores', 
   });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     await revealCompany(page, 'Lichtlijn Photonics');
     await page
       .getByRole('button', { name: 'Open Lichtlijn Photonics' })
@@ -1120,7 +1121,7 @@ test('scale-up financial editing recomputes the index and first-year companies s
   });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     await revealCompany(page, 'Lichtlijn Photonics');
     await page
       .getByRole('button', { name: 'Open Lichtlijn Photonics' })
@@ -1188,7 +1189,7 @@ test('scale-up company profile navigates data and enforces screening stages', as
   });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     await revealCompany(page, 'Lichtlijn Photonics');
     await page
       .getByRole('button', { name: 'Open Lichtlijn Photonics' })
@@ -1247,7 +1248,7 @@ test('sales to target uses reference monthly store results across reporting peri
   });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#sales-to-target'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/sales-to-target/javascript/'));
     await page.getByRole('button', { name: /^Behind/ }).click();
     await page
       .getByRole('button', { name: 'Open Denver Union Station' })
@@ -1342,7 +1343,7 @@ test('sales store profile exposes monthly data, navigation, export and editing',
   });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#sales-to-target'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/sales-to-target/javascript/'));
     await page.getByRole('button', { name: /^Behind/ }).click();
     await page
       .getByRole('button', { name: 'Open Denver Union Station' })
@@ -1397,7 +1398,7 @@ test('sales details show only comparable sales in a mixed period', async () => {
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#sales-to-target'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/sales-to-target/javascript/'));
     await page.getByRole('button', { name: /^Behind/ }).click();
     await page
       .getByRole('button', { name: 'Open Denver Union Station' })
@@ -1428,7 +1429,7 @@ test('co-operative member counts roll up with the visible stores', async () => {
     viewport: { width: 1600, height: 1000 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#sales-to-target'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/sales-to-target/javascript/'));
     await page.getByRole('button', { name: /^Behind/ }).click();
     const grid = page.locator('revo-grid.workbench-grid');
     const result = await grid.evaluate(async (grid) => ({
@@ -1480,7 +1481,7 @@ test('sales store drawer supports keyboard tabs and creates a store without sale
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#sales-to-target'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/sales-to-target/javascript/'));
     await page.getByRole('button', { name: /^Behind/ }).click();
     await page
       .getByRole('button', { name: 'Open Denver Union Station' })
@@ -1534,7 +1535,7 @@ test('brand portfolio benchmark stays pinned while scrolling brands', async () =
     viewport: { width: 1200, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#brand-scorecard'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/brand-scorecard/javascript/'));
     const grid = page.locator('revo-grid.workbench-grid');
     const header = page
       .locator('.brand-column-summary')
@@ -1564,7 +1565,7 @@ test('brand style chart plots individual contributions and responds to mode and 
   });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#brand-scorecard'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/brand-scorecard/javascript/'));
     await page.getByRole('button', { name: 'Styles', exact: true }).click();
     assert.equal(
       await selectValue(page.getByLabel('Charted metric')),
@@ -1613,7 +1614,7 @@ test('brand profile exposes style and monthly data, buy call, navigation and exp
   });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#brand-scorecard'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/brand-scorecard/javascript/'));
     await page.getByRole('button', { name: 'Open Wildhaven' }).click();
     const dialog = page.getByRole('dialog');
     assert.match(await dialog.innerText(), /portfolio-001/);
@@ -1702,7 +1703,7 @@ test('brand drawer creates an onboarding brand with no invented sales', async ()
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#brand-scorecard'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/brand-scorecard/javascript/'));
     await page.getByRole('button', { name: 'Add Brand' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Brand name').fill('New Example');
@@ -1858,7 +1859,7 @@ test('product profile shows promotions, records decisions and recomputes edited 
   });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#product-kpis'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/product-kpis/javascript/'));
     await page.getByRole('button', { name: 'Open Alder Summit Boot' }).click();
     const dialog = page.getByRole('dialog');
     assert.match(
@@ -1982,7 +1983,7 @@ test('new product starts without sales and supports keyboard tabs', async () => 
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
     page.setDefaultTimeout(10000);
-    await page.goto(url.replace('#campaign-performance', '#product-kpis'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/product-kpis/javascript/'));
     await page.getByRole('button', { name: 'Add Product' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Product name').fill('New Sample Product');
@@ -2008,7 +2009,7 @@ test('new product starts without sales and supports keyboard tabs', async () => 
 test('scale-up screening controls fit and work on mobile', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     await revealCompany(page, 'Lichtlijn Photonics');
     await page
       .getByRole('button', { name: 'Open Lichtlijn Photonics' })
@@ -2041,7 +2042,7 @@ test('brand scorecard keeps overall rate rankings pinned and updates them with f
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#brand-scorecard'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/brand-scorecard/javascript/'));
     const footer = page.locator(
       'revo-grid.workbench-grid revogr-data[type="rowPinEnd"]',
     );
@@ -2097,7 +2098,7 @@ test('brand spread charts put better values to the right and omit missing compar
     viewport: { width: 1600, height: 1000 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#brand-scorecard'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/brand-scorecard/javascript/'));
     const fieldline = page.locator(
       '.rv-strip-plot__point[title^="Wildhaven · 8.5%"]',
     );
@@ -2134,7 +2135,7 @@ test('brand section and overall labels remain visible', async () => {
     viewport: { width: 1600, height: 1000 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#brand-scorecard'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/brand-scorecard/javascript/'));
     const rail = page.locator('.brand-section').first();
     await rail.waitFor();
     const overall = page.locator('.brand-overall-label');
@@ -2156,7 +2157,7 @@ test('brand section and overall labels remain visible', async () => {
 test('brand scorecard compact section control exposes its expanded state', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    await page.goto(url.replace('#campaign-performance', '#brand-scorecard'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/brand-scorecard/javascript/'));
     const collapse = page.getByRole('button', { name: 'Collapse Sales' });
     await collapse.waitFor();
     assert.equal(await collapse.getAttribute('aria-expanded'), 'true');
@@ -2174,7 +2175,7 @@ test('brand scorecard search shortcut focuses search without intercepting typing
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#brand-scorecard'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/brand-scorecard/javascript/'));
     await page.getByRole('button', { name: 'Open Wildhaven' }).waitFor();
     await page.keyboard.press('/');
     assert.equal(
@@ -2195,29 +2196,29 @@ test('cohort benchmark tooltip remains available without opening a dialog', asyn
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#patient-cohorts'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/patient-cohorts/javascript/'));
     const cell = page.locator('.cohort-heat[data-benchmark-label]').first();
     await cell.waitFor();
     await cell.focus();
     const card = page.locator('.rv-benchmark-card');
     await card.waitFor();
-    const tooltip = page.locator('.grid-tooltip').filter({ has: card });
+    const tooltip = page.getByRole('tooltip').filter({ has: card });
     const id = await tooltip.getAttribute('id');
     assert.ok(id);
     assert.ok(
       (await cell.getAttribute('aria-describedby')).split(/\s+/).includes(id),
     );
     assert.match(await card.innerText(), /answers|Cohort average/);
+    assert.equal(await page.getByRole('dialog').count(), 0);
     await page.keyboard.press('Escape');
     await card.waitFor({ state: 'hidden' });
     await cell.click();
-    assert.equal(
-      await page.getByRole('dialog', { name: 'Signal details' }).count(),
-      0,
-    );
+    const dialog = page.getByRole('dialog', { name: 'Checkpoint details' });
+    await dialog.waitFor();
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     await page.mouse.move(0, 0);
     await cell.hover();
-    await page.locator('.grid-tooltip .rv-benchmark-card').waitFor();
+    await page.getByRole('tooltip').locator('.rv-benchmark-card').waitFor();
   } finally {
     await page.close();
   }
@@ -2382,7 +2383,7 @@ test('campaign trend chart cleans up when metrics and tabs change', async () => 
   });
   try {
     await page.goto(
-      url.replace('#campaign-performance', '#campaign-performance'),
+      url.replace('previews/campaign-performance/javascript/', 'previews/campaign-performance/javascript/'),
     );
     await page
       .getByRole('button', { name: 'Open Community Plan Member Event' })
@@ -3125,7 +3126,7 @@ test('sales column chooser points expanded groups up', async () => {
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#sales-to-target'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/sales-to-target/javascript/'));
     await page.getByRole('button', { name: 'Columns', exact: true }).click();
     const toggle = page
       .locator('.rv-column-dialog__grid .rgRow')
@@ -3153,7 +3154,7 @@ test('collapsed brand sections fit their rank and expand control in one row', as
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#brand-scorecard'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/brand-scorecard/javascript/'));
     for (const name of ['Sales', 'Margin', 'Customers', 'Stock']) {
       await page.getByRole('button', { name: `Collapse ${name}` }).click();
       const action = page.getByRole('button', { name: `Expand ${name}` });
@@ -3200,7 +3201,7 @@ test('product reporting periods use the shared segmented switch', async () => {
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#product-kpis'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/product-kpis/javascript/'));
     const group = page.getByRole('group', { name: 'Reporting period' });
     const current = group.getByRole('button', { name: '13W, last 13 weeks' });
     await current.waitFor();
@@ -3228,7 +3229,7 @@ test('province expand arrows open and close multiple groups', async () => {
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     for (const name of ['South Holland', 'Drenthe', 'Groningen']) {
       await page
         .locator('revo-grid.workbench-grid')
@@ -3288,7 +3289,7 @@ test('province header uses the icon for its next fold action', async () => {
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     const fold = page.getByRole('button', { name: 'Fold every province' });
     await fold.waitFor();
     assert.equal(await fold.locator('.rv-expand-icon.is-expand').count(), 1);
@@ -3322,7 +3323,7 @@ test('scale-up summary uses reusable charts and updates with filtering', async (
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     await revealCompany(page, 'Lichtlijn Photonics');
     await page
       .getByRole('button', { name: 'Open Lichtlijn Photonics' })
@@ -3374,7 +3375,7 @@ test('scale-up summary charts align with grid columns and reveal company tooltip
     viewport: { width: 1500, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     const headers = page.locator('.rgHeaderCell');
     const revenue = headers.filter({ hasText: 'Revenue' }).first();
     const screen = headers.filter({ hasText: 'Founder' }).first();
@@ -3464,6 +3465,31 @@ test('scale-up summary charts align with grid columns and reveal company tooltip
         ) < 2
       );
     });
+    await page.waitForFunction(() => {
+      const headers = [...document.querySelectorAll('.rgHeaderCell')];
+      const aligned = [
+        ['Founder', 2],
+        ['Revenue', 3],
+      ].every(([name, index]) => {
+        const card = document.querySelector(
+          `.workbench-stat:nth-child(${index})`,
+        );
+        const header = headers.find((el) => el.textContent?.trim() === name);
+        return (
+          card &&
+          header &&
+          Math.abs(
+            card.getBoundingClientRect().x - header.getBoundingClientRect().x,
+          ) < 2
+        );
+      });
+      if (!aligned) {
+        window.__scaleAlignmentSince = undefined;
+        return false;
+      }
+      window.__scaleAlignmentSince ??= performance.now();
+      return performance.now() - window.__scaleAlignmentSince >= 200;
+    });
     await check();
   } finally {
     await page.close();
@@ -3475,7 +3501,7 @@ test('headcount squares show and highlight the selected quarter', async () => {
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     await revealCompany(page, 'Lichtlijn Photonics');
     const track = page.getByRole('group', {
       name: 'Lichtlijn Photonics headcount by quarter',
@@ -3539,7 +3565,7 @@ test('brand range and style charts expose their real data in tooltips', async ()
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#brand-scorecard'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/brand-scorecard/javascript/'));
     await chooseSelect(page.getByLabel('Charted metric'), 'Markdown');
     const range = page.getByRole('img', {
       name: 'Aster Peak monthly range for Markdown',
@@ -3584,7 +3610,7 @@ test('campaign identity and action cells use shared Pro renderers', async () => 
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url + '#campaign-performance');
+    await page.goto(url);
     const identity = page.locator('.rv-identity-cell').first();
     await identity.waitFor();
     const open = identity.locator('button.rv-identity-cell__action');
@@ -3635,7 +3661,7 @@ test('category forecast displays independent line history and retains its drawer
     viewport: { width: 1600, height: 1000 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#category-forecast'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/category-forecast/javascript/'));
     await page
       .getByText('Coastal Walking Shoes', { exact: true })
       .first()
@@ -3669,9 +3695,9 @@ test('category forecast profile compares fiscal quarters', async () => {
   });
   try {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(url.replace('#campaign-performance', '#category-forecast'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/category-forecast/javascript/'));
     await page
-      .getByRole('button', { name: 'Trail Footwear', exact: true })
+      .getByRole('button', { name: 'Coastal Walking Shoes', exact: true })
       .click();
     const dialog = page.getByRole('dialog');
     for (const name of ['Previous line', 'Next line']) {
@@ -3695,7 +3721,7 @@ test('category forecast profile compares fiscal quarters', async () => {
     }
     await dialog.getByRole('tab', { name: 'By Quarter' }).click();
     const table = dialog.getByRole('table', {
-      name: 'Trail Footwear sales by fiscal quarter, FY26 against FY25',
+      name: 'Coastal Walking Shoes sales by fiscal quarter, FY26 against FY25',
     });
     assert.equal(await table.locator('tbody tr').count(), 4);
     assert.match(await table.innerText(), /Q1 · Nov–Jan\s+Actual/);
@@ -3759,13 +3785,13 @@ test('category forecast row actions use the shared Pro renderer', async () => {
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#category-forecast'));
-    await page.getByRole('searchbox').fill('Camp Chairs');
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/category-forecast/javascript/'));
+    await page.getByRole('searchbox').fill('Folding Stools');
     await page
       .locator('revo-grid.forecast-grid')
       .evaluate((grid) => grid.scrollToColumnProp('actions'));
     const action = page.getByRole('button', {
-      name: 'Edit line · Camp Chairs',
+      name: 'Edit line · Folding Stools',
     });
     await action.waitFor();
     await action.click();
@@ -3780,7 +3806,7 @@ test('cohort benchmark comparison uses the correct favorable direction', async (
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#patient-cohorts'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/patient-cohorts/javascript/'));
     const cells = page.locator('.cohort-heat[data-benchmark-label]');
     await cells.first().waitFor();
     const examples = await cells.evaluateAll((nodes) =>
@@ -3824,7 +3850,7 @@ test('cohort search handles no matches and restores the full totals', async () =
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#patient-cohorts'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/patient-cohorts/javascript/'));
     const search = page.getByRole('searchbox');
     await page.locator('.cohort-heat').first().waitFor();
     const grid = page.locator('.workbench-grid');
@@ -3834,7 +3860,7 @@ test('cohort search handles no matches and restores the full totals', async () =
       () => document.querySelector('.workbench-grid')?.source?.length === 0,
     );
     assert.doesNotMatch(
-      await page.locator('.cohort-heading-summary').innerText(),
+      await page.locator('.cohort-stage-summary').innerText(),
       /NaN|Infinity/,
     );
     await search.clear();
@@ -3853,7 +3879,7 @@ test('sales group headers and region controls fit their grid cells', async () =>
     viewport: { width: 1600, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#sales-to-target'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/sales-to-target/javascript/'));
     const subtitle = page
       .locator('.sales-group-heading small')
       .filter({ hasText: 'Sep 2026' })
@@ -3879,7 +3905,7 @@ test('sales group headers and region controls fit their grid cells', async () =>
     );
     const rail = page
       .locator('.sales-region-rail')
-      .getByRole('button', { name: 'Collapse Americas' });
+      .getByRole('button', { name: 'Collapse Americas' }).first();
     await rail.waitFor();
     const bounds = await rail.evaluate((element) => {
       const button = element.getBoundingClientRect();
@@ -3979,7 +4005,7 @@ test('company columns retain widths and summary alignment after hiding and resto
     viewport: { width: 1600, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     const grid = page.locator('revo-grid').first();
     await grid.locator('.rgHeaderCell').first().waitFor();
     await page.waitForTimeout(300);
@@ -4027,7 +4053,7 @@ test('resizing a visible company column while Rank is hidden survives restoring 
     viewport: { width: 1600, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#scale-up-index'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/scale-up-index/javascript/'));
     const grid = page.locator('revo-grid').first();
     await grid.locator('.rgHeaderCell').first().waitFor();
     await grid.evaluate((el) => {
@@ -4082,11 +4108,11 @@ test('cohort notes switch controls the visible signal notes', async () => {
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#patient-cohorts'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/patient-cohorts/javascript/'));
     const toggle = page.getByRole('switch', { name: 'Toggle signal notes' });
     await toggle.waitFor();
     const note = page
-      .getByText('Acute pain and mobility limits', { exact: true })
+      .getByText('Referral urgency confirmed by the clinic', { exact: true })
       .first();
     await note.waitFor();
     await toggle.click();
@@ -4105,7 +4131,7 @@ test('product action menu uses the shared menu and supports delete undo', async 
     viewport: { width: 1280, height: 900 },
   });
   try {
-    await page.goto(url.replace('#campaign-performance', '#product-kpis'));
+    await page.goto(url.replace('previews/campaign-performance/javascript/', 'previews/product-kpis/javascript/'));
     await page.getByRole('button', { name: 'Open Alder Summit Boot' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.locator('summary[aria-label="Product actions"]').click();
