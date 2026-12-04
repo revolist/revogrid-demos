@@ -4,6 +4,7 @@ import { compileAsync } from 'sass-embedded';
 import test from 'node:test';
 import {
   galleryDemoHtml,
+  home,
   standaloneExampleHtml,
 } from '../scripts/build-gallery.mjs';
 
@@ -11,11 +12,15 @@ const html = '<html><head></head><body><main id="app"></main></body></html>';
 
 test('standalone showcases and examples load the shared font', () => {
   for (const result of [
+    home,
     galleryDemoHtml(html, { slug: 'pivot' }),
     galleryDemoHtml(html, { slug: 'test', title: 'Test', summary: 'Test' }),
     standaloneExampleHtml(html),
   ]) {
-    assert.match(result, /href="\/assets\/standalone-font\.css"/);
+    assert.match(
+      result,
+      /href="\/assets\/standalone-font\.css\?v=[a-f0-9]{12}"/,
+    );
   }
 });
 
