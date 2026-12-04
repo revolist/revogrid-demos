@@ -24,6 +24,7 @@ test('shared font styles compile and every Poppins face exists', async () => {
     new URL('../gallery/standalone-font.scss', import.meta.url).pathname,
   );
   assert.match(css, /font-family: Poppins, system-ui, sans-serif/);
+  assert.match(css, /--revo-grid-font-family: Poppins, system-ui, sans-serif/);
   const files = [...css.matchAll(/poppins-[^"']+\.woff2/g)].map(
     (match) => match[0],
   );

@@ -25,4 +25,5 @@ $subsets: (
 html,
 body {
   font-family: $font-stack;
+  --revo-grid-font-family: #{$font-stack};
 }
