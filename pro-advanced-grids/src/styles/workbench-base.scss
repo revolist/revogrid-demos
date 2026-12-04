@@ -1123,8 +1123,13 @@ body {
 .sales-country {
   align-self: start;
   display: grid;
-  gap: 4px;
+  padding-block-start: 4px;
   font-size: 12px;
+  line-height: 1.15;
+
+  .rv-identity-cell__copy {
+    gap: 1px;
+  }
 }
 .sales-country small,
 .sales-total-detail {

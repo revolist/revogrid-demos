@@ -405,66 +405,68 @@ onBeforeUnmount(() => {
         </div>
         <p>Dutch provincial rankings and company screening for FY25</p>
       </div>
-      <div class="growth-search-filters">
-        <Dropdown
-          class-name="rv-select"
-          :source="provinceOptions"
-          :value="province"
-          :config="config('Province')"
-          @change="
-            (v: unknown) => {
-              if (typeof v === 'string') province = v;
-            }
-          "
-        /><Dropdown
-          class-name="rv-select"
-          :source="stageOptions"
-          :value="stage"
-          :config="config('Company view')"
-          @change="
-            (v: unknown) => {
-              if (typeof v === 'string') stage = v;
-            }
-          "
-        />
-        <button class="rv-btn" @click="toggleAll">
-          {{
-            expanded.size === provinces.length ? 'Collapse all' : 'Expand all'
-          }}
-        </button>
-      </div>
-      <SearchActionBar
-        class-name="workbench-search-tools"
-        :value="query"
-        aria-label="Search companies"
-        placeholder="Search companies"
-        type="search"
-        @value-change="(value: string) => (query = value)"
-      >
-        <template #actions>
-          <button
-            ref="columnsButton"
-            class="rv-btn workbench-icon"
-            @click="showColumns"
-            aria-label="Columns"
-            data-icon="columns"
-          >
-            Columns</button
-          ><button
-            class="rv-btn workbench-icon"
-            @click="exportGrid"
-            aria-label="Export XLSX"
-            data-icon="download"
-          >
-            Export XLSX
-          </button>
-        </template>
-      </SearchActionBar>
       <div
         v-if="headerSlots"
         ref="headerActions"
         class="workbench-header-host-actions"
       ></div>
+      <div class="growth-header-controls">
+        <div class="growth-search-filters">
+          <Dropdown
+            class-name="rv-select"
+            :source="provinceOptions"
+            :value="province"
+            :config="config('Province')"
+            @change="
+              (v: unknown) => {
+                if (typeof v === 'string') province = v;
+              }
+            "
+          /><Dropdown
+            class-name="rv-select"
+            :source="stageOptions"
+            :value="stage"
+            :config="config('Company view')"
+            @change="
+              (v: unknown) => {
+                if (typeof v === 'string') stage = v;
+              }
+            "
+          />
+          <button class="rv-btn" @click="toggleAll">
+            {{
+              expanded.size === provinces.length ? 'Collapse all' : 'Expand all'
+            }}
+          </button>
+        </div>
+        <SearchActionBar
+          class-name="workbench-search-tools"
+          :value="query"
+          aria-label="Search companies"
+          placeholder="Search companies"
+          type="search"
+          @value-change="(value: string) => (query = value)"
+        >
+          <template #actions>
+            <button
+              ref="columnsButton"
+              class="rv-btn workbench-icon"
+              @click="showColumns"
+              aria-label="Columns"
+              data-icon="columns"
+            >
+              Columns</button
+            ><button
+              class="rv-btn workbench-icon"
+              @click="exportGrid"
+              aria-label="Export XLSX"
+              data-icon="download"
+            >
+              Export XLSX
+            </button>
+          </template>
+        </SearchActionBar>
+      </div>
       <button
         class="demo-shell__add rv-btn rv-btn-primary primary"
         aria-label="Add Company"

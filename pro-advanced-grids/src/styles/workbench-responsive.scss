@@ -1502,6 +1502,7 @@
 }
 .reliability-detail__chart {
   display: block;
+  overflow: clip;
   height: 160px;
   width: 100%;
   margin: 14px 0;
@@ -2570,6 +2571,24 @@
 
 .workbench--scale-up-index .workbench-heading {
   flex-wrap: wrap;
+}
+
+.growth-header-controls {
+  display: contents;
+}
+
+.workbench--scale-up-index .workbench-heading:has(> .workbench-header-host-actions) {
+  > .workbench-header-host-actions {
+    justify-content: flex-end;
+  }
+
+  > .growth-header-controls {
+    @include demo-layout.row;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    order: 11;
+  }
 }
 
 .growth-search-filters {
