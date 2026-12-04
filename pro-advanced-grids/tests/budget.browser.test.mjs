@@ -464,7 +464,9 @@ test('budget editor preserves billed history and supports mixed pricing', async 
     await dialog.getByRole('tab', { name: 'Activity' }).click();
     await dialog.getByRole('button', { name: 'Edit Line' }).click();
     assert.equal(
-      await dialog.getByLabel('Starts', { exact: true }).isDisabled(),
+      await dialog
+        .getByRole('textbox', { name: 'Starts', exact: true })
+        .isDisabled(),
       true,
     );
     assert.equal(
@@ -908,8 +910,11 @@ test('budget group selection follows child checkbox state', async () => {
     });
     assert.deepEqual(borders, ['1px', '1px']);
     await child.click();
-    assert.equal(await group.evaluate(el => el.indeterminate), true);
-    assert.match(await page.getByRole('toolbar', { name: 'Selected budget lines' }).innerText(), /4 lines selected/);
+    await group.and(page.locator('input:indeterminate')).waitFor();
+    assert.match(
+      await page.getByRole('toolbar', { name: 'Selected budget lines' }).innerText(),
+      /4 lines selected/,
+    );
   } finally {
     await page.close();
   }

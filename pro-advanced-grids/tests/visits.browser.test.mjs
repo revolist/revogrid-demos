@@ -574,7 +574,7 @@ test('site contracts drive due dates and can cancel or restore open visits', asy
     ])
       await dialog.getByLabel(service, { exact: true }).uncheck();
     await dialog
-      .getByLabel('Lift Inspection last done', { exact: true })
+      .getByRole('textbox', { name: 'Lift Inspection last done', exact: true })
       .fill('2026-07-24');
     await dialog.getByRole('button', { name: 'Add Site' }).click();
     await dialog.getByRole('button', { name: 'Close', exact: true }).click();
@@ -1321,7 +1321,7 @@ test('site last-done date uses the shared calendar and enforces its maximum', as
       name: 'Choose Lift Inspection last done',
     });
     const field = trigger.locator('..');
-    const dateInput = field.locator('input[type=date]');
+    const dateInput = field.locator('input[type=text]');
     const inputBox = await dateInput.boundingBox();
     assert.ok(
       inputBox.width >= 105,
@@ -1330,12 +1330,12 @@ test('site last-done date uses the shared calendar and enforces its maximum', as
     assert.equal(await field.locator('button').count(), 1);
     await trigger.click();
     const popup = page.getByRole('dialog', {
-      name: 'Choose Lift Inspection last done',
+      name: 'Lift Inspection last done',
     });
     const calendar = popup.locator('.revo-calendar');
     await page.waitForFunction(() => {
       const node = document.querySelector(
-        '[aria-label="Choose Lift Inspection last done"].rv-popover .revo-calendar',
+        '[aria-label="Lift Inspection last done"].rv-popover .revo-calendar',
       );
       return (
         node &&
@@ -1361,7 +1361,10 @@ test('site last-done date uses the shared calendar and enforces its maximum', as
     await popup.locator('[data-calendar-date="2026-10-15"]').click();
     assert.equal(
       await dialog
-        .getByLabel('Lift Inspection last done', { exact: true })
+        .getByRole('textbox', {
+          name: 'Lift Inspection last done',
+          exact: true,
+        })
         .inputValue(),
       '2026-10-15',
     );
@@ -1381,12 +1384,12 @@ test('site date field and calendar fit a narrow screen', async () => {
     });
     const field = trigger.locator('..');
     assert.ok(
-      (await field.locator('input[type=date]').boundingBox()).width >= 105,
+      (await field.locator('input[type=text]').boundingBox()).width >= 105,
     );
     assert.equal(await field.locator('button').count(), 1);
     await trigger.click();
     const popup = page.getByRole('dialog', {
-      name: 'Choose Air Handling last done',
+      name: 'Air Handling last done',
     });
     const box = await popup.boundingBox();
     assert.ok(
@@ -1397,7 +1400,7 @@ test('site date field and calendar fit a narrow screen', async () => {
     await popup.locator('[data-calendar-date="2026-10-15"]').click();
     assert.equal(
       await dialog
-        .getByLabel('Air Handling last done', { exact: true })
+        .getByRole('textbox', { name: 'Air Handling last done', exact: true })
         .inputValue(),
       '2026-10-15',
     );

@@ -798,6 +798,19 @@
     pointer-events: none;
   }
 }
+.quality-rail:not(.quality-rail--compact)::after {
+  content: '';
+  position: absolute;
+  inset-inline: 1px;
+  bottom: 1px;
+  height: 24px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--rv-ui-surface, #fff)
+  );
+  pointer-events: none;
+}
 .quality-rail--compact {
   justify-content: center;
   gap: 0;

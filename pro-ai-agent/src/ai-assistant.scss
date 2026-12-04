@@ -1,5 +1,6 @@
 .ai-view-demo {
   position: relative;
+  font-family: inherit;
   color: var(--rv-ui-text);
   display: grid;
   grid-template-rows: minmax(0, 1fr);

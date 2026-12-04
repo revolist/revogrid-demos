@@ -478,7 +478,9 @@ test('editing a created job retains its town, phone and due date', async () => {
     await page.getByLabel('Phone', { exact: true }).fill('123456789');
     await page.getByLabel('Venue', { exact: true }).fill('12 Elm');
     await page.getByLabel('City', { exact: true }).fill('Lisbon');
-    await page.getByLabel('Due Date', { exact: true }).fill('2026-11-06');
+    await page
+      .getByRole('textbox', { name: 'Due Date', exact: true })
+      .fill('2026-11-06');
     await page
       .getByRole('dialog')
       .getByRole('button', { name: 'Add Job', exact: true })
@@ -495,10 +497,14 @@ test('editing a created job retains its town, phone and due date', async () => {
       'Lisbon',
     );
     assert.equal(
-      await page.getByLabel('Due Date', { exact: true }).inputValue(),
+      await page
+        .getByRole('textbox', { name: 'Due Date', exact: true })
+        .inputValue(),
       '2026-11-06',
     );
-    await page.getByLabel('Due Date', { exact: true }).fill('2026-11-10');
+    await page
+      .getByRole('textbox', { name: 'Due Date', exact: true })
+      .fill('2026-11-10');
     await page
       .getByRole('dialog')
       .getByRole('button', { name: 'Save', exact: true })
@@ -506,11 +512,16 @@ test('editing a created job retains its town, phone and due date', async () => {
     await page.getByRole('button', { name: 'Open Molina Lighting' }).click();
     await page.getByRole('button', { name: 'Edit Job' }).click();
     assert.equal(
-      await page.getByLabel('Due Date', { exact: true }).inputValue(),
+      await page
+        .getByRole('textbox', { name: 'Due Date', exact: true })
+        .inputValue(),
       '2026-11-10',
     );
-    assert.equal(await page.getByLabel('Start', { exact: true }).count(), 0);
-    await page.getByLabel('Due Date', { exact: true }).fill('');
+    assert.equal(
+      await page.getByRole('textbox', { name: 'Start', exact: true }).count(),
+      0,
+    );
+    await page.getByRole('textbox', { name: 'Due Date', exact: true }).fill('');
     await page
       .getByRole('dialog')
       .getByRole('button', { name: 'Save', exact: true })
@@ -522,7 +533,9 @@ test('editing a created job retains its town, phone and due date', async () => {
     );
     await page.getByRole('button', { name: 'Edit Job' }).click();
     assert.equal(
-      await page.getByLabel('Due Date', { exact: true }).inputValue(),
+      await page
+        .getByRole('textbox', { name: 'Due Date', exact: true })
+        .inputValue(),
       '',
     );
   } finally {
@@ -574,9 +587,14 @@ test('editing a fixture job preserves its existing due date when the date field 
       /Due date\s+Nov 12/,
     );
     await page.getByRole('button', { name: 'Edit Job' }).click();
-    assert.equal(await page.getByLabel('Start', { exact: true }).count(), 0);
     assert.equal(
-      await page.getByLabel('Due Date', { exact: true }).inputValue(),
+      await page.getByRole('textbox', { name: 'Start', exact: true }).count(),
+      0,
+    );
+    assert.equal(
+      await page
+        .getByRole('textbox', { name: 'Due Date', exact: true })
+        .inputValue(),
       '',
     );
     await page

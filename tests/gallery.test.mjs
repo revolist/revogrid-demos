@@ -102,7 +102,7 @@ test('all generated internal links and media references resolve', async () => {
 
 test('home page renders a keyboard-reachable link for each showcase', async () => {
   const html = await readFile(join(output, 'index.html'), 'utf8');
-  assert.match(html, /family=Poppins:wght@400;500;600;700;800/);
+  assert.match(html, /href="\/assets\/standalone-font\.css\?v=[a-f0-9]{12}"/);
   const catalog = await loadCatalog();
   assert.equal(
     (html.match(/class="showcase-card"/g) ?? []).length,
@@ -124,7 +124,7 @@ test('standalone example pages load assets from the shared example build', async
   const scripts = new Set();
   for (const route of routes) {
     const example = await readFile(join(output, route, 'index.html'), 'utf8');
-    assert.match(example, /family=Poppins:wght@400;500;600;700;800/);
+    assert.match(example, /href="\/assets\/standalone-font\.css\?v=[a-f0-9]{12}"/);
     const script = example.match(
       /src="(\/advanced-grids\/demo\/assets\/[^\"]+\.js)"/,
     );

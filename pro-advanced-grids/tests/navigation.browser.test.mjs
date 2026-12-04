@@ -109,14 +109,16 @@ test('brand delivery calendar stays inside the editor and saves the selected day
     const dialog = page.getByRole('dialog').first();
     await dialog.getByLabel('Brand name').fill('Example Outdoor');
     await dialog.getByRole('button', { name: 'Choose First Delivery' }).click();
-    const popup = page.getByRole('dialog', { name: 'Choose First Delivery' });
+    const popup = page.getByRole('dialog', { name: 'First Delivery' });
     const day = popup.locator('[data-calendar-date]:not([disabled])').first();
     const selected = await day.getAttribute('data-calendar-date');
     await day.click();
     await dialog.getByRole('button', { name: 'Create Brand' }).click();
     await dialog.getByRole('button', { name: 'Edit' }).click();
     assert.equal(
-      await dialog.getByLabel('First Delivery', { exact: true }).inputValue(),
+      await dialog
+        .getByRole('textbox', { name: 'First Delivery', exact: true })
+        .inputValue(),
       selected,
     );
   } finally {

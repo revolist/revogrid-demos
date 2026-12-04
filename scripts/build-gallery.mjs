@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import { featureSlugs, loadCatalog, root } from './catalog.mjs';
 import { galleryStyle } from './gallery-styles.mjs';
 
@@ -10,6 +11,11 @@ const uiBrowserBundle = createRequire(import.meta.url).resolve(
   '@revolist/ui/browser',
 );
 const catalog = await loadCatalog();
+const fontVersion = createHash('sha256')
+  .update(await readFile(join(root, 'gallery/standalone-font.scss')))
+  .digest('hex')
+  .slice(0, 12);
+const standaloneFontLink = `<link rel="stylesheet" href="/assets/standalone-font.css?v=${fontVersion}" />`;
 const themeIcon = (
   await readFile(join(root, 'gallery/icons/circle-half-stroke.svg'), 'utf8')
 ).replace(
@@ -137,14 +143,8 @@ function escapeHtml(value = '') {
     .replaceAll('"', '&quot;');
 }
 
-const galleryFontHead = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=optional"><style>html { font-family: Poppins, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }</style>`;
-
-function withGalleryFont(html) {
-  return html.replace('</head>', `${galleryFontHead}</head>`);
-}
-
 function page({ title, description, content }) {
-  return withGalleryFont(`<!doctype html>
+  return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -153,6 +153,7 @@ function page({ title, description, content }) {
     <meta name="color-scheme" content="light dark" />
     <title>${escapeHtml(title)}</title>
     <script>try { const theme = localStorage.getItem('revo-gallery-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}</script>
+    ${standaloneFontLink}
     <link rel="stylesheet" href="/assets/gallery.css" />
     <script src="/assets/gallery.js" defer></script>
   </head>
@@ -166,7 +167,7 @@ function page({ title, description, content }) {
     <main>${content}</main>
     <footer class="site-footer"><div class="shell">Production-style examples for RevoGrid Core, Pro, and Pro Advanced.</div></footer>
   </body>
-</html>`);
+</html>`;
 }
 
 function posterName(showcase) {
@@ -241,8 +242,12 @@ const framedByDemo = new Set([
   'advanced-grids',
   'category-forecast',
 ]);
+function withStandaloneFont(html) {
+  return html.replace('</head>', `${standaloneFontLink}</head>`);
+}
+
 export function galleryDemoHtml(html, showcase) {
-  html = withGalleryFont(html);
+  html = withStandaloneFont(html);
   if (framedByDemo.has(showcase.slug)) return html;
   const projectHeader = showcase.slug === 'project-table';
   const addButton = projectHeader
@@ -262,7 +267,7 @@ export function galleryDemoHtml(html, showcase) {
 }
 
 export function standaloneExampleHtml(html) {
-  return withGalleryFont(
+  return withStandaloneFont(
     html.replaceAll('../../../assets/', '/advanced-grids/demo/assets/'),
   );
 }
@@ -270,6 +275,13 @@ export function standaloneExampleHtml(html) {
 export async function buildGallery() {
   await rm(output, { recursive: true, force: true });
   await mkdir(join(output, 'assets'), { recursive: true });
+  await writeFile(
+    join(output, 'assets/standalone-font.css'),
+    await galleryStyle('/assets/standalone-font.css'),
+  );
+  await cp(join(root, 'gallery/fonts'), join(output, 'assets/fonts'), {
+    recursive: true,
+  });
   await writeFile(
     join(output, 'assets/gallery.css'),
     await galleryStyle('/assets/gallery.css'),
