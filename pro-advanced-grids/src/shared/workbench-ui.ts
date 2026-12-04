@@ -65,6 +65,7 @@ import {
   PaginationPlugin,
   type PaginationFullConfig,
   RowSelectPlugin,
+  TreeDataPlugin,
   type ColumnDialogConfig,
   type MergeData,
 } from '@revolist/revogrid-pro';
@@ -493,10 +494,10 @@ export function mountScreen(
     ].includes(example.id)
   )
     grid.keyedRowSelection = { key: 'id' };
-  if (example.id === 'project-budget')
-    grid.keyedRowSelection = {
-      key: (row) => (row.group ? `group:${String(row.label)}` : row.id),
-    };
+  if (example.id === 'project-budget') {
+    grid.keyedRowSelection = { key: 'id' };
+    grid.tree = { expandedRowIds: new Set() };
+  }
   if (
     [
       'job-schedule',
@@ -551,6 +552,7 @@ export function mountScreen(
       ? [AdvanceFilterPlugin]
       : []),
     ...(example.id === 'campaign-performance' ? [GridConfiguratorPlugin] : []),
+    ...(example.id === 'project-budget' ? [TreeDataPlugin] : []),
     ...(layout.checks ? [RowSelectPlugin] : []),
     ...([
       'service-visits',

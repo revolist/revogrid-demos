@@ -311,13 +311,7 @@ export const projectBudget: Example = {
     let selectedKeys = new Set<string>();
     let visibleLines: Line[] = [];
     const selectedLines = () =>
-      visibleLines.filter(
-        (row) =>
-          selectedKeys.has(row.id) ||
-          selectedKeys.has(
-            `group:${groupBy.value === 'Vendor' ? row.vendor : row.stream}`,
-          ),
-      );
+      visibleLines.filter((row) => selectedKeys.has(row.id));
     const clearSelection = () => {
       void bench.grid
         .getPlugins()
@@ -885,6 +879,7 @@ export const projectBudget: Example = {
         return [
           {
             label,
+            id: `group:${label}`,
             group: true,
             expanded: open,
             count: lines.length,
@@ -903,9 +898,20 @@ export const projectBudget: Example = {
               finish: Math.max(...lines.map((line) => projectedFinish(line))),
             },
           },
-          ...(open ? lines : []),
+          ...lines.map((line) => ({ ...line, parentId: `group:${label}` })),
         ];
       });
+      bench.grid.tree = {
+        expandedRowIds: new Set(
+          groups
+            .filter(({ label }) =>
+              filter.value !== 'All lines' || !!bench.currentQuery()
+                ? !filteredCollapsed.has(label)
+                : expanded.has(label),
+            )
+            .map(({ label }) => `group:${label}`),
+        ),
+      };
       const risk = total(visible, (row) =>
         Math.max(0, -budgetLineTotals(row).delta),
       );

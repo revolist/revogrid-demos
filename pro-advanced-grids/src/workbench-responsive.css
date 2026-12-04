@@ -296,6 +296,7 @@
 }
 
 .campaign-bulk-host:not([hidden]) {
+  border-inline: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
 }
 .campaign-bulk-host .rv-action-bar {
@@ -761,6 +762,7 @@
   ) !important;
 }
 .quality-rail {
+  position: relative;
   box-shadow:
     inset -1px 0 var(--border, var(--demo-palette-hex-e4e4e4)),
     inset 0 -1px var(--border, var(--demo-palette-hex-e4e4e4));
@@ -775,6 +777,15 @@
   align-items: stretch;
   gap: 10px;
   font-size: 11px;
+}
+.quality-rail:not(.quality-rail--compact)::after {
+  content: '';
+  position: absolute;
+  inset-inline: 1px;
+  bottom: 1px;
+  height: 24px;
+  background: linear-gradient(to bottom, transparent, var(--rv-ui-surface, #fff));
+  pointer-events: none;
 }
 .quality-rail--compact {
   justify-content: center;
