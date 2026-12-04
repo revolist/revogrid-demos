@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import { access } from 'node:fs/promises';
+import { compileAsync } from 'sass-embedded';
+import test from 'node:test';
+import {
+  galleryDemoHtml,
+  standaloneExampleHtml,
+} from '../scripts/build-gallery.mjs';
+
+const html = '<html><head></head><body><main id="app"></main></body></html>';
+
+test('standalone showcases and examples load the shared font', () => {
+  for (const result of [
+    galleryDemoHtml(html, { slug: 'pivot' }),
+    galleryDemoHtml(html, { slug: 'test', title: 'Test', summary: 'Test' }),
+    standaloneExampleHtml(html),
+  ]) {
+    assert.match(result, /href="\/assets\/standalone-font\.css"/);
+  }
+});
+
+test('shared font styles compile and every Poppins face exists', async () => {
+  const { css } = await compileAsync(
+    new URL('../gallery/standalone-font.scss', import.meta.url).pathname,
+  );
+  assert.match(css, /font-family: Poppins, system-ui, sans-serif/);
+  const files = [...css.matchAll(/poppins-[^"']+\.woff2/g)].map(
+    (match) => match[0],
+  );
+  assert.equal(files.length, 12);
+  for (const file of files) {
+    await access(new URL(`../gallery/fonts/${file}`, import.meta.url));
+  }
+});

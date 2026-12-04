@@ -10,6 +10,14 @@ export default defineConfig(async ({ mode }) => {
 
   return {
     base: './',
+    optimizeDeps: {
+      exclude: [
+        '@revolist/ui/preact',
+        '@revolist/ui/preact-mount',
+        '@revolist/ui/react',
+        '@revolist/ui/vue',
+      ],
+    },
     resolve: {
       dedupe: [
         '@angular/common',

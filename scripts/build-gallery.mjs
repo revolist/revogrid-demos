@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { compileAsync } from 'sass-embedded';
 import { featureSlugs, loadCatalog, root } from './catalog.mjs';
 
 const output = join(root, 'dist');
@@ -146,6 +147,7 @@ function page({ title, description, content }) {
     <meta name="color-scheme" content="light dark" />
     <title>${escapeHtml(title)}</title>
     <script>try { const theme = localStorage.getItem('revo-gallery-theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme; } catch {}</script>
+    <link rel="stylesheet" href="/assets/standalone-font.css" />
     <link rel="stylesheet" href="/assets/gallery.css" />
     <script src="/assets/gallery.js" defer></script>
   </head>
@@ -234,25 +236,42 @@ const framedByDemo = new Set([
   'advanced-grids',
   'category-forecast',
 ]);
+const standaloneFontLink =
+  '<link rel="stylesheet" href="/assets/standalone-font.css" />';
+function withStandaloneFont(html) {
+  return html.replace('</head>', `${standaloneFontLink}</head>`);
+}
+
 export function galleryDemoHtml(html, showcase) {
-  if (framedByDemo.has(showcase.slug)) return html;
+  if (framedByDemo.has(showcase.slug)) return withStandaloneFont(html);
   const frame = `<main class="standalone-demo-shell gallery-demo-shell"><header class="standalone-demo-shell__heading"><div><h1>${escapeHtml(showcaseTitle(showcase))}</h1><p>${escapeHtml(demoSummary(showcase))}</p></div></header><div class="standalone-demo-shell__body"><div id="app"></div></div></main>`;
   const wrapped = html.replace(/<main\s+id=["']app["']\s*><\/main>/, frame);
   if (wrapped === html)
     throw new Error(`Cannot locate demo host for ${showcase.slug}`);
-  return wrapped.replace(
-    '</head>',
-    '<link rel="stylesheet" href="/assets/standalone-demo-shell.css" /></head>',
+  return withStandaloneFont(
+    wrapped.replace(
+      '</head>',
+      '<link rel="stylesheet" href="/assets/standalone-demo-shell.css" /></head>',
+    ),
   );
 }
 
 export function standaloneExampleHtml(html) {
-  return html.replaceAll('./assets/', '/advanced-grids/demo/assets/');
+  return withStandaloneFont(
+    html.replaceAll('./assets/', '/advanced-grids/demo/assets/'),
+  );
 }
 
 export async function buildGallery() {
   await rm(output, { recursive: true, force: true });
   await mkdir(join(output, 'assets'), { recursive: true });
+  const fontStyles = await compileAsync(
+    join(root, 'gallery/standalone-font.scss'),
+  );
+  await writeFile(join(output, 'assets/standalone-font.css'), fontStyles.css);
+  await cp(join(root, 'gallery/fonts'), join(output, 'assets/fonts'), {
+    recursive: true,
+  });
   await cp(
     join(root, 'gallery/gallery.css'),
     join(output, 'assets/gallery.css'),
