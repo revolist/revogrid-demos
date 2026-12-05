@@ -596,7 +596,7 @@ export function mountScreen(
       miniMode: true,
       areas: ['filters'],
     };
-    shell.append(grid, configurator);
+    shell.append(configurator);
     section.append(
       heading,
       createDemoBody(
@@ -646,6 +646,7 @@ export function mountScreen(
     grid.insertAdjacentElement('afterend', productPageInfo);
   }
   host.replaceChildren(section);
+  if (configuratorHost) configuratorHost.before(grid);
 
   const setGridEmpty = (isEmpty: boolean) => {
     grid.hidden = isEmpty;
