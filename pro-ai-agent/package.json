@@ -27,11 +27,11 @@
     "@angular/compiler": "22.2.0",
     "@angular/core": "22.2.0",
     "@angular/platform-browser": "22.2.0",
-    "@revolist/angular-datagrid": "4.32.5",
-    "@revolist/react-datagrid": "4.32.5",
-    "@revolist/revogrid": "4.32.5",
-    "@revolist/revogrid-pro": "npm:@revolist/rv-pro-trial@4.5.2",
-    "@revolist/vue3-datagrid": "4.32.5",
+    "@revolist/angular-datagrid": "4.32.6",
+    "@revolist/react-datagrid": "4.32.6",
+    "@revolist/revogrid": "4.32.6",
+    "@revolist/revogrid-pro": "npm:@revolist/rv-pro-trial@4.6.1",
+    "@revolist/vue3-datagrid": "4.32.6",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "rxjs": "~7.8.0",
@@ -40,8 +40,8 @@
     "zone.js": "~0.15.0",
     "@revolist/ui": "4.5.2",
     "preact": "10.29.1",
-    "@revolist/pivot": "npm:@revolist/pivot-trial@4.5.2",
-    "@revolist/charts": "npm:@revolist/charts-trial@4.5.2"
+    "@revolist/pivot": "npm:@revolist/pivot-trial@4.6.1",
+    "@revolist/charts": "npm:@revolist/charts-trial@4.6.1"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",
