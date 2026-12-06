@@ -16,6 +16,24 @@ export const DEFAULT_LOOK_AHEAD_FILTERS: LookAheadFilters = {
   workArea: 'all',
 };
 
+function includeExecutionDates(tasks: ConstructionTask[]): ConstructionTask[] {
+  const parents = new Map(tasks.map((task) => [task.id, task]));
+  for (const task of tasks) {
+    if (task.entityKind !== 'execution' || !task.parentId) continue;
+    const parent = parents.get(task.parentId);
+    if (!parent) continue;
+
+    const startDate =
+      task.startDate < parent.startDate ? task.startDate : parent.startDate;
+    const endDate =
+      task.endDate > parent.endDate ? task.endDate : parent.endDate;
+    if (startDate !== parent.startDate || endDate !== parent.endDate) {
+      parents.set(parent.id, { ...parent, startDate, endDate });
+    }
+  }
+  return tasks.map((task) => parents.get(task.id)!);
+}
+
 export function projectSource(
   model: ConstructionModel,
   projectRef: string,
@@ -26,7 +44,9 @@ export function projectSource(
   )!;
   return [
     projectRow(project),
-    ...tasks.filter((task) => task.projectRef === projectRef),
+    ...includeExecutionDates(
+      tasks.filter((task) => task.projectRef === projectRef),
+    ),
   ];
 }
 export function companyMasterSource(

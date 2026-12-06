@@ -3,6 +3,7 @@ import { rowHeaders } from '@revolist/revogrid-pro';
 import { createConstructionColumns } from '../columns';
 import { createBaseGridBindings } from '../base-grid';
 import { CONSTRUCTION_MODEL } from '../data/model';
+import { constructionPrimaryCalendar } from '../data/duration';
 import { dependenciesFor, trimmedProjectRows } from '../data/projections';
 import { constructionTaskBarVisual } from '../services/presentation';
 import {
@@ -44,8 +45,10 @@ export function createGanttBindings(
   const source = options.sourceForView();
   const sourceById = new Map(source.map((task) => [task.id, task]));
   const isMaster = options.view === 'master';
+  const base = createBaseGridBindings();
   return {
-    ...createBaseGridBindings(),
+    ...base,
+    filter: { ...base.filter, filterAst: options.filterAst },
     plugins: [GanttPlugin],
     tree: {
       idField: 'id',
@@ -72,7 +75,7 @@ export function createGanttBindings(
       version: '1',
       currency: 'AUD',
       timeZone: 'Australia/Sydney',
-      primaryCalendarId: 'cal-site_mon_fri',
+      primaryCalendarId: constructionPrimaryCalendar,
       updatedAt: '2026-08-17T08:00:00Z',
       contextMenu: {
         colorPalette: false,

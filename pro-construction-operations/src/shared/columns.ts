@@ -4,6 +4,7 @@ import folderIcon from '@fortawesome/fontawesome-free/svgs/solid/folder.svg?raw'
 import folderOpenIcon from '@fortawesome/fontawesome-free/svgs/solid/folder-open.svg?raw';
 import { createDefaultTaskTableColumn } from '@revolist/gantt';
 import { FIlTER_SELECTION, FIlTER_SLIDER } from '@revolist/revogrid-pro';
+import { workingDurationDays } from './data/duration';
 import { resolveConstructionHierarchyRole } from './services/presentation';
 import type { ConstructionTask, ConstructionView } from './types';
 
@@ -15,14 +16,11 @@ interface ConstructionColumnOptions {
 
 const DATE_COLUMN_SIZE = 130;
 
-function workingDurationDays(model: {
-  formattedDuration?: unknown;
-  duration?: unknown;
-}): number {
-  const formatted = String(model.formattedDuration ?? '');
-  const value = Number(formatted.match(/^([0-9]+(?:\.[0-9]+)?)/)?.[1]);
-  return Number.isFinite(value) ? value : Number(model.duration ?? 0);
-}
+const durationFormat = new Intl.NumberFormat(undefined, {
+  style: 'unit',
+  unit: 'day',
+  unitDisplay: 'long',
+});
 
 function statusTone(status: unknown): string {
   const value = String(status ?? '').toLowerCase();
@@ -133,6 +131,7 @@ export function createConstructionColumns(
   const nameColumn = {
     ...createDefaultTaskTableColumn('name'),
     name: view === 'master' ? 'Project / schedule' : 'Activity',
+    filter: ['string', FIlTER_SELECTION],
     size: view === 'lookahead' ? 280 : view === 'project' ? 255 : 245,
     rowDrag: false,
     columnProperties: () => ({
@@ -189,9 +188,10 @@ export function createConstructionColumns(
     size: 116,
     filter: [FIlTER_SLIDER],
     min: 0,
-    max: 365,
     step: 1,
     cellParser: (model: ConstructionTask) => workingDurationDays(model),
+    cellTemplate: (_h: unknown, { model }: { model: ConstructionTask }) =>
+      durationFormat.format(workingDurationDays(model)),
   };
   const progressColumn = {
     prop: 'percentDone',

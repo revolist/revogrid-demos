@@ -1,5 +1,7 @@
 import { controlAttributes, createControl } from '@revolist/ui';
+import { mountTabs } from '@revolist/ui/native';
 import '@revolist/ui/styles.css';
+import '@revolist/revogrid-pro/styles.css';
 import './assets/styles.scss';
 import buildingIcon from '@fortawesome/fontawesome-free/svgs/solid/building.svg?raw';
 import calendarIcon from '@fortawesome/fontawesome-free/svgs/solid/calendar-days.svg?raw';
@@ -25,6 +27,12 @@ import {
 } from './shared/data/projections';
 import { moveLookAheadPeriod } from './shared/data/updates';
 import {
+  createConstructionSearch,
+  mountConstructionFilterEditor,
+  updateConstructionFilterButton,
+  type ConstructionFilterState,
+} from './shared/filters';
+import {
   mountConstructionGrid,
   type ConstructionGridMount,
 } from './shared/grid';
@@ -48,6 +56,11 @@ import {
 
 defineCustomElements();
 const featuredProject = '2801';
+const timelineOptions = [
+  { value: 'day-week', label: 'Days' },
+  { value: 'week-month', label: 'Weeks' },
+  { value: 'month-quarter', label: 'Months' },
+] satisfies { value: ConstructionScale; label: string }[];
 let workspaceSequence = 0;
 
 export function mountConstructionFabricationWorkspace(
@@ -67,6 +80,19 @@ export function mountConstructionFabricationWorkspace(
   let resourcesOpen = false;
   let disposeGrid = () => {};
   let disconnectTheme = () => {};
+  let search: ReturnType<typeof createConstructionSearch> | undefined;
+  let timelineTabs: ReturnType<typeof mountTabs<ConstructionScale>> | undefined;
+  let disposeFilterEditor: (() => void) | undefined;
+  const filterStates = new Map<string, ConstructionFilterState>();
+
+  const filterState = (): ConstructionFilterState => {
+    const key = view === 'master' ? view : `${view}:${selectedProject}`;
+    const existing = filterStates.get(key);
+    if (existing) return existing;
+    const state = { query: '' };
+    filterStates.set(key, state);
+    return state;
+  };
 
   const dismissFilters = (restoreFocus = false) => {
     const trigger = host.querySelector<HTMLButtonElement>(
@@ -74,9 +100,10 @@ export function mountConstructionFabricationWorkspace(
     );
     const popover = host.querySelector<HTMLElement>(`#${filterPopoverId}`);
     filtersOpen = false;
+    disposeFilterEditor?.();
+    disposeFilterEditor = undefined;
     if (popover?.matches(':popover-open')) popover.hidePopover?.();
-    trigger?.setAttribute('aria-expanded', 'false');
-    trigger?.removeAttribute('data-open');
+    if (trigger) updateConstructionFilterButton(trigger, filterState(), false);
     if (restoreFocus) trigger?.focus();
   };
   const onDocumentPointerDown = (event: PointerEvent) => {
@@ -98,6 +125,17 @@ export function mountConstructionFabricationWorkspace(
       event.preventDefault();
       dismissFilters(true);
     }
+  };
+  const positionOpenFilter = () => {
+    const popover = host.querySelector<HTMLElement>(`#${filterPopoverId}`);
+    const trigger = host.querySelector<HTMLElement>(
+      '.construction-fabrication__filter-trigger',
+    );
+    if (!trigger || !popover?.matches(':popover-open')) return;
+
+    const bounds = trigger.getBoundingClientRect();
+    popover.style.left = `${Math.max(8, Math.min(window.innerWidth - popover.offsetWidth - 8, bounds.right - popover.offsetWidth))}px`;
+    popover.style.top = `${Math.max(8, Math.min(window.innerHeight - popover.offsetHeight - 8, bounds.bottom + 6))}px`;
   };
 
   const projectName = () =>
@@ -150,7 +188,7 @@ export function mountConstructionFabricationWorkspace(
         {
           active: view === 'master',
           icon: buildingIcon,
-          kind: 'quiet',
+          kind: 'breadcrumb',
           title: 'Open the company project portfolio',
         },
       ),
@@ -164,13 +202,14 @@ export function mountConstructionFabricationWorkspace(
           () => {
             expandedRowIds = expandedFor('project');
             view = 'project';
+            resourcesOpen = false;
             filtersOpen = false;
             render();
           },
           {
-            active: view === 'project',
+            active: view === 'project' && !resourcesOpen,
             icon: folderOpenIcon,
-            kind: 'quiet',
+            kind: 'breadcrumb',
             title: `Open ${projectName()} schedule`,
           },
         ),
@@ -199,20 +238,26 @@ export function mountConstructionFabricationWorkspace(
     const header = document.createElement('div');
     header.className = 'construction-fabrication__filter-header';
     header.append(
-      createText('strong', 'construction-fabrication__filter-title', 'Filters'),
-    );
-    header.append(
-      createButton(
-        'Reset',
-        () => {
-          if (view === 'lookahead') filters = { ...DEFAULT_LOOK_AHEAD_FILTERS };
-          else projectDepartment = 'all';
-          filtersOpen = true;
-          render();
-        },
-        { kind: 'quiet' },
+      createText(
+        'strong',
+        'construction-fabrication__filter-title',
+        'Schedule shortcuts',
       ),
     );
+    if (view !== 'master')
+      header.append(
+        createButton(
+          'Reset shortcuts',
+          () => {
+            if (view === 'lookahead')
+              filters = { ...DEFAULT_LOOK_AHEAD_FILTERS };
+            else projectDepartment = 'all';
+            filtersOpen = true;
+            render();
+          },
+          { kind: 'quiet' },
+        ),
+      );
 
     const body = document.createElement('div');
     body.className = 'construction-fabrication__filter-body';
@@ -233,7 +278,7 @@ export function mountConstructionFabricationWorkspace(
         ),
       );
       body.append(createControlGroup('Department', departmentButtons));
-    } else {
+    } else if (view === 'lookahead') {
       const areaSelect = createControl(document, 'select');
       areaSelect.className = controlAttributes('select', {
         class: 'construction-fabrication__select',
@@ -281,21 +326,48 @@ export function mountConstructionFabricationWorkspace(
         createControlGroup('Work area', [areaSelect]),
       );
     }
-    popover.append(header, body);
+    const editorHost = document.createElement('div');
+    if (view !== 'master') popover.append(header, body);
+    popover.append(editorHost);
     popover.addEventListener('toggle', () => {
       if (!popover.isConnected) return;
       filtersOpen = popover.matches(':popover-open');
-      trigger.setAttribute('aria-expanded', String(filtersOpen));
-      trigger.toggleAttribute('data-open', filtersOpen);
-      if (filtersOpen)
-        requestAnimationFrame(() => {
-          const triggerBounds = trigger.getBoundingClientRect();
-          const popupWidth = popover.offsetWidth;
-          popover.style.left = `${Math.max(8, Math.min(window.innerWidth - popupWidth - 8, triggerBounds.right - popupWidth))}px`;
-          popover.style.top = `${triggerBounds.bottom + 6}px`;
-        });
+      updateConstructionFilterButton(trigger, filterState(), filtersOpen);
+      if (filtersOpen) {
+        const grid = host.querySelector('revo-grid');
+        if (grid)
+          void mountConstructionFilterEditor(grid, editorHost, () =>
+            dismissFilters(true),
+          ).then((editor) => {
+            if (!editor) return;
+            if (!popover.matches(':popover-open')) editor.destroy();
+            else disposeFilterEditor = () => editor.destroy();
+          });
+        requestAnimationFrame(positionOpenFilter);
+      } else {
+        disposeFilterEditor?.();
+        disposeFilterEditor = undefined;
+      }
     });
     return popover;
+  };
+  const buildSearch = () => {
+    const filterTrigger = createButton('Filter', () => {}, {
+      icon: filterIcon,
+      kind: 'quiet',
+      title: 'Filter the current schedule',
+    });
+    filterTrigger.classList.add(
+      'construction-fabrication__filter-trigger',
+      'rv-choice-chip',
+    );
+    filterTrigger.setAttribute('aria-haspopup', 'dialog');
+    filterTrigger.setAttribute('aria-controls', filterPopoverId);
+    filterTrigger.setAttribute('popovertarget', filterPopoverId);
+    const state = filterState();
+    updateConstructionFilterButton(filterTrigger, state, filtersOpen);
+    search = createConstructionSearch(host.ownerDocument, filterTrigger, state);
+    return [search.element, buildFilterPopover(filterTrigger)];
   };
   const appendPeriodControls = (
     actions: HTMLElement,
@@ -403,55 +475,50 @@ export function mountConstructionFabricationWorkspace(
     const actions = document.createElement('div');
     actions.className = 'construction-fabrication__command-actions';
     if (view === 'project' && !resourcesOpen) {
-      const scaleButton = (label: string, nextScale: typeof scale) =>
-        createButton(
-          label,
-          () => {
-            scale = nextScale;
-            filtersOpen = false;
-            render();
-          },
-          { active: scale === nextScale },
-        );
-      actions.append(
-        createControlGroup(
-          'Timeline',
-          [
-            scaleButton('Days', 'day-week'),
-            scaleButton('Weeks', 'week-month'),
-            scaleButton('Months', 'month-quarter'),
-          ],
-          calendarIcon,
-        ),
-      );
+      const timeline = document.createElement('div');
+      timelineTabs = mountTabs(timeline, {
+        value: scale,
+        options: timelineOptions,
+        ariaLabel: 'Timeline scale',
+        onChange: (value, _option, event) => {
+          scale = value;
+          filtersOpen = false;
+          render();
+          if (event?.type === 'keydown')
+            host
+              .querySelector<HTMLElement>(
+                '[aria-label="Timeline scale"] [aria-selected="true"]',
+              )
+              ?.focus();
+        },
+      });
+      actions.append(createControlGroup('Timeline', [timeline], calendarIcon));
     } else {
       appendPeriodControls(actions, resourcesOpen);
     }
-    if (!resourcesOpen) {
-      const filterTrigger = createButton('Filter', () => {}, {
-        icon: filterIcon,
-        kind: 'quiet',
-        title: 'Filter the current schedule',
-      });
-      filterTrigger.classList.add('construction-fabrication__filter-trigger');
-      filterTrigger.setAttribute('aria-haspopup', 'dialog');
-      filterTrigger.setAttribute('aria-expanded', String(filtersOpen));
-      filterTrigger.setAttribute('aria-controls', filterPopoverId);
-      filterTrigger.setAttribute('popovertarget', filterPopoverId);
-      filterTrigger.toggleAttribute('data-open', filtersOpen);
-      actions.append(filterTrigger, buildFilterPopover(filterTrigger));
-    }
+    if (!resourcesOpen) actions.append(...buildSearch());
     deck.append(tabs, actions);
     return deck;
   };
+  const disposeControls = () => {
+    disposeFilterEditor?.();
+    timelineTabs?.destroy();
+    search?.destroy();
+    disposeFilterEditor = undefined;
+    timelineTabs = undefined;
+    search = undefined;
+  };
   const render = () => {
+    disposeControls();
     disposeGrid();
     disposeGrid = () => {};
     host.replaceChildren();
     const shell = document.createElement('section');
     shell.className = `construction-fabrication construction-fabrication--${view} ${currentTheme().isDark() ? 'construction-fabrication--dark' : ''}`;
     shell.setAttribute('aria-label', 'Construction and Fabrication Operations');
-    shell.append(buildBreadcrumb());
+    const breadcrumb = buildBreadcrumb();
+    if (view === 'master') breadcrumb.append(...buildSearch());
+    shell.append(breadcrumb);
     const workspace = document.createElement('div');
     workspace.className = 'construction-fabrication__workspace';
     const main = document.createElement('main');
@@ -468,6 +535,7 @@ export function mountConstructionFabricationWorkspace(
         period,
         scale,
         projectDepartment,
+        filterAst: filterState().filterAst,
         tasks,
         expandedRowIds,
         sourceForView,
@@ -483,6 +551,8 @@ export function mountConstructionFabricationWorkspace(
     workspace.append(main);
     shell.append(workspace);
     host.appendChild(shell);
+    const grid = main.querySelector('revo-grid');
+    if (grid) search?.connect(grid);
     if (filtersOpen)
       queueMicrotask(() => {
         const popover = host.querySelector<HTMLElement>(`#${filterPopoverId}`);
@@ -493,11 +563,14 @@ export function mountConstructionFabricationWorkspace(
 
   document.addEventListener('pointerdown', onDocumentPointerDown, true);
   document.addEventListener('keydown', onDocumentKeyDown, true);
+  window.addEventListener('resize', positionOpenFilter);
   render();
   disconnectTheme = observeCurrentTheme(() => render());
   return () => {
     document.removeEventListener('pointerdown', onDocumentPointerDown, true);
     document.removeEventListener('keydown', onDocumentKeyDown, true);
+    window.removeEventListener('resize', positionOpenFilter);
+    disposeControls();
     disposeGrid();
     disconnectTheme();
     host.replaceChildren();

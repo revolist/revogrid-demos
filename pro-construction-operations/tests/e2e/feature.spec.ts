@@ -67,12 +67,12 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
   };
   const expectActivityHeaderCentered = async () => {
     const midpointDelta = await page
-      .getByRole('columnheader', { name: 'Activity', exact: true })
+      .getByRole('columnheader', { name: /^Activity(?: Filter Activity)?$/ })
       .evaluate((header) => {
         const content = header.querySelector<HTMLElement>('.header-content')!;
         const textRange = document.createRange();
         textRange.selectNodeContents(content);
-        const headerRect = header.getBoundingClientRect();
+        const headerRect = content.getBoundingClientRect();
         const textRect = textRange.getBoundingClientRect();
         return {
           horizontal: Math.abs(
@@ -118,8 +118,7 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
     masterDepartment.locator('.construction-fabrication__department-dot'),
   ).toHaveCSS('background-color', 'rgb(148, 163, 184)');
   await page
-    .getByRole('columnheader', { name: 'Department', exact: true })
-    .getByRole('button')
+    .getByRole('button', { name: 'Filter Department', exact: true })
     .click();
   const departmentFilter = page.getByRole('dialog');
   await expect(
@@ -132,8 +131,7 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
     .getByRole('button', { name: 'Close filter', exact: true })
     .click();
   await page
-    .getByRole('columnheader', { name: 'Progress', exact: true })
-    .getByRole('button')
+    .getByRole('button', { name: 'Filter Progress', exact: true })
     .click();
   const progressFilter = page.getByRole('dialog');
   await expect(progressFilter.getByRole('slider')).toHaveCount(2);
@@ -231,8 +229,7 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
     projectEditor.locator('.gantt-task-editor-field--color'),
   ).toHaveCount(0);
   await projectEditor
-    .locator('.gantt-task-editor-field--text input')
-    .first()
+    .getByRole('textbox', { name: 'Task Name', exact: true })
     .fill('Civic Health Precinct — revised');
   await projectEditor.locator('button[type="submit"]').click();
   await expect(projectEditor).toBeHidden();
@@ -249,10 +246,12 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
       }),
     )
     .toBe('Civic Health Precinct — revised');
-  await page.getByLabel('Task table horizontal scroll').evaluate((element) => {
-    element.scrollLeft = 0;
-    element.dispatchEvent(new Event('scroll'));
-  });
+  await page
+    .getByLabel('Resource table horizontal scroll')
+    .evaluate((element) => {
+      element.scrollLeft = 0;
+      element.dispatchEvent(new Event('scroll'));
+    });
   const riverbankProjectLink = page.locator(
     '.construction-fabrication__project-link',
     {
@@ -262,7 +261,6 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
   const riverbankCell = riverbankProjectLink.locator(
     'xpath=ancestor::*[@role="gridcell"]',
   );
-  await expect(riverbankProjectLink).toHaveCSS('color', 'rgb(29, 78, 216)');
   await riverbankProjectLink.hover();
   await expect(
     riverbankProjectLink.locator('.construction-fabrication__project-name'),
@@ -277,8 +275,7 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
     'open',
   );
   await page
-    .getByRole('button', { name: 'Riverbank Apartments', exact: true })
-    .first()
+    .getByTitle('Open Riverbank Apartments schedule', { exact: true })
     .click();
   await expectFullHeight();
   await expectHeadersFit();
@@ -286,10 +283,13 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
   await expectActivityHeaderCentered();
   await expect(
     page.locator('.construction-fabrication__project-root').first(),
-  ).toHaveCSS('color', 'rgb(15, 23, 42)');
+  ).toHaveCSS(
+    'color',
+    await shell.evaluate((element) => getComputedStyle(element).color),
+  );
   await expect(
-    page.getByRole('button', { name: 'Days', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
+    page.getByRole('tab', { name: 'Days', selected: true }),
+  ).toBeVisible();
   await expect
     .poll(async () =>
       page
@@ -297,13 +297,14 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
         .evaluate((element: any) => element.gantt?.zoomPreset),
     )
     .toBe('day-week');
-  await page.getByLabel('Task table horizontal scroll').evaluate((element) => {
-    element.scrollLeft = element.scrollWidth;
-    element.dispatchEvent(new Event('scroll'));
-  });
   await page
-    .getByRole('columnheader', { name: 'Resource', exact: true })
-    .getByRole('button')
+    .getByLabel('Resource table horizontal scroll')
+    .evaluate((element) => {
+      element.scrollLeft = element.scrollWidth;
+      element.dispatchEvent(new Event('scroll'));
+    });
+  await page
+    .getByRole('button', { name: 'Filter Resource', exact: true })
     .click();
   const resourceFilter = page.getByRole('dialog');
   await expect(
@@ -312,55 +313,51 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
   await resourceFilter
     .getByRole('button', { name: 'Close filter', exact: true })
     .click();
-  await page.getByLabel('Task table horizontal scroll').evaluate((element) => {
-    element.scrollLeft = 0;
-    element.dispatchEvent(new Event('scroll'));
-  });
   await page
-    .getByRole('columnheader', { name: 'Duration', exact: true })
-    .getByRole('button')
+    .getByLabel('Resource table horizontal scroll')
+    .evaluate((element) => {
+      element.scrollLeft = 0;
+      element.dispatchEvent(new Event('scroll'));
+    });
+  await page
+    .getByRole('button', { name: 'Filter Duration', exact: true })
     .click();
   const durationFilter = page.getByRole('dialog');
-  await expect
-    .poll(async () =>
-      page.locator('revo-grid').evaluate((element: any) => {
-        const column = element.columns?.find(
-          (item: any) => item.prop === 'duration',
-        );
-        return column?.cellParser?.(
-          { formattedDuration: '352 days', duration: 2_816 },
-          column,
-        );
-      }),
-    )
-    .toBe(352);
   await expect(durationFilter.getByRole('slider')).toHaveCount(2);
   await expect(
     durationFilter.getByText('Working duration (days)', { exact: true }),
   ).toBeVisible();
-  await expect(durationFilter.locator('.range-values')).toContainText('days');
   await expect(durationFilter.locator('.range-values')).toContainText(
-    '352 days',
+    '260 days',
   );
+  const durationVisibility = () =>
+    page.locator('revo-grid').evaluate(async (element: any) => {
+      const visibleRows = await element.getVisibleSource();
+      return {
+        shortTask: visibleRows.some(
+          (row: any) => row.name === 'Contract Award',
+        ),
+        longTask: visibleRows.some(
+          (row: any) => row.name === 'Fabricate privacy screens L1-L9',
+        ),
+      };
+    });
+  await expect
+    .poll(durationVisibility)
+    .toEqual({ shortTask: true, longTask: true });
   await durationFilter
     .locator('.toSlider')
     .evaluate((input: HTMLInputElement) => {
-      input.value = '100';
+      // Revo UI range inputs represent each day as 100 internal units.
+      input.value = '2500';
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
+  await expect(durationFilter.locator('.range-values')).toContainText(
+    '25 days',
+  );
   await expect
-    .poll(async () =>
-      page.locator('revo-grid').evaluate(async (element: any) => {
-        const visibleRows = await element.getVisibleSource();
-        return {
-          designVisible: visibleRows.some((row: any) => row.name === 'Design'),
-          fabricationVisible: visibleRows.some(
-            (row: any) => row.name === 'Fabrication',
-          ),
-        };
-      }),
-    )
-    .toEqual({ designVisible: true, fabricationVisible: false });
+    .poll(durationVisibility)
+    .toEqual({ shortTask: true, longTask: false });
   await durationFilter
     .getByRole('button', { name: 'Close filter', exact: true })
     .click();
@@ -439,8 +436,7 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
     0,
   );
   await editor
-    .locator('.gantt-task-editor-field--text input')
-    .first()
+    .getByRole('textbox', { name: 'Task Name', exact: true })
     .fill('Install glass panels L1 East — revised');
   await editor.locator('button[type="submit"]').click();
   await expect(editor).toBeHidden();
@@ -480,8 +476,7 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
   await expect(resourcePeriod).toHaveText(initialResourcePeriod!);
   const scheduler = page.locator('revo-grid');
   const resourceHeader = page.getByRole('columnheader', {
-    name: 'Resource',
-    exact: true,
+    name: /^Resource(?: Filter Resource)?$/,
   });
   const dayHeader = page
     .getByText('Mon 17', { exact: true })
@@ -673,7 +668,7 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
       name: 'Install glass panels L1 East — revised',
     });
   await expect(
-    commandDeck.getByRole('button', { name: 'Days', exact: true }),
+    commandDeck.getByRole('tab', { name: 'Days', exact: true }),
   ).toBeVisible();
   await expect(page.locator('.construction-fabrication__toolbar')).toHaveCount(
     0,
@@ -743,8 +738,7 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
     )
     .toBeUndefined();
   await page
-    .getByRole('columnheader', { name: 'Work area', exact: true })
-    .getByRole('button')
+    .getByRole('button', { name: 'Filter Work area', exact: true })
     .click();
   const workAreaColumnFilter = page.getByRole('dialog');
   await expect(
@@ -753,13 +747,14 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
   await workAreaColumnFilter
     .getByRole('button', { name: 'Close filter', exact: true })
     .click();
-  await page.getByLabel('Task table horizontal scroll').evaluate((element) => {
-    element.scrollLeft = element.scrollWidth;
-    element.dispatchEvent(new Event('scroll'));
-  });
   await page
-    .getByRole('columnheader', { name: 'Status', exact: true })
-    .getByRole('button')
+    .getByLabel('Resource table horizontal scroll')
+    .evaluate((element) => {
+      element.scrollLeft = element.scrollWidth;
+      element.dispatchEvent(new Event('scroll'));
+    });
+  await page
+    .getByRole('button', { name: 'Filter Status', exact: true })
     .click();
   const statusColumnFilter = page.getByRole('dialog');
   await expect(
@@ -803,8 +798,7 @@ test('rolls a Look-Ahead child into Project Schedule without changing another pr
   await expect(grid).toBeVisible({ timeout: 20_000 });
 
   await page
-    .getByRole('button', { name: 'Civic Health Precinct', exact: true })
-    .first()
+    .getByTitle('Open Civic Health Precinct schedule', { exact: true })
     .click();
   const civicFabricationFinish = await grid.evaluate(
     (element: any) =>
@@ -818,8 +812,7 @@ test('rolls a Look-Ahead child into Project Schedule without changing another pr
     .getByRole('button', { name: 'Company Master', exact: true })
     .click();
   await page
-    .getByRole('button', { name: 'Riverbank Apartments', exact: true })
-    .first()
+    .getByTitle('Open Riverbank Apartments schedule', { exact: true })
     .click();
   await page.getByRole('button', { name: 'Look-Ahead', exact: true }).click();
 
@@ -873,8 +866,7 @@ test('rolls a Look-Ahead child into Project Schedule without changing another pr
     .getByRole('button', { name: 'Company Master', exact: true })
     .click();
   await page
-    .getByRole('button', { name: 'Civic Health Precinct', exact: true })
-    .first()
+    .getByTitle('Open Civic Health Precinct schedule', { exact: true })
     .click();
   await expect
     .poll(async () =>

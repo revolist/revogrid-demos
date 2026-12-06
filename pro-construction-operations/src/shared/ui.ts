@@ -1,10 +1,10 @@
-import { controlAttributes, createControl } from '@revolist/ui';
+import { createControl } from '@revolist/ui';
 import '@revolist/ui/styles.css';
 interface ButtonOptions {
   active?: boolean;
   icon?: string;
   iconOnly?: boolean;
-  kind?: 'default' | 'quiet' | 'tab';
+  kind?: 'default' | 'quiet' | 'tab' | 'breadcrumb';
   title?: string;
 }
 
@@ -35,13 +35,18 @@ export function createButton(
   onClick: () => void,
   options: ButtonOptions = {},
 ): HTMLButtonElement {
-  const element = createControl(document, 'button', { type: 'button' });
-  element.type = 'button';
-  element.className = controlAttributes('button', {
-    class: `construction-fabrication__button construction-fabrication__button--${options.kind ?? 'default'}`,
-  }).class;
+  const kind = options.kind ?? 'default';
+  const element = createControl(document, 'button', {
+    class: {
+      'construction-fabrication__button': true,
+      [`construction-fabrication__button--${kind}`]: true,
+      'rv-btn-sm rv-btn-ghost': kind === 'breadcrumb',
+    },
+  });
 
-  if (options.active !== undefined) {
+  if (kind === 'breadcrumb') {
+    if (options.active) element.setAttribute('aria-current', 'location');
+  } else if (options.active !== undefined) {
     element.classList.add('rv-choice-chip');
     element.setAttribute('aria-pressed', String(options.active));
   }

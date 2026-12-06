@@ -2,6 +2,7 @@ import { createGanttBindings } from './gantt/bindings';
 import { createSchedulerBindings } from './scheduler/bindings';
 import { applySchedulerTaskChanges } from './scheduler/updates';
 import { applyConstructionTaskChange } from './services/task-change';
+import type { FilterAst } from '@revolist/revogrid-pro';
 import type {
   ConstructionScale,
   ConstructionTask,
@@ -18,6 +19,7 @@ export interface ConstructionGridOptions {
   period: LookAheadPeriod;
   scale: ConstructionScale;
   projectDepartment: ProjectDepartmentFilter;
+  filterAst?: FilterAst;
   tasks: ConstructionTask[];
   expandedRowIds: ReadonlySet<string>;
   sourceForView: () => ConstructionTask[];
