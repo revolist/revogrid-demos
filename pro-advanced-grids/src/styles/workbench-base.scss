@@ -114,6 +114,11 @@ body {
   padding: 4px 0;
   overflow: visible;
 }
+.workbench--project-budget
+  .budget-compact-metrics
+  .rv-metric-tile-compact__badge {
+  display: none;
+}
 .workbench--project-budget .workbench-heading:has(> .budget-compact-metrics) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

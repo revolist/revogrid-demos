@@ -105,6 +105,10 @@ test('compact budget cards show full details on hover and focus', async () => {
     const cards = page.locator('.rv-metric-tile-compact');
     await cards.first().waitFor();
     assert.equal(await cards.count(), 4);
+    assert.equal(
+      await cards.locator('.rv-metric-tile-compact__badge:visible').count(),
+      0,
+    );
     const card = cards.nth(1);
     const button = card.getByRole('button', { name: /Total Budget: \d+%/ });
     const tooltip = page.locator('.rv-metric-tile-compact__popover:visible');
@@ -192,7 +196,6 @@ test('budget sorting, vendor grouping and forecast edits stay data-driven', asyn
     for (const selector of [
       '.rv-identity-cell',
       '.rv-group-cell--tree',
-      '.rv-visual-cell__badge',
       '.rv-visual-cell__value-action',
       '.rv-visual-cell__delta',
       '.rv-timeline-container',

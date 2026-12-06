@@ -192,7 +192,6 @@ test('budget sorting, vendor grouping and forecast edits stay data-driven', asyn
     for (const selector of [
       '.rv-identity-cell',
       '.rv-group-cell--tree',
-      '.rv-visual-cell__badge',
       '.rv-visual-cell__value-action',
       '.rv-visual-cell__delta',
       '.rv-timeline-container',

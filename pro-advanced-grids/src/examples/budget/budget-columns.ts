@@ -207,31 +207,11 @@ export function createBudgetColumns(options: {
       columnTemplate: header('spent', 'Spent'),
       cellTemplate: visualCellRenderer,
       visualCell: {
-        format: (value, model) => {
-          const schedule = model.line ?? model.schedule;
-          const health = schedule
-            ? budgetHealth({
-                ...schedule,
-                budget: model.budget,
-                actual: model.actual,
-                forecast: model.forecast,
-              })
-            : 'ok';
-          const tone =
-            value === null
-              ? 'neutral'
-              : health === 'over'
-                ? 'negative'
-                : health === 'ahead'
-                  ? 'warning'
-                  : 'positive';
-          return {
-            kind: 'badge',
-            tone,
-            className: `pill ${value === null ? '' : tone === 'negative' ? 'bad' : tone === 'warning' ? 'warn' : 'good'}`,
-            text: value === null ? 'n/a' : `${Math.round(Number(value))}%`,
-          };
-        },
+        format: (value) => ({
+          kind: 'text',
+          className: 'metric-number',
+          text: value === null ? 'n/a' : `${Math.round(Number(value))}%`,
+        }),
       },
     },
     {
