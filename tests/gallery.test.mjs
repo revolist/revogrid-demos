@@ -3,6 +3,7 @@ import { access, readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { featureSlugs, loadCatalog, root } from '../scripts/catalog.mjs';
+import { scenarioShowcases } from '../scripts/build-gallery.mjs';
 import { galleryStyle } from '../scripts/gallery-styles.mjs';
 
 const output = join(root, 'dist');
@@ -106,13 +107,14 @@ test('home page renders a keyboard-reachable link for each showcase', async () =
   const catalog = await loadCatalog();
   assert.equal(
     (html.match(/class="showcase-card"/g) ?? []).length,
-    catalog.length - 1 + 12,
+    catalog.length - 1 + scenarioShowcases.length,
   );
   for (const { slug } of catalog.filter(
     (entry) => entry.slug !== 'advanced-grids',
   ))
     assert.ok(html.includes(`href="/${slug}/demo/"`), slug);
-  assert.equal((html.match(/href="\/examples\//g) ?? []).length, 12);
+  for (const { href } of scenarioShowcases)
+    assert.ok(html.includes(`href="${href}"`), href);
 });
 
 test('standalone example pages load assets from the shared example build', async () => {
@@ -120,7 +122,12 @@ test('standalone example pages load assets from the shared example build', async
   const routes = [...html.matchAll(/href="(\/examples\/[^"/]+\/)"/g)].map(
     ([, route]) => route,
   );
-  assert.equal(new Set(routes).size, 12);
+  assert.deepEqual(
+    [...routes].sort(),
+    scenarioShowcases.map(({ href }) => href).sort(),
+  );
+  assert.equal(new Set(routes).size, routes.length);
+  assert.ok(routes.includes('/examples/roadmap-queue/'));
   const scripts = new Set();
   for (const route of routes) {
     const example = await readFile(join(output, route, 'index.html'), 'utf8');
