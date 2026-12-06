@@ -311,6 +311,11 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
       element.dispatchEvent(new Event('scroll'));
     });
   await page
+    .locator('.gantt-task-name-cell')
+    .filter({ hasText: /^Fabrication$/ })
+    .locator('.tree-toggle')
+    .click();
+  await page
     .getByRole('button', { name: 'Filter Duration', exact: true })
     .click();
   const durationFilter = page.getByRole('dialog');

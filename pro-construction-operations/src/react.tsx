@@ -22,7 +22,10 @@ import {
 } from './shared/data/projections';
 import { moveLookAheadPeriod } from './shared/data/updates';
 import { applySchedulerTaskChanges } from './shared/scheduler/updates';
-import { applyConstructionTaskChange } from './shared/services/task-change';
+import {
+  allowsLookAheadGesture,
+  applyConstructionTaskChange,
+} from './shared/services/task-change';
 import {
   createConstructionGridBindings,
   type ConstructionGridOptions,
@@ -220,7 +223,16 @@ export default function ConstructionFabricationGanttDemo() {
     'onTree-state-changed': (
       event: CustomEvent<{ expandedRowIds: Set<string> }>,
     ) => setExpandedRowIds(new Set(event.detail.expandedRowIds)),
-    'onGantt-before-task-change': (event: CustomEvent) =>
+    'onGantt-before-task-change': (event: CustomEvent) => {
+      if (
+        !allowsLookAheadGesture(
+          event.detail,
+          view === 'lookahead' ? period : undefined,
+        )
+      ) {
+        event.preventDefault();
+        return;
+      }
       setTasks((current) => {
         const result = applyConstructionTaskChange(
           event.detail,
@@ -237,7 +249,8 @@ export default function ConstructionFabricationGanttDemo() {
           );
         }
         return result.tasks;
-      }),
+      });
+    },
     'onEvent-scheduler-event-changed': (event: CustomEvent) =>
       setTasks((current) => {
         const nextTasks = applySchedulerTaskChanges(current, event.detail);
@@ -479,7 +492,7 @@ export default function ConstructionFabricationGanttDemo() {
           )}
           <RevoGrid
             key={gridKey}
-            className="construction-fabrication__grid skip-style cell-border"
+            className={`construction-fabrication__grid skip-style${gridProperties.eventScheduler ? ' cell-border' : ''}`}
             {...gridProperties}
             source={boundSource}
             {...gridEvents}

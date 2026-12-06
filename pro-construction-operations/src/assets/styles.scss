@@ -278,7 +278,11 @@
   }
 
   .rv-toolbar-separator {
+    display: block;
+    flex: none;
+    align-self: center;
     margin-inline: 4px;
+    border-inline-start-color: var(--rv-ui-border-strong);
   }
 }
 
@@ -657,9 +661,70 @@
   min-height: 0;
 }
 
+.construction-fabrication__grid {
+  .gantt-header-flag-cap--milestone .gantt-header-flag-cap__label {
+    --construction-flag-color: var(--gantt-flag-color);
+  }
+
+  .event-scheduler-time-annotation--header[data-event-scheduler-time-annotation] {
+    --construction-flag-color: var(--event-scheduler-annotation-color);
+    color: #17120a;
+  }
+
+  :is(
+    .gantt-header-flag-cap--milestone .gantt-header-flag-cap__label,
+    .event-scheduler-time-annotation--header[data-event-scheduler-time-annotation]
+  ) {
+    font-size: 11px;
+    border-radius: 0;
+    background-image: linear-gradient(
+      105deg,
+      color-mix(in srgb, var(--construction-flag-color) 76%, white),
+      var(--construction-flag-color)
+    );
+  }
+}
+
+.construction-fabrication--lookahead .construction-fabrication__grid.gantt-plugin {
+  --construction-context-shade: color-mix(in srgb, var(--rv-ui-text) 8%, transparent);
+
+  .gantt-background__range--time,
+  .gantt-header::before,
+  .gantt-header::after {
+    background: var(--construction-context-shade);
+    backdrop-filter: grayscale(1);
+    pointer-events: none;
+  }
+
+  .gantt-background__range--time {
+    opacity: 1;
+    box-shadow: inset 1px 0 var(--rv-ui-border), inset -1px 0 var(--rv-ui-border);
+  }
+
+  .gantt-header::before,
+  .gantt-header::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    // The day-week preset gives each of the 20 visible days equal width.
+    inline-size: calc(3 / 20 * var(--gantt-timeline-width));
+    z-index: 3;
+  }
+
+  .gantt-header::before {
+    inset-inline-start: 0;
+    box-shadow: inset -1px 0 var(--rv-ui-border);
+  }
+
+  .gantt-header::after {
+    inset-inline-start: calc(17 / 20 * var(--gantt-timeline-width));
+    box-shadow: inset 1px 0 var(--rv-ui-border);
+  }
+}
+
 .construction-fabrication__grid.event-scheduler-plugin--resource-timeline
   :is(.event-scheduler-resource-header, .event-scheduler-timeline-header) {
-  border-bottom: 1px solid var(--rv-ui-border-strong);
+  border-bottom: 1px solid var(--event-scheduler-hour-line);
 }
 
 .construction-fabrication__grid.event-scheduler-plugin--resource-timeline
@@ -787,18 +852,8 @@
 .construction-fabrication {
   --construction-fabrication-font-size: 13px;
   --revo-grid-font-size: var(--construction-fabrication-font-size);
-  --revo-grid-header-font-size: 12px;
-  --revo-grid-header-font-weight: 400;
   --rv-control-font-size: var(--construction-fabrication-font-size);
 
-  .construction-fabrication__grid.gantt-plugin
-    :is(.header-content, .gantt-header-cell, .gantt-header-cell__sub-label) {
-    font-weight: var(--revo-grid-header-font-weight);
-  }
-
-  .construction-fabrication__grid .rgHeaderCell > .header-content,
-  .construction-fabrication__grid.gantt-plugin
-    :is(.gantt-header-cell__label, .gantt-header-cell__sub-label),
   .construction-fabrication__grid.event-scheduler-plugin--resource-timeline
     :is(
       .event-scheduler-header-group,
@@ -806,18 +861,7 @@
       .event-scheduler-timeline-header
     ) {
     color: var(--rv-ui-text-muted);
-    font-size: var(--revo-grid-header-font-size);
-  }
-
-  .construction-fabrication__grid.gantt-plugin
-    :is(.rowHeaders, revogr-viewport-scroll:not(.colPinEnd)) {
-    .rgHeaderCell {
-      box-shadow: none;
-    }
-
-    revogr-data .rgRow .rgCell {
-      box-shadow: inset 0 -1px 0 var(--revo-grid-cell-border);
-    }
+    font-size: 12px;
   }
 
   :is(
@@ -831,8 +875,7 @@
     .construction-fabrication__resource-details strong,
     .construction-fabrication__resource-details small,
     .rv-segmented-switch-item,
-    .rv-search-input input,
-    .gantt-header-flag-cap__label
+    .rv-search-input input
   ) {
     font-size: var(--construction-fabrication-font-size);
   }

@@ -329,7 +329,7 @@ import type {
           } @else {
             <revo-grid
               #grid
-              class="construction-fabrication__grid skip-style cell-border"
+              class="construction-fabrication__grid skip-style"
               [theme]="gridBindings.theme"
               [hideAttribution]="true"
               [readonly]="false"
@@ -513,6 +513,7 @@ export class ConstructionFabricationGanttComponent implements OnDestroy {
       event.detail,
       this.tasks,
       this.view === 'master',
+      this.view === 'lookahead' ? this.period : undefined,
     );
     if (!result.accepted) {
       event.preventDefault();

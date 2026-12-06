@@ -1,3 +1,4 @@
+import { addDays } from '@revolist/ui/dates';
 import type { ConstructionTask, LookAheadPeriod } from '../types';
 import { CONSTRUCTION_MODEL } from './model';
 
@@ -5,12 +6,10 @@ export function moveLookAheadPeriod(
   period: LookAheadPeriod,
   direction: -1 | 1,
 ): LookAheadPeriod {
-  const move = (date: string) => {
-    const next = new Date(`${date}T00:00:00Z`);
-    next.setUTCDate(next.getUTCDate() + direction * 14);
-    return next.toISOString().slice(0, 10);
+  return {
+    start: addDays(period.start, direction * 14),
+    end: addDays(period.end, direction * 14),
   };
-  return { start: move(period.start), end: move(period.end) };
 }
 export function applyConstructionTaskPatch(
   tasks: ConstructionTask[],

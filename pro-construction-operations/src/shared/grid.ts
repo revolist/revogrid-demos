@@ -51,8 +51,10 @@ export function configureConstructionGrid(
   grid: HTMLRevoGridElement,
   options: ConstructionGridOptions,
 ): () => void {
-  grid.className = 'construction-fabrication__grid skip-style cell-border';
   const { source, ...properties } = createConstructionGridBindings(options);
+  grid.className = properties.eventScheduler
+    ? 'construction-fabrication__grid skip-style cell-border'
+    : 'construction-fabrication__grid skip-style';
   Object.assign(grid, properties);
 
   if (options.resourcesOpen && options.view !== 'master') {
@@ -90,6 +92,7 @@ export function configureConstructionGrid(
       change,
       options.tasks,
       options.view === 'master',
+      options.view === 'lookahead' ? options.period : undefined,
     );
     if (!result.accepted) {
       event.preventDefault();

@@ -210,7 +210,8 @@
 
         <RevoGrid
           :key="gridKey"
-          class="construction-fabrication__grid skip-style cell-border"
+          class="construction-fabrication__grid skip-style"
+          :class="{ 'cell-border': gridProperties.eventScheduler }"
           v-bind="gridProperties"
           :source="boundSource"
           :tree.prop="gridProperties.tree"
@@ -440,6 +441,7 @@ function handleTaskChange(event: CustomEvent) {
     event.detail,
     tasks.value,
     view.value === 'master',
+    view.value === 'lookahead' ? period.value : undefined,
   );
   if (!result.accepted) {
     event.preventDefault();

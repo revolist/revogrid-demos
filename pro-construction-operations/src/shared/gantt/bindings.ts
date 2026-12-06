@@ -1,11 +1,16 @@
 import { GanttPlugin } from '@revolist/gantt';
 import { rowHeaders } from '@revolist/revogrid-pro';
+import { addDays } from '@revolist/ui/dates';
 import { createConstructionColumns } from '../columns';
 import { createBaseGridBindings } from '../base-grid';
 import { CONSTRUCTION_MODEL } from '../data/model';
 import { constructionPrimaryCalendar } from '../data/duration';
 import { dependenciesFor, trimmedProjectRows } from '../data/projections';
 import { constructionTaskBarVisual } from '../services/presentation';
+import {
+  CONSTRUCTION_TIME_ZONE,
+  constructionTimelineFlags,
+} from '../timeline-flags';
 import {
   validateConstructionHierarchyAction,
   validateConstructionProjectDrop,
@@ -15,6 +20,8 @@ import type {
   ConstructionGridOptions,
 } from '../grid';
 import type { ConstructionTask } from '../types';
+
+const LOOK_AHEAD_CONTEXT_DAYS = 3;
 
 function createRowOrder(expandedRowIds: ReadonlySet<string>): any {
   return {
@@ -46,6 +53,12 @@ export function createGanttBindings(
   const sourceById = new Map(source.map((task) => [task.id, task]));
   const parentIds = new Set(source.map((task) => task.parentId));
   const isMaster = options.view === 'master';
+  const contextRange = options.view === 'lookahead'
+    ? {
+        startDate: addDays(options.period.start, -LOOK_AHEAD_CONTEXT_DAYS),
+        endDate: addDays(options.period.end, LOOK_AHEAD_CONTEXT_DAYS),
+      }
+    : undefined;
   const base = createBaseGridBindings();
   return {
     ...base,
@@ -75,7 +88,7 @@ export function createGanttBindings(
           : options.projectName,
       version: '1',
       currency: 'AUD',
-      timeZone: 'Australia/Sydney',
+      timeZone: CONSTRUCTION_TIME_ZONE,
       primaryCalendarId: constructionPrimaryCalendar,
       updatedAt: '2026-08-17T08:00:00Z',
       contextMenu: {
@@ -107,25 +120,24 @@ export function createGanttBindings(
         },
       },
       zoomPreset: options.view === 'lookahead' ? 'day-week' : options.scale,
-      ...(options.view === 'lookahead'
-        ? {
-            timelineRange: {
-              startDate: options.period.start,
-              endDate: options.period.end,
-            },
-          }
-        : {}),
+      ...(contextRange ? { timelineRange: contextRange } : {}),
       scrollToTaskOnCellClick: true,
       visuals: {
-        ...(options.view === 'lookahead'
+        milestoneLines: constructionTimelineFlags(
+          isMaster ? undefined : options.selectedProject,
+        ),
+        ...(contextRange
           ? {
               timeRanges: [
                 {
-                  id: 'lookahead-window',
-                  name: 'Active 2-week period',
-                  startDate: options.period.start,
-                  endDate: options.period.end,
-                  color: '#6d96a3',
+                  id: 'lookahead-context-before',
+                  startDate: contextRange.startDate,
+                  endDate: addDays(options.period.start, -1),
+                },
+                {
+                  id: 'lookahead-context-after',
+                  startDate: addDays(options.period.end, 1),
+                  endDate: contextRange.endDate,
                 },
               ],
             }

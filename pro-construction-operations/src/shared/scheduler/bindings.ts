@@ -1,5 +1,10 @@
 import { EventSchedulerPlugin } from '@revolist/scheduler';
+import { parseZonedDateTimeControlValue } from '@revolist/ui/date-utils';
 import { createBaseGridBindings } from '../base-grid';
+import {
+  CONSTRUCTION_TIME_ZONE,
+  constructionTimelineFlags,
+} from '../timeline-flags';
 import { schedulerEventsFor, schedulerResourcesFor } from './projection';
 import { resourceIdsForSearch } from './search';
 import type {
@@ -22,7 +27,7 @@ export function createSchedulerBindings(
       weekStartDate: options.period.start,
       dateRange: { start: options.period.start, end: options.period.end },
       locale: 'en-AU',
-      timeZone: 'Australia/Sydney',
+      timeZone: CONSTRUCTION_TIME_ZONE,
       slotMinutes: 1440,
       timeRange: { start: '00:00', end: '24:00' },
       rowSize: 48,
@@ -36,6 +41,17 @@ export function createSchedulerBindings(
       allowDelete: false,
       keyboardShortcuts: false,
       currentTimeMarker: false,
+      timeAnnotations: constructionTimelineFlags(options.selectedProject).flatMap(
+        ({ date, id, label, tooltip, color }) => {
+          const dateTime = parseZonedDateTimeControlValue(
+            `${date}T00:00`,
+            CONSTRUCTION_TIME_ZONE,
+          );
+          return dateTime
+            ? [{ id, label, tooltip, color, startDateTime: dateTime.toISOString() }]
+            : [];
+        },
+      ),
       contextMenu: true,
       filters: {
         resourceIds: resourceIdsForSearch(
