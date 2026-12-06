@@ -22,12 +22,14 @@ const rows = [
     parentId: 'phase:installation',
     type: 'task',
     department: 'installation',
+    percentDone: 45,
   },
   {
     id: 'lookahead:glass',
     parentId: 'task:install',
     type: 'task',
     department: 'installation',
+    percentDone: 100,
   },
   {
     id: 'task:gate',
@@ -47,7 +49,7 @@ describe('construction hierarchy presentation', () => {
     ).toEqual(['project', 'summary', 'task', 'subtask', 'milestone']);
   });
 
-  it('uses blue summaries and progressively quieter execution bars', () => {
+  it('preserves summary colors and uses green for execution bars', () => {
     expect(constructionTaskBarVisual(rows[0], rowsById as never)).toMatchObject(
       { className: 'construction-gantt-bar--project', barColor: '#2563eb' },
     );
@@ -55,10 +57,34 @@ describe('construction hierarchy presentation', () => {
       { className: 'construction-gantt-bar--summary', barColor: '#3b82f6' },
     );
     expect(constructionTaskBarVisual(rows[2], rowsById as never)).toMatchObject(
-      { className: 'construction-gantt-bar--task', barColor: '#78909c' },
+      {
+        className: 'construction-gantt-bar--task',
+        barColor: 'light-dark(#65c669, #58bb68)',
+      },
     );
     expect(constructionTaskBarVisual(rows[3], rowsById as never)).toMatchObject(
-      { className: 'construction-gantt-bar--subtask', barColor: '#94a3b8' },
+      {
+        className: 'construction-gantt-bar--subtask',
+        barColor: 'light-dark(#32b889, #32b98a)',
+      },
     );
+  });
+
+  it('uses milestone presentation when the scheduler projects it as a summary', () => {
+    expect(
+      constructionTaskBarVisual({ ...rows[4], type: 'summary' }, rowsById),
+    ).toMatchObject({ className: 'construction-gantt-bar--milestone' });
+  });
+
+  it('colors a projected leaf as a task and keeps parent rollups as summaries', () => {
+    expect(
+      constructionTaskBarVisual({ ...rows[2], type: 'summary' }, rowsById, true),
+    ).toMatchObject({ className: 'construction-gantt-bar--summary' });
+    expect(
+      constructionTaskBarVisual({ ...rows[3], type: 'summary' }, rowsById),
+    ).toMatchObject({
+      className: 'construction-gantt-bar--subtask',
+      barColor: 'light-dark(#32b889, #32b98a)',
+    });
   });
 });

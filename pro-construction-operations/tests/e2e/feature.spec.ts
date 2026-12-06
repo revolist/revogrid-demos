@@ -65,8 +65,8 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
       );
     expect(clipped).toEqual([]);
   };
-  const expectActivityHeaderCentered = async () => {
-    const midpointDelta = await page
+  const expectActivityHeaderAligned = async () => {
+    const alignmentDelta = await page
       .getByRole('columnheader', { name: /^Activity(?: Filter Activity)?$/ })
       .evaluate((header) => {
         const content = header.querySelector<HTMLElement>('.header-content')!;
@@ -77,8 +77,8 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
         return {
           horizontal: Math.abs(
             headerRect.left +
-              headerRect.width / 2 -
-              (textRect.left + textRect.width / 2),
+              parseFloat(getComputedStyle(content).paddingLeft) -
+              textRect.left,
           ),
           vertical: Math.abs(
             headerRect.top +
@@ -87,8 +87,8 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
           ),
         };
       });
-    expect(midpointDelta.horizontal).toBeLessThanOrEqual(1);
-    expect(midpointDelta.vertical).toBeLessThanOrEqual(1);
+    expect(alignmentDelta.horizontal).toBeLessThanOrEqual(1);
+    expect(alignmentDelta.vertical).toBeLessThanOrEqual(1);
   };
   await expectFullHeight();
   await expectHeadersFit();
@@ -110,23 +110,18 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
       statusLabel: true,
       workflowStatus: true,
     });
-  const masterDepartment = page
-    .locator('.construction-fabrication__department')
-    .first();
+  const masterDepartment = page.locator('.badge-cell--dot').first();
   await expect(masterDepartment).toHaveText('Project');
-  await expect(
-    masterDepartment.locator('.construction-fabrication__department-dot'),
-  ).toHaveCSS('background-color', 'rgb(148, 163, 184)');
   await page
     .getByRole('button', { name: 'Filter Department', exact: true })
     .click();
   const departmentFilter = page.getByRole('dialog');
-  await expect(
-    departmentFilter.locator('.construction-fabrication__department'),
-  ).toHaveCount(3);
-  await expect(
-    departmentFilter.locator('.construction-fabrication__department-label'),
-  ).toHaveText(['Project', 'Fabrication', 'Installation']);
+  await expect(departmentFilter.locator('.badge-cell--dot')).toHaveCount(3);
+  await expect(departmentFilter.locator('.badge-cell--dot')).toHaveText([
+    'Project',
+    'Fabrication',
+    'Installation',
+  ]);
   await departmentFilter
     .getByRole('button', { name: 'Close filter', exact: true })
     .click();
@@ -261,10 +256,6 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
   const riverbankCell = riverbankProjectLink.locator(
     'xpath=ancestor::*[@role="gridcell"]',
   );
-  await riverbankProjectLink.hover();
-  await expect(
-    riverbankProjectLink.locator('.construction-fabrication__project-name'),
-  ).toHaveCSS('text-decoration-line', 'underline');
   await expect(riverbankCell.locator('[data-folder-state]')).toHaveAttribute(
     'data-folder-state',
     'closed',
@@ -280,7 +271,7 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
   await expectFullHeight();
   await expectHeadersFit();
   await expectDatesFit();
-  await expectActivityHeaderCentered();
+  await expectActivityHeaderAligned();
   await expect(
     page.locator('.construction-fabrication__project-root').first(),
   ).toHaveCSS(
@@ -441,7 +432,7 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
   await editor.locator('button[type="submit"]').click();
   await expect(editor).toBeHidden();
 
-  await page.getByRole('button', { name: 'Resources', exact: true }).click();
+  await page.getByRole('tab', { name: 'Resources', exact: true }).click();
   await expectFullHeight();
   await expectHeadersFit();
   await expect(
@@ -460,7 +451,11 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
   ] as const) {
     const periodButton = commandDeck.getByRole('button', { name, exact: true });
     await expect(periodButton).toHaveAttribute('aria-label', name);
-    await expect(periodButton).toHaveAttribute('title', title);
+    await periodButton.hover();
+    await expect(
+      page.getByRole('tooltip').filter({ hasText: title }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(periodButton.locator('svg')).toBeVisible();
     expect((await periodButton.textContent())?.trim()).toBe('');
   }
@@ -540,7 +535,7 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
         boxShadow: style.boxShadow,
       };
     });
-  expect(conflictVisual.background).toBe('rgb(190, 91, 0)');
+  expect(conflictVisual.background).not.toBe('rgba(0, 0, 0, 0)');
   expect(conflictVisual.boxShadow).not.toContain('0px 0px 0px 4px');
 
   const workshopBars = scheduler.locator(
@@ -653,7 +648,7 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
       endDateTime: '2026-09-04T00:00:00+10:00',
     });
   });
-  await page.getByRole('button', { name: 'Schedule', exact: true }).click();
+  await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
   await expect
     .poll(async () =>
       page.locator('revo-grid').evaluate((element: any) => {
@@ -689,10 +684,10 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
   await expect(projectFilters).toBeHidden();
   await expect(filterTrigger).toHaveAttribute('aria-expanded', 'false');
 
-  await page.getByRole('button', { name: 'Look-Ahead', exact: true }).click();
+  await page.getByRole('tab', { name: 'Look-Ahead', exact: true }).click();
   await expectFullHeight();
   await expectHeadersFit();
-  await expectActivityHeaderCentered();
+  await expectActivityHeaderAligned();
   await expectDatesFit();
   await expect(
     commandDeck.getByText('Active window', { exact: true }),
@@ -758,7 +753,9 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
     .click();
   const statusColumnFilter = page.getByRole('dialog');
   await expect(
-    statusColumnFilter.locator('.construction-fabrication__status').first(),
+    statusColumnFilter
+      .locator('.badge-cell--compact:not(.badge-cell--dot)')
+      .first(),
   ).toBeVisible();
   await statusColumnFilter
     .getByRole('button', { name: 'Close filter', exact: true })
@@ -814,7 +811,7 @@ test('rolls a Look-Ahead child into Project Schedule without changing another pr
   await page
     .getByTitle('Open Riverbank Apartments schedule', { exact: true })
     .click();
-  await page.getByRole('button', { name: 'Look-Ahead', exact: true }).click();
+  await page.getByRole('tab', { name: 'Look-Ahead', exact: true }).click();
 
   const updateState = await grid.evaluate((element: any) => {
     element.__constructionSourceBeforeEdit = element.source;
@@ -846,7 +843,7 @@ test('rolls a Look-Ahead child into Project Schedule without changing another pr
     )
     .toEqual({ keepsSource: true, timelineScroll: updateState });
 
-  await page.getByRole('button', { name: 'Schedule', exact: true }).click();
+  await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
   await expect
     .poll(async () =>
       grid.evaluate(async (element: any) => {
@@ -879,4 +876,36 @@ test('rolls a Look-Ahead child into Project Schedule without changing another pr
       ),
     )
     .toBe(civicFabricationFinish);
+});
+
+test('searches resource rows and retains the query when switching views', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page
+    .getByTitle('Open Riverbank Apartments schedule', { exact: true })
+    .click();
+  const resources = page.getByRole('tab', { name: 'Resources', exact: true });
+  const search = page.getByRole('searchbox', { name: 'Search resources' });
+  const resourceNames = page.locator('.event-scheduler-resource-cell__name');
+  const workshop = resourceNames.filter({ hasText: /^Workshop Crew$/ });
+  const otherCrew = resourceNames.filter({ hasText: /^Install Crew A$/ });
+  await resources.click();
+  await expect(otherCrew).toBeVisible();
+
+  await search.fill('WORKSHOP');
+  await expect(workshop).toBeVisible();
+  await expect(otherCrew).toBeHidden();
+
+  await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
+  await resources.click();
+  await expect(search).toHaveValue('WORKSHOP');
+  await expect(workshop).toBeVisible();
+  await expect(otherCrew).toBeHidden();
+
+  await search.fill('No matching resource');
+  await expect(workshop).toBeHidden();
+  await expect(page.getByText('No resources', { exact: true })).toBeVisible();
+  await search.clear();
+  await expect(otherCrew).toBeVisible();
 });

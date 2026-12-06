@@ -17,6 +17,7 @@ export function schedulerResourcesFor(
       id: resource.id,
       name: resource.name,
       role: resource.role,
+      avatarUrl: resource.avatarUrl,
       color: resource.role === 'crew' ? '#26837e' : '#2c6883',
     }));
 }

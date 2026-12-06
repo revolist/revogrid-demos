@@ -1,6 +1,15 @@
 import '@revolist/ui/styles.css';
 import { ButtonControl as UiButton } from '@revolist/ui/react-control';
-import { Dropdown as UiDropdown } from '@revolist/ui/react';
+import {
+  Dropdown as UiDropdown,
+  IconButton,
+  SearchActionBar,
+  Tabs,
+  Toolbar,
+  ToolbarGroup,
+  ToolbarSeparator,
+  Tooltip,
+} from '@revolist/ui/react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
 import {
@@ -21,6 +30,7 @@ import {
 import {
   constructionProjectName,
   constructionSource,
+  constructionViewTabs,
   constructionWorkAreas,
   createConstructionWorkspaceState,
   DEPARTMENT_FILTERS,
@@ -28,6 +38,11 @@ import {
   departmentFilterLabel,
   type ConstructionWorkspaceState,
 } from './shared/state';
+import {
+  periodNavigationActions,
+  periodResetAction,
+} from './shared/period-actions';
+import { resourceSearchText } from './shared/scheduler/search';
 import { displayDate } from './shared/ui';
 import type {
   ConstructionScale,
@@ -40,14 +55,12 @@ import './assets/styles.scss';
 function Button({
   children,
   active = false,
-  iconOnly = false,
   kind = 'default',
   title,
   onClick,
 }: React.PropsWithChildren<{
   active?: boolean;
-  iconOnly?: boolean;
-  kind?: 'default' | 'quiet' | 'tab';
+  kind?: 'default' | 'quiet';
   title?: string;
   onClick: () => void;
 }>) {
@@ -56,9 +69,8 @@ function Button({
       type="button"
       className={
         'rv-choice-chip ' +
-        `construction-fabrication__button construction-fabrication__button--${kind}${iconOnly ? ' construction-fabrication__button--icon-only' : ''}`
+        `construction-fabrication__button construction-fabrication__button--${kind}`
       }
-      aria-label={iconOnly ? title : undefined}
       aria-pressed={active}
       title={title}
       onClick={onClick}
@@ -85,6 +97,7 @@ export default function ConstructionFabricationGanttDemo() {
   );
   const [expandedRowIds, setExpandedRowIds] = useState(initial.expandedRowIds);
   const [resourcesOpen, setResourcesOpen] = useState(false);
+  const [resourceQuery, setResourceQuery] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [isDark, setIsDark] = useState(currentTheme().isDark());
 
@@ -147,6 +160,7 @@ export default function ConstructionFabricationGanttDemo() {
   const gridOptions = useMemo<ConstructionGridOptions>(
     () => ({
       ...state,
+      resourceQuery,
       projectName,
       // Keep this reference stable while Gantt applies a task-store patch.
       sourceForView: () => activeSource,
@@ -163,6 +177,7 @@ export default function ConstructionFabricationGanttDemo() {
       scale,
       expandedRowIds,
       resourcesOpen,
+      resourceQuery,
       activeSource,
       projectName,
       openProject,
@@ -241,34 +256,48 @@ export default function ConstructionFabricationGanttDemo() {
         className="construction-fabrication__nav"
         aria-label="Schedule location"
       >
-        <Button
-          kind="quiet"
-          active={view === 'master'}
-          title="Open the company project portfolio"
-          onClick={() => {
-            setExpandedRowIds(new Set());
-            setView('master');
-            setResourcesOpen(false);
-          }}
-        >
-          Company Master
-        </Button>
-        {view !== 'master' && (
+        {view === 'master' ? (
+          <span
+            className="construction-fabrication__crumb-current construction-fabrication__button"
+            aria-current="location"
+          >
+            Company Master
+          </span>
+        ) : (
           <>
-            <span className="construction-fabrication__crumb">›</span>
             <Button
               kind="quiet"
-              active={view === 'project'}
-              onClick={showSchedule}
+              title="Open the company project portfolio"
+              onClick={() => {
+                setExpandedRowIds(new Set());
+                setView('master');
+                setResourcesOpen(false);
+              }}
             >
-              {projectName}
+              Company Master
             </Button>
+            <span className="construction-fabrication__crumb">›</span>
+            {view === 'project' ? (
+              <span
+                className="construction-fabrication__crumb-current construction-fabrication__button"
+                aria-current="location"
+              >
+                {projectName}
+              </span>
+            ) : (
+              <Button kind="quiet" onClick={showSchedule}>
+                {projectName}
+              </Button>
+            )}
           </>
         )}
         {view === 'lookahead' && (
           <>
             <span className="construction-fabrication__crumb">›</span>
-            <span className="construction-fabrication__crumb-current">
+            <span
+              className="construction-fabrication__crumb-current"
+              aria-current="location"
+            >
               2-week Look-Ahead
             </span>
           </>
@@ -279,38 +308,24 @@ export default function ConstructionFabricationGanttDemo() {
         <main className="construction-fabrication__main">
           {view !== 'master' && (
             <div className="construction-fabrication__command-deck">
-              <div
+              <Tabs
+                value={resourcesOpen ? 'resources' : view}
+                options={constructionViewTabs}
+                aria-label="Schedule view"
                 className="construction-fabrication__view-tabs"
-                role="tablist"
-              >
-                <Button
-                  kind="tab"
-                  active={view === 'project' && !resourcesOpen}
-                  onClick={showSchedule}
-                >
-                  Schedule
-                </Button>
-                <Button
-                  kind="tab"
-                  active={view === 'lookahead'}
-                  onClick={showLookAhead}
-                >
-                  Look-Ahead
-                </Button>
-                <Button
-                  kind="tab"
-                  active={resourcesOpen}
-                  onClick={showResources}
-                >
-                  Resources
-                </Button>
-              </div>
+                onChange={(value) => {
+                  if (value === 'lookahead') showLookAhead();
+                  else if (value === 'resources') showResources();
+                  else showSchedule();
+                }}
+              />
               <div className="construction-fabrication__command-actions">
                 {view === 'project' && !resourcesOpen ? (
-                  <div className="construction-fabrication__control-group">
-                    <span className="construction-fabrication__toolbar-label">
-                      Timeline
-                    </span>
+                  <div
+                    className="construction-fabrication__control-group"
+                    role="group"
+                    aria-label="Timeline scale"
+                  >
                     <div className="construction-fabrication__control-set">
                       {(
                         [
@@ -335,40 +350,53 @@ export default function ConstructionFabricationGanttDemo() {
                       <span className="construction-fabrication__period-kicker">
                         {resourcesOpen ? 'Resource timeline' : 'Active window'}
                       </span>
-                      <strong className="construction-fabrication__period">
+                      <span className="construction-fabrication__period">
                         {displayDate(period.start)} – {displayDate(period.end)}
-                      </strong>
+                      </span>
                     </div>
-                    <div className="construction-fabrication__control-set">
-                      <Button
-                        iconOnly
-                        title="Previous 14 days"
-                        onClick={() =>
-                          setPeriod((value) => moveLookAheadPeriod(value, -1))
-                        }
-                      >
-                        ‹
-                      </Button>
-                      <Button
-                        iconOnly
-                        title="Reset to the featured window"
-                        onClick={() => setPeriod({ ...DEFAULT_LOOK_AHEAD })}
-                      >
-                        ↺
-                      </Button>
-                      <Button
-                        iconOnly
-                        title="Next 14 days"
-                        onClick={() =>
-                          setPeriod((value) => moveLookAheadPeriod(value, 1))
-                        }
-                      >
-                        ›
-                      </Button>
-                    </div>
+                    <Toolbar
+                      label="Date navigation"
+                      className="construction-fabrication__period-toolbar"
+                    >
+                      <ToolbarGroup>
+                        {periodNavigationActions.map(
+                          ({ direction, label, hint, icon }) => (
+                            <Tooltip key={label} text={hint}>
+                              <IconButton
+                                label={label}
+                                icon={icon}
+                                size="compact"
+                                onClick={() =>
+                                  setPeriod((value) =>
+                                    moveLookAheadPeriod(value, direction),
+                                  )
+                                }
+                              />
+                            </Tooltip>
+                          ),
+                        )}
+                      </ToolbarGroup>
+                      <ToolbarSeparator />
+                      <Tooltip text={periodResetAction.hint}>
+                        <IconButton
+                          label={periodResetAction.label}
+                          icon={periodResetAction.icon}
+                          size="compact"
+                          onClick={() => setPeriod({ ...DEFAULT_LOOK_AHEAD })}
+                        />
+                      </Tooltip>
+                    </Toolbar>
                   </>
                 )}
-                {!resourcesOpen && (
+                {resourcesOpen ? (
+                  <SearchActionBar
+                    className="construction-fabrication__search"
+                    aria-label={resourceSearchText.label}
+                    placeholder={resourceSearchText.placeholder}
+                    value={resourceQuery}
+                    onValueChange={setResourceQuery}
+                  />
+                ) : (
                   <>
                     <Button
                       kind="quiet"

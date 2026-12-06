@@ -1,10 +1,17 @@
 import { renderControl } from '@revolist/ui';
+import { avatarWithTextTemplate } from '@revolist/ui/avatar/index';
 import '@revolist/ui/styles.css';
-import folderIcon from '@fortawesome/fontawesome-free/svgs/solid/folder.svg?raw';
-import folderOpenIcon from '@fortawesome/fontawesome-free/svgs/solid/folder-open.svg?raw';
+import folderIcon from '@fortawesome/fontawesome-free/svgs/regular/folder.svg?raw';
+import folderOpenIcon from '@fortawesome/fontawesome-free/svgs/regular/folder-open.svg?raw';
 import { createDefaultTaskTableColumn } from '@revolist/gantt';
-import { FIlTER_SELECTION, FIlTER_SLIDER } from '@revolist/revogrid-pro';
+import {
+  FIlTER_SELECTION,
+  FIlTER_SLIDER,
+  renderBadgeValue,
+} from '@revolist/revogrid-pro';
+import '../../../composables/pro-compact-badges';
 import { workingDurationDays } from './data/duration';
+import { constructionResourceForName } from './data/model';
 import { resolveConstructionHierarchyRole } from './services/presentation';
 import type { ConstructionTask, ConstructionView } from './types';
 
@@ -22,22 +29,12 @@ const durationFormat = new Intl.NumberFormat(undefined, {
   unitDisplay: 'long',
 });
 
-function statusTone(status: unknown): string {
-  const value = String(status ?? '').toLowerCase();
-  if (value.includes('complete') || value === 'done') return 'complete';
-  if (value.includes('progress')) return 'progress';
-  if (value.includes('remaining')) return 'remaining';
-  return 'planned';
-}
-
-function departmentTone(department: unknown): string {
-  const value = String(department ?? '').toLowerCase();
-  if (value.includes('fabrication')) return 'fabrication';
-  if (value.includes('installation')) return 'installation';
-  if (value.includes('procurement')) return 'procurement';
-  if (value.includes('external')) return 'external';
-  return 'project';
-}
+const statusTones: Record<string, string> = {
+  Blocked: 'danger',
+  Confirmed: 'info',
+  Done: 'success',
+  Progress: 'info',
+};
 
 function departmentLabel(department: unknown): string {
   const value = String(department ?? '').trim();
@@ -94,7 +91,7 @@ export function createConstructionColumns(
       h,
       'button',
       {
-        class: 'construction-fabrication__project-link',
+        class: 'rv-btn-ghost construction-fabrication__project-link',
         title: `Open ${model.name} schedule`,
         onClick: (event: Event) => {
           event.stopPropagation();
@@ -154,33 +151,36 @@ export function createConstructionColumns(
     size: 136,
     readonly: true,
     filter: [FIlTER_SELECTION],
-    cellTemplate: (h: any, { value, model }: any) => {
-      const label = departmentLabel(value ?? model?.departmentLabel);
-      return h(
-        'span',
-        {
-          class: `construction-fabrication__department construction-fabrication__department--${departmentTone(label)}`,
+    cellTemplate: (h: any, { value, model }: any) =>
+      renderBadgeValue(h, {
+        value: departmentLabel(value ?? model?.departmentLabel),
+        classes: {
+          'construction-fabrication__badge': true,
+          'badge-cell--compact': true,
+          'badge-cell--dot': true,
         },
-        [
-          h('span', {
-            class: 'construction-fabrication__department-dot',
-            'aria-hidden': 'true',
-          }),
-          h(
-            'span',
-            { class: 'construction-fabrication__department-label' },
-            label,
-          ),
-        ],
-      );
-    },
+      }),
   };
   const resourceColumn = {
     prop: 'resourceName',
     name: 'Resource',
-    size: 135,
+    size: 166,
     readonly: true,
     filter: [FIlTER_SELECTION],
+    cellTemplate: (h: any, { value, model }: any) => {
+      const name = String(value ?? model?.resourceName ?? '');
+      const resource = constructionResourceForName(name);
+      if (!resource?.avatarUrl) return name;
+
+      return avatarWithTextTemplate(h, {
+        value: resource.avatarUrl,
+        label:
+          name.toLowerCase() === resource.name.toLowerCase()
+            ? resource.name
+            : name,
+        size: 20,
+      });
+    },
   };
   const durationColumn = {
     prop: 'duration',
@@ -209,14 +209,17 @@ export function createConstructionColumns(
     readonly: true,
     filter: [FIlTER_SELECTION],
     cellTemplate: (h: any, { value, model }: any) => {
-      const label = String(value ?? model?.statusLabel ?? '');
-      return h(
-        'span',
-        {
-          class: `construction-fabrication__status construction-fabrication__status--${statusTone(label)}`,
+      const status = String(value ?? model?.statusLabel ?? '');
+      const label =
+        status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+      return renderBadgeValue(h, {
+        value: label,
+        classes: {
+          'construction-fabrication__badge': true,
+          'badge-cell--compact': true,
+          [`badge-cell--${statusTones[label] ?? 'neutral'}`]: true,
         },
-        label,
-      );
+      });
     },
   };
   const startColumn = {

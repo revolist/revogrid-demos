@@ -3,6 +3,7 @@ import { parseCsv } from '../../../../src/shared/data/csv';
 import {
   buildConstructionModel,
   CONSTRUCTION_MODEL,
+  constructionResourceForName,
 } from '../../../../src/shared/data/model';
 import {
   companyMasterSource,
@@ -20,8 +21,22 @@ import {
   schedulerResourcesFor,
 } from '../../../../src/shared/scheduler/projection';
 import { applySchedulerTaskChanges } from '../../../../src/shared/scheduler/updates';
+import { resourceIdsForSearch } from '../../../../src/shared/scheduler/search';
 
 describe('Pebblestone construction CSV adapter', () => {
+  it('distinguishes matching, unmatched and cleared resource searches', () => {
+    const resources = schedulerResourcesFor(
+      projectSource(CONSTRUCTION_MODEL, '2801'),
+    );
+
+    expect(resourceIdsForSearch(resources, '  INSTALL CREW ')).toEqual([
+      'resource:install-crew-a',
+      'resource:install-crew-b',
+    ]);
+    expect(resourceIdsForSearch(resources, 'unlisted resource')).toEqual([]);
+    expect(resourceIdsForSearch(resources, '  ')).toBeUndefined();
+  });
+
   it('parses malformed notes by joining surplus fields', () => {
     expect(parseCsv('id,notes\n1,calendar day, not working day')).toEqual([
       { id: '1', notes: 'calendar day, not working day' },
@@ -65,6 +80,41 @@ describe('Pebblestone construction CSV adapter', () => {
     ]);
     expect(CONSTRUCTION_MODEL.diagnostics.residualTaskIds).toContain(
       'task:2801:22:residual',
+    );
+  });
+  it('uses single-word labels while preserving workflow and source statuses', () => {
+    expect(companyMasterSource(CONSTRUCTION_MODEL)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          workflowStatus: 'not-started',
+          statusLabel: 'New',
+        }),
+        expect.objectContaining({
+          workflowStatus: 'in-progress',
+          statusLabel: 'Progress',
+        }),
+        expect.objectContaining({
+          workflowStatus: 'done',
+          statusLabel: 'Done',
+        }),
+      ]),
+    );
+    expect(CONSTRUCTION_MODEL.tasks).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          originalStatus: 'confirmed',
+          statusLabel: 'Confirmed',
+        }),
+        expect.objectContaining({
+          originalStatus: 'open',
+          workflowStatus: 'blocked',
+          statusLabel: 'Blocked',
+        }),
+        expect.objectContaining({
+          originalStatus: 'planned',
+          statusLabel: 'Planned',
+        }),
+      ]),
     );
   });
   it('projects Master without operational subtasks and keeps Look-Ahead parents without project phases', () => {
@@ -173,6 +223,16 @@ describe('Pebblestone construction CSV adapter', () => {
     const glass = events.find((event) => event.id === 'task:2801:lookahead:3')!;
     expect(resources.some((resource) => resource.id === glass.resourceId)).toBe(
       true,
+    );
+    const avatars = resources.map(({ avatarUrl }) => avatarUrl);
+    expect(avatars).not.toContain(undefined);
+    expect(new Set(avatars).size).toBe(resources.length);
+    expect(constructionResourceForName('install crew a')?.avatarUrl).toBe(
+      resources.find(({ name }) => name === 'Install Crew A')?.avatarUrl,
+    );
+    expect(constructionResourceForName('Hired EWP')?.avatarUrl).toBe(
+      resources.find(({ name }) => name === 'Hired EWP - scissor lift')
+        ?.avatarUrl,
     );
     expect(glass.startDateTime).toContain('2026-08-27');
     const changed = applySchedulerTaskChanges(CONSTRUCTION_MODEL.tasks, {

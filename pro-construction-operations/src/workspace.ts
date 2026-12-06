@@ -1,17 +1,20 @@
 import { controlAttributes, createControl } from '@revolist/ui';
-import { mountTabs } from '@revolist/ui/native';
+import { createSearchActionBar, mountTabs } from '@revolist/ui/native';
+import {
+  IconButton,
+  Toolbar,
+  ToolbarGroup,
+  ToolbarSeparator,
+  Tooltip,
+} from '@revolist/ui/preact';
+import { renderPreactInto } from '@revolist/ui/preact-mount';
+import { h } from 'preact';
 import '@revolist/ui/styles.css';
 import '@revolist/revogrid-pro/styles.css';
 import './assets/styles.scss';
-import buildingIcon from '@fortawesome/fontawesome-free/svgs/solid/building.svg?raw';
-import calendarIcon from '@fortawesome/fontawesome-free/svgs/solid/calendar-days.svg?raw';
-import chevronLeftIcon from '@fortawesome/fontawesome-free/svgs/solid/chevron-left.svg?raw';
-import chevronRightIcon from '@fortawesome/fontawesome-free/svgs/solid/chevron-right.svg?raw';
-import clockResetIcon from '@fortawesome/fontawesome-free/svgs/solid/clock-rotate-left.svg?raw';
+import buildingIcon from '@fortawesome/fontawesome-free/svgs/regular/building.svg?raw';
 import filterIcon from '../../composables/filter-icon.svg?raw';
-import folderOpenIcon from '@fortawesome/fontawesome-free/svgs/solid/folder-open.svg?raw';
-import tableIcon from '@fortawesome/fontawesome-free/svgs/solid/table-list.svg?raw';
-import usersIcon from '@fortawesome/fontawesome-free/svgs/solid/users.svg?raw';
+import folderOpenIcon from '@fortawesome/fontawesome-free/svgs/regular/folder-open.svg?raw';
 import { defineCustomElements } from '@revolist/revogrid/loader';
 import {
   currentTheme,
@@ -36,7 +39,15 @@ import {
   mountConstructionGrid,
   type ConstructionGridMount,
 } from './shared/grid';
-import { defaultExpandedRows } from './shared/state';
+import {
+  periodNavigationActions,
+  periodResetAction,
+} from './shared/period-actions';
+import {
+  resourceIdsForSearch,
+  resourceSearchText,
+} from './shared/scheduler/search';
+import { constructionViewTabs, defaultExpandedRows } from './shared/state';
 import type {
   ConstructionScale,
   ConstructionTask,
@@ -78,9 +89,13 @@ export function mountConstructionFabricationWorkspace(
   let expandedRowIds = new Set<string>();
   let filtersOpen = false;
   let resourcesOpen = false;
+  let resourceQuery = '';
   let disposeGrid = () => {};
   let disconnectTheme = () => {};
   let search: ReturnType<typeof createConstructionSearch> | undefined;
+  let resourceSearch: ReturnType<typeof createSearchActionBar> | undefined;
+  let periodToolbarHost: HTMLElement | undefined;
+  let viewTabs: ReturnType<typeof mountTabs<string>> | undefined;
   let timelineTabs: ReturnType<typeof mountTabs<ConstructionScale>> | undefined;
   let disposeFilterEditor: (() => void) | undefined;
   const filterStates = new Map<string, ConstructionFilterState>();
@@ -175,6 +190,25 @@ export function mountConstructionFabricationWorkspace(
     nav.className = 'construction-fabrication__nav';
     nav.setAttribute('aria-label', 'Schedule location');
 
+    const currentBreadcrumb = (label: string, icon?: string) => {
+      const current = createText(
+        'span',
+        'construction-fabrication__crumb-current',
+        label,
+      );
+      current.setAttribute('aria-current', 'location');
+      if (icon) {
+        current.classList.add('construction-fabrication__button');
+        current.prepend(createIcon(icon));
+      }
+      return current;
+    };
+
+    if (view === 'master') {
+      nav.append(currentBreadcrumb('Company Master', buildingIcon));
+      return nav;
+    }
+
     nav.append(
       createButton(
         'Company Master',
@@ -186,17 +220,18 @@ export function mountConstructionFabricationWorkspace(
           render();
         },
         {
-          active: view === 'master',
           icon: buildingIcon,
           kind: 'breadcrumb',
           title: 'Open the company project portfolio',
         },
       ),
+      createText('span', 'construction-fabrication__crumb', '›'),
     );
 
-    if (view !== 'master') {
+    if (view === 'project') {
+      nav.append(currentBreadcrumb(projectName(), folderOpenIcon));
+    } else {
       nav.append(
-        createText('span', 'construction-fabrication__crumb', '›'),
         createButton(
           projectName(),
           () => {
@@ -207,22 +242,13 @@ export function mountConstructionFabricationWorkspace(
             render();
           },
           {
-            active: view === 'project' && !resourcesOpen,
             icon: folderOpenIcon,
             kind: 'breadcrumb',
             title: `Open ${projectName()} schedule`,
           },
         ),
-      );
-    }
-    if (view === 'lookahead') {
-      nav.append(
         createText('span', 'construction-fabrication__crumb', '›'),
-        createText(
-          'span',
-          'construction-fabrication__crumb-current',
-          '2-week Look-Ahead',
-        ),
+        currentBreadcrumb('2-week Look-Ahead'),
       );
     }
     return nav;
@@ -354,6 +380,7 @@ export function mountConstructionFabricationWorkspace(
   const buildSearch = () => {
     const filterTrigger = createButton('Filter', () => {}, {
       icon: filterIcon,
+      iconOnly: true,
       kind: 'quiet',
       title: 'Filter the current schedule',
     });
@@ -376,102 +403,83 @@ export function mountConstructionFabricationWorkspace(
     const periodSummary = document.createElement('div');
     periodSummary.className = 'construction-fabrication__period-summary';
     periodSummary.append(
-      createIcon(
-        resourceTimeline ? usersIcon : calendarIcon,
-        'construction-fabrication__period-icon',
-      ),
       createText(
         'span',
         'construction-fabrication__period-kicker',
         resourceTimeline ? 'Resource timeline' : 'Active window',
       ),
       createText(
-        'strong',
+        'span',
         'construction-fabrication__period',
         `${displayDate(period.start)} – ${displayDate(period.end)}`,
       ),
     );
-    actions.append(
-      periodSummary,
-      createControlSet([
-        createButton(
-          'Previous',
-          () => {
-            period = moveLookAheadPeriod(period, -1);
-            filtersOpen = false;
-            render();
-          },
-          { icon: chevronLeftIcon, iconOnly: true, title: 'Previous 14 days' },
-        ),
-        createButton(
-          'Reset',
-          () => {
-            period = { ...DEFAULT_LOOK_AHEAD };
-            filtersOpen = false;
-            render();
-          },
-          {
-            icon: clockResetIcon,
-            iconOnly: true,
-            title: 'Reset to the featured window',
-          },
-        ),
-        createButton(
-          'Next',
-          () => {
-            period = moveLookAheadPeriod(period, 1);
-            filtersOpen = false;
-            render();
-          },
-          { icon: chevronRightIcon, iconOnly: true, title: 'Next 14 days' },
-        ),
-      ]),
+    const toolbarHost = document.createElement('div');
+    periodToolbarHost = toolbarHost;
+    const selectPeriod = (direction: -1 | 0 | 1, label: string) => {
+      period = direction
+        ? moveLookAheadPeriod(period, direction)
+        : { ...DEFAULT_LOOK_AHEAD };
+      filtersOpen = false;
+      render();
+      periodToolbarHost
+        ?.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)
+        ?.focus();
+    };
+    const renderPeriodAction = ({
+      direction,
+      label,
+      hint,
+      icon,
+    }: (typeof periodNavigationActions)[number] | typeof periodResetAction) =>
+      h(
+        Tooltip,
+        { key: label, text: hint },
+        h(IconButton, {
+          label,
+          icon,
+          size: 'compact',
+          onClick: () => selectPeriod(direction, label),
+        }),
+      );
+    renderPreactInto(
+      toolbarHost,
+      h(
+        Toolbar,
+        {
+          label: 'Date navigation',
+          className: 'construction-fabrication__period-toolbar',
+        },
+        h(ToolbarGroup, null, periodNavigationActions.map(renderPeriodAction)),
+        h(ToolbarSeparator, {}),
+        renderPeriodAction(periodResetAction),
+      ),
     );
+    actions.append(periodSummary, toolbarHost);
   };
   const buildCommandDeck = () => {
     const deck = document.createElement('div');
     deck.className = 'construction-fabrication__command-deck';
     const tabs = document.createElement('div');
-    tabs.className = 'construction-fabrication__view-tabs';
-    tabs.setAttribute('role', 'tablist');
-    tabs.append(
-      createButton(
-        'Schedule',
-        () => {
-          expandedRowIds = expandedFor('project');
-          view = 'project';
-          resourcesOpen = false;
-          filtersOpen = false;
-          render();
-        },
-        {
-          active: view === 'project' && !resourcesOpen,
-          icon: tableIcon,
-          kind: 'tab',
-        },
-      ),
-      createButton(
-        'Look-Ahead',
-        () => {
-          expandedRowIds = expandedFor('lookahead');
-          view = 'lookahead';
-          resourcesOpen = false;
-          filtersOpen = false;
-          render();
-        },
-        { active: view === 'lookahead', icon: calendarIcon, kind: 'tab' },
-      ),
-      createButton(
-        'Resources',
-        () => {
-          view = 'project';
-          resourcesOpen = true;
-          filtersOpen = false;
-          render();
-        },
-        { active: resourcesOpen, icon: usersIcon, kind: 'tab' },
-      ),
-    );
+    viewTabs = mountTabs(tabs, {
+      value: resourcesOpen ? 'resources' : view,
+      options: constructionViewTabs,
+      ariaLabel: 'Schedule view',
+      className: 'construction-fabrication__view-tabs',
+      onChange: (selection) => {
+        const nextView = selection === 'lookahead' ? 'lookahead' : 'project';
+        if (selection !== 'resources') expandedRowIds = expandedFor(nextView);
+        view = nextView;
+        resourcesOpen = selection === 'resources';
+        filtersOpen = false;
+        render();
+        host
+          .querySelector<HTMLElement>(
+            '.construction-fabrication__view-tabs [aria-selected="true"]',
+          )
+          ?.focus();
+      },
+    });
     const actions = document.createElement('div');
     actions.className = 'construction-fabrication__command-actions';
     if (view === 'project' && !resourcesOpen) {
@@ -492,21 +500,37 @@ export function mountConstructionFabricationWorkspace(
               ?.focus();
         },
       });
-      actions.append(createControlGroup('Timeline', [timeline], calendarIcon));
+      actions.append(timeline);
     } else {
       appendPeriodControls(actions, resourcesOpen);
     }
-    if (!resourcesOpen) actions.append(...buildSearch());
+    if (resourcesOpen) {
+      resourceSearch = createSearchActionBar(host.ownerDocument, {
+        ...resourceSearchText,
+        className: 'construction-fabrication__search',
+      });
+      resourceSearch.setActions([]);
+      resourceSearch.input.value = resourceQuery;
+      actions.append(resourceSearch.element);
+    } else {
+      actions.append(...buildSearch());
+    }
     deck.append(tabs, actions);
     return deck;
   };
   const disposeControls = () => {
     disposeFilterEditor?.();
+    if (periodToolbarHost) renderPreactInto(periodToolbarHost, null);
+    periodToolbarHost = undefined;
+    viewTabs?.destroy();
     timelineTabs?.destroy();
     search?.destroy();
+    resourceSearch?.destroy();
     disposeFilterEditor = undefined;
+    viewTabs = undefined;
     timelineTabs = undefined;
     search = undefined;
+    resourceSearch = undefined;
   };
   const render = () => {
     disposeControls();
@@ -530,6 +554,7 @@ export function mountConstructionFabricationWorkspace(
       mountGrid(main, {
         view,
         resourcesOpen,
+        resourceQuery,
         selectedProject,
         projectName: projectName(),
         period,
@@ -553,6 +578,24 @@ export function mountConstructionFabricationWorkspace(
     host.appendChild(shell);
     const grid = main.querySelector('revo-grid');
     if (grid) search?.connect(grid);
+    const resourceInput = resourceSearch?.input;
+    if (grid && resourceInput) {
+      resourceInput.addEventListener('input', () => {
+        resourceQuery = resourceInput.value;
+        const config = grid.eventScheduler;
+        if (!config) return;
+        grid.eventScheduler = {
+          ...config,
+          filters: {
+            ...config.filters,
+            resourceIds: resourceIdsForSearch(
+              grid.eventSchedulerResources ?? [],
+              resourceQuery,
+            ),
+          },
+        };
+      });
+    }
     if (filtersOpen)
       queueMicrotask(() => {
         const popover = host.querySelector<HTMLElement>(`#${filterPopoverId}`);

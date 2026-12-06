@@ -7,7 +7,7 @@ export function createBaseGridBindings() {
     readonly: false,
     range: true,
     resize: true,
-    rowSize: 32,
+    rowSize: 40,
     autoSizeColumn: false,
     filter: {
       selection: {

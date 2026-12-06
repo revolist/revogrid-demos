@@ -127,8 +127,7 @@
   margin-left: auto;
   color: var(--rv-ui-text-muted, #777);
 }
-.roadmap-stage-dot,
-.roadmap-label-dot {
+.roadmap-stage-dot {
   display: inline-block;
   width: 9px;
   height: 9px;
@@ -195,7 +194,6 @@
   color: var(--rv-ui-text-muted, #888);
   background: var(--rv-ui-surface-hover, #eee);
 }
-.roadmap-label,
 .roadmap-date {
   display: inline-flex;
   align-items: center;
@@ -205,29 +203,20 @@
   border-radius: 5px;
   white-space: nowrap;
 }
-.roadmap-label-dot {
-  width: 6px;
-  height: 6px;
-  background: #7658ec;
-}
-.roadmap-signal,
 .roadmap-readiness-menu .option-content > span {
   padding: 3px 6px;
   border-radius: 5px;
   background: var(--rv-ui-surface-hover, #f1f1f1);
   color: var(--rv-ui-text, #171717);
 }
-.roadmap-signal--danger,
 .roadmap-readiness-menu [data-value='Delayed'] .option-content > span {
   color: var(--rv-ui-danger, #a22238);
   background: var(--rv-ui-danger-surface, #fae5e8);
 }
-.roadmap-signal--warning,
 .roadmap-readiness-menu [data-value='Needs review'] .option-content > span {
   color: var(--rv-ui-warning, #855400);
   background: var(--rv-ui-warning-surface, #fff3d9);
 }
-.roadmap-signal--success,
 .roadmap-readiness-menu
   :is([data-value='On schedule'], [data-value='Ready'])
   .option-content
@@ -340,9 +329,7 @@
 .roadmap-grid .rgCell.disabled {
   background: transparent;
 }
-.roadmap-grid .roadmap-label,
-.roadmap-grid .roadmap-date,
-.roadmap-grid .roadmap-signal {
+.roadmap-grid .roadmap-date {
   line-height: 1.25;
   box-sizing: border-box;
 }

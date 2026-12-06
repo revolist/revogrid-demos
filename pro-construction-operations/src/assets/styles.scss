@@ -1,5 +1,4 @@
 .construction-fabrication {
-  --cf-accent: #2563eb;
   --cf-teal: #217a76;
   display: flex;
   flex-direction: column;
@@ -17,8 +16,12 @@
 }
 
 .construction-fabrication--dark {
-  --cf-accent: #60a5fa;
   --cf-teal: #51aaa4;
+}
+
+.construction-fabrication__nav,
+.construction-fabrication__command-deck {
+  min-height: 48px;
 }
 
 .construction-fabrication__nav {
@@ -27,7 +30,6 @@
   flex: 0 0 auto;
   align-items: center;
   gap: 3px;
-  min-height: 38px;
   padding: 3px 8px;
   border-bottom: 1px solid var(--rv-ui-border);
 }
@@ -59,20 +61,40 @@
   flex: 0 0 auto;
   align-items: center;
   gap: 8px;
-  min-height: 46px;
   padding: 5px 8px;
   border-bottom: 1px solid var(--rv-ui-border);
 }
 
-.construction-fabrication__view-tabs,
 .construction-fabrication__command-actions {
   display: inline-flex;
   align-items: center;
 }
 
-.construction-fabrication__view-tabs {
-  align-self: stretch;
-  gap: 2px;
+.construction-fabrication__view-tabs .rv-segmented-switch-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &::before {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    background: currentColor;
+    mask: var(--construction-view-icon) center / contain no-repeat;
+    content: '';
+  }
+}
+
+.construction-fabrication__view-tabs [data-value='project'] {
+  --construction-view-icon: url('@fortawesome/fontawesome-free/svgs/regular/rectangle-list.svg');
+}
+
+.construction-fabrication__view-tabs [data-value='lookahead'] {
+  --construction-view-icon: url('@fortawesome/fontawesome-free/svgs/regular/calendar-days.svg');
+}
+
+.construction-fabrication__view-tabs [data-value='resources'] {
+  --construction-view-icon: url('@fortawesome/fontawesome-free/svgs/regular/user.svg');
 }
 
 .construction-fabrication__command-actions {
@@ -80,8 +102,6 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-left: auto;
-  padding-left: 8px;
-  border-left: 1px solid var(--rv-ui-border);
 }
 
 .construction-fabrication__crumb {
@@ -92,12 +112,27 @@
 .construction-fabrication__crumb-current {
   color: var(--rv-ui-text);
   font-size: 12px;
-  font-weight: 650;
+}
+
+.construction-fabrication__nav > .construction-fabrication__button {
+  font-weight: 400;
+}
+
+.construction-fabrication__nav
+  > .construction-fabrication__button:not([aria-current='location']) {
+  color: var(--rv-ui-text-muted);
+}
+
+.construction-fabrication__nav > [aria-current='location'] {
+  font-weight: 500;
+}
+
+.construction-fabrication__crumb-current.construction-fabrication__button {
+  padding: 4px 8px;
 }
 
 .construction-fabrication__icon,
 .construction-fabrication__label-icon,
-.construction-fabrication__period-icon,
 .construction-fabrication__project-icon,
 .construction-fabrication__resources-icon {
   display: inline-flex;
@@ -114,7 +149,6 @@
 
 .construction-fabrication__icon svg,
 .construction-fabrication__label-icon svg,
-.construction-fabrication__period-icon svg,
 .construction-fabrication__project-icon svg,
 .construction-fabrication__resources-icon svg {
   display: block;
@@ -198,10 +232,6 @@
   width: 100%;
 }
 
-.construction-fabrication__button--tab {
-  align-self: stretch;
-}
-
 .construction-fabrication__control-group,
 .construction-fabrication__control-set {
   display: inline-flex;
@@ -237,23 +267,25 @@
 
 .construction-fabrication__period-summary {
   display: grid;
-  grid-template-columns: 24px auto;
-  grid-template-rows: auto auto;
-  align-items: center;
-  min-width: 184px;
 }
 
-.construction-fabrication__period-icon {
-  grid-row: 1 / 3;
-  width: 17px;
-  height: 17px;
-  color: var(--rv-ui-text-muted);
+.construction-fabrication__period-toolbar {
+  --rv-icon-size: 12px;
+  gap: 0;
+
+  .rv-toolbar-group {
+    gap: 0;
+  }
+
+  .rv-toolbar-separator {
+    margin-inline: 4px;
+  }
 }
 
 .construction-fabrication__period-kicker {
   color: var(--rv-ui-text-muted);
   font-size: 8.5px;
-  font-weight: 650;
+  font-weight: 400;
   letter-spacing: 0.035em;
   line-height: 1.2;
   text-transform: uppercase;
@@ -277,15 +309,23 @@
   max-width: 100%;
   gap: 6px;
 }
-.construction-fabrication__project-link:hover
+.construction-fabrication__project-link
   .construction-fabrication__project-name {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  font-weight: 400;
 }
 .construction-fabrication__project-icon {
-  width: 15px;
-  height: 15px;
+  width: 12px;
+  height: 12px;
   color: var(--rv-ui-text-muted);
+}
+
+.construction-fabrication__grid .tree-toggle {
+  font-size: 14px;
+}
+
+.construction-fabrication__grid .tree-toggle svg {
+  width: 8px;
+  height: 8px;
 }
 
 .construction-fabrication__activity {
@@ -300,8 +340,8 @@
   .header-content {
   display: flex;
   align-items: center;
-  justify-content: center;
-  text-align: center;
+  justify-content: flex-start;
+  text-align: start;
 }
 
 .construction-fabrication__activity--project {
@@ -403,6 +443,54 @@
 }
 
 .construction-fabrication
+  .gantt-bar.gantt-bar--task:is(
+    .construction-gantt-bar--task,
+    .construction-gantt-bar--subtask
+  ) {
+  background: var(--gantt-bar-color);
+}
+
+.construction-fabrication
+  .gantt-bar:is(.construction-gantt-bar--task, .construction-gantt-bar--subtask) {
+  &:is(.gantt-bar--selected, :focus) {
+    box-shadow: none;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--rv-ui-text-muted);
+    outline-offset: 2px;
+  }
+}
+
+// Some trial builds render unschedulable leaf tasks with summary markup.
+.construction-fabrication
+  .gantt-bar--summary:is(
+    .construction-gantt-bar--task,
+    .construction-gantt-bar--subtask
+  ) {
+  .gantt-bar__line {
+    inset-inline: 0;
+    top: 50%;
+    height: 12px;
+    border-radius: 2px;
+    background: var(--gantt-bar-color);
+    transform: translateY(-50%);
+  }
+
+  .gantt-bar__summary-progress {
+    background: var(--gantt-progress-color);
+  }
+
+  .gantt-bar__cap {
+    display: none;
+  }
+}
+
+.construction-fabrication
   .gantt-bar.gantt-bar--task.construction-gantt-bar--task
   .gantt-bar__progress,
 .construction-fabrication
@@ -422,6 +510,29 @@
   --gantt-bar-size: 13px;
 }
 
+// Some Gantt builds project authored milestones as summary bars when the
+// calendar cannot be scheduled. Keep the visual marker at the bar's start.
+.construction-fabrication
+  .gantt-bar--summary.construction-gantt-bar--milestone {
+  width: var(--gantt-bar-size);
+  height: var(--gantt-bar-size);
+  border: 1px solid var(--gantt-bar-border-color);
+  border-radius: 2px;
+  background: var(--gantt-bar-color);
+  transform: translate(-50%, -50%) rotate(45deg);
+
+  &::before,
+  > :is(.gantt-bar__line, .gantt-bar__cap, .gantt-bar__label) {
+    display: none;
+  }
+}
+
+.construction-fabrication
+  .gantt-bar--summary.construction-gantt-bar--milestone:focus-visible {
+  outline: 2px solid var(--rv-ui-focus-ring);
+  outline-offset: 2px;
+}
+
 .construction-fabrication__grid
   .rowHeaders
   .row-header-drag-surface
@@ -432,10 +543,10 @@
   width: 100%;
 }
 
-.construction-fabrication__grid .rowHeaders .row-header-drag-surface .row-menu {
+.construction-fabrication__grid .rowHeaders .row-menu {
   color: var(--rv-ui-text-muted);
-  font-size: 11px;
-  font-weight: 500;
+  font-size: var(--construction-fabrication-font-size);
+  font-weight: 400;
 }
 
 .construction-fabrication__grid
@@ -465,79 +576,8 @@
   white-space: nowrap;
 }
 
-.construction-fabrication__status {
-  display: inline-flex;
-  align-items: center;
-  min-height: 19px;
-  max-width: 100%;
-  border: 1px solid var(--rv-ui-border);
-  border-radius: 999px;
-  padding: 2px 6px;
-  color: var(--rv-ui-text-muted);
-  background: var(--rv-ui-surface);
-  font-size: 9.5px;
-  font-weight: 600;
-  line-height: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.construction-fabrication__status--progress {
-  color: #285f73;
-  border-color: #afcad3;
-  background: #eaf2f4;
-}
-.construction-fabrication__status--complete {
-  color: #33644c;
-  border-color: #bad1c5;
-  background: #edf4f0;
-}
-.construction-fabrication__status--remaining {
-  color: #5e5875;
-  border-color: #cbc5db;
-  background: #f0eef5;
-}
-
-.construction-fabrication__department {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  max-width: 100%;
-  color: var(--rv-ui-text-muted);
-  font-size: 11px;
-  line-height: 1.2;
-}
-
-.construction-fabrication__department-dot {
-  flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #94a3b8;
-}
-
-.construction-fabrication__department-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.construction-fabrication__department--fabrication
-  .construction-fabrication__department-dot {
-  background: var(--cf-teal);
-}
-.construction-fabrication__department--installation
-  .construction-fabrication__department-dot {
-  background: var(--cf-accent);
-}
-.construction-fabrication__department--procurement
-  .construction-fabrication__department-dot {
-  background: #7c3aed;
-}
-.construction-fabrication__department--external
-  .construction-fabrication__department-dot {
-  background: #c2410c;
+.badge-cell.badge-cell--compact.construction-fabrication__badge {
+  font-size: 13px;
 }
 
 .construction-fabrication__resources-panel {
@@ -622,22 +662,40 @@
   border-bottom: 1px solid var(--rv-ui-border-strong);
 }
 
+.construction-fabrication__grid.event-scheduler-plugin--resource-timeline
+  :is(
+    .event-scheduler-header-group,
+    .event-scheduler-resource-header,
+    .event-scheduler-timeline-header,
+    .header-content,
+    .event-scheduler-resource-cell__avatar,
+    .event-scheduler-resource-cell__name,
+    .event-scheduler-resource-cell__meta,
+    .event-scheduler-event__title,
+    .event-scheduler-event__title-text,
+    .event-scheduler-event__chip
+  ) {
+  font-weight: 400;
+}
+
 // Compatibility styling keeps the published trial package aligned with the
 // local Scheduler fill API until the next trial release is consumed here.
 .construction-fabrication__scheduler-conflict-fill.event-scheduler-event--conflict-warning {
   --construction-fabrication-scheduler-conflict-bg: var(
-    --event-scheduler-conflict-warning-bg,
-    rgb(190, 91, 0)
+    --rv-ui-warning-surface,
+    #fff0d9
+  );
+  --event-scheduler-conflict-warning-bg: var(
+    --construction-fabrication-scheduler-conflict-bg
   );
   --event-scheduler-event-color: var(
     --event-scheduler-conflict-warning-color,
     rgb(230, 43, 52)
   );
   --event-scheduler-event-bg: var(
-    --event-scheduler-conflict-warning-bg,
-    rgb(190, 91, 0)
+    --construction-fabrication-scheduler-conflict-bg
   );
-  --event-scheduler-text: var(--event-scheduler-conflict-warning-text, #fff);
+  --event-scheduler-text: var(--rv-ui-text, #171717);
 }
 
 .construction-fabrication__scheduler-conflict-fill.event-scheduler-event--conflict-confirm {
@@ -689,6 +747,25 @@
   box-shadow: 0 3px 9px rgba(20, 18, 45, 0.16);
 }
 
+.construction-fabrication__grid.event-scheduler-plugin--resource-timeline
+  .event-scheduler-event__button {
+  background-color: color-mix(
+    in srgb,
+    var(
+        --construction-fabrication-scheduler-conflict-bg,
+        var(
+          --event-scheduler-event-track-bg,
+          var(
+            --event-scheduler-event-progress-track-bg,
+            var(--event-scheduler-event-bg, var(--event-scheduler-event-color))
+          )
+        )
+      )
+      55%,
+    transparent
+  );
+}
+
 .construction-fabrication__grid
   .event-scheduler-event--horizontal.event-scheduler-event--clipped-start
   .event-scheduler-event__button {
@@ -705,6 +782,87 @@
     var(--event-scheduler-event-border, var(--event-scheduler-event-color));
   border-bottom-left-radius: 11px;
   border-bottom-right-radius: 11px;
+}
+
+.construction-fabrication {
+  --construction-fabrication-font-size: 13px;
+  --revo-grid-font-size: var(--construction-fabrication-font-size);
+  --revo-grid-header-font-size: 12px;
+  --revo-grid-header-font-weight: 400;
+  --rv-control-font-size: var(--construction-fabrication-font-size);
+
+  .construction-fabrication__grid.gantt-plugin
+    :is(.header-content, .gantt-header-cell, .gantt-header-cell__sub-label) {
+    font-weight: var(--revo-grid-header-font-weight);
+  }
+
+  .construction-fabrication__grid .rgHeaderCell > .header-content,
+  .construction-fabrication__grid.gantt-plugin
+    :is(.gantt-header-cell__label, .gantt-header-cell__sub-label),
+  .construction-fabrication__grid.event-scheduler-plugin--resource-timeline
+    :is(
+      .event-scheduler-header-group,
+      .event-scheduler-resource-header,
+      .event-scheduler-timeline-header
+    ) {
+    color: var(--rv-ui-text-muted);
+    font-size: var(--revo-grid-header-font-size);
+  }
+
+  .construction-fabrication__grid.gantt-plugin
+    :is(.rowHeaders, revogr-viewport-scroll:not(.colPinEnd)) {
+    .rgHeaderCell {
+      box-shadow: none;
+    }
+
+    revogr-data .rgRow .rgCell {
+      box-shadow: inset 0 -1px 0 var(--revo-grid-cell-border);
+    }
+  }
+
+  :is(
+    .construction-fabrication__button,
+    .construction-fabrication__crumb,
+    .construction-fabrication__crumb-current,
+    .construction-fabrication__filter-title,
+    .construction-fabrication__toolbar-label,
+    .construction-fabrication__resource-monogram,
+    .construction-fabrication__resources-heading span:last-child,
+    .construction-fabrication__resource-details strong,
+    .construction-fabrication__resource-details small,
+    .rv-segmented-switch-item,
+    .rv-search-input input,
+    .gantt-header-flag-cap__label
+  ) {
+    font-size: var(--construction-fabrication-font-size);
+  }
+
+  .construction-fabrication__filter-popover
+    :is(
+      .grouped-filter-toolbar > div:first-child > span,
+      .grouped-filter-match-count,
+      .grouped-filter-empty,
+      .grouped-filter-negation-badge,
+      button,
+      input,
+      select
+    ) {
+    font-size: var(--construction-fabrication-font-size);
+  }
+
+  .construction-fabrication__grid
+    :is(
+      .construction-fabrication__project-name,
+      .construction-fabrication__activity--subtask,
+      .construction-fabrication__task-cell--subtask,
+      .gantt-bar__label,
+      .event-scheduler-resource-cell__name,
+      .event-scheduler-resource-cell__meta,
+      .event-scheduler-event__title-text,
+      .event-scheduler-event__chip
+    ) {
+    font-size: var(--construction-fabrication-font-size);
+  }
 }
 
 @media (max-width: 1180px) {

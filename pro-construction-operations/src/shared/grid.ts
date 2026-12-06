@@ -14,6 +14,7 @@ import type {
 export interface ConstructionGridOptions {
   view: ConstructionView;
   resourcesOpen: boolean;
+  resourceQuery?: string;
   selectedProject: string;
   projectName: string;
   period: LookAheadPeriod;

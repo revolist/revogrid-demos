@@ -34,8 +34,36 @@ const status = (source: string, percent: number) =>
       : source === 'in_progress' || source === 'confirmed' || percent > 0
         ? 'in-progress'
         : 'not-started';
+const statusLabels: Record<ReturnType<typeof status>, string> = {
+  'not-started': 'New',
+  'in-progress': 'Progress',
+  blocked: 'Blocked',
+  done: 'Done',
+};
+
+function taskStatus(source: string, percent: number) {
+  const workflowStatus = status(source, percent);
+  const statusLabel =
+    source === 'confirmed'
+      ? 'Confirmed'
+      : source === 'planned'
+        ? 'Planned'
+        : statusLabels[workflowStatus];
+  return { workflowStatus, statusLabel };
+}
+
 const resourceKey = (name: string) =>
   `resource:${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+const resourceAvatars = import.meta.glob<string>(
+  '../../assets/resource-avatars/*.webp',
+  { eager: true, import: 'default', query: '?url' },
+);
+
+function resourceNameKey(name = '') {
+  const key = name.trim().toLowerCase();
+  return key === 'hired ewp' ? 'hired ewp - scissor lift' : key;
+}
 
 export function projectRow(project: ProjectEntity): ConstructionTask {
   return {
@@ -50,8 +78,7 @@ export function projectRow(project: ProjectEntity): ConstructionTask {
     startDate: project.startDate,
     endDate: project.endDate,
     percentDone: project.percentDone,
-    workflowStatus: status('', project.percentDone),
-    statusLabel: status('', project.percentDone),
+    ...taskStatus('', project.percentDone),
     calendarId: 'cal-office_mon_fri',
     department: 'projects',
     departmentLabel: 'Project',
@@ -79,20 +106,26 @@ export function buildConstructionModel(
     notes: row.notes,
   }));
   const projectRefs = new Set(projects.map(({ projectRef }) => projectRef));
-  const resources = sourceResources.map((row) => ({
-    id: resourceKey(row.name),
-    name: row.name,
-    role: row.type,
-    calendarId: `cal-${row.calendar || 'office_mon_fri'}`,
-    allocationCapacity: 100,
-    hourlyCost: 0,
-    headcount: asNumber(row.headcount),
-    capacityHoursPerDay: asNumber(row.capacity_hours_per_day),
-    costBasis: row.cost_basis,
-    notes: row.notes,
-  }));
+  const resources = sourceResources.map((row) => {
+    const id = resourceKey(row.name);
+    const avatarFile = id.slice('resource:'.length);
+    return {
+      id,
+      name: row.name,
+      avatarUrl:
+        resourceAvatars[`../../assets/resource-avatars/${avatarFile}.webp`],
+      role: row.type,
+      calendarId: `cal-${row.calendar || 'office_mon_fri'}`,
+      allocationCapacity: 100,
+      hourlyCost: 0,
+      headcount: asNumber(row.headcount),
+      capacityHoursPerDay: asNumber(row.capacity_hours_per_day),
+      costBasis: row.cost_basis,
+      notes: row.notes,
+    };
+  });
   const resourceByName = new Map(
-    resources.map((resource) => [resource.name, resource]),
+    resources.map((resource) => [resourceNameKey(resource.name), resource]),
   );
   const canonical = sourceTasks
     .filter(({ type }) => type !== 'project')
@@ -119,10 +152,12 @@ export function buildConstructionModel(
               : 'task',
         startDate: row.start,
         endDate: row.finish,
+        ...(row.type === 'milestone' ? { duration: 0 } : {}),
         percentDone: asNumber(row.percent_complete),
-        workflowStatus: status('', asNumber(row.percent_complete)),
-        statusLabel: status('', asNumber(row.percent_complete)),
-        calendarId: `cal-${resourceByName.get(row.owner)?.calendarId?.replace(/^cal-/, '') || 'office_mon_fri'}`,
+        ...taskStatus('', asNumber(row.percent_complete)),
+        calendarId:
+          resourceByName.get(resourceNameKey(row.owner))?.calendarId ??
+          'cal-office_mon_fri',
         department,
         departmentLabel: departmentLabel[department],
         resourceName: row.owner,
@@ -165,8 +200,7 @@ export function buildConstructionModel(
           startDate: row.start,
           endDate: row.finish,
           percentDone: 0,
-          workflowStatus: 'not-started',
-          statusLabel: 'Not started',
+          ...taskStatus('', 0),
           calendarId: 'cal-site_mon_fri',
           department: 'projects',
           departmentLabel: 'Project',
@@ -177,6 +211,9 @@ export function buildConstructionModel(
     }
     const department =
       row.crew_or_party === 'Workshop Crew' ? 'fabrication' : 'installation';
+    const isMilestone =
+      row.start === row.finish &&
+      (row.activity_type === 'delivery' || row.activity_type === 'inspection');
     generated.push({
       id: `task:${row.project_ref}:lookahead:${row.id}`,
       parentId,
@@ -185,16 +222,15 @@ export function buildConstructionModel(
       entityKind: master ? 'execution' : 'context',
       source: 'lookahead',
       name: row.name,
-      type:
-        row.activity_type === 'delivery' || row.activity_type === 'inspection'
-          ? 'milestone'
-          : 'task',
+      type: isMilestone ? 'milestone' : 'task',
       startDate: row.start,
       endDate: row.finish,
+      ...(isMilestone ? { duration: 0 } : {}),
       percentDone: row.status === 'in_progress' ? 45 : 0,
-      workflowStatus: status(row.status, 0),
-      statusLabel: row.status.replace('_', ' '),
-      calendarId: `cal-${resourceByName.get(row.crew_or_party === 'Hired EWP' ? 'Hired EWP - scissor lift' : row.crew_or_party)?.calendarId?.replace(/^cal-/, '') || 'site_mon_fri'}`,
+      ...taskStatus(row.status, 0),
+      calendarId:
+        resourceByName.get(resourceNameKey(row.crew_or_party))?.calendarId ??
+        'cal-site_mon_fri',
       department,
       departmentLabel: departmentLabel[department],
       workArea: row.work_area,
@@ -231,18 +267,14 @@ export function buildConstructionModel(
         endDate: String(master.endDate),
         percentDone: Math.max(0, 100 - Number(master.percentDone || 0)),
         workflowStatus: 'not-started',
-        statusLabel: 'Remaining scope',
+        statusLabel: 'Remaining',
         tags: ['residual-scope'],
       });
     }
   }
   const tasks = [...canonical, ...generated];
   const assignments = tasks.flatMap((task) => {
-    const name =
-      task.resourceName === 'Hired EWP'
-        ? 'Hired EWP - scissor lift'
-        : task.resourceName;
-    const resource = resourceByName.get(name || '');
+    const resource = resourceByName.get(resourceNameKey(task.resourceName));
     return resource
       ? [
           {
@@ -325,3 +357,17 @@ export function buildConstructionModel(
 }
 
 export const CONSTRUCTION_MODEL = buildConstructionModel();
+
+const constructionResourcesByName = new Map<
+  string,
+  { name: string; avatarUrl?: string }
+>(
+  CONSTRUCTION_MODEL.resources.map((resource) => [
+    resourceNameKey(resource.name),
+    resource,
+  ]),
+);
+
+export function constructionResourceForName(name: string) {
+  return constructionResourcesByName.get(resourceNameKey(name));
+}

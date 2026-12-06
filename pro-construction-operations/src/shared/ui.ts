@@ -4,7 +4,7 @@ interface ButtonOptions {
   active?: boolean;
   icon?: string;
   iconOnly?: boolean;
-  kind?: 'default' | 'quiet' | 'tab' | 'breadcrumb';
+  kind?: 'default' | 'quiet' | 'breadcrumb';
   title?: string;
 }
 
@@ -44,9 +44,7 @@ export function createButton(
     },
   });
 
-  if (kind === 'breadcrumb') {
-    if (options.active) element.setAttribute('aria-current', 'location');
-  } else if (options.active !== undefined) {
+  if (kind !== 'breadcrumb' && options.active !== undefined) {
     element.classList.add('rv-choice-chip');
     element.setAttribute('aria-pressed', String(options.active));
   }

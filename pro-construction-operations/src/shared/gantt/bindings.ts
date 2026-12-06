@@ -44,6 +44,7 @@ export function createGanttBindings(
 ): ConstructionGridBindings {
   const source = options.sourceForView();
   const sourceById = new Map(source.map((task) => [task.id, task]));
+  const parentIds = new Set(source.map((task) => task.parentId));
   const isMaster = options.view === 'master';
   const base = createBaseGridBindings();
   return {
@@ -130,7 +131,7 @@ export function createGanttBindings(
             }
           : {}),
         taskBarColorHook: ({ row }: any) =>
-          constructionTaskBarVisual(row, sourceById),
+          constructionTaskBarVisual(row, sourceById, parentIds.has(row.id)),
       },
     },
     ganttTaskEditorDialog: { readOnly: false, menuItemName: 'Edit…' },

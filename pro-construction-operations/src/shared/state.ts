@@ -16,6 +16,12 @@ import type {
 } from './types';
 
 export const FEATURED_PROJECT = '2801';
+export const constructionViewTabs = [
+  { value: 'project', label: 'Schedule' },
+  { value: 'lookahead', label: 'Look-Ahead' },
+  { value: 'resources', label: 'Resources' },
+] satisfies { value: string; label: string }[];
+
 export const DEPARTMENT_FILTERS = [
   'all',
   'fabrication',

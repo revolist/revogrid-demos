@@ -9,7 +9,7 @@ export type ConstructionHierarchyRole =
 
 type HierarchyRow = Pick<
   ConstructionTask,
-  'id' | 'parentId' | 'type' | 'department'
+  'id' | 'parentId' | 'type' | 'department' | 'percentDone'
 > & {
   taskKind?: ConstructionTask['type'];
 };
@@ -32,8 +32,13 @@ export function resolveConstructionHierarchyRole(
 export function constructionTaskBarVisual(
   row: HierarchyRow,
   rowsById: ReadonlyMap<string, HierarchyRow>,
+  hasChildren = false,
 ) {
-  const role = resolveConstructionHierarchyRole(row, rowsById);
+  const authoredRow = rowsById.get(row.id);
+  const role = resolveConstructionHierarchyRole(
+    authoredRow?.type === 'task' && hasChildren ? row : authoredRow ?? row,
+    rowsById,
+  );
   if (role === 'project')
     return {
       className: 'construction-gantt-bar--project',
@@ -51,25 +56,8 @@ export function constructionTaskBarVisual(
       textColor: '#fff',
     };
 
-  const installation = row.department === 'installation';
-  if (role === 'subtask')
-    return installation
-      ? {
-          className: 'construction-gantt-bar--subtask',
-          barColor: '#94a3b8',
-          progressColor: '#64748b',
-          borderColor: '#64748b',
-          textColor: '#0f172a',
-        }
-      : {
-          className: 'construction-gantt-bar--subtask',
-          barColor: '#5eead4',
-          progressColor: '#0f766e',
-          borderColor: '#14b8a6',
-          textColor: '#134e4a',
-        };
   if (role === 'milestone')
-    return installation
+    return row.department === 'installation'
       ? {
           className: 'construction-gantt-bar--milestone',
           barColor: '#64748b',
@@ -84,19 +72,16 @@ export function constructionTaskBarVisual(
           borderColor: '#0f766e',
           textColor: '#fff',
         };
-  return installation
-    ? {
-        className: 'construction-gantt-bar--task',
-        barColor: '#78909c',
-        progressColor: '#526b78',
-        borderColor: '#526b78',
-        textColor: '#fff',
-      }
-    : {
-        className: 'construction-gantt-bar--task',
-        barColor: '#14b8a6',
-        progressColor: '#0f766e',
-        borderColor: '#0f766e',
-        textColor: '#134e4a',
-      };
+  const percentDone = authoredRow?.percentDone ?? row.percentDone;
+  const complete = Number(percentDone) >= 100;
+  const barColor = complete
+    ? 'light-dark(#32b889, #32b98a)'
+    : 'light-dark(#65c669, #58bb68)';
+  return {
+    className: `construction-gantt-bar--${role}`,
+    barColor,
+    borderColor: barColor,
+    progressColor: complete ? barColor : 'light-dark(#3eae4b, #80dc8d)',
+    textColor: complete ? '#083b2a' : '#173b20',
+  };
 }

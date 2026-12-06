@@ -1,4 +1,11 @@
 import '@revolist/ui/styles.css';
+import { IconButton } from '@revolist/ui/angular/icon-button';
+import { SearchActionBar } from '@revolist/ui/angular/search-action-bar';
+import { Toolbar } from '@revolist/ui/angular/toolbar';
+import { Tooltip } from '@revolist/ui/angular/tooltip';
+import { ToolbarGroup } from '@revolist/ui/angular/toolbar-group';
+import { ToolbarSeparator } from '@revolist/ui/angular/toolbar-separator';
+import { Tabs } from '@revolist/ui/angular/tabs';
 import { UiControlDirective } from '@revolist/ui/angular-control';
 import {
   ChangeDetectorRef,
@@ -29,12 +36,18 @@ import {
 import {
   constructionProjectName,
   constructionSource,
+  constructionViewTabs,
   constructionWorkAreas,
   createConstructionWorkspaceState,
   DEPARTMENT_FILTERS,
   defaultExpandedRows,
   departmentFilterLabel,
 } from './shared/state';
+import {
+  periodNavigationActions,
+  periodResetAction,
+} from './shared/period-actions';
+import { resourceSearchText } from './shared/scheduler/search';
 import { displayDate } from './shared/ui';
 import type {
   ConstructionScale,
@@ -48,7 +61,17 @@ import type {
 @Component({
   selector: 'construction-operations-grid',
   standalone: true,
-  imports: [UiControlDirective, RevoGrid],
+  imports: [
+    IconButton,
+    SearchActionBar,
+    Tabs,
+    Toolbar,
+    ToolbarGroup,
+    ToolbarSeparator,
+    Tooltip,
+    UiControlDirective,
+    RevoGrid,
+  ],
   schemas: [NO_ERRORS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['./assets/styles.scss'],
@@ -59,32 +82,49 @@ import type {
       aria-label="Construction and Fabrication Operations"
     >
       <nav class="construction-fabrication__nav" aria-label="Schedule location">
-        <button
-          rvControl
-          class="rv-choice-chip construction-fabrication__button construction-fabrication__button--quiet"
-          [attr.aria-pressed]="view === 'master'"
-          type="button"
-          (click)="showMaster()"
-        >
-          Company Master
-        </button>
-        @if (view !== 'master') {
-          <span class="construction-fabrication__crumb">›</span>
+        @if (view === 'master') {
+          <span
+            class="construction-fabrication__crumb-current construction-fabrication__button"
+            aria-current="location"
+          >
+            Company Master
+          </span>
+        } @else {
           <button
             rvControl
             class="rv-choice-chip construction-fabrication__button construction-fabrication__button--quiet"
-            [attr.aria-pressed]="view === 'project'"
             type="button"
-            (click)="showSchedule()"
+            (click)="showMaster()"
           >
-            {{ projectName }}
+            Company Master
           </button>
+          <span class="construction-fabrication__crumb">›</span>
+          @if (view === 'project') {
+            <span
+              class="construction-fabrication__crumb-current construction-fabrication__button"
+              aria-current="location"
+            >
+              {{ projectName }}
+            </span>
+          } @else {
+            <button
+              rvControl
+              class="rv-choice-chip construction-fabrication__button construction-fabrication__button--quiet"
+              type="button"
+              (click)="showSchedule()"
+            >
+              {{ projectName }}
+            </button>
+          }
         }
         @if (view === 'lookahead') {
           <span class="construction-fabrication__crumb">›</span>
-          <span class="construction-fabrication__crumb-current"
-            >2-week Look-Ahead</span
+          <span
+            class="construction-fabrication__crumb-current"
+            aria-current="location"
           >
+            2-week Look-Ahead
+          </span>
         }
       </nav>
 
@@ -92,42 +132,21 @@ import type {
         <main class="construction-fabrication__main">
           @if (view !== 'master') {
             <div class="construction-fabrication__command-deck">
-              <div class="construction-fabrication__view-tabs" role="tablist">
-                <button
-                  rvControl
-                  class="rv-choice-chip construction-fabrication__button construction-fabrication__button--tab"
-                  [attr.aria-pressed]="view === 'project' && !resourcesOpen"
-                  type="button"
-                  (click)="showSchedule()"
-                >
-                  Schedule
-                </button>
-                <button
-                  rvControl
-                  class="rv-choice-chip construction-fabrication__button construction-fabrication__button--tab"
-                  [attr.aria-pressed]="view === 'lookahead'"
-                  type="button"
-                  (click)="showLookAhead()"
-                >
-                  Look-Ahead
-                </button>
-                <button
-                  rvControl
-                  class="rv-choice-chip construction-fabrication__button construction-fabrication__button--tab"
-                  [attr.aria-pressed]="resourcesOpen"
-                  type="button"
-                  (click)="showResources()"
-                >
-                  Resources
-                </button>
-              </div>
+              <rv-tabs
+                [value]="resourcesOpen ? 'resources' : view"
+                [options]="viewTabs"
+                ariaLabel="Schedule view"
+                className="construction-fabrication__view-tabs"
+                [onChange]="showViewTab"
+              />
 
               <div class="construction-fabrication__command-actions">
                 @if (view === 'project' && !resourcesOpen) {
-                  <div class="construction-fabrication__control-group">
-                    <span class="construction-fabrication__toolbar-label"
-                      >Timeline</span
-                    >
+                  <div
+                    class="construction-fabrication__control-group"
+                    role="group"
+                    aria-label="Timeline scale"
+                  >
                     <div class="construction-fabrication__control-set">
                       <button
                         rvControl
@@ -163,46 +182,52 @@ import type {
                     <span class="construction-fabrication__period-kicker">{{
                       resourcesOpen ? 'Resource timeline' : 'Active window'
                     }}</span>
-                    <strong class="construction-fabrication__period"
+                    <span class="construction-fabrication__period"
                       >{{ formatDate(period.start) }} –
-                      {{ formatDate(period.end) }}</strong
+                      {{ formatDate(period.end) }}</span
                     >
                   </div>
-                  <div class="construction-fabrication__control-set">
-                    <button
-                      rvControl
-                      class="construction-fabrication__button construction-fabrication__button--icon-only"
-                      aria-label="Previous 14 days"
-                      title="Previous 14 days"
-                      type="button"
-                      (click)="movePeriod(-1)"
-                    >
-                      ‹
-                    </button>
-                    <button
-                      rvControl
-                      class="construction-fabrication__button construction-fabrication__button--icon-only"
-                      aria-label="Reset to the featured window"
-                      title="Reset to the featured window"
-                      type="button"
-                      (click)="resetPeriod()"
-                    >
-                      ↺
-                    </button>
-                    <button
-                      rvControl
-                      class="construction-fabrication__button construction-fabrication__button--icon-only"
-                      aria-label="Next 14 days"
-                      title="Next 14 days"
-                      type="button"
-                      (click)="movePeriod(1)"
-                    >
-                      ›
-                    </button>
-                  </div>
+                  <rv-toolbar
+                    label="Date navigation"
+                    className="construction-fabrication__period-toolbar"
+                  >
+                    <rv-toolbar-group>
+                      @for (
+                        action of periodNavigationActions;
+                        track action.label
+                      ) {
+                        <rv-tooltip [text]="action.hint">
+                          <rv-icon-button
+                            [label]="action.label"
+                            [icon]="action.icon"
+                            size="compact"
+                            (click)="movePeriod(action.direction)"
+                          />
+                        </rv-tooltip>
+                      }
+                    </rv-toolbar-group>
+                    <rv-toolbar-separator />
+                    <rv-tooltip [text]="periodResetAction.hint">
+                      <rv-icon-button
+                        [label]="periodResetAction.label"
+                        [icon]="periodResetAction.icon"
+                        size="compact"
+                        (click)="resetPeriod()"
+                      />
+                    </rv-tooltip>
+                  </rv-toolbar>
                 }
 
-                @if (!resourcesOpen) {
+                @if (resourcesOpen) {
+                  <div class="construction-fabrication__search">
+                    <rv-search-action-bar
+                      [aria-label]="resourceSearchText.label"
+                      [placeholder]="resourceSearchText.placeholder"
+                      [value]="resourceQuery"
+                      [onValueChange]="updateResourceQuery"
+                    />
+                  </div>
+                } @else {
                   <button
                     rvControl
                     class="rv-choice-chip construction-fabrication__button construction-fabrication__button--quiet"
@@ -290,7 +315,7 @@ import type {
               [readonly]="false"
               [range]="true"
               [resize]="true"
-              [rowSize]="32"
+              [rowSize]="gridBindings.rowSize"
               [autoSizeColumn]="false"
               [filter]="gridBindings.filter"
               [plugins]="gridBindings.plugins"
@@ -310,7 +335,7 @@ import type {
               [readonly]="false"
               [range]="true"
               [resize]="true"
-              [rowSize]="32"
+              [rowSize]="gridBindings.rowSize"
               [autoSizeColumn]="false"
               [filter]="gridBindings.filter"
               [plugins]="gridBindings.plugins"
@@ -349,6 +374,9 @@ export class ConstructionFabricationGanttComponent implements OnDestroy {
   readonly departments = DEPARTMENT_FILTERS;
   readonly departmentLabel = departmentFilterLabel;
   readonly formatDate = displayDate;
+  readonly periodNavigationActions = periodNavigationActions;
+  readonly periodResetAction = periodResetAction;
+  readonly resourceSearchText = resourceSearchText;
   view: ConstructionView = this.initial.view;
   selectedProject = this.initial.selectedProject;
   period: LookAheadPeriod = this.initial.period;
@@ -358,6 +386,7 @@ export class ConstructionFabricationGanttComponent implements OnDestroy {
   tasks: ConstructionTask[] = this.initial.tasks;
   expandedRowIds = this.initial.expandedRowIds;
   resourcesOpen = false;
+  resourceQuery = '';
   filtersOpen = false;
   isDark = currentTheme().isDark();
   gridBindings!: ConstructionGridBindings;
@@ -415,6 +444,15 @@ export class ConstructionFabricationGanttComponent implements OnDestroy {
     this.filtersOpen = false;
     this.commit();
   }
+  readonly viewTabs = constructionViewTabs;
+  readonly showViewTab = (value: string | number) => {
+    this.zone.run(() => {
+      if (value === 'lookahead') this.showLookAhead();
+      else if (value === 'resources') this.showResources();
+      else this.showSchedule();
+    });
+  };
+
   showSchedule() {
     this.expandedRowIds = this.expandedFor('project');
     this.view = 'project';
@@ -489,9 +527,17 @@ export class ConstructionFabricationGanttComponent implements OnDestroy {
     this.commit();
   }
 
+  readonly updateResourceQuery = (value: string) => {
+    this.zone.run(() => {
+      this.resourceQuery = value;
+      this.commit(false);
+    });
+  };
+
   private refreshBindings() {
     const options: ConstructionGridOptions = {
       ...this.state,
+      resourceQuery: this.resourceQuery,
       projectName: this.projectName,
       sourceForView: () => this.activeSource,
       openProject: this.openProject,

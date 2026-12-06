@@ -6,6 +6,8 @@ const framework =
   import.meta.env.MODE === 'development' ? 'ts' : import.meta.env.MODE;
 
 async function bootstrap() {
+  if (import.meta.env.DEV) await import('../runner-font.scss');
+
   switch (framework) {
     case 'react': {
       const [{ createElement }, { createRoot }, { default: Demo }] =

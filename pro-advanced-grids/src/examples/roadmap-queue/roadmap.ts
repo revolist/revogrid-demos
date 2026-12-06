@@ -2,7 +2,9 @@ import type { ColumnRegular, GroupingOptions } from '@revolist/revogrid';
 import {
   completionRenderer,
   createAssigneeAvatarColumnType,
+  renderBadgeValue,
 } from '@revolist/revogrid-pro';
+import '../../../../composables/pro-compact-badges';
 import { portraits } from './avatars';
 import landmark from '@fortawesome/fontawesome-free/svgs/solid/landmark.svg?raw';
 import brush from '@fortawesome/fontawesome-free/svgs/solid/brush.svg?raw';
@@ -100,10 +102,13 @@ export function createColumns(
       name: 'Collection area',
       size: 150,
       cellTemplate: (h, { value }) =>
-        h('span', { class: 'roadmap-label' }, [
-          h('i', { class: 'roadmap-label-dot' }),
-          h('span', {}, String(value)),
-        ]),
+        renderBadgeValue(h, {
+          value,
+          classes: {
+            'badge-cell--compact': true,
+            'badge-cell--dot': true,
+          },
+        }),
     },
     {
       prop: 'due',
@@ -145,13 +150,13 @@ export function createColumns(
       size: 160,
       minSize: 150,
       cellTemplate: (h, { value }) =>
-        h(
-          'span',
-          {
-            class: `roadmap-signal roadmap-signal--${signalTone[value as Signal]}`,
+        renderBadgeValue(h, {
+          value,
+          classes: {
+            'badge-cell--compact': true,
+            [`badge-cell--${signalTone[value as Signal] ?? 'neutral'}`]: true,
           },
-          h('span', {}, String(value)),
-        ),
+        }),
     },
     {
       prop: 'action',

@@ -8,21 +8,34 @@
     aria-label="Construction and Fabrication Operations"
   >
     <nav class="construction-fabrication__nav" aria-label="Schedule location">
-      <button
-        v-rv-control
-        class="rv-choice-chip construction-fabrication__button construction-fabrication__button--quiet"
-        :aria-pressed="view === 'master'"
-        type="button"
-        @click="showMaster"
+      <span
+        v-if="view === 'master'"
+        class="construction-fabrication__crumb-current construction-fabrication__button"
+        aria-current="location"
       >
         Company Master
-      </button>
-      <template v-if="view !== 'master'">
-        <span class="construction-fabrication__crumb">›</span>
+      </span>
+      <template v-else>
         <button
           v-rv-control
           class="rv-choice-chip construction-fabrication__button construction-fabrication__button--quiet"
-          :aria-pressed="view === 'project'"
+          type="button"
+          @click="showMaster"
+        >
+          Company Master
+        </button>
+        <span class="construction-fabrication__crumb">›</span>
+        <span
+          v-if="view === 'project'"
+          class="construction-fabrication__crumb-current construction-fabrication__button"
+          aria-current="location"
+        >
+          {{ projectName }}
+        </span>
+        <button
+          v-else
+          v-rv-control
+          class="rv-choice-chip construction-fabrication__button construction-fabrication__button--quiet"
           type="button"
           @click="showSchedule"
         >
@@ -31,9 +44,12 @@
       </template>
       <template v-if="view === 'lookahead'">
         <span class="construction-fabrication__crumb">›</span>
-        <span class="construction-fabrication__crumb-current"
-          >2-week Look-Ahead</span
+        <span
+          class="construction-fabrication__crumb-current"
+          aria-current="location"
         >
+          2-week Look-Ahead
+        </span>
       </template>
     </nav>
 
@@ -43,44 +59,21 @@
           v-if="view !== 'master'"
           class="construction-fabrication__command-deck"
         >
-          <div class="construction-fabrication__view-tabs" role="tablist">
-            <button
-              v-rv-control
-              class="rv-choice-chip construction-fabrication__button construction-fabrication__button--tab"
-              :aria-pressed="view === 'project' && !resourcesOpen"
-              type="button"
-              @click="showSchedule"
-            >
-              Schedule
-            </button>
-            <button
-              v-rv-control
-              class="rv-choice-chip construction-fabrication__button construction-fabrication__button--tab"
-              :aria-pressed="view === 'lookahead'"
-              type="button"
-              @click="showLookAhead"
-            >
-              Look-Ahead
-            </button>
-            <button
-              v-rv-control
-              class="rv-choice-chip construction-fabrication__button construction-fabrication__button--tab"
-              :aria-pressed="resourcesOpen"
-              type="button"
-              @click="showResources"
-            >
-              Resources
-            </button>
-          </div>
+          <Tabs
+            :value="resourcesOpen ? 'resources' : view"
+            :options="constructionViewTabs"
+            aria-label="Schedule view"
+            class-name="construction-fabrication__view-tabs"
+            @change="showViewTab"
+          />
 
           <div class="construction-fabrication__command-actions">
             <div
               v-if="view === 'project' && !resourcesOpen"
               class="construction-fabrication__control-group"
+              role="group"
+              aria-label="Timeline scale"
             >
-              <span class="construction-fabrication__toolbar-label"
-                >Timeline</span
-              >
               <div class="construction-fabrication__control-set">
                 <button
                   v-rv-control
@@ -100,46 +93,49 @@
                 <span class="construction-fabrication__period-kicker">{{
                   resourcesOpen ? 'Resource timeline' : 'Active window'
                 }}</span>
-                <strong class="construction-fabrication__period"
+                <span class="construction-fabrication__period"
                   >{{ displayDate(period.start) }} –
-                  {{ displayDate(period.end) }}</strong
+                  {{ displayDate(period.end) }}</span
                 >
               </div>
-              <div class="construction-fabrication__control-set">
-                <button
-                  v-rv-control
-                  class="construction-fabrication__button construction-fabrication__button--icon-only"
-                  aria-label="Previous 14 days"
-                  title="Previous 14 days"
-                  type="button"
-                  @click="movePeriod(-1)"
-                >
-                  ‹
-                </button>
-                <button
-                  v-rv-control
-                  class="construction-fabrication__button construction-fabrication__button--icon-only"
-                  aria-label="Reset to the featured window"
-                  title="Reset to the featured window"
-                  type="button"
-                  @click="resetPeriod"
-                >
-                  ↺
-                </button>
-                <button
-                  v-rv-control
-                  class="construction-fabrication__button construction-fabrication__button--icon-only"
-                  aria-label="Next 14 days"
-                  title="Next 14 days"
-                  type="button"
-                  @click="movePeriod(1)"
-                >
-                  ›
-                </button>
-              </div>
+              <Toolbar
+                label="Date navigation"
+                class-name="construction-fabrication__period-toolbar"
+              >
+                <ToolbarGroup>
+                  <Tooltip
+                    v-for="action in periodNavigationActions"
+                    :key="action.label"
+                    :text="action.hint"
+                  >
+                    <IconButton
+                      :label="action.label"
+                      :icon="action.icon"
+                      size="compact"
+                      @click="movePeriod(action.direction)"
+                    />
+                  </Tooltip>
+                </ToolbarGroup>
+                <ToolbarSeparator />
+                <Tooltip :text="periodResetAction.hint">
+                  <IconButton
+                    :label="periodResetAction.label"
+                    :icon="periodResetAction.icon"
+                    size="compact"
+                    @click="resetPeriod"
+                  />
+                </Tooltip>
+              </Toolbar>
             </template>
 
-            <template v-if="!resourcesOpen">
+            <SearchActionBar
+              v-if="resourcesOpen"
+              v-model="resourceQuery"
+              class-name="construction-fabrication__search"
+              :aria-label="resourceSearchText.label"
+              :placeholder="resourceSearchText.placeholder"
+            />
+            <template v-else>
               <button
                 v-rv-control
                 class="rv-choice-chip construction-fabrication__button construction-fabrication__button--quiet"
@@ -239,6 +235,15 @@
 </template>
 
 <script setup lang="ts">
+import {
+  IconButton,
+  SearchActionBar,
+  Tabs,
+  Toolbar,
+  ToolbarGroup,
+  ToolbarSeparator,
+  Tooltip,
+} from '@revolist/ui/vue';
 import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';
 import { computed, onBeforeUnmount, ref } from 'vue';
@@ -261,12 +266,18 @@ import {
 import {
   constructionProjectName,
   constructionSource,
+  constructionViewTabs,
   constructionWorkAreas,
   createConstructionWorkspaceState,
   DEPARTMENT_FILTERS,
   defaultExpandedRows,
   departmentFilterLabel,
 } from './shared/state';
+import {
+  periodNavigationActions,
+  periodResetAction,
+} from './shared/period-actions';
+import { resourceSearchText } from './shared/scheduler/search';
 import { displayDate } from './shared/ui';
 import type {
   ConstructionScale,
@@ -286,6 +297,7 @@ const tasks = ref(initial.tasks);
 const activeSource = ref(constructionSource(initial));
 const expandedRowIds = ref(initial.expandedRowIds);
 const resourcesOpen = ref(false);
+const resourceQuery = ref('');
 const filtersOpen = ref(false);
 const isDark = ref(currentTheme().isDark());
 const scaleOptions = [
@@ -317,6 +329,7 @@ const gridState = computed(() => ({
   // The mounted grid reads this stable projection while task patches update
   // the canonical collection above.
   tasks: activeSource.value,
+  resourceQuery: resourceQuery.value,
 }));
 const projectName = computed(() =>
   constructionProjectName(selectedProject.value),
@@ -373,6 +386,12 @@ function showMaster() {
   filtersOpen.value = false;
   refreshActiveSource();
 }
+function showViewTab(value: string | number) {
+  if (value === 'lookahead') showLookAhead();
+  else if (value === 'resources') showResources();
+  else showSchedule();
+}
+
 function showSchedule() {
   expandedRowIds.value = expandedFor('project');
   view.value = 'project';
