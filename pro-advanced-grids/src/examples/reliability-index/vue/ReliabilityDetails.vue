@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { DialogActionFooter, SegmentedSwitch } from '@revolist/ui/vue';
 import { createChartHost } from '@revolist/charts/core';
@@ -111,8 +112,8 @@ onBeforeUnmount(() => {
           {{ row.team }}
         </p>
         <div class="reliability-detail__actions">
-          <button class="rv-btn" @click="emit('edit', row)">Edit SLO</button
-          ><button class="rv-btn rv-btn-danger" @click="emit('remove', row)">
+          <button v-rv-control class="rv-btn" @click="emit('edit', row)">Edit SLO</button
+          ><button v-rv-control class="rv-btn rv-btn-danger" @click="emit('remove', row)">
             Delete SLO
           </button>
         </div></template

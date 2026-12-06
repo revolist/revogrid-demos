@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { useEffect, useRef, useState } from 'react';
 import { Tabs, SegmentedSwitch } from '@revolist/ui/react';
 import { personPortrait } from '../../../../../composables/demo-portraits';
@@ -70,19 +71,19 @@ export function CampaignDetails({
           </div>
         </div>
         <div className="campaign-profile__header-actions">
-          <button className="rv-btn" data-icon="edit" onClick={onEdit}>
+          <UiButtonControl className="rv-btn" data-icon="edit" onClick={onEdit}>
             Edit
-          </button>
-          <button className="rv-btn" onClick={onPause}>
+          </UiButtonControl>
+          <UiButtonControl className="rv-btn" onClick={onPause}>
             {row.status === 'Paused' ? 'Resume' : 'Pause'}
-          </button>
-          <button
+          </UiButtonControl>
+          <UiButtonControl
             className="rv-btn rv-btn-danger"
             data-icon="trash"
             onClick={onRemove}
           >
             Delete campaign
-          </button>
+          </UiButtonControl>
         </div>
       </div>
       <Tabs

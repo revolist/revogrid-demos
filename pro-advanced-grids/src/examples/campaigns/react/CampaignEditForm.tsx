@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl, Input as UiInput } from '@revolist/ui/react-control';
 import {
   dropdownConfig as config,
   stringOptions as options,
@@ -65,7 +66,7 @@ export function CampaignEditForm({
         </p>
         <label className="workbench-field">
           <span>Name</span>
-          <input
+          <UiInput
             className="rv-control"
             aria-label="Campaign name"
             required
@@ -148,7 +149,7 @@ export function CampaignEditForm({
             <span>30-Day Budget</span>
             <div className="scale-edit__money">
               <span>$</span>
-              <input
+              <UiInput
                 aria-label="30-Day Budget"
                 className="rv-control"
                 type="number"
@@ -166,7 +167,7 @@ export function CampaignEditForm({
           <label className="workbench-field">
             <span>Target ROAS</span>
             <div className="scale-edit__money">
-              <input
+              <UiInput
                 aria-label="Target ROAS"
                 className="rv-control"
                 type="number"
@@ -189,9 +190,9 @@ export function CampaignEditForm({
         )}
       </div>
       {row && fromView && (
-        <button className="rv-btn" type="button" onClick={onBack}>
+        <UiButtonControl className="rv-btn" type="button" onClick={onBack}>
           Back
-        </button>
+        </UiButtonControl>
       )}
       <DialogActionFooter
         className="workbench-actions"

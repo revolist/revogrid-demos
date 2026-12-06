@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl, Input as UiInput } from '@revolist/ui/react-control';
 import { editNewForecastLine } from '../forecast-new-line-editor';
 import {
   dropdownConfig as config,
@@ -428,7 +429,7 @@ export default function Forecast() {
               actions={
                 <>
                   <div className="forecast-filter">
-                    <button
+                    <UiButtonControl
                       ref={filterButton}
                       type="button"
                       className="rv-btn forecast-filter__trigger"
@@ -441,7 +442,7 @@ export default function Forecast() {
                       dangerouslySetInnerHTML={{ __html: filterIcon }}
                     />
                   </div>
-                  <button
+                  <UiButtonControl
                     ref={columnsButton}
                     className="rv-btn forecast-button forecast-icon"
                     data-icon="columns"
@@ -449,15 +450,15 @@ export default function Forecast() {
                     onClick={showColumns}
                   >
                     {text.columns}
-                  </button>
-                  <button
+                  </UiButtonControl>
+                  <UiButtonControl
                     className="rv-btn forecast-button forecast-icon"
                     data-icon="download"
                     aria-label={text.export}
                     onClick={exportGrid}
                   >
                     {text.export}
-                  </button>{' '}
+                  </UiButtonControl>{' '}
                 </>
               }
             />
@@ -472,7 +473,7 @@ export default function Forecast() {
             onChange={(value) => setCloseMonth(Number(value))}
           />
         </div>
-        <button
+        <UiButtonControl
           ref={addButton}
           className="demo-shell__add forecast-button primary rv-btn rv-btn-primary"
           aria-label={text.add}
@@ -509,13 +510,13 @@ export default function Forecast() {
             onChange={(value) => setStatus(String(value))}
           />
         </div>
-        <button
+        <UiButtonControl
           className="forecast-button rv-btn"
           disabled={!projection.visibleDepartments.length}
           onClick={toggleAll}
         >
           {projection.allFolded ? text.expandAll : text.collapseAll}
-        </button>
+        </UiButtonControl>
       </div>
       <div className="demo-shell__body">
         <div
@@ -667,7 +668,7 @@ export default function Forecast() {
               </h2>
               <label className="forecast-field">
                 <span>{text.growth}</span>
-                <input
+                <UiInput
                   type="range"
                   className="rv-native-slider"
                   min="-20"

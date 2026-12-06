@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import {
   dropdownConfig,
   stringOptions,
@@ -27,14 +28,14 @@ import {
 @Component({
   selector: 'company-edit-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, FormsModule, UiComponent],
   template: ` <form (ngSubmit)="submit()">
     <h2>{{ company ? 'Edit Company' : 'Add Company' }}</h2>
     <div class="scale-edit">
       <p class="scale-edit__subtitle">{{ company?.id ?? 'New company' }}</p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input
+        ><input rvControl
           [(ngModel)]="draft.label"
           name="label"
           class="rv-control"
@@ -57,7 +58,7 @@ import {
         </div>
         <label class="workbench-field"
           ><span>City</span
-          ><input
+          ><input rvControl
             [(ngModel)]="draft.city"
             name="city"
             class="rv-control"
@@ -81,7 +82,7 @@ import {
         </div>
         <label class="workbench-field"
           ><span>Focus</span
-          ><input
+          ><input rvControl
             [(ngModel)]="draft.focus"
             name="focus"
             class="rv-control"
@@ -91,7 +92,7 @@ import {
       <div class="scale-edit__pair">
         <label class="workbench-field"
           ><span>Founded</span
-          ><input
+          ><input rvControl
             [(ngModel)]="draft.founded"
             name="founded"
             class="rv-control"
@@ -121,7 +122,7 @@ import {
           ><span>Revenue FY24</span>
           <div class="scale-edit__money">
             <span>€</span
-            ><input
+            ><input rvControl
               [(ngModel)]="draft.revenue24"
               name="revenue24"
               class="rv-control"
@@ -136,7 +137,7 @@ import {
           ><span>Revenue FY25</span>
           <div class="scale-edit__money">
             <span>€</span
-            ><input
+            ><input rvControl
               [(ngModel)]="draft.revenue25"
               name="revenue25"
               class="rv-control"
@@ -154,7 +155,7 @@ import {
           ><span>EBITDA FY25</span>
           <div class="scale-edit__money">
             <span>€</span
-            ><input
+            ><input rvControl
               [(ngModel)]="draft.ebitda25"
               name="ebitda25"
               class="rv-control"
@@ -167,7 +168,7 @@ import {
           <small>A loss is negative.</small></label
         ><label class="workbench-field"
           ><span>Staff</span
-          ><input
+          ><input rvControl
             [(ngModel)]="draft.staff"
             name="staff"
             class="rv-control"
@@ -201,7 +202,7 @@ import {
       </p>
       <p *ngIf="error" class="scale-profile__error" role="alert">{{ error }}</p>
     </div>
-    <button
+    <button rvControl
       *ngIf="company && fromView"
       class="rv-btn"
       type="button"

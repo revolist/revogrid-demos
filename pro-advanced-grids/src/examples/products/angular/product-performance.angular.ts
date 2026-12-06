@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { CommonModule } from '@angular/common';
 import {
@@ -96,6 +97,7 @@ type Dialog = 'details' | 'edit' | 'delete' | 'week' | 'save-view' | null;
   selector: 'product-performance-angular',
   standalone: true,
   imports: [
+    UiControlDirective,
     CommonModule,
     FormsModule,
     UiComponent,
@@ -129,7 +131,7 @@ type Dialog = 'details' | 'edit' | 'delete' | 'week' | 'save-view' | null;
           ariaLabel: 'Reporting period',
         }"
         (valueChange)="changePeriod($event)"
-      /><button
+      /><button rvControl
         class="demo-shell__add rv-btn rv-btn-primary primary"
         aria-label="Add Product"
         data-icon="plus"
@@ -160,7 +162,7 @@ type Dialog = 'details' | 'edit' | 'delete' | 'week' | 'save-view' | null;
           (valueChange)="setQuery($event)"
         >
           <ng-template rvUiSlot="actions">
-            <button
+            <button rvControl
               #filterButton
               class="rv-btn workbench-icon"
               [attr.aria-label]="activeFilter ? 'Filter (active)' : 'Filter'"
@@ -169,7 +171,7 @@ type Dialog = 'details' | 'edit' | 'delete' | 'week' | 'save-view' | null;
               (click)="openFilters()"
             >
               Filter</button
-            ><button
+            ><button rvControl
               #targetsButton
               class="rv-btn workbench-icon"
               aria-label="Performance targets"
@@ -177,7 +179,7 @@ type Dialog = 'details' | 'edit' | 'delete' | 'week' | 'save-view' | null;
               (click)="openTargets()"
             >
               Performance targets</button
-            ><button
+            ><button rvControl
               #columnsButton
               class="rv-btn workbench-icon"
               aria-label="Columns"
@@ -185,20 +187,20 @@ type Dialog = 'details' | 'edit' | 'delete' | 'week' | 'save-view' | null;
               (click)="showColumns()"
             >
               Columns</button
-            ><button
+            ><button rvControl
               class="rv-btn workbench-icon product-view-icon"
               aria-label="Save view"
               (click)="viewName = ''; openDialog('save-view')"
               [innerHTML]="saveIcon"
             ></button
-            ><button
+            ><button rvControl
               class="rv-btn rv-btn-danger workbench-icon product-view-icon"
               aria-label="Delete view"
               [disabled]="view === 'Current view'"
               (click)="deleteView()"
               [innerHTML]="deleteIcon"
             ></button
-            ><button
+            ><button rvControl
               *ngFor="let item of quickFilters; let index = index"
               class="rv-btn workbench-quick-filter"
               [attr.aria-label]="guardrailLabel(index)"
@@ -281,7 +283,7 @@ type Dialog = 'details' | 'edit' | 'delete' | 'week' | 'save-view' | null;
       (cancel)="cancelDialog($event)"
       (close)="nativeDialogClosed()"
     >
-      <button
+      <button rvControl
         *ngIf="dialog === 'details' || dialog === 'edit'"
         type="button"
         class="scale-drawer-close"
@@ -331,7 +333,7 @@ type Dialog = 'details' | 'edit' | 'delete' | 'week' | 'save-view' | null;
         </p>
         <label class="workbench-field"
           ><span>View name</span
-          ><input
+          ><input rvControl
             [(ngModel)]="viewName"
             name="viewName"
             aria-label="View name"

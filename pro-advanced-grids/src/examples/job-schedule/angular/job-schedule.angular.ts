@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { CommonModule } from '@angular/common';
 import {
@@ -76,6 +77,7 @@ import '../styles/job-schedule-framework.scss';
   selector: 'crew-timesheets-angular',
   standalone: true,
   imports: [
+    UiControlDirective,
     CommonModule,
     UiComponent,
     UiSlotDirective,
@@ -99,7 +101,7 @@ import '../styles/job-schedule-framework.scss';
             {{ filtered.length }} jobs · {{ crew.length }} crew members
           </p>
         </div>
-        <button
+        <button rvControl
           class="demo-shell__add rv-btn rv-btn-primary"
           aria-label="Add Job"
           (click)="editJob()"
@@ -133,19 +135,19 @@ import '../styles/job-schedule-framework.scss';
             />
           </div>
           <div class="job-schedule__weeks" role="group" aria-label="Weeks">
-            <button
+            <button rvControl
               class="rv-btn"
               aria-label="Earlier week"
               (click)="changeWeek(-7)"
             >
               ‹</button
-            ><button
+            ><button rvControl
               class="rv-btn"
               [disabled]="firstDay === 7"
               (click)="today()"
             >
               Today</button
-            ><button
+            ><button rvControl
               class="rv-btn"
               aria-label="Later week"
               (click)="changeWeek(7)"
@@ -165,7 +167,7 @@ import '../styles/job-schedule-framework.scss';
             (valueChange)="setQuery($event)"
           >
             <ng-template rvUiSlot="actions">
-              <button
+              <button rvControl
                 #columnsButton
                 class="rv-btn workbench-icon"
                 (click)="showColumns()"

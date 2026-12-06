@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import {
   computed,
   nextTick,
@@ -368,7 +369,7 @@ onBeforeUnmount(() => {
             "
           >
             <template #actions>
-              <button
+              <button v-rv-control
                 class="rv-btn workbench-icon"
                 :aria-label="
                   projection.allExpanded
@@ -383,7 +384,7 @@ onBeforeUnmount(() => {
                 @click="toggleAll"
                 v-html="projection.allExpanded ? collapseIcon : expandIcon"
               ></button>
-              <button
+              <button v-rv-control
                 class="rv-btn workbench-icon"
                 aria-label="Export"
                 title="Export"

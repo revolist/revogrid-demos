@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { DialogActionFooter, StatusBadge } from '@revolist/ui/react';
 import { crewMembers, type Job } from '../data/job-schedule-data';
 import { crewMemberHours, scheduleDayText } from '../job-schedule-model';
@@ -54,9 +55,9 @@ export function JobScheduleReactDetails({
               </div>
             </dl>
             <div className="job-detail__actions">
-              <button className="rv-btn" onClick={() => onEdit(job)}>
+              <UiButtonControl className="rv-btn" onClick={() => onEdit(job)}>
                 Edit Job
-              </button>
+              </UiButtonControl>
             </div>
           </>
         ) : (

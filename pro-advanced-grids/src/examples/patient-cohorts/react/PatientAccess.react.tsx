@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
 import {
@@ -328,7 +329,7 @@ export default function PatientAccess({
               onValueChange={setQuery}
               actions={
                 <>
-                  <button
+                  <UiButtonControl
                     className="rv-btn workbench-icon"
                     aria-label={
                       projection.allExpanded
@@ -347,7 +348,7 @@ export default function PatientAccess({
                         : expandIcon,
                     }}
                   />
-                  <button
+                  <UiButtonControl
                     className="rv-btn workbench-icon"
                     aria-label="Export"
                     title="Export"
@@ -355,7 +356,7 @@ export default function PatientAccess({
                     onClick={() => void exportGrid()}
                   >
                     Export
-                  </button>{' '}
+                  </UiButtonControl>{' '}
                 </>
               }
             />

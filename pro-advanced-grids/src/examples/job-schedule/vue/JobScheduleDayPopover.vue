@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { ref } from 'vue';
 import type { Job } from '../data/job-schedule-data';
 import { scheduleDayText } from '../job-schedule-model';
@@ -17,17 +18,17 @@ const hours = ref(props.job.days[props.day]?.hours ?? 8);
     </p>
     <label class="workbench-field"
       ><span>Crew hours</span
-      ><input
+      ><input v-rv-control
         v-model.number="hours"
         class="rv-control"
         type="number"
         min="1"
         max="24"
     /></label>
-    <button class="rv-btn" @click="emit('save', hours)">
+    <button v-rv-control class="rv-btn" @click="emit('save', hours)">
       {{ job.days[day] ? 'Update crew day' : 'Add crew day' }}
     </button>
-    <button
+    <button v-rv-control
       v-if="job.days[day]"
       class="rv-btn rv-btn-danger"
       @click="emit('remove')"

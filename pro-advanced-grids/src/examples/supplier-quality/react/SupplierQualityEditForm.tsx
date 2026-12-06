@@ -1,3 +1,4 @@
+import { Input as UiInput } from '@revolist/ui/react-control';
 import {
   dropdownConfig as config,
   stringOptions as options,
@@ -60,7 +61,7 @@ export function SupplierQualityEditForm({
       <p>No lots until its first inspection.</p>
       <label className="workbench-field">
         <span>Name</span>
-        <input
+        <UiInput
           className="rv-control"
           required
           value={draft.name}

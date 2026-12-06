@@ -1,3 +1,4 @@
+import { createControl } from '@revolist/ui/control-presentation';
 import { defineCustomElements } from '@revolist/revogrid/loader';
 import { ColumnStretchPlugin } from '@revolist/revogrid-pro';
 import { applyControlPresentation } from '@revolist/ui';
@@ -110,7 +111,7 @@ export function load(parentSelector: string, rows: Task[] = initialTasks) {
     activeAnchor = anchor;
   };
   const button = (panel: HTMLElement, label: string, onClick: () => void) => {
-    const item = document.createElement('button');
+    const item = createControl(document, 'button');
     item.type = 'button';
     item.textContent = label;
     item.addEventListener('click', onClick);
@@ -223,10 +224,10 @@ export function load(parentSelector: string, rows: Task[] = initialTasks) {
     openPanel(add, (panel) => {
       const form = document.createElement('form');
       const label = document.createElement('label');
-      const input = document.createElement('input');
+      const input = createControl(document, 'input');
       input.required = true;
       label.append('Work item ', input);
-      const submit = document.createElement('button');
+      const submit = createControl(document, 'button');
       submit.type = 'submit';
       submit.className = 'rv-btn rv-btn-primary';
       submit.textContent = 'Add work item';

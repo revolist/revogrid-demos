@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
@@ -19,14 +20,14 @@ import {
 @Component({
   selector: 'job-schedule-edit-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, FormsModule, UiComponent],
   template: `
     <form (ngSubmit)="save.emit(draft)">
       <h2>{{ job ? 'Edit Job' : 'Add Job' }}</h2>
       <p>Crew days are planned from the job type.</p>
       <label class="workbench-field"
         ><span>Event</span
-        ><input
+        ><input rvControl
           class="rv-control"
           required
           name="event"
@@ -34,11 +35,11 @@ import {
       /></label>
       <label class="workbench-field"
         ><span>Phone</span
-        ><input class="rv-control" name="phone" [(ngModel)]="draft.phone"
+        ><input rvControl class="rv-control" name="phone" [(ngModel)]="draft.phone"
       /></label>
       <label class="workbench-field"
         ><span>Venue</span
-        ><input
+        ><input rvControl
           class="rv-control"
           required
           name="street"
@@ -46,7 +47,7 @@ import {
       /></label>
       <label class="workbench-field"
         ><span>City</span
-        ><input
+        ><input rvControl
           class="rv-control"
           [required]="!job || !!job.town"
           name="town"

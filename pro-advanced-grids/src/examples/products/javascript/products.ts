@@ -1,3 +1,4 @@
+import { Summary } from '@revolist/ui/react-control';
 import bulkDeleteIcon from '@fortawesome/fontawesome-free/svgs/solid/trash.svg?raw';
 import bulkExportIcon from '@fortawesome/fontawesome-free/svgs/solid/download.svg?raw';
 import saveViewIcon from '@fortawesome/fontawesome-free/svgs/solid/floppy-disk.svg?raw';
@@ -1038,7 +1039,7 @@ export const productKpis: Example = {
             'details',
             { key: 'caps' },
             createElement(
-              'summary',
+              Summary,
               { 'aria-haspopup': 'menu' },
               'Cap Discount',
             ),

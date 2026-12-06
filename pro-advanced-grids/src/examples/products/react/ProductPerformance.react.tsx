@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl, Input as UiInput } from '@revolist/ui/react-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { stringOptions as options } from '../../../../../composables/demo-dropdown';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -593,7 +594,7 @@ export default function ProductPerformance({
             }
           }}
         />
-        <button
+        <UiButtonControl
           className="demo-shell__add rv-btn rv-btn-primary primary"
           aria-label="Add Product"
           data-icon="plus"
@@ -640,7 +641,7 @@ export default function ProductPerformance({
               className="workbench-search-tools"
               actions={
                 <>
-                  <button
+                  <UiButtonControl
                     ref={filterButton}
                     className="rv-btn workbench-icon"
                     aria-label={filter ? 'Filter (active)' : 'Filter'}
@@ -649,8 +650,8 @@ export default function ProductPerformance({
                     onClick={openFilters}
                   >
                     Filter
-                  </button>
-                  <button
+                  </UiButtonControl>
+                  <UiButtonControl
                     ref={targetsButton}
                     className="rv-btn workbench-icon"
                     aria-label="Performance targets"
@@ -658,8 +659,8 @@ export default function ProductPerformance({
                     onClick={openTargets}
                   >
                     Performance targets
-                  </button>
-                  <button
+                  </UiButtonControl>
+                  <UiButtonControl
                     ref={columnsButton}
                     className="rv-btn workbench-icon"
                     aria-label="Columns"
@@ -667,8 +668,8 @@ export default function ProductPerformance({
                     onClick={showColumns}
                   >
                     Columns
-                  </button>
-                  <button
+                  </UiButtonControl>
+                  <UiButtonControl
                     className="rv-btn workbench-icon product-view-icon"
                     aria-label="Save view"
                     onClick={() => {
@@ -682,7 +683,7 @@ export default function ProductPerformance({
                       ),
                     }}
                   />
-                  <button
+                  <UiButtonControl
                     className="rv-btn rv-btn-danger workbench-icon product-view-icon"
                     aria-label="Delete view"
                     disabled={view === 'Current view'}
@@ -702,7 +703,7 @@ export default function ProductPerformance({
                     }}
                   />
                   {quickFilters.map((item, index) => (
-                    <button
+                    <UiButtonControl
                       key={item.label}
                       className="rv-btn workbench-quick-filter"
                       aria-label={`${item.label}: ${projection.guardrailCounts[index].failures} of ${projection.guardrailCounts[index].eligible} products ${index === 3 ? 'with estimated cover' : 'with sales'}`}
@@ -718,7 +719,7 @@ export default function ProductPerformance({
                       <strong className={countClass}>
                         {projection.guardrailCounts[index].failures}
                       </strong>
-                    </button>
+                    </UiButtonControl>
                   ))}
                 </>
               }
@@ -736,14 +737,14 @@ export default function ProductPerformance({
               }}
             >
               {actions.map((action) => (
-                <button
+                <UiButtonControl
                   key={action.id}
                   className={`rv-btn${action.variant === 'danger' ? ' rv-btn-danger' : ''}`}
                   disabled={action.disabled}
                   onClick={() => selectionAction(action.id)}
                 >
                   {action.label}
-                </button>
+                </UiButtonControl>
               ))}
             </ActionBar>
           </div>
@@ -852,7 +853,7 @@ export default function ProductPerformance({
           if (!dialogElement.current?.open) setDialog(null);
         }}
       >
-        <button
+        <UiButtonControl
           type="button"
           className="scale-drawer-close"
           style={{ zIndex: 2 }}
@@ -861,7 +862,7 @@ export default function ProductPerformance({
           onClick={() => setDialog(null)}
         >
           ×
-        </button>
+        </UiButtonControl>
         {dialog === 'details' && current ? (
           <ProductDetails
             product={{ ...current }}
@@ -913,7 +914,7 @@ export default function ProductPerformance({
             </p>
             <label className="workbench-field">
               <span>View name</span>
-              <input
+              <UiInput
                 value={viewName}
                 onChange={(event) => setViewName(event.target.value)}
                 aria-label="View name"

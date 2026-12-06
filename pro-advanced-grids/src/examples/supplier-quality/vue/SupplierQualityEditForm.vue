@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import {
   dropdownConfig,
   stringOptions as options,
@@ -36,7 +37,7 @@ const cancel = { label: 'Cancel', onClick: () => emit('cancel') };
     <h2>{{ supplier ? 'Edit Supplier' : 'New Supplier' }}</h2>
     <p>No lots until its first inspection.</p>
     <label class="workbench-field"
-      ><span>Name</span><input v-model="draft.name" class="rv-control" required
+      ><span>Name</span><input v-rv-control v-model="draft.name" class="rv-control" required
     /></label>
     <div class="workbench-field">
       <span>Division</span

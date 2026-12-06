@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import {
   computed,
@@ -451,7 +452,7 @@ async function showColumns() {
         ref="headerActions"
         class="workbench-header-host-actions"
       ></div>
-      <button
+      <button v-rv-control
         class="demo-shell__add rv-btn rv-btn-primary"
         aria-label="Add Job"
         @click="editJob()"
@@ -487,21 +488,21 @@ async function showColumns() {
           />
         </div>
         <div class="job-schedule__weeks" role="group" aria-label="Weeks">
-          <button
+          <button v-rv-control
             class="rv-btn"
             aria-label="Earlier week"
             @click="firstDay -= 7"
           >
             ‹
           </button>
-          <button
+          <button v-rv-control
             class="rv-btn"
             :disabled="firstDay === 7"
             @click="firstDay = 7"
           >
             Today
           </button>
-          <button class="rv-btn" aria-label="Later week" @click="firstDay += 7">
+          <button v-rv-control class="rv-btn" aria-label="Later week" @click="firstDay += 7">
             ›
           </button>
         </div>
@@ -518,7 +519,7 @@ async function showColumns() {
           "
         >
           <template #actions>
-            <button
+            <button v-rv-control
               ref="columnsButton"
               class="rv-btn workbench-icon"
               @click="showColumns"

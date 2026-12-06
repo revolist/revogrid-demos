@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import {
   computed,
@@ -471,7 +472,7 @@ onBeforeUnmount(() => {
         ref="headerActions"
         class="workbench-header-host-actions"
       ></div>
-      <button
+      <button v-rv-control
         class="demo-shell__add rv-btn rv-btn-primary primary"
         aria-label="New Campaign"
         data-icon="plus"
@@ -527,7 +528,7 @@ onBeforeUnmount(() => {
           class-name="workbench-search-tools"
         >
           <template #actions>
-            <button
+            <button v-rv-control
               ref="filterButton"
               class="rv-btn workbench-icon"
               :aria-label="activeFilter ? 'Filter (active)' : 'Filter'"
@@ -536,7 +537,7 @@ onBeforeUnmount(() => {
               @click="openFilters"
             >
               {{ activeFilter ? 'Filter (active)' : 'Filter' }}</button
-            ><button
+            ><button v-rv-control
               class="rv-btn"
               :aria-pressed="belowTargetOnly"
               @click="
@@ -546,7 +547,7 @@ onBeforeUnmount(() => {
               "
             >
               Below target {{ filtered.belowCount }}</button
-            ><button
+            ><button v-rv-control
               class="rv-btn workbench-icon"
               aria-label="Export"
               data-icon="download"
@@ -637,7 +638,7 @@ onBeforeUnmount(() => {
       @cancel.prevent="dialog = null"
       @close="!dialogElement?.open && (dialog = null)"
     >
-      <button
+      <button v-rv-control
         v-if="dialog === 'details' || dialog === 'edit'"
         type="button"
         class="scale-drawer-close"

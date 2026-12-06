@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { Fragment, useState } from 'react';
 import { SegmentedSwitch, Tabs } from '@revolist/ui/react';
 import { number } from '../../../shared/workbench-values';
@@ -83,7 +84,7 @@ export function BrandDetails({
         <div className="scale-profile__meta">
           <span className="scale-profile__id">{brand.referenceId}</span>
           <div className="scale-profile__navigation">
-            <button
+            <UiButtonControl
               className="rv-btn"
               type="button"
               aria-label="Previous brand"
@@ -91,11 +92,11 @@ export function BrandDetails({
               onClick={onPrevious}
             >
               ‹
-            </button>
+            </UiButtonControl>
             <span>
               {index + 1} of {count}
             </span>
-            <button
+            <UiButtonControl
               className="rv-btn"
               type="button"
               aria-label="Next brand"
@@ -103,7 +104,7 @@ export function BrandDetails({
               onClick={onNext}
             >
               ›
-            </button>
+            </UiButtonControl>
           </div>
         </div>
         <div className="scale-profile__name">
@@ -373,28 +374,28 @@ export function BrandDetails({
       </div>
       <div className="workbench-actions">
         <div className="scale-profile__footer-extra">
-          <button
+          <UiButtonControl
             className="rv-btn rv-btn-danger scale-profile__delete"
             data-icon="trash"
             onClick={onRemove}
           >
             Remove
-          </button>
-          <button
+          </UiButtonControl>
+          <UiButtonControl
             className="rv-btn"
             data-icon="download"
             onClick={() => exportBrandCsv(brand, visible)}
           >
             Export CSV
-          </button>
+          </UiButtonControl>
         </div>
-        <button
+        <UiButtonControl
           className="rv-btn rv-btn-primary primary"
           data-icon="edit"
           onClick={onEdit}
         >
           Edit
-        </button>
+        </UiButtonControl>
       </div>
     </div>
   );

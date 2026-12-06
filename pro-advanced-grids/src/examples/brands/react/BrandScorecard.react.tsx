@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { dropdownConfig as config } from '../../../../../composables/demo-dropdown';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -284,7 +285,7 @@ export default function BrandScorecard({
           <p>{subtitle}</p>
         </div>
 
-        <button
+        <UiButtonControl
           className="demo-shell__add rv-btn rv-btn-primary primary"
           aria-label="Add Brand"
           data-icon="plus"
@@ -307,7 +308,7 @@ export default function BrandScorecard({
                 }
               }}
             />
-            <button
+            <UiButtonControl
               className="rv-btn"
               aria-label={`Rank brands by ${selected.label}`}
               aria-pressed={reverse}
@@ -331,7 +332,7 @@ export default function BrandScorecard({
               if (typeof value === 'string') setDecision(value);
             }}
           />
-          <button
+          <UiButtonControl
             className="rv-btn"
             aria-label={`Review trim and exit calls, ${filtered.reviewCount} ${filtered.reviewCount === 1 ? 'brand' : 'brands'}`}
             aria-pressed={reviewOnly}
@@ -339,7 +340,7 @@ export default function BrandScorecard({
           >
             Review trim &amp; exit{' '}
             <span className={countClass}>{filtered.reviewCount}</span>
-          </button>
+          </UiButtonControl>
           <div className="workbench-toolbar-spacer" />
           <div ref={searchHost}>
             <SearchActionBar
@@ -350,7 +351,7 @@ export default function BrandScorecard({
               onValueChange={(value: string) => setQuery(value)}
               actions={
                 <>
-                  <button
+                  <UiButtonControl
                     ref={columnsButton}
                     className="rv-btn workbench-icon"
                     onClick={showColumns}
@@ -358,15 +359,15 @@ export default function BrandScorecard({
                     data-icon="columns"
                   >
                     Columns
-                  </button>
-                  <button
+                  </UiButtonControl>
+                  <UiButtonControl
                     className="rv-btn workbench-icon"
                     onClick={exportGrid}
                     aria-label="Export XLSX"
                     data-icon="download"
                   >
                     Export XLSX
-                  </button>{' '}
+                  </UiButtonControl>{' '}
                 </>
               }
             />
@@ -450,7 +451,7 @@ export default function BrandScorecard({
           if (!dialogElement.current?.open) setDialog(null);
         }}
       >
-        <button
+        <UiButtonControl
           type="button"
           className="scale-drawer-close"
           aria-label="Close"
@@ -458,7 +459,7 @@ export default function BrandScorecard({
           onClick={() => setDialog(null)}
         >
           ×
-        </button>
+        </UiButtonControl>
         {dialog === 'details' && current ? (
           <BrandDetails
             key={current.id}

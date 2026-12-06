@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { CommonModule } from '@angular/common';
 import {
@@ -25,7 +26,7 @@ import { SiteDateFieldAngular } from './site-date-field.angular';
 @Component({
   selector: 'visit-site-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, Checkbox, UiComponent, SiteDateFieldAngular],
+  imports: [UiControlDirective, CommonModule, FormsModule, Checkbox, UiComponent, SiteDateFieldAngular],
   template: ` <form (ngSubmit)="submit()">
     <h2>{{ site ? 'Edit Site' : 'Add Site' }}</h2>
     <div class="visit-book-editor visit-kitchen-editor">
@@ -36,7 +37,7 @@ import { SiteDateFieldAngular } from './site-date-field.angular';
       </p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input
+        ><input rvControl
           [(ngModel)]="draft.label"
           name="label"
           class="rv-control"
@@ -46,7 +47,7 @@ import { SiteDateFieldAngular } from './site-date-field.angular';
           required /></label
       ><label class="workbench-field"
         ><span>Address</span
-        ><input
+        ><input rvControl
           [(ngModel)]="draft.address"
           name="address"
           class="rv-control"
@@ -119,7 +120,7 @@ import { SiteDateFieldAngular } from './site-date-field.angular';
       </fieldset>
       <p *ngIf="error" class="visit-book-error" role="alert">{{ error }}</p>
     </div>
-    <button
+    <button rvControl
       *ngIf="site"
       class="rv-btn rv-btn-danger"
       type="button"

@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
@@ -18,7 +19,7 @@ import { signed, type ViewRow } from '../reliability-model';
 @Component({
   selector: 'reliability-details',
   standalone: true,
-  imports: [CommonModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, UiComponent],
   template: ` <h2>{{ row.name }}</h2>
     <div class="reliability-detail">
       <p class="reliability-detail__subtitle">
@@ -78,8 +79,8 @@ import { signed, type ViewRow } from '../reliability-model';
             {{ row.team }}
           </p>
           <div class="reliability-detail__actions">
-            <button class="rv-btn" (click)="edit.emit(row)">Edit SLO</button
-            ><button class="rv-btn rv-btn-danger" (click)="remove.emit(row)">
+            <button rvControl class="rv-btn" (click)="edit.emit(row)">Edit SLO</button
+            ><button rvControl class="rv-btn rv-btn-danger" (click)="remove.emit(row)">
               Delete SLO
             </button>
           </div></ng-container

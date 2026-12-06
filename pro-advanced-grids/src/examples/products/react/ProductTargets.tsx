@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { useState } from 'react';
 import { Dropdown, Legend } from '@revolist/ui/react';
 import infoIcon from '@fortawesome/fontawesome-free/svgs/solid/circle-info.svg?raw';
@@ -88,21 +89,21 @@ export function ProductTargets({
         Targets recalculate product status when applied.
       </p>
       <div className="product-targets__footer">
-        <button
+        <UiButtonControl
           className="rv-btn"
           onClick={() => setDraft({ ...defaultProductTargets })}
         >
           Restore defaults
-        </button>
-        <button className="rv-btn" onClick={onCancel}>
+        </UiButtonControl>
+        <UiButtonControl className="rv-btn" onClick={onCancel}>
           Cancel
-        </button>
-        <button
+        </UiButtonControl>
+        <UiButtonControl
           className="rv-btn rv-btn-primary primary"
           onClick={() => onApply({ ...draft })}
         >
           Apply targets
-        </button>
+        </UiButtonControl>
       </div>
     </div>
   );

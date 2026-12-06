@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { UiComponent } from '@revolist/ui/angular';
@@ -14,7 +15,7 @@ import {
 @Component({
   selector: 'forecast-line-details',
   standalone: true,
-  imports: [CommonModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, UiComponent],
   template: `<div class="forecast-profile rv-dialog__surface">
     <header class="forecast-profile-header">
       <div class="forecast-profile-top">
@@ -25,7 +26,7 @@ import {
             role="group"
             [attr.aria-label]="index + 1 + ' of ' + count"
           >
-            <button
+            <button rvControl
               class="forecast-button"
               type="button"
               aria-label="Previous line"
@@ -34,7 +35,7 @@ import {
             >
               ‹</button
             ><span>{{ index + 1 }} of {{ count }}</span
-            ><button
+            ><button rvControl
               class="forecast-button"
               type="button"
               aria-label="Next line"
@@ -44,7 +45,7 @@ import {
               ›
             </button>
           </div>
-          <button
+          <button rvControl
             class="forecast-button"
             type="button"
             aria-label="Close"
@@ -172,7 +173,7 @@ import {
               }}<small *ngIf="detail.ratio !== null">{{
                 detail.ratio >= 1 ? 'On plan' : 'Short of plan'
               }}</small
-              ><button
+              ><button rvControl
                 *ngIf="detail.ratio === null"
                 class="forecast-button"
                 (click)="edit.emit()"
@@ -250,19 +251,19 @@ import {
       >
     </div>
     <footer class="forecast-profile-footer">
-      <button
+      <button rvControl
         class="rv-btn rv-btn-danger forecast-profile-delete"
         data-icon="trash"
         (click)="remove.emit()"
       >
         Delete</button
-      ><button
+      ><button rvControl
         class="forecast-button"
         data-icon="download"
         (click)="exportLine(line, detail.reading)"
       >
         Export CSV</button
-      ><button
+      ><button rvControl
         class="forecast-button primary rv-btn rv-btn-primary"
         data-icon="edit"
         (click)="edit.emit()"

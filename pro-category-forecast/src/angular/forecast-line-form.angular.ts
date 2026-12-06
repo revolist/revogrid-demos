@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { dropdownConfig } from '../../../composables/demo-dropdown';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
@@ -17,7 +18,7 @@ import { forecastText, type ForecastText } from '../forecast-columns';
 @Component({
   selector: 'forecast-line-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, FormsModule, UiComponent],
   template: `<form
     class="rv-dialog__surface"
     [class.forecast-profile-editor]="fromProfile"
@@ -26,7 +27,7 @@ import { forecastText, type ForecastText } from '../forecast-columns';
     <h2 id="forecast-dialog-title">{{ line ? text.edit : text.add }}</h2>
     <label class="forecast-field"
       ><span>{{ text.name }}</span
-      ><input
+      ><input rvControl
         [(ngModel)]="draft.name"
         name="name"
         class="rv-control"
@@ -90,7 +91,7 @@ import { forecastText, type ForecastText } from '../forecast-columns';
     </div>
     <label class="forecast-field"
       ><span>{{ text.plan }}</span
-      ><input
+      ><input rvControl
         [(ngModel)]="draft.plan"
         name="plan"
         class="rv-control"
@@ -100,7 +101,7 @@ import { forecastText, type ForecastText } from '../forecast-columns';
         max="1000000000"
     /></label>
     <div class="forecast-dialog-actions">
-      <button
+      <button rvControl
         *ngIf="line && !fromProfile"
         type="button"
         class="rv-btn rv-btn-danger"
@@ -108,7 +109,7 @@ import { forecastText, type ForecastText } from '../forecast-columns';
         (click)="remove.emit()"
       >
         {{ text.remove }}</button
-      ><button
+      ><button rvControl
         *ngIf="fromProfile"
         type="button"
         class="rv-btn"

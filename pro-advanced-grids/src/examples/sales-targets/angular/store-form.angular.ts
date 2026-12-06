@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import {
   dropdownConfig,
   stringOptions,
@@ -25,7 +26,7 @@ import type { Store } from '../sales-model';
 @Component({
   selector: 'store-edit-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, FormsModule, UiComponent],
   template: `<form (ngSubmit)="submit()">
     <h2>{{ store ? 'Edit Store' : 'New Store' }}</h2>
     <div class="scale-edit sales-edit">
@@ -34,7 +35,7 @@ import type { Store } from '../sales-model';
       </p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input
+        ><input rvControl
           [(ngModel)]="draft.label"
           name="label"
           class="rv-control"
@@ -102,7 +103,7 @@ import type { Store } from '../sales-model';
       </div>
       <label class="workbench-field"
         ><span>Active memberships</span
-        ><input
+        ><input rvControl
           [(ngModel)]="draft.members"
           name="members"
           aria-label="Active memberships"
@@ -119,7 +120,7 @@ import type { Store } from '../sales-model';
         ><span>FY26 Sales Target</span>
         <div class="scale-edit__money">
           <span>$</span
-          ><input
+          ><input rvControl
             [(ngModel)]="draft.target"
             name="target"
             aria-label="FY26 Sales Target"
@@ -137,7 +138,7 @@ import type { Store } from '../sales-model';
       >
       <p *ngIf="error" class="scale-profile__error" role="alert">{{ error }}</p>
     </div>
-    <button
+    <button rvControl
       *ngIf="store && fromView"
       class="rv-btn"
       type="button"

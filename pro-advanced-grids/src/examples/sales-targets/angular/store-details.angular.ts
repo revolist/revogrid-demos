@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
@@ -23,13 +24,13 @@ import {
 @Component({
   selector: 'store-details',
   standalone: true,
-  imports: [CommonModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, UiComponent],
   template: `<div class="scale-profile sales-profile">
     <div class="scale-profile__heading">
       <div class="scale-profile__meta">
         <span class="scale-profile__id">{{ store.id }}</span>
         <div class="scale-profile__navigation">
-          <button
+          <button rvControl
             class="rv-btn"
             type="button"
             aria-label="Previous store"
@@ -38,7 +39,7 @@ import {
           >
             ‹</button
           ><span>{{ index + 1 }} of {{ count }}</span
-          ><button
+          ><button rvControl
             class="rv-btn"
             type="button"
             aria-label="Next store"
@@ -281,17 +282,17 @@ import {
     </div>
     <div class="workbench-actions">
       <div class="scale-profile__footer-extra">
-        <button
+        <button rvControl
           class="rv-btn rv-btn-danger scale-profile__delete"
           data-icon="trash"
           (click)="remove.emit()"
         >
           Delete</button
-        ><button class="rv-btn" data-icon="download" (click)="exportCsv(store)">
+        ><button rvControl class="rv-btn" data-icon="download" (click)="exportCsv(store)">
           Export CSV
         </button>
       </div>
-      <button
+      <button rvControl
         class="rv-btn rv-btn-primary primary"
         data-icon="edit"
         (click)="edit.emit()"

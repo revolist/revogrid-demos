@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { Tabs, SegmentedSwitch } from '@revolist/ui/vue';
 import { personPortrait } from '../../../../../composables/demo-portraits';
@@ -83,11 +84,11 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="campaign-profile__header-actions">
-        <button class="rv-btn" data-icon="edit" @click="emit('edit')">
+        <button v-rv-control class="rv-btn" data-icon="edit" @click="emit('edit')">
           Edit</button
-        ><button class="rv-btn" @click="emit('pause')">
+        ><button v-rv-control class="rv-btn" @click="emit('pause')">
           {{ row.status === 'Paused' ? 'Resume' : 'Pause' }}</button
-        ><button
+        ><button v-rv-control
           class="rv-btn rv-btn-danger"
           data-icon="trash"
           @click="emit('remove')"

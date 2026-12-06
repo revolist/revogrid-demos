@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -461,7 +462,7 @@ export default function CampaignPerformance({
             live in view • Sep 6 to Oct 5
           </p>
         </div>
-        <button
+        <UiButtonControl
           className="demo-shell__add rv-btn rv-btn-primary primary"
           aria-label="New Campaign"
           data-icon="plus"
@@ -514,7 +515,7 @@ export default function CampaignPerformance({
               className="workbench-search-tools"
               actions={
                 <>
-                  <button
+                  <UiButtonControl
                     ref={filterButton}
                     className="rv-btn workbench-icon"
                     aria-label={filter ? 'Filter (active)' : 'Filter'}
@@ -523,8 +524,8 @@ export default function CampaignPerformance({
                     onClick={openFilters}
                   >
                     {filter ? 'Filter (active)' : 'Filter'}
-                  </button>
-                  <button
+                  </UiButtonControl>
+                  <UiButtonControl
                     className="rv-btn"
                     aria-pressed={below}
                     onClick={() => {
@@ -534,15 +535,15 @@ export default function CampaignPerformance({
                     }}
                   >
                     Below target {projection.belowCount}
-                  </button>
-                  <button
+                  </UiButtonControl>
+                  <UiButtonControl
                     className="rv-btn workbench-icon"
                     aria-label="Export"
                     data-icon="download"
                     onClick={exportGrid}
                   >
                     Export
-                  </button>
+                  </UiButtonControl>
                 </>
               }
             />
@@ -560,7 +561,7 @@ export default function CampaignPerformance({
               }}
             >
               {actions.map((action) => (
-                <button
+                <UiButtonControl
                   key={action.id}
                   className={`rv-btn${action.variant === 'danger' ? ' rv-btn-danger' : ''}`}
                   disabled={action.disabled}
@@ -573,7 +574,7 @@ export default function CampaignPerformance({
                     />
                   )}{' '}
                   {action.label}
-                </button>
+                </UiButtonControl>
               ))}
             </ActionBar>
           </div>
@@ -653,7 +654,7 @@ export default function CampaignPerformance({
           if (!dialogElement.current?.open) setDialog(null);
         }}
       >
-        <button
+        <UiButtonControl
           type="button"
           className="scale-drawer-close"
           style={{ zIndex: 2 }}
@@ -662,7 +663,7 @@ export default function CampaignPerformance({
           onClick={() => setDialog(null)}
         >
           ×
-        </button>
+        </UiButtonControl>
         {dialog === 'details' && current ? (
           <CampaignDetails
             row={{ ...current }}

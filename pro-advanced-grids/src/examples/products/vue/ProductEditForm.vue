@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { dropdownConfig as config } from '../../../../../composables/demo-dropdown';
 import { computed, ref } from 'vue';
 import { DialogActionFooter, Dropdown, NumberStepper } from '@revolist/ui/vue';
@@ -69,7 +70,7 @@ function submit() {
       </p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input
+        ><input v-rv-control
           v-model="draft.label"
           class="rv-control"
           aria-label="Product name"
@@ -113,7 +114,7 @@ function submit() {
           ><span>List Price</span>
           <div class="scale-edit__money">
             <span>$</span
-            ><input
+            ><input v-rv-control
               v-model.number="draft.listPrice"
               aria-label="List Price"
               class="rv-control"
@@ -168,7 +169,7 @@ function submit() {
       >
       <label class="workbench-field"
         ><span>Units on hand</span
-        ><input
+        ><input v-rv-control
           v-model.number="draft.onHand"
           class="rv-control"
           type="number"
@@ -179,7 +180,7 @@ function submit() {
       >
       <label class="workbench-field"
         ><span>Note</span
-        ><textarea
+        ><textarea v-rv-control
           v-model="draft.note"
           class="rv-control"
           maxlength="140"
@@ -189,7 +190,7 @@ function submit() {
       >
       <p v-if="error" class="scale-profile__error" role="alert">{{ error }}</p>
     </div>
-    <button
+    <button v-rv-control
       v-if="product && fromView"
       class="rv-btn"
       type="button"

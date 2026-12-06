@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { applyDemoChartColors } from '../../../../../composables/demo-colors';
 
 import { dropdownConfig as config } from '../../../../../composables/demo-dropdown';
@@ -305,7 +306,7 @@ onBeforeUnmount(() => {
         ref="headerActions"
         class="workbench-header-host-actions"
       ></div>
-      <button
+      <button v-rv-control
         class="demo-shell__add rv-btn rv-btn-primary"
         aria-label="Add Line"
         @click="controller?.dialogs.edit()"
@@ -320,7 +321,7 @@ onBeforeUnmount(() => {
     <div class="demo-shell__body">
       <div ref="toolbar" class="workbench-toolbar">
         <div class="budget-filters">
-          <button
+          <button v-rv-control
             v-for="[label, value] in filters"
             :key="value"
             class="rv-btn"
@@ -362,21 +363,21 @@ onBeforeUnmount(() => {
                 :value="filter"
                 :config="config('Budget status')"
                 @change="(v: unknown) => setFilter(String(v))"
-              /><button
+              /><button v-rv-control
                 class="rv-btn budget-density"
                 aria-label="Compact rows"
                 :aria-pressed="rowSize === 41"
                 @click="rowSize = 41"
                 v-html="compactIcon"
               ></button
-              ><button
+              ><button v-rv-control
                 class="rv-btn budget-density"
                 aria-label="Comfortable rows"
                 :aria-pressed="rowSize === 54"
                 @click="rowSize = 54"
                 v-html="comfortableIcon"
               ></button
-              ><button
+              ><button v-rv-control
                 ref="columnsButton"
                 class="rv-btn workbench-icon"
                 data-icon="columns"
@@ -384,7 +385,7 @@ onBeforeUnmount(() => {
                 @click="showColumns"
               >
                 Columns</button
-              ><button
+              ><button v-rv-control
                 class="rv-btn workbench-icon"
                 data-icon="download"
                 aria-label="Export XLSX"

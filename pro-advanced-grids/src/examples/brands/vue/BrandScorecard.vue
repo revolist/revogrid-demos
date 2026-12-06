@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { dropdownConfig as config } from '../../../../../composables/demo-dropdown';
 import {
   computed,
@@ -330,7 +331,7 @@ onBeforeUnmount(() => {
         ref="headerActions"
         class="workbench-header-host-actions"
       ></div>
-      <button
+      <button v-rv-control
         class="demo-shell__add rv-btn rv-btn-primary primary"
         aria-label="Add Brand"
         data-icon="plus"
@@ -354,7 +355,7 @@ onBeforeUnmount(() => {
                 }
               }
             "
-          /><button
+          /><button v-rv-control
             class="rv-btn"
             :aria-label="`Rank brands by ${selected.label}`"
             :aria-pressed="reverse"
@@ -377,7 +378,7 @@ onBeforeUnmount(() => {
               if (typeof v === 'string') decision = v;
             }
           "
-        /><button
+        /><button v-rv-control
           class="rv-btn"
           :aria-label="`Review trim and exit calls, ${filtered.reviewCount} ${filtered.reviewCount === 1 ? 'brand' : 'brands'}`"
           :aria-pressed="reviewOnly"
@@ -396,7 +397,7 @@ onBeforeUnmount(() => {
             @value-change="(value: string) => (query = value)"
           >
             <template #actions>
-              <button
+              <button v-rv-control
                 ref="columnsButton"
                 class="rv-btn workbench-icon"
                 @click="showColumns"
@@ -404,7 +405,7 @@ onBeforeUnmount(() => {
                 data-icon="columns"
               >
                 Columns</button
-              ><button
+              ><button v-rv-control
                 class="rv-btn workbench-icon"
                 @click="exportGrid"
                 aria-label="Export XLSX"
@@ -489,7 +490,7 @@ onBeforeUnmount(() => {
       @cancel.prevent="dialog = null"
       @close="!dialogElement?.open && (dialog = null)"
     >
-      <button
+      <button v-rv-control
         v-if="dialog === 'details' || dialog === 'edit'"
         class="scale-drawer-close"
         type="button"

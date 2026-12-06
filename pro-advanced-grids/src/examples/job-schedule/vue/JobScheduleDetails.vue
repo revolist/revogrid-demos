@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { computed } from 'vue';
 import { DialogActionFooter, StatusBadge } from '@revolist/ui/vue';
 import { crewMembers, type Job } from '../data/job-schedule-data';
@@ -47,7 +48,7 @@ const location = computed(
         </div>
       </dl>
       <div class="job-detail__actions">
-        <button class="rv-btn" @click="emit('edit', job)">Edit Job</button>
+        <button v-rv-control class="rv-btn" @click="emit('edit', job)">Edit Job</button>
       </div>
     </template>
     <template v-else>

@@ -1,3 +1,4 @@
+import { Input as UiInput } from '@revolist/ui/react-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { useState } from 'react';
 import {
@@ -51,7 +52,7 @@ export function JobScheduleReactEditForm({
       <p>Crew days are planned from the job type.</p>
       <label className="workbench-field">
         <span>Event</span>
-        <input
+        <UiInput
           className="rv-control"
           required
           value={draft.event}
@@ -60,7 +61,7 @@ export function JobScheduleReactEditForm({
       </label>
       <label className="workbench-field">
         <span>Phone</span>
-        <input
+        <UiInput
           className="rv-control"
           value={draft.phone}
           onChange={(event) => update('phone', event.target.value)}
@@ -68,7 +69,7 @@ export function JobScheduleReactEditForm({
       </label>
       <label className="workbench-field">
         <span>Venue</span>
-        <input
+        <UiInput
           className="rv-control"
           required
           value={draft.street}
@@ -77,7 +78,7 @@ export function JobScheduleReactEditForm({
       </label>
       <label className="workbench-field">
         <span>City</span>
-        <input
+        <UiInput
           className="rv-control"
           required={!job || !!job.town}
           value={draft.town}

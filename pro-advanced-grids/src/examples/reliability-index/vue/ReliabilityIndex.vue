@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import {
   computed,
   nextTick,
@@ -309,7 +310,7 @@ onBeforeUnmount(() => {
         ref="headerActions"
         class="workbench-header-host-actions"
       ></div>
-      <button
+      <button v-rv-control
         class="demo-shell__add rv-btn rv-btn-primary"
         aria-label="New SLO"
         @click="edit()"
@@ -344,7 +345,7 @@ onBeforeUnmount(() => {
           "
         >
           <template #actions
-            ><button
+            ><button v-rv-control
               ref="columnsButton"
               class="rv-btn workbench-icon"
               @click="showColumns"
@@ -352,7 +353,7 @@ onBeforeUnmount(() => {
               data-icon="columns"
             >
               Columns</button
-            ><button
+            ><button v-rv-control
               class="rv-btn workbench-icon"
               @click="exportGrid"
               aria-label="Export XLSX"

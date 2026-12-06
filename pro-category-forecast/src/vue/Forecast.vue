@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { editNewForecastLine } from '../forecast-new-line-editor';
 import { dropdownConfig as config } from '../../../composables/demo-dropdown';
 import {
@@ -537,7 +538,7 @@ onBeforeUnmount(() => {
             >
               <template #actions>
                 <div class="forecast-filter">
-                  <button
+                  <button v-rv-control
                     ref="filterButton"
                     type="button"
                     class="rv-btn forecast-filter__trigger"
@@ -550,7 +551,7 @@ onBeforeUnmount(() => {
                     v-html="filterIcon"
                   ></button>
                 </div>
-                <button
+                <button v-rv-control
                   ref="columnsButton"
                   class="rv-btn forecast-button forecast-icon"
                   data-icon="columns"
@@ -558,7 +559,7 @@ onBeforeUnmount(() => {
                   @click="showColumns"
                 >
                   {{ text.columns }}</button
-                ><button
+                ><button v-rv-control
                   class="rv-btn forecast-button forecast-icon"
                   data-icon="download"
                   :aria-label="text.export"
@@ -578,7 +579,7 @@ onBeforeUnmount(() => {
             :config="config(text.actualPeriod)"
             @change="(v: unknown) => (closeMonth = Number(v))"
           /></div></template
-      ><button
+      ><button v-rv-control
         ref="addButton"
         class="demo-shell__add forecast-button primary rv-btn rv-btn-primary"
         :aria-label="text.add"
@@ -614,7 +615,7 @@ onBeforeUnmount(() => {
           @change="(v: unknown) => (status = String(v))"
         />
       </div>
-      <button
+      <button v-rv-control
         class="forecast-button rv-btn"
         :disabled="!projection.visibleDepartments.length"
         @click="toggleAll"
@@ -659,7 +660,7 @@ onBeforeUnmount(() => {
               @value-change="(v: string) => (query = v)"
             >
               <template #actions>
-                <button
+                <button v-rv-control
                   ref="filterButton"
                   type="button"
                   class="rv-btn forecast-filter__trigger"
@@ -671,7 +672,7 @@ onBeforeUnmount(() => {
                   @click="toggleFilter"
                   v-html="filterIcon"
                 ></button
-                ><button
+                ><button v-rv-control
                   ref="columnsButton"
                   class="rv-btn forecast-button forecast-icon"
                   data-icon="columns"
@@ -679,7 +680,7 @@ onBeforeUnmount(() => {
                   @click="showColumns"
                 >
                   {{ text.columns }}</button
-                ><button
+                ><button v-rv-control
                   class="rv-btn forecast-button forecast-icon"
                   data-icon="download"
                   :aria-label="text.export"
@@ -811,7 +812,7 @@ onBeforeUnmount(() => {
           </h2>
           <label class="forecast-field"
             ><span>{{ text.growth }}</span
-            ><input
+            ><input v-rv-control
               type="range"
               class="rv-native-slider"
               min="-20"

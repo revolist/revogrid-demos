@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { CommonModule } from '@angular/common';
 import {
@@ -22,13 +23,13 @@ import { percentChange } from '../scale-up-financials';
 @Component({
   selector: 'company-details',
   standalone: true,
-  imports: [CommonModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, UiComponent],
   template: ` <div class="scale-profile">
     <div class="scale-profile__heading">
       <div class="scale-profile__meta">
         <span class="scale-profile__id">{{ company.id }}</span>
         <div class="scale-profile__navigation">
-          <button
+          <button rvControl
             class="rv-btn"
             type="button"
             aria-label="Previous company"
@@ -37,7 +38,7 @@ import { percentChange } from '../scale-up-financials';
           >
             ‹</button
           ><span>{{ index + 1 }} of {{ count }}</span
-          ><button
+          ><button rvControl
             class="rv-btn"
             type="button"
             aria-label="Next company"
@@ -313,13 +314,13 @@ import { percentChange } from '../scale-up-financials';
     </div>
     <div class="workbench-actions">
       <div class="scale-profile__footer-extra">
-        <button
+        <button rvControl
           class="rv-btn rv-btn-danger scale-profile__delete"
           data-icon="trash"
           (click)="remove.emit()"
         >
           Delete</button
-        ><button
+        ><button rvControl
           class="rv-btn"
           data-icon="download"
           (click)="exportCsv(company)"
@@ -327,7 +328,7 @@ import { percentChange } from '../scale-up-financials';
           Export CSV
         </button>
       </div>
-      <button
+      <button rvControl
         class="rv-btn rv-btn-primary primary"
         data-icon="edit"
         (click)="edit.emit()"

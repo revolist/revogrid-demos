@@ -1,3 +1,8 @@
+import {
+  ButtonControl as UiButtonControl,
+  Input as UiInput,
+  Summary as UiSummary,
+} from '@revolist/ui/react-control';
 import { useEffect, useRef, useState } from 'react';
 import { CalendarPicker, Menu, MenuItem } from '@revolist/ui/react';
 import { fixedDate } from '../../../shared/workbench-values';
@@ -138,7 +143,7 @@ export function VisitPopover({
         {mode === 'signoff' && (
           <label className="workbench-field">
             <span>Report No.</span>
-            <input
+            <UiInput
               value={report}
               onChange={(event) => setReport(event.target.value)}
               className="rv-control"
@@ -149,21 +154,21 @@ export function VisitPopover({
           </label>
         )}
         <div className="visit-popover__actions">
-          <button
+          <UiButtonControl
             type="button"
             className="rv-btn"
             onClick={() => setMode('body')}
           >
             Back
-          </button>
+          </UiButtonControl>
           {mode === 'signoff' && (
-            <button
+            <UiButtonControl
               type="submit"
               className="rv-btn rv-btn-primary primary"
               data-visit-icon="check"
             >
               Sign Off
-            </button>
+            </UiButtonControl>
           )}
         </div>
       </form>
@@ -185,13 +190,13 @@ export function VisitPopover({
               : effective}
         </span>
         <details ref={menu} className="visit-popover__menu">
-          <summary
+          <UiSummary
             aria-label="More visit actions"
             role="button"
             aria-haspopup="menu"
           >
             ⋯
-          </summary>
+          </UiSummary>
           <div className="visit-popover__menu-items">
             <Menu label="Visit actions" onClose={closeMenu}>
               <MenuItem onClick={onView}>View Site</MenuItem>
@@ -265,29 +270,29 @@ export function VisitPopover({
       </dl>
       {effective !== 'Completed' && (
         <div className="visit-popover__actions">
-          <button
+          <UiButtonControl
             className="rv-btn"
             data-visit-icon="calendar"
             onClick={() => open('move')}
           >
             Reschedule
-          </button>
+          </UiButtonControl>
           {effective === 'Awaiting' ? (
-            <button
+            <UiButtonControl
               className="rv-btn rv-btn-primary primary"
               onClick={() => onUpdate({ status: 'Booked' }, 'Visit confirmed.')}
             >
               Confirm
-            </button>
+            </UiButtonControl>
           ) : (
             (effective === 'Missed' || visit.day <= 4) && (
-              <button
+              <UiButtonControl
                 className="rv-btn rv-btn-primary primary"
                 data-visit-icon="check"
                 onClick={() => open('signoff')}
               >
                 Mark Done
-              </button>
+              </UiButtonControl>
             )
           )}
         </div>

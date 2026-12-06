@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
 import {
@@ -277,7 +278,7 @@ export default function ReliabilityIndex({
             paging
           </p>
         </div>
-        <button
+        <UiButtonControl
           className="demo-shell__add rv-btn rv-btn-primary"
           aria-label="New SLO"
           onClick={() => {
@@ -307,7 +308,7 @@ export default function ReliabilityIndex({
             onValueChange={setQuery}
             actions={
               <>
-                <button
+                <UiButtonControl
                   ref={columnsButton}
                   className="rv-btn workbench-icon"
                   onClick={showColumns}
@@ -315,15 +316,15 @@ export default function ReliabilityIndex({
                   data-icon="columns"
                 >
                   Columns
-                </button>
-                <button
+                </UiButtonControl>
+                <UiButtonControl
                   className="rv-btn workbench-icon"
                   onClick={exportGrid}
                   aria-label="Export XLSX"
                   data-icon="download"
                 >
                   Export XLSX
-                </button>{' '}
+                </UiButtonControl>{' '}
               </>
             }
           />

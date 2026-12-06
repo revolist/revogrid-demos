@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
@@ -29,7 +30,7 @@ import { visitVendors } from '../visit-vendors';
 @Component({
   selector: 'visit-popover',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiComponent, UiMenu, UiSlotDirective],
+  imports: [UiControlDirective, CommonModule, FormsModule, UiComponent, UiMenu, UiSlotDirective],
   template: ` <div *ngIf="mode === 'body'" class="visit-popover__body">
       <div class="visit-popover__header">
         <div class="visit-popover__title">
@@ -50,7 +51,7 @@ import { visitVendors } from '../visit-vendors';
           }}</span
         >
         <details class="visit-popover__menu">
-          <summary
+          <summary rvControl
             aria-label="More visit actions"
             role="button"
             aria-haspopup="menu"
@@ -60,20 +61,20 @@ import { visitVendors } from '../visit-vendors';
           <div class="visit-popover__menu-items">
             <rv-menu label="Visit actions" (closeEvent)="closeMenu()"
               ><ng-template rvUiSlot="default"
-                ><button
+                ><button rvControl
                   role="menuitem"
                   class="rv-menu-item"
                   (click)="view.emit()"
                 >
                   View Site</button
-                ><button
+                ><button rvControl
                   *ngIf="effective !== 'Completed'"
                   role="menuitem"
                   class="rv-menu-item"
                   (click)="edit.emit()"
                 >
                   Edit Visit</button
-                ><button
+                ><button rvControl
                   role="menuitem"
                   class="rv-menu-item"
                   (click)="remove.emit()"
@@ -125,13 +126,13 @@ import { visitVendors } from '../visit-vendors';
         >
       </dl>
       <div *ngIf="effective !== 'Completed'" class="visit-popover__actions">
-        <button
+        <button rvControl
           class="rv-btn"
           data-visit-icon="calendar"
           (click)="open('move')"
         >
           Reschedule</button
-        ><button
+        ><button rvControl
           *ngIf="effective === 'Awaiting'"
           class="rv-btn rv-btn-primary primary"
           (click)="
@@ -142,7 +143,7 @@ import { visitVendors } from '../visit-vendors';
           "
         >
           Confirm</button
-        ><button
+        ><button rvControl
           *ngIf="
             effective !== 'Awaiting' &&
             (effective === 'Missed' || visit.day <= 4)
@@ -175,7 +176,7 @@ import { visitVendors } from '../visit-vendors';
       </div>
       <label *ngIf="mode === 'signoff'" class="workbench-field"
         ><span>Report No.</span
-        ><input
+        ><input rvControl
           [(ngModel)]="report"
           name="report"
           class="rv-control"
@@ -184,8 +185,8 @@ import { visitVendors } from '../visit-vendors';
           placeholder="Job sheet or certificate"
       /></label>
       <div class="visit-popover__actions">
-        <button type="button" class="rv-btn" (click)="openBody()">Back</button
-        ><button
+        <button rvControl type="button" class="rv-btn" (click)="openBody()">Back</button
+        ><button rvControl
           *ngIf="mode === 'signoff'"
           type="submit"
           class="rv-btn rv-btn-primary primary"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { computed, ref } from 'vue';
 import { Tabs } from '@revolist/ui/vue';
 import { number } from '../../../shared/workbench-values';
@@ -43,7 +44,7 @@ function ratio(index: number) {
       <div class="scale-profile__meta">
         <span class="scale-profile__id">{{ store.id }}</span>
         <div class="scale-profile__navigation">
-          <button
+          <button v-rv-control
             class="rv-btn"
             type="button"
             aria-label="Previous store"
@@ -52,7 +53,7 @@ function ratio(index: number) {
           >
             ‹</button
           ><span>{{ index + 1 }} of {{ count }}</span
-          ><button
+          ><button v-rv-control
             class="rv-btn"
             type="button"
             aria-label="Next store"
@@ -312,13 +313,13 @@ function ratio(index: number) {
     </div>
     <div class="workbench-actions">
       <div class="scale-profile__footer-extra">
-        <button
+        <button v-rv-control
           class="rv-btn rv-btn-danger scale-profile__delete"
           data-icon="trash"
           @click="emit('remove')"
         >
           Delete</button
-        ><button
+        ><button v-rv-control
           class="rv-btn"
           data-icon="download"
           @click="exportStoreCsv(store)"
@@ -326,7 +327,7 @@ function ratio(index: number) {
           Export CSV
         </button>
       </div>
-      <button
+      <button v-rv-control
         class="rv-btn rv-btn-primary primary"
         data-icon="edit"
         @click="emit('edit')"

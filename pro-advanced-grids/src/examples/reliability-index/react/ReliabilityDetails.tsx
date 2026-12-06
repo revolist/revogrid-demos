@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { useEffect, useRef, useState } from 'react';
 import { DialogActionFooter, SegmentedSwitch } from '@revolist/ui/react';
 import { createChartHost } from '@revolist/charts/core';
@@ -97,15 +98,15 @@ export function ReliabilityDetails({
                 {row.team}
               </p>
               <div className="reliability-detail__actions">
-                <button className="rv-btn" onClick={() => onEdit(row)}>
+                <UiButtonControl className="rv-btn" onClick={() => onEdit(row)}>
                   Edit SLO
-                </button>
-                <button
+                </UiButtonControl>
+                <UiButtonControl
                   className="rv-btn rv-btn-danger"
                   onClick={() => onRemove(row)}
                 >
                   Delete SLO
-                </button>
+                </UiButtonControl>
               </div>
             </>
           )}

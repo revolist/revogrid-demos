@@ -25,7 +25,6 @@ import {
   type Task,
 } from './data';
 import { createColumns, createGrouping } from './roadmap';
-import './roadmap.css';
 
 @Component({
   selector: 'roadmap-queue-demo',
@@ -39,6 +38,7 @@ import './roadmap.css';
     UiControlDirective,
   ],
   encapsulation: ViewEncapsulation.None,
+  styleUrl: './roadmap.css',
   schemas: [NO_ERRORS_SCHEMA],
   template: ` <section class="roadmap-demo">
     <header class="roadmap-header">

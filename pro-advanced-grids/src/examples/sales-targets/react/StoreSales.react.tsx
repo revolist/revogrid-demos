@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { dropdownConfig as config } from '../../../../../composables/demo-dropdown';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -269,7 +270,7 @@ export default function StoreSales({
               setMonth(monthOptions.findIndex((item) => item.value === value));
           }}
         />
-        <button
+        <UiButtonControl
           className="demo-shell__add rv-btn rv-btn-primary primary"
           aria-label="Add Store"
           data-icon="plus"
@@ -318,11 +319,11 @@ export default function StoreSales({
               if (typeof value === 'string') setSort(value);
             }}
           />
-          <button className="rv-btn" onClick={toggleAll}>
+          <UiButtonControl className="rv-btn" onClick={toggleAll}>
             {folded.current.size === regions.length
               ? 'Expand regions'
               : 'Collapse regions'}
-          </button>
+          </UiButtonControl>
           <Dropdown
             className="rv-select"
             source={summary.navigation}
@@ -339,7 +340,7 @@ export default function StoreSales({
             onValueChange={(value: string) => setQuery(value)}
             actions={
               <>
-                <button
+                <UiButtonControl
                   ref={columnsButton}
                   className="rv-btn workbench-icon"
                   onClick={showColumns}
@@ -347,15 +348,15 @@ export default function StoreSales({
                   data-icon="columns"
                 >
                   Columns
-                </button>
-                <button
+                </UiButtonControl>
+                <UiButtonControl
                   className="rv-btn workbench-icon"
                   onClick={exportGrid}
                   aria-label="Export XLSX"
                   data-icon="download"
                 >
                   Export XLSX
-                </button>{' '}
+                </UiButtonControl>{' '}
               </>
             }
           />
@@ -410,7 +411,7 @@ export default function StoreSales({
           if (!dialogElement.current?.open) setDialog(null);
         }}
       >
-        <button
+        <UiButtonControl
           type="button"
           className="scale-drawer-close"
           aria-label="Close"
@@ -418,7 +419,7 @@ export default function StoreSales({
           onClick={() => setDialog(null)}
         >
           ×
-        </button>
+        </UiButtonControl>
         {dialog === 'details' && current ? (
           <StoreDetails
             key={current.id}

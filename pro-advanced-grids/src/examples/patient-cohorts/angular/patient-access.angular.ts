@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
@@ -49,7 +50,7 @@ import '../styles/cohort-framework.scss';
 @Component({
   selector: 'patient-access-angular',
   standalone: true,
-  imports: [CommonModule, UiComponent, UiSlotDirective, RevoGrid],
+  imports: [UiControlDirective, CommonModule, UiComponent, UiSlotDirective, RevoGrid],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -153,7 +154,7 @@ import '../styles/cohort-framework.scss';
               (valueChange)="setQuery($event)"
             >
               <ng-template rvUiSlot="actions"
-                ><button
+                ><button rvControl
                   class="rv-btn workbench-icon"
                   [attr.aria-label]="
                     projection.allExpanded
@@ -184,7 +185,7 @@ import '../styles/cohort-framework.scss';
                       "
                     ></path>
                   </svg></button
-                ><button
+                ><button rvControl
                   class="rv-btn workbench-icon"
                   aria-label="Export"
                   title="Export"

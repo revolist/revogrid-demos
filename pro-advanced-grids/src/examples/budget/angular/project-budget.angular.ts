@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { applyDemoChartColors } from '../../../../../composables/demo-colors';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { CommonModule } from '@angular/common';
@@ -44,7 +45,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
 @Component({
   selector: 'project-budget-angular',
   standalone: true,
-  imports: [CommonModule, UiComponent, UiSlotDirective, RevoGrid],
+  imports: [UiControlDirective, CommonModule, UiComponent, UiSlotDirective, RevoGrid],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   template: ` <section
@@ -56,7 +57,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
         <h1>Project Budget Tracker</h1>
         <p>Community studio buildout</p>
       </div>
-      <button
+      <button rvControl
         class="demo-shell__add rv-btn rv-btn-primary"
         aria-label="Add Line"
         (click)="controller?.dialogs?.edit()"
@@ -67,7 +68,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
     <div class="demo-shell__body">
       <div #toolbar class="workbench-toolbar">
         <div class="budget-filters">
-          <button
+          <button rvControl
             *ngFor="let item of filters"
             class="rv-btn"
             [attr.data-budget-status]="item.value"
@@ -117,21 +118,21 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
                   config: config('Budget status'),
                 }"
                 (valueChange)="setFilter($event)"
-              /><button
+              /><button rvControl
                 class="rv-btn budget-density"
                 aria-label="Compact rows"
                 [attr.aria-pressed]="rowSize === 41"
                 (click)="rowSize = 41"
                 [innerHTML]="compactIcon"
               ></button
-              ><button
+              ><button rvControl
                 class="rv-btn budget-density"
                 aria-label="Comfortable rows"
                 [attr.aria-pressed]="rowSize === 54"
                 (click)="rowSize = 54"
                 [innerHTML]="comfortableIcon"
               ></button
-              ><button
+              ><button rvControl
                 #columnsButton
                 class="rv-btn workbench-icon"
                 data-icon="columns"
@@ -139,7 +140,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
                 (click)="showColumns()"
               >
                 Columns</button
-              ><button
+              ><button rvControl
                 class="rv-btn workbench-icon"
                 data-icon="download"
                 aria-label="Export XLSX"

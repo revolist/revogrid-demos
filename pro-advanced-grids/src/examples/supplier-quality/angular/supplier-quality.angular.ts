@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
@@ -58,6 +59,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
   selector: 'supplier-quality-angular',
   standalone: true,
   imports: [
+    UiControlDirective,
     CommonModule,
     UiComponent,
     UiSlotDirective,
@@ -79,7 +81,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
           sized by lot value
         </p>
       </div>
-      <button
+      <button rvControl
         class="demo-shell__add rv-btn rv-btn-primary"
         aria-label="Add Supplier"
         (click)="editSupplier()"
@@ -112,7 +114,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
           (valueChange)="setQuery($event)"
         >
           <ng-template rvUiSlot="actions"
-            ><button
+            ><button rvControl
               #columnsButton
               class="rv-btn workbench-icon"
               (click)="showColumns()"
@@ -120,7 +122,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
               data-icon="columns"
             >
               Columns</button
-            ><button
+            ><button rvControl
               class="rv-btn workbench-icon"
               (click)="exportGrid()"
               aria-label="Export XLSX"
@@ -132,7 +134,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
         </rv-ui>
       </div>
       <div class="workbench-stats quality-summary">
-        <button
+        <button rvControl
           *ngFor="let item of summary"
           [class]="'quality-summary__item quality-summary__item--' + item.key"
           [attr.aria-label]="item.label + ' ' + item.value + ', sort by it'"

@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl, TextArea as UiTextArea } from '@revolist/ui/react-control';
 import { dropdownConfig as config } from '../../../../../composables/demo-dropdown';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -259,7 +260,7 @@ export function VisitBookingForm({
         <div className="visit-book-row">
           <div className="workbench-field">
             <span>Date</span>
-            <button
+            <UiButtonControl
               ref={dateTrigger}
               type="button"
               className={`visit-book-date-trigger ${draft.date ? '' : 'empty'}`}
@@ -272,7 +273,7 @@ export function VisitBookingForm({
               {draft.date
                 ? visitDateLabel.format(fixedDate(bookingDay(draft.date)))
                 : 'Pick a day'}
-            </button>
+            </UiButtonControl>
             <span
               id="visit-date-description"
               className="visit-date-description"
@@ -355,7 +356,7 @@ export function VisitBookingForm({
         </small>
         <label className="workbench-field">
           <span>Notes for the Crew</span>
-          <textarea
+          <UiTextArea
             value={draft.notes}
             onChange={(event) => update('notes', event.target.value)}
             aria-label="Notes for the Crew"
@@ -370,9 +371,9 @@ export function VisitBookingForm({
         )}
       </div>
       {fromView && (
-        <button type="button" className="rv-btn" onClick={onBack}>
+        <UiButtonControl type="button" className="rv-btn" onClick={onBack}>
           Back
-        </button>
+        </UiButtonControl>
       )}
       <DialogActionFooter
         className="workbench-actions"

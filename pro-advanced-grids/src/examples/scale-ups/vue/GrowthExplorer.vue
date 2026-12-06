@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import {
   dropdownConfig as config,
   stringOptions as options,
@@ -433,7 +434,7 @@ onBeforeUnmount(() => {
               }
             "
           />
-          <button class="rv-btn" @click="toggleAll">
+          <button v-rv-control class="rv-btn" @click="toggleAll">
             {{
               expanded.size === provinces.length ? 'Collapse all' : 'Expand all'
             }}
@@ -448,7 +449,7 @@ onBeforeUnmount(() => {
           @value-change="(value: string) => (query = value)"
         >
           <template #actions>
-            <button
+            <button v-rv-control
               ref="columnsButton"
               class="rv-btn workbench-icon"
               @click="showColumns"
@@ -456,7 +457,7 @@ onBeforeUnmount(() => {
               data-icon="columns"
             >
               Columns</button
-            ><button
+            ><button v-rv-control
               class="rv-btn workbench-icon"
               @click="exportGrid"
               aria-label="Export XLSX"
@@ -467,7 +468,7 @@ onBeforeUnmount(() => {
           </template>
         </SearchActionBar>
       </div>
-      <button
+      <button v-rv-control
         class="demo-shell__add rv-btn rv-btn-primary primary"
         aria-label="Add Company"
         data-icon="plus"
@@ -559,7 +560,7 @@ onBeforeUnmount(() => {
       @cancel.prevent="dialog = null"
       @close="!dialogElement?.open && (dialog = null)"
     >
-      <button
+      <button v-rv-control
         v-if="dialog === 'company' || dialog === 'edit'"
         class="scale-drawer-close"
         type="button"

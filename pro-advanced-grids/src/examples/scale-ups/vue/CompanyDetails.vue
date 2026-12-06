@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { computed, ref } from 'vue';
 import { Dropdown, Legend, SegmentedSwitch, Tabs } from '@revolist/ui/vue';
@@ -69,7 +70,7 @@ function setStage(value: unknown) {
       <div class="scale-profile__meta">
         <span class="scale-profile__id">{{ company.id }}</span>
         <div class="scale-profile__navigation">
-          <button
+          <button v-rv-control
             class="rv-btn"
             type="button"
             aria-label="Previous company"
@@ -78,7 +79,7 @@ function setStage(value: unknown) {
           >
             ‹</button
           ><span>{{ index + 1 }} of {{ count }}</span
-          ><button
+          ><button v-rv-control
             class="rv-btn"
             type="button"
             aria-label="Next company"
@@ -362,13 +363,13 @@ function setStage(value: unknown) {
     </div>
     <div class="workbench-actions">
       <div class="scale-profile__footer-extra">
-        <button
+        <button v-rv-control
           class="rv-btn rv-btn-danger scale-profile__delete"
           data-icon="trash"
           @click="emit('remove')"
         >
           Delete</button
-        ><button
+        ><button v-rv-control
           class="rv-btn"
           data-icon="download"
           @click="exportCompanyCsv(company)"
@@ -376,7 +377,7 @@ function setStage(value: unknown) {
           Export CSV
         </button>
       </div>
-      <button
+      <button v-rv-control
         class="rv-btn rv-btn-primary primary"
         data-icon="edit"
         @click="emit('edit')"

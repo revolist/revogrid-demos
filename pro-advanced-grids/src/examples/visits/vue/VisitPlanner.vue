@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { renderControl } from '@revolist/ui/control-presentation';
+import { vRvControl } from '@revolist/ui/vue-control';
 import { applyDemoChartColors } from '../../../../../composables/demo-colors';
 
 import {
@@ -184,7 +186,7 @@ const renderStatusOption = (
   selected: boolean,
 ) =>
   h('div', { class: 'option-content visit-status-multiselect-option' }, [
-    h('input', {
+    renderControl(h, 'input', {
       type: 'checkbox',
       checked: selected,
       readonly: true,
@@ -531,7 +533,7 @@ onBeforeUnmount(() => {
           @change="shift"
         />
       </div>
-      <button
+      <button v-rv-control
         class="demo-shell__add rv-btn rv-btn-primary primary"
         aria-label="Add Site"
         @click="editSite()"
@@ -542,14 +544,14 @@ onBeforeUnmount(() => {
       <div class="workbench-toolbar">
         <template v-if="!selectedIds.length"
           ><div class="visit-toolbar-controls">
-            <button
+            <button v-rv-control
               class="rv-btn"
               data-icon="calendar-add"
               @click="bookVisit()"
             >
               Book Visit
             </button>
-            <button
+            <button v-rv-control
               class="rv-btn"
               data-icon="calendar-check"
               :disabled="!due.length"
@@ -617,7 +619,7 @@ onBeforeUnmount(() => {
               "
             >
               <template #actions
-                ><button
+                ><button v-rv-control
                   ref="columnsButton"
                   class="rv-btn workbench-icon"
                   @click="showColumns"
@@ -625,7 +627,7 @@ onBeforeUnmount(() => {
                   data-icon="columns"
                 >
                   Columns</button
-                ><button
+                ><button v-rv-control
                   class="rv-btn workbench-icon"
                   @click="exportGrid"
                   aria-label="Export XLSX"
@@ -653,24 +655,24 @@ onBeforeUnmount(() => {
             >
           </div>
           <div class="visit-selection__actions">
-            <button
+            <button v-rv-control
               class="rv-btn"
               :disabled="!selectedAwaiting.length"
               @click="confirmSelected"
             >
               Confirm All</button
-            ><button
+            ><button v-rv-control
               class="rv-btn"
               :disabled="!selectedDue.length"
               @click="bookDue(selectedDue)"
             >
               Book All</button
-            ><button
+            ><button v-rv-control
               class="rv-btn visit-selection__remove"
               @click="dialog = 'remove-sites'"
             >
               Remove</button
-            ><button class="rv-btn" @click="clearSelected">Clear</button>
+            ><button v-rv-control class="rv-btn" @click="clearSelected">Clear</button>
           </div>
         </div>
       </div>
@@ -776,7 +778,7 @@ onBeforeUnmount(() => {
       @cancel.prevent="dialog = null"
       @close="!dialogElement?.open && (dialog = null)"
     >
-      <button
+      <button v-rv-control
         v-if="
           dialog === 'site' || dialog === 'edit-site' || dialog === 'booking'
         "
@@ -876,7 +878,7 @@ onBeforeUnmount(() => {
       /></template>
       <template v-else-if="dialog === 'multiple'"
         ><h2>Visits on this day</h2>
-        <button
+        <button v-rv-control
           v-for="(item, index) in multipleVisits"
           :key="index"
           class="rv-btn"

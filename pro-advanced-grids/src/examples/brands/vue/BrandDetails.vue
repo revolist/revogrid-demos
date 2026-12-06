@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { computed, ref } from 'vue';
 import { SegmentedSwitch, Tabs } from '@revolist/ui/vue';
 import { number } from '../../../shared/workbench-values';
@@ -84,7 +85,7 @@ function monthValue(
       <div class="scale-profile__meta">
         <span class="scale-profile__id">{{ brand.referenceId }}</span>
         <div class="scale-profile__navigation">
-          <button
+          <button v-rv-control
             class="rv-btn"
             type="button"
             aria-label="Previous brand"
@@ -93,7 +94,7 @@ function monthValue(
           >
             ‹</button
           ><span>{{ index + 1 }} of {{ count }}</span
-          ><button
+          ><button v-rv-control
             class="rv-btn"
             type="button"
             aria-label="Next brand"
@@ -362,13 +363,13 @@ function monthValue(
     </div>
     <div class="workbench-actions">
       <div class="scale-profile__footer-extra">
-        <button
+        <button v-rv-control
           class="rv-btn rv-btn-danger scale-profile__delete"
           data-icon="trash"
           @click="emit('remove')"
         >
           Remove</button
-        ><button
+        ><button v-rv-control
           class="rv-btn"
           data-icon="download"
           @click="exportBrandCsv(brand, visible)"
@@ -376,7 +377,7 @@ function monthValue(
           Export CSV
         </button>
       </div>
-      <button
+      <button v-rv-control
         class="rv-btn rv-btn-primary primary"
         data-icon="edit"
         @click="emit('edit')"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { computed, ref } from 'vue';
 import RevoGrid from '@revolist/vue3-datagrid';
 import { Menu, MenuItem, Tabs } from '@revolist/ui/vue';
@@ -132,7 +133,7 @@ const initials = (name: string) =>
             <strong>History</strong
             ><small>Signed-off visits and today’s changes</small>
           </div>
-          <button
+          <button v-rv-control
             class="rv-btn"
             @click="exportSiteHistory(site, details.history, details.changes)"
           >
@@ -180,7 +181,7 @@ const initials = (name: string) =>
     </div>
     <div class="workbench-actions">
       <details ref="menuElement" class="visit-kitchen-view__menu">
-        <summary aria-label="More actions" role="button" aria-haspopup="menu">
+        <summary v-rv-control aria-label="More actions" role="button" aria-haspopup="menu">
           ⋯
         </summary>
         <div>
@@ -205,8 +206,8 @@ const initials = (name: string) =>
           >
         </div>
       </details>
-      <button class="rv-btn" data-icon="edit" @click="emit('edit')">Edit</button
-      ><button
+      <button v-rv-control class="rv-btn" data-icon="edit" @click="emit('edit')">Edit</button
+      ><button v-rv-control
         class="rv-btn rv-btn-primary primary"
         data-icon="calendar-add"
         @click="emit('book', { kitchen: site })"

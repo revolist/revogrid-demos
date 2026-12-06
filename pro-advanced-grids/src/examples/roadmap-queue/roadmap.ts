@@ -1,10 +1,10 @@
+import { renderControl } from '@revolist/ui/control-presentation';
 import type { ColumnRegular, GroupingOptions } from '@revolist/revogrid';
 import {
   completionRenderer,
   createAssigneeAvatarColumnType,
   renderBadgeValue,
 } from '@revolist/revogrid-pro';
-import '../../../../composables/pro-compact-badges';
 import { portraits } from './avatars';
 import landmark from '@fortawesome/fontawesome-free/svgs/solid/landmark.svg?raw';
 import brush from '@fortawesome/fontawesome-free/svgs/solid/brush.svg?raw';
@@ -163,7 +163,7 @@ export function createColumns(
       name: 'Actions',
       size: 48,
       cellTemplate: (h, { model }) =>
-        h('button', {
+        renderControl(h, 'button', {
           class: 'roadmap-action rv-btn-icon',
           type: 'button',
           'aria-label': `Actions for ${model.id}`,
@@ -193,7 +193,7 @@ export function createGrouping(
       const name = String(props.name) as Stage;
       const count = items.filter((task) => task.stage === name).length;
       return h('div', { class: 'roadmap-group' }, [
-        h('button', {
+        renderControl(h, 'button', {
           type: 'button',
           class: 'roadmap-group-toggle',
           'aria-expanded': String(props.expanded),

@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import {
   dropdownConfig,
   stringOptions,
@@ -33,7 +34,7 @@ import {
 @Component({
   selector: 'campaign-edit-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, FormsModule, UiComponent],
   template: ` <form (ngSubmit)="submit()">
     <h2>{{ row ? 'Edit Campaign' : 'New Campaign' }}</h2>
     <div class="scale-edit campaign-edit">
@@ -44,7 +45,7 @@ import {
       </p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input
+        ><input rvControl
           class="rv-control"
           aria-label="Campaign name"
           required
@@ -135,7 +136,7 @@ import {
           ><span>30-Day Budget</span>
           <div class="scale-edit__money">
             <span>$</span
-            ><input
+            ><input rvControl
               aria-label="30-Day Budget"
               class="rv-control"
               type="number"
@@ -149,7 +150,7 @@ import {
         ><label class="workbench-field"
           ><span>Target ROAS</span>
           <div class="scale-edit__money">
-            <input
+            <input rvControl
               aria-label="Target ROAS"
               class="rv-control"
               type="number"
@@ -164,7 +165,7 @@ import {
       </div>
       <p *ngIf="error" class="scale-profile__error" role="alert">{{ error }}</p>
     </div>
-    <button
+    <button rvControl
       *ngIf="row && fromView"
       class="rv-btn"
       type="button"

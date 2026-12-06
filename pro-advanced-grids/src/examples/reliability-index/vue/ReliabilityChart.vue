@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { Legend, SegmentedSwitch } from '@revolist/ui/vue';
 import { createChartHost } from '@revolist/charts/core';
@@ -129,7 +130,7 @@ onBeforeUnmount(() => {
             : 'No SLOs match'
         }}</small>
       </div>
-      <button
+      <button v-rv-control
         class="rv-btn"
         :disabled="!selected"
         @click="selected && emit('details', selected)"

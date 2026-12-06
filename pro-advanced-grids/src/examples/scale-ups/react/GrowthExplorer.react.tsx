@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import {
   dropdownConfig as config,
   stringOptions as options,
@@ -362,11 +363,11 @@ export default function GrowthExplorer({
             config={config('Company view')}
             onChange={(value) => setStage(String(value))}
           />
-          <button className="rv-btn" onClick={toggleAll}>
+          <UiButtonControl className="rv-btn" onClick={toggleAll}>
             {expanded.current.size === provinces.length
               ? 'Collapse all'
               : 'Expand all'}
-          </button>
+          </UiButtonControl>
         </div>
         <SearchActionBar
           className="workbench-search-tools"
@@ -377,7 +378,7 @@ export default function GrowthExplorer({
           onValueChange={setQuery}
           actions={
             <>
-              <button
+              <UiButtonControl
                 ref={columnsButton}
                 className="rv-btn workbench-icon"
                 onClick={showColumns}
@@ -385,19 +386,19 @@ export default function GrowthExplorer({
                 data-icon="columns"
               >
                 Columns
-              </button>
-              <button
+              </UiButtonControl>
+              <UiButtonControl
                 className="rv-btn workbench-icon"
                 onClick={exportGrid}
                 aria-label="Export XLSX"
                 data-icon="download"
               >
                 Export XLSX
-              </button>{' '}
+              </UiButtonControl>{' '}
             </>
           }
         />
-        <button
+        <UiButtonControl
           className="demo-shell__add rv-btn rv-btn-primary primary"
           aria-label="Add Company"
           data-icon="plus"
@@ -493,14 +494,14 @@ export default function GrowthExplorer({
         }}
       >
         {(dialog === 'company' || dialog === 'edit') && (
-          <button
+          <UiButtonControl
             className="scale-drawer-close"
             type="button"
             aria-label="Close"
             onClick={() => setDialog(null)}
           >
             ×
-          </button>
+          </UiButtonControl>
         )}
         {dialog === 'company' && current && (
           <CompanyDetails

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { computed, ref } from 'vue';
 import { Tabs } from '@revolist/ui/vue';
 import { personPortrait } from '../../../composables/demo-portraits';
@@ -53,7 +54,7 @@ const change = (value: number | null) =>
             role="group"
             :aria-label="`${index + 1} of ${count}`"
           >
-            <button
+            <button v-rv-control
               class="forecast-button"
               type="button"
               aria-label="Previous line"
@@ -62,7 +63,7 @@ const change = (value: number | null) =>
             >
               ‹</button
             ><span>{{ index + 1 }} of {{ count }}</span
-            ><button
+            ><button v-rv-control
               class="forecast-button"
               type="button"
               aria-label="Next line"
@@ -72,7 +73,7 @@ const change = (value: number | null) =>
               ›
             </button>
           </div>
-          <button
+          <button v-rv-control
             class="forecast-button"
             type="button"
             aria-label="Close"
@@ -205,7 +206,7 @@ const change = (value: number | null) =>
               }}<small v-if="detail.ratio !== null">{{
                 detail.ratio >= 1 ? 'On plan' : 'Short of plan'
               }}</small
-              ><button v-else class="forecast-button" @click="emit('edit')">
+              ><button v-rv-control v-else class="forecast-button" @click="emit('edit')">
                 Set Plan
               </button>
             </div>
@@ -271,19 +272,19 @@ const change = (value: number | null) =>
       >
     </div>
     <footer class="forecast-profile-footer">
-      <button
+      <button v-rv-control
         class="rv-btn rv-btn-danger forecast-profile-delete"
         data-icon="trash"
         @click="emit('remove')"
       >
         Delete</button
-      ><button
+      ><button v-rv-control
         class="forecast-button"
         data-icon="download"
         @click="exportForecastLine(line, detail.reading)"
       >
         Export CSV</button
-      ><button
+      ><button v-rv-control
         class="forecast-button primary rv-btn rv-btn-primary"
         data-icon="edit"
         @click="emit('edit')"

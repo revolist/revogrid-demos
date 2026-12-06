@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { UiComponent } from '@revolist/ui/angular';
@@ -7,7 +8,7 @@ import { crewMemberHours, scheduleDayText } from '../job-schedule-model';
 @Component({
   selector: 'job-schedule-details',
   standalone: true,
-  imports: [CommonModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, UiComponent],
   template: `
     <h2>{{ job?.label ?? 'Crew Load' }}</h2>
     <section class="job-detail">
@@ -39,7 +40,7 @@ import { crewMemberHours, scheduleDayText } from '../job-schedule-model';
           </div>
         </dl>
         <div class="job-detail__actions">
-          <button class="rv-btn" (click)="edit.emit(current)">Edit Job</button>
+          <button rvControl class="rv-btn" (click)="edit.emit(current)">Edit Job</button>
         </div>
       </ng-container>
       <ng-template #crew

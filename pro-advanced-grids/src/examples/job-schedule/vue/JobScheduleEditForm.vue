@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { ref } from 'vue';
 import { DateTimeField, DialogActionFooter, Dropdown } from '@revolist/ui/vue';
@@ -29,18 +30,18 @@ function setLead(value: unknown) {
     <p>Crew days are planned from the job type.</p>
     <label class="workbench-field"
       ><span>Event</span
-      ><input v-model="draft.event" class="rv-control" required
+      ><input v-rv-control v-model="draft.event" class="rv-control" required
     /></label>
     <label class="workbench-field"
-      ><span>Phone</span><input v-model="draft.phone" class="rv-control"
+      ><span>Phone</span><input v-rv-control v-model="draft.phone" class="rv-control"
     /></label>
     <label class="workbench-field"
       ><span>Venue</span
-      ><input v-model="draft.street" class="rv-control" required
+      ><input v-rv-control v-model="draft.street" class="rv-control" required
     /></label>
     <label class="workbench-field"
       ><span>City</span
-      ><input
+      ><input v-rv-control
         v-model="draft.town"
         class="rv-control"
         :required="!job || !!job.town"

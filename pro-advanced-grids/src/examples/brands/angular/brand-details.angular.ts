@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
@@ -30,13 +31,13 @@ import { monthlyMetric } from '../brand-month-model';
 @Component({
   selector: 'brand-details',
   standalone: true,
-  imports: [CommonModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, UiComponent],
   template: `<div class="scale-profile brand-profile">
     <div class="scale-profile__heading">
       <div class="scale-profile__meta">
         <span class="scale-profile__id">{{ brand.referenceId }}</span>
         <div class="scale-profile__navigation">
-          <button
+          <button rvControl
             class="rv-btn"
             type="button"
             aria-label="Previous brand"
@@ -45,7 +46,7 @@ import { monthlyMetric } from '../brand-month-model';
           >
             ‹</button
           ><span>{{ index + 1 }} of {{ count }}</span
-          ><button
+          ><button rvControl
             class="rv-btn"
             type="button"
             aria-label="Next brand"
@@ -303,13 +304,13 @@ import { monthlyMetric } from '../brand-month-model';
     </div>
     <div class="workbench-actions">
       <div class="scale-profile__footer-extra">
-        <button
+        <button rvControl
           class="rv-btn rv-btn-danger scale-profile__delete"
           data-icon="trash"
           (click)="remove.emit()"
         >
           Remove</button
-        ><button
+        ><button rvControl
           class="rv-btn"
           data-icon="download"
           (click)="exportCsv(brand, visible)"
@@ -317,7 +318,7 @@ import { monthlyMetric } from '../brand-month-model';
           Export CSV
         </button>
       </div>
-      <button
+      <button rvControl
         class="rv-btn rv-btn-primary primary"
         data-icon="edit"
         (click)="edit.emit()"

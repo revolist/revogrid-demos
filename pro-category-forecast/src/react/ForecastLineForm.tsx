@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl, Input as UiInput } from '@revolist/ui/react-control';
 import { dropdownConfig as config } from '../../../composables/demo-dropdown';
 import { useState } from 'react';
 import { DialogActionFooter, Dropdown } from '@revolist/ui/react';
@@ -72,7 +73,7 @@ export function ForecastLineForm({
       <h2 id="forecast-dialog-title">{line ? text.edit : text.add}</h2>
       <label className="forecast-field">
         <span>{text.name}</span>
-        <input
+        <UiInput
           value={draft.name}
           onChange={(event) => update({ name: event.target.value })}
           className="rv-control"
@@ -129,7 +130,7 @@ export function ForecastLineForm({
       )}
       <label className="forecast-field">
         <span>{text.plan}</span>
-        <input
+        <UiInput
           value={draft.plan}
           onChange={(event) => update({ plan: Number(event.target.value) })}
           className="rv-control"
@@ -141,19 +142,19 @@ export function ForecastLineForm({
       </label>
       <div className="forecast-dialog-actions">
         {line && !fromProfile && (
-          <button
+          <UiButtonControl
             type="button"
             className="rv-btn rv-btn-danger"
             data-icon="trash"
             onClick={onRemove}
           >
             {text.remove}
-          </button>
+          </UiButtonControl>
         )}
         {fromProfile && (
-          <button type="button" className="rv-btn" onClick={onBack}>
+          <UiButtonControl type="button" className="rv-btn" onClick={onBack}>
             Back
-          </button>
+          </UiButtonControl>
         )}
         <DialogActionFooter
           cancel={{ label: text.cancel, onClick: onCancel }}

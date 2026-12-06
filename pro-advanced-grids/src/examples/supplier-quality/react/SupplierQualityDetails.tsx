@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { useEffect, useMemo, useRef } from 'react';
 import { DialogActionFooter } from '@revolist/ui/react';
 import {
@@ -121,15 +122,15 @@ export function SupplierQualityDetails({
           )}
         </section>
         <div className="quality-detail__actions">
-          <button className="rv-btn" onClick={() => onEdit(supplier)}>
+          <UiButtonControl className="rv-btn" onClick={() => onEdit(supplier)}>
             Edit supplier
-          </button>
-          <button
+          </UiButtonControl>
+          <UiButtonControl
             className="rv-btn rv-btn-danger"
             onClick={() => onRemove(supplier)}
           >
             Delete supplier
-          </button>
+          </UiButtonControl>
         </div>
       </div>
       <DialogActionFooter

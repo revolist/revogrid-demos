@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import {
   dropdownConfig as config,
   stringOptions as options,
@@ -52,7 +53,7 @@ function submit() {
       <p class="scale-edit__subtitle">{{ company?.id ?? 'New company' }}</p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input
+        ><input v-rv-control
           v-model="draft.label"
           class="rv-control"
           aria-label="Company name"
@@ -75,7 +76,7 @@ function submit() {
         </div>
         <label class="workbench-field"
           ><span>City</span
-          ><input
+          ><input v-rv-control
             v-model="draft.city"
             class="rv-control"
             aria-label="City"
@@ -99,13 +100,13 @@ function submit() {
         </div>
         <label class="workbench-field"
           ><span>Focus</span
-          ><input v-model="draft.focus" class="rv-control" aria-label="Focus"
+          ><input v-rv-control v-model="draft.focus" class="rv-control" aria-label="Focus"
         /></label>
       </div>
       <div class="scale-edit__pair">
         <label class="workbench-field"
           ><span>Founded</span
-          ><input
+          ><input v-rv-control
             v-model="draft.founded"
             class="rv-control"
             aria-label="Founded"
@@ -135,7 +136,7 @@ function submit() {
           ><span>Revenue FY24</span>
           <div class="scale-edit__money">
             <span>€</span
-            ><input
+            ><input v-rv-control
               v-model="draft.revenue24"
               class="rv-control"
               aria-label="Revenue FY24"
@@ -149,7 +150,7 @@ function submit() {
           ><span>Revenue FY25</span>
           <div class="scale-edit__money">
             <span>€</span
-            ><input
+            ><input v-rv-control
               v-model="draft.revenue25"
               class="rv-control"
               aria-label="Revenue FY25"
@@ -166,7 +167,7 @@ function submit() {
           ><span>EBITDA FY25</span>
           <div class="scale-edit__money">
             <span>€</span
-            ><input
+            ><input v-rv-control
               v-model="draft.ebitda25"
               class="rv-control"
               aria-label="EBITDA FY25"
@@ -178,7 +179,7 @@ function submit() {
           <small>A loss is negative.</small></label
         ><label class="workbench-field"
           ><span>Staff</span
-          ><input
+          ><input v-rv-control
             v-model="draft.staff"
             class="rv-control"
             aria-label="Staff"
@@ -213,7 +214,7 @@ function submit() {
       </p>
       <p v-if="error" class="scale-profile__error" role="alert">{{ error }}</p>
     </div>
-    <button
+    <button v-rv-control
       v-if="company && fromView"
       class="rv-btn"
       type="button"

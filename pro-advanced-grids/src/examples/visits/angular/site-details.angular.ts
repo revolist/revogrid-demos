@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
@@ -29,7 +30,7 @@ import type { VisitActivity } from '../visit-activity';
 @Component({
   selector: 'visit-site-details',
   standalone: true,
-  imports: [CommonModule, UiComponent, UiMenu, UiSlotDirective, RevoGrid],
+  imports: [UiControlDirective, CommonModule, UiComponent, UiMenu, UiSlotDirective, RevoGrid],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: ` <div class="visit-book-editor visit-kitchen-view">
     <div class="visit-kitchen-view__description">
@@ -106,7 +107,7 @@ import type { VisitActivity } from '../visit-activity';
             <strong>History</strong
             ><small>Signed-off visits and today’s changes</small>
           </div>
-          <button class="rv-btn" (click)="exportHistory()">Export CSV</button>
+          <button rvControl class="rv-btn" (click)="exportHistory()">Export CSV</button>
         </div>
         <div class="visit-kitchen-history__list">
           <div
@@ -147,18 +148,18 @@ import type { VisitActivity } from '../visit-activity';
     </div>
     <div class="workbench-actions">
       <details #menu class="visit-kitchen-view__menu">
-        <summary aria-label="More actions" role="button" aria-haspopup="menu">
+        <summary rvControl aria-label="More actions" role="button" aria-haspopup="menu">
           ⋯
         </summary>
         <rv-menu label="Site actions" (closeEvent)="closeMenu()"
           ><ng-template rvUiSlot="default"
-            ><button
+            ><button rvControl
               role="menuitem"
               class="rv-menu-item"
               (click)="closeMenu(); edit.emit()"
             >
               Edit Site</button
-            ><button
+            ><button rvControl
               role="menuitem"
               class="rv-menu-item"
               (click)="closeMenu(); remove.emit()"
@@ -168,8 +169,8 @@ import type { VisitActivity } from '../visit-activity';
           ></rv-menu
         >
       </details>
-      <button class="rv-btn" data-icon="edit" (click)="edit.emit()">Edit</button
-      ><button
+      <button rvControl class="rv-btn" data-icon="edit" (click)="edit.emit()">Edit</button
+      ><button rvControl
         class="rv-btn rv-btn-primary primary"
         data-icon="calendar-add"
         (click)="book.emit({ kitchen: site })"

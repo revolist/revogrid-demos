@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl, Input as UiInput, TextArea as UiTextArea } from '@revolist/ui/react-control';
 import { dropdownConfig as config } from '../../../../../composables/demo-dropdown';
 import { useState } from 'react';
 import {
@@ -88,7 +89,7 @@ export function ProductEditForm({
         </p>
         <label className="workbench-field">
           <span>Name</span>
-          <input
+          <UiInput
             className="rv-control"
             aria-label="Product name"
             placeholder="Product name"
@@ -126,7 +127,7 @@ export function ProductEditForm({
             <span>List Price</span>
             <div className="scale-edit__money">
               <span>$</span>
-              <input
+              <UiInput
                 aria-label="List Price"
                 className="rv-control"
                 type="number"
@@ -178,7 +179,7 @@ export function ProductEditForm({
         </small>
         <label className="workbench-field">
           <span>Units on hand</span>
-          <input
+          <UiInput
             className="rv-control"
             type="number"
             min="0"
@@ -191,7 +192,7 @@ export function ProductEditForm({
         </label>
         <label className="workbench-field">
           <span>Note</span>
-          <textarea
+          <UiTextArea
             className="rv-control"
             maxLength={140}
             placeholder="Anything the team should know"
@@ -207,9 +208,9 @@ export function ProductEditForm({
         )}
       </div>
       {product && fromView && (
-        <button className="rv-btn" type="button" onClick={onBack}>
+        <UiButtonControl className="rv-btn" type="button" onClick={onBack}>
           Back
-        </button>
+        </UiButtonControl>
       )}
       <DialogActionFooter
         className="workbench-actions"

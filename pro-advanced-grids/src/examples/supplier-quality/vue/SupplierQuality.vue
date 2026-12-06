@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import {
   dropdownConfig as config,
   stringOptions as options,
@@ -307,7 +308,7 @@ onBeforeUnmount(() => {
         ref="headerActions"
         class="workbench-header-host-actions"
       ></div>
-      <button
+      <button v-rv-control
         class="demo-shell__add rv-btn rv-btn-primary"
         aria-label="Add Supplier"
         @click="editSupplier()"
@@ -371,7 +372,7 @@ onBeforeUnmount(() => {
           "
         >
           <template #actions
-            ><button
+            ><button v-rv-control
               ref="columnsButton"
               class="rv-btn workbench-icon"
               @click="showColumns"
@@ -379,7 +380,7 @@ onBeforeUnmount(() => {
               data-icon="columns"
             >
               Columns</button
-            ><button
+            ><button v-rv-control
               class="rv-btn workbench-icon"
               @click="exportGrid"
               aria-label="Export XLSX"
@@ -391,7 +392,7 @@ onBeforeUnmount(() => {
         </SearchActionBar>
       </div>
       <div class="workbench-stats quality-summary">
-        <button
+        <button v-rv-control
           v-for="item in summary"
           :key="item.key"
           :class="`quality-summary__item quality-summary__item--${item.key}`"

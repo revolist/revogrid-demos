@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import {
   computed,
   nextTick,
@@ -119,9 +120,9 @@ onBeforeUnmount(() => {
       <p v-else class="quality-detail__empty">No lots inspected</p>
     </section>
     <div class="quality-detail__actions">
-      <button class="rv-btn" @click="emit('edit', supplier)">
+      <button v-rv-control class="rv-btn" @click="emit('edit', supplier)">
         Edit supplier</button
-      ><button class="rv-btn rv-btn-danger" @click="emit('remove', supplier)">
+      ><button v-rv-control class="rv-btn rv-btn-danger" @click="emit('remove', supplier)">
         Delete supplier
       </button>
     </div>

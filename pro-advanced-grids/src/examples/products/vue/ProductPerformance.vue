@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { stringOptions as options } from '../../../../../composables/demo-dropdown';
 import {
@@ -646,7 +647,7 @@ onBeforeUnmount(() => {
         role="group"
         v-bind="{ ariaLabel: 'Reporting period' }"
         @change="changePeriod"
-      /><button
+      /><button v-rv-control
         class="demo-shell__add rv-btn rv-btn-primary primary"
         aria-label="Add Product"
         data-icon="plus"
@@ -677,7 +678,7 @@ onBeforeUnmount(() => {
           class-name="workbench-search-tools"
         >
           <template #actions>
-            <button
+            <button v-rv-control
               ref="filterButton"
               class="rv-btn workbench-icon"
               :aria-label="activeFilter ? 'Filter (active)' : 'Filter'"
@@ -686,7 +687,7 @@ onBeforeUnmount(() => {
               @click="openFilters"
             >
               Filter</button
-            ><button
+            ><button v-rv-control
               ref="targetsButton"
               class="rv-btn workbench-icon"
               aria-label="Performance targets"
@@ -694,7 +695,7 @@ onBeforeUnmount(() => {
               @click="openTargets"
             >
               Performance targets</button
-            ><button
+            ><button v-rv-control
               ref="columnsButton"
               class="rv-btn workbench-icon"
               aria-label="Columns"
@@ -702,7 +703,7 @@ onBeforeUnmount(() => {
               @click="showColumns"
             >
               Columns</button
-            ><button
+            ><button v-rv-control
               class="rv-btn workbench-icon product-view-icon"
               aria-label="Save view"
               @click="
@@ -711,14 +712,14 @@ onBeforeUnmount(() => {
               "
               v-html="saveIconHidden"
             ></button
-            ><button
+            ><button v-rv-control
               class="rv-btn rv-btn-danger workbench-icon product-view-icon"
               aria-label="Delete view"
               :disabled="view === 'Current view'"
               @click="deleteView"
               v-html="deleteIconHidden"
             ></button
-            ><button
+            ><button v-rv-control
               v-for="(item, index) in quickFilters"
               :key="item.label"
               class="rv-btn workbench-quick-filter"
@@ -840,7 +841,7 @@ onBeforeUnmount(() => {
       @cancel.prevent="dialog = null"
       @close="!dialogElement?.open && (dialog = null)"
     >
-      <button
+      <button v-rv-control
         v-if="dialog === 'details' || dialog === 'edit'"
         type="button"
         class="scale-drawer-close"
@@ -892,7 +893,7 @@ onBeforeUnmount(() => {
         </p>
         <label class="workbench-field"
           ><span>View name</span
-          ><input
+          ><input v-rv-control
             v-model="viewName"
             aria-label="View name"
             class="rv-control"

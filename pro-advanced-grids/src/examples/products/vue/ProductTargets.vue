@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { computed, ref } from 'vue';
 import { Dropdown, Legend } from '@revolist/ui/vue';
 import infoIcon from '@fortawesome/fontawesome-free/svgs/solid/circle-info.svg?raw';
@@ -81,10 +82,10 @@ function setTarget(key: keyof ProductGuardrails, value: unknown) {
       product status when applied.
     </p>
     <div class="product-targets__footer">
-      <button class="rv-btn" @click="draft = { ...defaultProductTargets }">
+      <button v-rv-control class="rv-btn" @click="draft = { ...defaultProductTargets }">
         Restore defaults</button
-      ><button class="rv-btn" @click="emit('cancel')">Cancel</button
-      ><button
+      ><button v-rv-control class="rv-btn" @click="emit('cancel')">Cancel</button
+      ><button v-rv-control
         class="rv-btn rv-btn-primary primary"
         @click="emit('apply', { ...draft })"
       >

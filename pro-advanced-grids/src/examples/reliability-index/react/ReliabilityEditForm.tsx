@@ -1,3 +1,4 @@
+import { Input as UiInput } from '@revolist/ui/react-control';
 import {
   dropdownConfig as config,
   stringOptions as options,
@@ -28,7 +29,7 @@ export function ReliabilityEditForm({
       <h2>{row ? 'Edit SLO' : 'New SLO'}</h2>
       <label className="workbench-field">
         <span>Name</span>
-        <input
+        <UiInput
           className="rv-control"
           required
           value={draft.name}
@@ -37,7 +38,7 @@ export function ReliabilityEditForm({
       </label>
       <label className="workbench-field">
         <span>Service</span>
-        <input
+        <UiInput
           className="rv-control"
           required
           value={draft.service}
@@ -46,7 +47,7 @@ export function ReliabilityEditForm({
       </label>
       <label className="workbench-field">
         <span>Objective %</span>
-        <input
+        <UiInput
           className="rv-control"
           type="number"
           min="90"
@@ -69,7 +70,7 @@ export function ReliabilityEditForm({
       </div>
       <label className="workbench-field">
         <span>Owner</span>
-        <input
+        <UiInput
           className="rv-control"
           value={draft.owner}
           onChange={(event) => update('owner', event.target.value)}

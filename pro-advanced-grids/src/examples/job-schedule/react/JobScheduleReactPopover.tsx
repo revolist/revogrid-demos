@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl, Input as UiInput } from '@revolist/ui/react-control';
 import { useState } from 'react';
 import { Menu, MenuItem, MenuSeparator } from '@revolist/ui/react';
 import type { Job } from '../data/job-schedule-data';
@@ -32,7 +33,7 @@ export function JobScheduleReactDayPopover({
       </p>
       <label className="workbench-field">
         <span>Crew hours</span>
-        <input
+        <UiInput
           className="rv-control"
           type="number"
           min="1"
@@ -41,13 +42,13 @@ export function JobScheduleReactDayPopover({
           onChange={(event) => setHours(Number(event.target.value))}
         />
       </label>
-      <button className="rv-btn" onClick={() => onSave(hours)}>
+      <UiButtonControl className="rv-btn" onClick={() => onSave(hours)}>
         {entry ? 'Update crew day' : 'Add crew day'}
-      </button>
+      </UiButtonControl>
       {entry && (
-        <button className="rv-btn rv-btn-danger" onClick={onRemove}>
+        <UiButtonControl className="rv-btn rv-btn-danger" onClick={onRemove}>
           Remove
-        </button>
+        </UiButtonControl>
       )}
     </div>
   );

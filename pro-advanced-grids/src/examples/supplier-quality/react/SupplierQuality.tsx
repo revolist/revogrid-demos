@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import {
   dropdownConfig as config,
   stringOptions as options,
@@ -339,7 +340,7 @@ export default function SupplierQuality({
             lot value
           </p>
         </div>
-        <button
+        <UiButtonControl
           className="demo-shell__add rv-btn rv-btn-primary"
           aria-label="Add Supplier"
           onClick={() => editSupplier()}
@@ -370,7 +371,7 @@ export default function SupplierQuality({
             onValueChange={setQuery}
             actions={
               <>
-                <button
+                <UiButtonControl
                   ref={columnsButton}
                   className="rv-btn workbench-icon"
                   aria-label="Columns"
@@ -378,22 +379,22 @@ export default function SupplierQuality({
                   onClick={() => void showColumns()}
                 >
                   Columns
-                </button>
-                <button
+                </UiButtonControl>
+                <UiButtonControl
                   className="rv-btn workbench-icon"
                   aria-label="Export XLSX"
                   data-icon="download"
                   onClick={() => void exportGrid()}
                 >
                   Export XLSX
-                </button>{' '}
+                </UiButtonControl>{' '}
               </>
             }
           />
         </div>
         <div className="workbench-stats quality-summary">
           {summary.map((item) => (
-            <button
+            <UiButtonControl
               key={item.key}
               className={`quality-summary__item quality-summary__item--${item.key}`}
               aria-label={`${item.label} ${item.value}, sort by it`}
@@ -403,7 +404,7 @@ export default function SupplierQuality({
               <span>{item.label}</span>
               <strong>{item.value}</strong>
               <small>{item.detail}</small>
-            </button>
+            </UiButtonControl>
           ))}
         </div>
         <Toaster toaster={toaster} position="top-center" visibleCount={3} />

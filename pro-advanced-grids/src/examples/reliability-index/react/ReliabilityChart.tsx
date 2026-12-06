@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { useEffect, useRef, useState } from 'react';
 import { Legend, SegmentedSwitch } from '@revolist/ui/react';
 import { createChartHost } from '@revolist/charts/core';
@@ -102,13 +103,13 @@ export function ReliabilityChart({
               : 'No SLOs match'}
           </small>
         </div>
-        <button
+        <UiButtonControl
           className="rv-btn"
           disabled={!selected}
           onClick={() => selected && onDetails(selected)}
         >
           Details
-        </button>
+        </UiButtonControl>
       </div>
       {rows.length ? (
         <>

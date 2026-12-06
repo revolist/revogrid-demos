@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,7 +17,7 @@ export type JobScheduleMenuAction =
 @Component({
   selector: 'job-schedule-day-popover',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [UiControlDirective, CommonModule, FormsModule],
   template: `<div class="job-schedule__popover">
     <strong>{{ job.label }} · {{ dayText(day) }}</strong>
     <p>
@@ -27,15 +28,15 @@ export type JobScheduleMenuAction =
     </p>
     <label class="workbench-field"
       ><span>Crew hours</span
-      ><input
+      ><input rvControl
         [(ngModel)]="hours"
         class="rv-control"
         type="number"
         min="1"
         max="24" /></label
-    ><button class="rv-btn" (click)="save.emit(hours)">
+    ><button rvControl class="rv-btn" (click)="save.emit(hours)">
       {{ job.days[day] ? 'Update crew day' : 'Add crew day' }}</button
-    ><button
+    ><button rvControl
       *ngIf="job.days[day]"
       class="rv-btn rv-btn-danger"
       (click)="remove.emit()"
@@ -59,13 +60,13 @@ export class JobScheduleDayPopoverAngular implements OnInit {
 @Component({
   selector: 'job-schedule-menu',
   standalone: true,
-  imports: [UiComponent, UiMenu, UiSlotDirective],
+  imports: [UiControlDirective, UiComponent, UiMenu, UiSlotDirective],
   template: `<rv-menu
     [label]="'Actions for ' + job.label"
     [className]="'job-schedule__menu'"
     (closeEvent)="closeMenu()"
     ><ng-template rvUiSlot="default">
-      <button role="menuitem" class="rv-menu-item" (click)="action.emit('day')">
+      <button rvControl role="menuitem" class="rv-menu-item" (click)="action.emit('day')">
         <span
           class="job-schedule__menu-icon"
           aria-hidden="true"
@@ -73,7 +74,7 @@ export class JobScheduleDayPopoverAngular implements OnInit {
         ></span
         >Add Crew Day
       </button>
-      <button
+      <button rvControl
         role="menuitem"
         class="rv-menu-item"
         (click)="action.emit('slide')"
@@ -85,7 +86,7 @@ export class JobScheduleDayPopoverAngular implements OnInit {
         ></span
         >Slide Schedule
       </button>
-      <button
+      <button rvControl
         role="menuitem"
         class="rv-menu-item"
         (click)="action.emit('status')"
@@ -98,7 +99,7 @@ export class JobScheduleDayPopoverAngular implements OnInit {
         >{{ job.status === 'On Hold' ? 'Resume Job' : 'Put On Hold' }}
       </button>
       <div role="separator" class="rv-menu-separator"></div>
-      <button
+      <button rvControl
         role="menuitem"
         class="rv-menu-item"
         (click)="action.emit('view')"
@@ -110,7 +111,7 @@ export class JobScheduleDayPopoverAngular implements OnInit {
         ></span
         >View Job
       </button>
-      <button
+      <button rvControl
         role="menuitem"
         class="rv-menu-item"
         (click)="action.emit('edit')"
@@ -122,7 +123,7 @@ export class JobScheduleDayPopoverAngular implements OnInit {
         ></span
         >Edit Job
       </button>
-      <button
+      <button rvControl
         role="menuitem"
         class="rv-menu-item"
         (click)="action.emit('delete')"

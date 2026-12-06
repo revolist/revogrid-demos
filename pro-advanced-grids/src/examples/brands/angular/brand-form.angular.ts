@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import {
   dropdownConfig,
   stringOptions,
@@ -26,7 +27,7 @@ import '@revolist/ui/styles/calendar.scss';
 @Component({
   selector: 'brand-edit-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, FormsModule, UiComponent],
   template: `<form (ngSubmit)="submit()">
     <h2>{{ brand ? 'Edit Brand' : 'New Brand' }}</h2>
     <div class="scale-edit brand-edit">
@@ -38,7 +39,7 @@ import '@revolist/ui/styles/calendar.scss';
       </p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input
+        ><input rvControl
           [(ngModel)]="draft.label"
           name="label"
           class="rv-control"
@@ -131,7 +132,7 @@ import '@revolist/ui/styles/calendar.scss';
       /></label>
       <p *ngIf="error" class="scale-profile__error" role="alert">{{ error }}</p>
     </div>
-    <button
+    <button rvControl
       *ngIf="brand && fromView"
       class="rv-btn"
       type="button"

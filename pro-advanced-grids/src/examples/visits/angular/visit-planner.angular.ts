@@ -1,3 +1,5 @@
+import { renderControl } from '@revolist/ui/control-presentation';
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import plusIcon from '@fortawesome/fontawesome-free/svgs/solid/plus.svg?raw';
 import { applyDemoChartColors } from '../../../../../composables/demo-colors';
 import {
@@ -89,6 +91,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
   selector: 'visit-planner-angular',
   standalone: true,
   imports: [
+    UiControlDirective,
     CommonModule,
     UiComponent,
     UiSlotDirective,
@@ -116,7 +119,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
           (valueChange)="navigatorChange($event)"
         />
       </div>
-      <button
+      <button rvControl
         class="demo-shell__add rv-btn rv-btn-primary primary"
         aria-label="Add Site"
         (click)="editSite()"
@@ -126,10 +129,10 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
     <div class="demo-shell__body">
       <div class="workbench-toolbar">
         <div *ngIf="!selectedIds.length" class="visit-toolbar-controls">
-          <button class="rv-btn" data-icon="calendar-add" (click)="bookVisit()">
+          <button rvControl class="rv-btn" data-icon="calendar-add" (click)="bookVisit()">
             Book Visit
           </button>
-          <button
+          <button rvControl
             class="rv-btn"
             data-icon="calendar-check"
             [disabled]="!due.length"
@@ -179,7 +182,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
             (valueChange)="setQuery($event)"
           >
             <ng-template rvUiSlot="actions"
-              ><button
+              ><button rvControl
                 #columnsButton
                 class="rv-btn workbench-icon"
                 (click)="showColumns()"
@@ -187,7 +190,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
                 data-icon="columns"
               >
                 Columns</button
-              ><button
+              ><button rvControl
                 class="rv-btn workbench-icon"
                 (click)="exportGrid()"
                 aria-label="Export XLSX"
@@ -214,24 +217,24 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
             >
           </div>
           <div class="visit-selection__actions">
-            <button
+            <button rvControl
               class="rv-btn"
               [disabled]="!selectedAwaiting.length"
               (click)="confirmSelected()"
             >
               Confirm All</button
-            ><button
+            ><button rvControl
               class="rv-btn"
               [disabled]="!selectedDue.length"
               (click)="bookDue(selectedDue)"
             >
               Book All</button
-            ><button
+            ><button rvControl
               class="rv-btn visit-selection__remove"
               (click)="openDialog('remove-sites')"
             >
               Remove</button
-            ><button class="rv-btn" (click)="clearSelected()">Clear</button>
+            ><button rvControl class="rv-btn" (click)="clearSelected()">Clear</button>
           </div>
         </div>
       </div>
@@ -278,7 +281,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
       (cancel)="cancelDialog($event)"
       (close)="nativeDialogClosed()"
     >
-      <button
+      <button rvControl
         *ngIf="
           dialog === 'site' || dialog === 'edit-site' || dialog === 'booking'
         "
@@ -370,7 +373,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
       /></ng-container>
       <ng-container *ngIf="dialog === 'multiple'"
         ><h2>Visits on this day</h2>
-        <button
+        <button rvControl
           *ngFor="let item of multipleVisits"
           class="rv-btn"
           (click)="openMultiple(item)"
@@ -506,7 +509,7 @@ export class VisitPlannerAngular implements AfterViewInit, OnDestroy {
     selected: boolean,
   ) =>
     h('div', { class: 'option-content visit-status-multiselect-option' }, [
-      h('input', {
+      renderControl(h, 'input', {
         type: 'checkbox',
         checked: selected,
         readonly: true,

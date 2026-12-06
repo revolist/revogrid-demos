@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { CommonModule } from '@angular/common';
 import {
@@ -72,6 +73,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
   selector: 'campaign-performance-angular',
   standalone: true,
   imports: [
+    UiControlDirective,
     CommonModule,
     UiComponent,
     UiSlotDirective,
@@ -94,7 +96,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
           {{ projection.summary.live }} live in view • Sep 6 to Oct 5
         </p>
       </div>
-      <button
+      <button rvControl
         class="demo-shell__add rv-btn rv-btn-primary primary"
         aria-label="New Campaign"
         data-icon="plus"
@@ -137,7 +139,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
           (valueChange)="setQuery($event)"
         >
           <ng-template rvUiSlot="actions">
-            <button
+            <button rvControl
               #filterButton
               class="rv-btn workbench-icon"
               [attr.aria-label]="activeFilter ? 'Filter (active)' : 'Filter'"
@@ -146,13 +148,13 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
               (click)="openFilters()"
             >
               {{ activeFilter ? 'Filter (active)' : 'Filter' }}</button
-            ><button
+            ><button rvControl
               class="rv-btn"
               [attr.aria-pressed]="below"
               (click)="toggleBelow()"
             >
               Below target {{ projection.belowCount }}</button
-            ><button
+            ><button rvControl
               class="rv-btn workbench-icon"
               aria-label="Export"
               data-icon="download"
@@ -211,7 +213,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
       (cancel)="cancelDialog($event)"
       (close)="nativeDialogClosed()"
     >
-      <button
+      <button rvControl
         *ngIf="dialog === 'details' || dialog === 'edit'"
         type="button"
         class="scale-drawer-close"

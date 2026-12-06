@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl, Summary as UiSummary } from '@revolist/ui/react-control';
 import { useMemo, useRef, useState } from 'react';
 import { Menu, MenuItem, Tabs } from '@revolist/ui/react';
 import { compactMoney, money } from '../../../shared/workbench-values';
@@ -106,9 +107,9 @@ export function ProductDetails({
           </p>
         </div>
         <details ref={actions} className="product-profile__menu">
-          <summary aria-label="Product actions" aria-haspopup="menu">
+          <UiSummary aria-label="Product actions" aria-haspopup="menu">
             ⋯
-          </summary>
+          </UiSummary>
           <div>
             <Menu
               label="Product actions"
@@ -309,11 +310,11 @@ export function ProductDetails({
         )}
       </div>
       <div className="product-profile__footer">
-        <button className="rv-btn" data-icon="edit" onClick={onEdit}>
+        <UiButtonControl className="rv-btn" data-icon="edit" onClick={onEdit}>
           Edit Product
-        </button>
+        </UiButtonControl>
         <details ref={decisions} className="product-profile__decision">
-          <summary aria-haspopup="menu">Set Decision</summary>
+          <UiSummary aria-haspopup="menu">Set Decision</UiSummary>
           <div className="product-profile__decision-menu">
             <Menu
               label="Product decision"
@@ -329,7 +330,7 @@ export function ProductDetails({
                 </MenuItem>
               ))}
               <details ref={caps}>
-                <summary aria-haspopup="menu">Cap Discount</summary>
+                <UiSummary aria-haspopup="menu">Cap Discount</UiSummary>
                 <div className="product-profile__caps">
                   <Menu
                     label="Discount cap"

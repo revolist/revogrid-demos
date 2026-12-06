@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { computed, ref } from 'vue';
 import { Menu, MenuItem, Tabs } from '@revolist/ui/vue';
 import { compactMoney, money } from '../../../shared/workbench-values';
@@ -103,7 +104,7 @@ function choose(value: string | null, cap: number | null = null) {
         </p>
       </div>
       <details ref="actions" class="product-profile__menu">
-        <summary aria-label="Product actions" aria-haspopup="menu">⋯</summary>
+        <summary v-rv-control aria-label="Product actions" aria-haspopup="menu">⋯</summary>
         <div>
           <Menu label="Product actions" @close="() => closeMenu(actions)"
             ><MenuItem
@@ -307,11 +308,11 @@ function choose(value: string | null, cap: number | null = null) {
       </section>
     </div>
     <div class="product-profile__footer">
-      <button class="rv-btn" data-icon="edit" @click="emit('edit')">
+      <button v-rv-control class="rv-btn" data-icon="edit" @click="emit('edit')">
         Edit Product
       </button>
       <details ref="decisions" class="product-profile__decision">
-        <summary aria-haspopup="menu">Set Decision</summary>
+        <summary v-rv-control aria-haspopup="menu">Set Decision</summary>
         <div class="product-profile__decision-menu">
           <Menu label="Product decision" @close="() => closeMenu(decisions)"
             ><MenuItem
@@ -322,7 +323,7 @@ function choose(value: string | null, cap: number | null = null) {
               >{{ label }}</MenuItem
             >
             <details ref="caps">
-              <summary aria-haspopup="menu">Cap Discount</summary>
+              <summary v-rv-control aria-haspopup="menu">Cap Discount</summary>
               <div class="product-profile__caps">
                 <Menu label="Discount cap" @close="() => closeMenu(caps)"
                   ><MenuItem

@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
@@ -26,7 +27,7 @@ type Chart = Awaited<ReturnType<typeof createLollipopChart>>;
 @Component({
   selector: 'reliability-chart',
   standalone: true,
-  imports: [CommonModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, UiComponent],
   template: `<section class="reliability-chart" aria-label="Budget index">
     <div class="reliability-chart__head">
       <div>
@@ -44,7 +45,7 @@ type Chart = Awaited<ReturnType<typeof createLollipopChart>>;
             : 'No SLOs match'
         }}</small>
       </div>
-      <button class="rv-btn" [disabled]="!selected" (click)="showDetails()">
+      <button rvControl class="rv-btn" [disabled]="!selected" (click)="showDetails()">
         Details
       </button>
     </div>

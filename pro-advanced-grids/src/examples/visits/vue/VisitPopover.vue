@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { computed, nextTick, ref, watch } from 'vue';
 import { CalendarPicker, Menu, MenuItem } from '@revolist/ui/vue';
 import { fixedDate } from '../../../shared/workbench-values';
@@ -118,7 +119,7 @@ function signOff() {
         }}</span
       >
       <details ref="menuElement" class="visit-popover__menu">
-        <summary
+        <summary v-rv-control
           ref="menuTrigger"
           aria-label="More visit actions"
           role="button"
@@ -188,15 +189,15 @@ function signOff() {
       >
     </dl>
     <div v-if="effective !== 'Completed'" class="visit-popover__actions">
-      <button class="rv-btn" data-visit-icon="calendar" @click="open('move')">
+      <button v-rv-control class="rv-btn" data-visit-icon="calendar" @click="open('move')">
         Reschedule</button
-      ><button
+      ><button v-rv-control
         v-if="effective === 'Awaiting'"
         class="rv-btn rv-btn-primary primary"
         @click="emit('update', { status: 'Booked' }, 'Visit confirmed.')"
       >
         Confirm</button
-      ><button
+      ><button v-rv-control
         v-else-if="effective === 'Missed' || visit.day <= 4"
         class="rv-btn rv-btn-primary primary"
         data-visit-icon="check"
@@ -244,7 +245,7 @@ function signOff() {
     </div>
     <label v-if="mode === 'signoff'" class="workbench-field"
       ><span>Report No.</span
-      ><input
+      ><input v-rv-control
         v-model="report"
         class="rv-control"
         aria-label="Report No."
@@ -252,8 +253,8 @@ function signOff() {
         placeholder="Job sheet or certificate"
     /></label>
     <div class="visit-popover__actions">
-      <button type="button" class="rv-btn" @click="mode = 'body'">Back</button
-      ><button
+      <button v-rv-control type="button" class="rv-btn" @click="mode = 'body'">Back</button
+      ><button v-rv-control
         v-if="mode === 'signoff'"
         type="submit"
         class="rv-btn rv-btn-primary primary"

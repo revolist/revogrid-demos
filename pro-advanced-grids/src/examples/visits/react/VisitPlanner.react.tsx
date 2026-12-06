@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl, Input as UiInput } from '@revolist/ui/react-control';
 import plusIcon from '@fortawesome/fontawesome-free/svgs/solid/plus.svg?raw';
 import { applyDemoChartColors } from '../../../../../composables/demo-colors';
 import {
@@ -443,7 +444,7 @@ export default function VisitPlanner({
   }
   const renderStatusOption = (option: any, selected: boolean) => (
     <div className="option-content visit-status-multiselect-option">
-      <input
+      <UiInput
         type="checkbox"
         checked={selected}
         readOnly
@@ -514,7 +515,7 @@ export default function VisitPlanner({
             onChange={shift}
           />
         </div>
-        <button
+        <UiButtonControl
           className="demo-shell__add rv-btn rv-btn-primary primary"
           aria-label="Add Site"
           onClick={() => editSite()}
@@ -525,14 +526,14 @@ export default function VisitPlanner({
         <div className="workbench-toolbar">
           {!selectedIds.length ? (
             <div className="visit-toolbar-controls">
-              <button
+              <UiButtonControl
                 className="rv-btn"
                 data-icon="calendar-add"
                 onClick={() => bookVisit()}
               >
                 Book Visit
-              </button>
-              <button
+              </UiButtonControl>
+              <UiButtonControl
                 className="rv-btn"
                 data-icon="calendar-check"
                 disabled={!due.length}
@@ -544,7 +545,7 @@ export default function VisitPlanner({
                 onClick={() => bookDue(due)}
               >
                 Book All
-              </button>
+              </UiButtonControl>
               <Dropdown
                 className="rv-select"
                 source={options([
@@ -595,7 +596,7 @@ export default function VisitPlanner({
                 }}
                 actions={
                   <>
-                    <button
+                    <UiButtonControl
                       ref={columnsButton}
                       className="rv-btn workbench-icon"
                       onClick={showColumns}
@@ -603,15 +604,15 @@ export default function VisitPlanner({
                       data-icon="columns"
                     >
                       Columns
-                    </button>
-                    <button
+                    </UiButtonControl>
+                    <UiButtonControl
                       className="rv-btn workbench-icon"
                       onClick={exportGrid}
                       aria-label="Export XLSX"
                       data-icon="download"
                     >
                       Export XLSX
-                    </button>{' '}
+                    </UiButtonControl>{' '}
                   </>
                 }
               />
@@ -634,29 +635,29 @@ export default function VisitPlanner({
                 </span>
               </div>
               <div className="visit-selection__actions">
-                <button
+                <UiButtonControl
                   className="rv-btn"
                   disabled={!selectedAwaiting.length}
                   onClick={confirmSelected}
                 >
                   Confirm All
-                </button>
-                <button
+                </UiButtonControl>
+                <UiButtonControl
                   className="rv-btn"
                   disabled={!selectedDue.length}
                   onClick={() => bookDue(selectedDue)}
                 >
                   Book All
-                </button>
-                <button
+                </UiButtonControl>
+                <UiButtonControl
                   className="rv-btn visit-selection__remove"
                   onClick={() => setDialog('remove-sites')}
                 >
                   Remove
-                </button>
-                <button className="rv-btn" onClick={clearSelected}>
+                </UiButtonControl>
+                <UiButtonControl className="rv-btn" onClick={clearSelected}>
                   Clear
-                </button>
+                </UiButtonControl>
               </div>
             </div>
           )}
@@ -758,14 +759,14 @@ export default function VisitPlanner({
         {(dialog === 'site' ||
           dialog === 'edit-site' ||
           dialog === 'booking') && (
-          <button
+          <UiButtonControl
             type="button"
             className="visit-book-close"
             aria-label="Close"
             onClick={() => setDialog(null)}
           >
             ×
-          </button>
+          </UiButtonControl>
         )}
         {dialog === 'site' && current && (
           <SiteDetails
@@ -869,7 +870,7 @@ export default function VisitPlanner({
           <>
             <h2>Visits on this day</h2>
             {multipleVisits.map((item, index) => (
-              <button
+              <UiButtonControl
                 key={index}
                 className="rv-btn"
                 onClick={() => {
@@ -882,7 +883,7 @@ export default function VisitPlanner({
                 }}
               >
                 {services[item.service].label} · {item.status}
-              </button>
+              </UiButtonControl>
             ))}
           </>
         )}

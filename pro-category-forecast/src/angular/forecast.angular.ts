@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { editNewForecastLine } from '../forecast-new-line-editor';
 import { dropdownConfig } from '../../../composables/demo-dropdown';
 import { CommonModule } from '@angular/common';
@@ -61,6 +62,7 @@ type Dialog = 'profile' | 'edit' | 'delete' | 'growth' | null;
   selector: 'forecast-angular',
   standalone: true,
   imports: [
+    UiControlDirective,
     CommonModule,
     UiComponent,
     UiSlotDirective,
@@ -98,7 +100,7 @@ type Dialog = 'profile' | 'edit' | 'delete' | 'growth' | null;
           >
             <ng-template rvUiSlot="actions">
               <div class="forecast-filter">
-                <button
+                <button rvControl
                   #filterButton
                   type="button"
                   class="rv-btn forecast-filter__trigger forecast-icon"
@@ -111,7 +113,7 @@ type Dialog = 'profile' | 'edit' | 'delete' | 'growth' | null;
                   (click)="toggleFilter()"
                 ></button>
               </div>
-              <button
+              <button rvControl
                 #columnsButton
                 class="rv-btn forecast-button forecast-icon"
                 data-icon="columns"
@@ -119,7 +121,7 @@ type Dialog = 'profile' | 'edit' | 'delete' | 'growth' | null;
                 (click)="showColumns()"
               >
                 {{ text.columns }}</button
-              ><button
+              ><button rvControl
                 class="rv-btn forecast-button forecast-icon"
                 data-icon="download"
                 [attr.aria-label]="text.export"
@@ -143,7 +145,7 @@ type Dialog = 'profile' | 'edit' | 'delete' | 'growth' | null;
           (valueChange)="setPeriod($event)"
         />
       </div>
-      <button
+      <button rvControl
         #addButton
         class="demo-shell__add forecast-button primary rv-btn rv-btn-primary"
         [attr.aria-label]="text.add"
@@ -184,7 +186,7 @@ type Dialog = 'profile' | 'edit' | 'delete' | 'growth' | null;
           (valueChange)="setStatus($event)"
         />
       </div>
-      <button
+      <button rvControl
         class="forecast-button rv-btn"
         [disabled]="!projection.visibleDepartments.length"
         (click)="toggleAll()"
@@ -320,7 +322,7 @@ type Dialog = 'profile' | 'edit' | 'delete' | 'growth' | null;
           </h2>
           <label class="forecast-field"
             ><span>{{ text.growth }}</span
-            ><input
+            ><input rvControl
               type="range"
               class="rv-native-slider"
               min="-20"

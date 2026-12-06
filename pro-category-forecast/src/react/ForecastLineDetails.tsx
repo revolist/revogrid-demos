@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { Fragment, useState } from 'react';
 import { Tabs } from '@revolist/ui/react';
 import { personPortrait } from '../../../composables/demo-portraits';
@@ -64,7 +65,7 @@ export function ForecastLineDetails({
               role="group"
               aria-label={`${index + 1} of ${count}`}
             >
-              <button
+              <UiButtonControl
                 className="forecast-button"
                 type="button"
                 aria-label="Previous line"
@@ -72,11 +73,11 @@ export function ForecastLineDetails({
                 onClick={onPrevious}
               >
                 ‹
-              </button>
+              </UiButtonControl>
               <span>
                 {index + 1} of {count}
               </span>
-              <button
+              <UiButtonControl
                 className="forecast-button"
                 type="button"
                 aria-label="Next line"
@@ -84,16 +85,16 @@ export function ForecastLineDetails({
                 onClick={onNext}
               >
                 ›
-              </button>
+              </UiButtonControl>
             </div>
-            <button
+            <UiButtonControl
               className="forecast-button"
               type="button"
               aria-label="Close"
               onClick={onClose}
             >
               ×
-            </button>
+            </UiButtonControl>
           </div>
         </div>
         <h2 id="forecast-dialog-title">
@@ -221,9 +222,9 @@ export function ForecastLineDetails({
                       {detail.ratio >= 1 ? 'On plan' : 'Short of plan'}
                     </small>
                   ) : (
-                    <button className="forecast-button" onClick={onEdit}>
+                    <UiButtonControl className="forecast-button" onClick={onEdit}>
                       Set Plan
-                    </button>
+                    </UiButtonControl>
                   )}
                 </div>
                 {detail.ratio !== null && (
@@ -276,27 +277,27 @@ export function ForecastLineDetails({
         )}
       </div>
       <footer className="forecast-profile-footer">
-        <button
+        <UiButtonControl
           className="rv-btn rv-btn-danger forecast-profile-delete"
           data-icon="trash"
           onClick={onRemove}
         >
           Delete
-        </button>
-        <button
+        </UiButtonControl>
+        <UiButtonControl
           className="forecast-button"
           data-icon="download"
           onClick={() => exportForecastLine(line, detail.reading)}
         >
           Export CSV
-        </button>
-        <button
+        </UiButtonControl>
+        <UiButtonControl
           className="forecast-button primary rv-btn rv-btn-primary"
           data-icon="edit"
           onClick={onEdit}
         >
           Edit
-        </button>
+        </UiButtonControl>
       </footer>
     </div>
   );

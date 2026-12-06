@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
@@ -20,7 +21,7 @@ import type { Product } from '../product-model';
 @Component({
   selector: 'product-targets',
   standalone: true,
-  imports: [CommonModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, UiComponent],
   template: `<div class="product-targets">
     <div class="product-targets__header">
       <strong>Performance targets</strong>
@@ -77,9 +78,9 @@ import type { Product } from '../product-model';
       product status when applied.
     </p>
     <div class="product-targets__footer">
-      <button class="rv-btn" (click)="restore()">Restore defaults</button
-      ><button class="rv-btn" (click)="cancel.emit()">Cancel</button
-      ><button
+      <button rvControl class="rv-btn" (click)="restore()">Restore defaults</button
+      ><button rvControl class="rv-btn" (click)="cancel.emit()">Cancel</button
+      ><button rvControl
         class="rv-btn rv-btn-primary primary"
         (click)="apply.emit(draft)"
       >

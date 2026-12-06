@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { applyDemoChartColors } from '../../../../../composables/demo-colors';
 import { dropdownConfig as config } from '../../../../../composables/demo-dropdown';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -256,7 +257,7 @@ export default function ProjectBudget({
           <h1>{headerTitle}</h1>
           <p>Community studio buildout</p>
         </div>
-        <button
+        <UiButtonControl
           className="demo-shell__add rv-btn rv-btn-primary"
           aria-label="Add Line"
           onClick={() => controller?.dialogs.edit()}
@@ -272,7 +273,7 @@ export default function ProjectBudget({
         <div ref={toolbar} className="workbench-toolbar">
           <div className="budget-filters">
             {filters.map(([label, value]) => (
-              <button
+              <UiButtonControl
                 key={value}
                 className="rv-btn"
                 data-budget-status={value}
@@ -290,7 +291,7 @@ export default function ProjectBudget({
                 >
                   {projection?.counts[value] ?? 0}
                 </span>
-              </button>
+              </UiButtonControl>
             ))}
           </div>
           <Dropdown
@@ -327,21 +328,21 @@ export default function ProjectBudget({
                       controller?.setFilter(String(value));
                     }}
                   />
-                  <button
+                  <UiButtonControl
                     className="rv-btn budget-density"
                     aria-label="Compact rows"
                     aria-pressed={rowSize === 41}
                     onClick={() => setRowSize(41)}
                     dangerouslySetInnerHTML={{ __html: compactIcon }}
                   />
-                  <button
+                  <UiButtonControl
                     className="rv-btn budget-density"
                     aria-label="Comfortable rows"
                     aria-pressed={rowSize === 54}
                     onClick={() => setRowSize(54)}
                     dangerouslySetInnerHTML={{ __html: comfortableIcon }}
                   />
-                  <button
+                  <UiButtonControl
                     ref={columnsButton}
                     className="rv-btn workbench-icon"
                     data-icon="columns"
@@ -349,15 +350,15 @@ export default function ProjectBudget({
                     onClick={showColumns}
                   >
                     Columns
-                  </button>
-                  <button
+                  </UiButtonControl>
+                  <UiButtonControl
                     className="rv-btn workbench-icon"
                     data-icon="download"
                     aria-label="Export XLSX"
                     onClick={exportGrid}
                   >
                     Export XLSX
-                  </button>
+                  </UiButtonControl>
                 </>
               }
             />

@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { CommonModule } from '@angular/common';
 import {
@@ -24,7 +25,7 @@ import type { Product } from '../product-model';
 @Component({
   selector: 'product-edit-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, FormsModule, UiComponent],
   template: `<form (ngSubmit)="submit()">
     <h2>{{ product ? 'Edit Product' : 'New Product' }}</h2>
     <div class="scale-edit product-edit">
@@ -33,7 +34,7 @@ import type { Product } from '../product-model';
       </p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input
+        ><input rvControl
           [(ngModel)]="draft.label"
           name="label"
           class="rv-control"
@@ -76,7 +77,7 @@ import type { Product } from '../product-model';
           ><span>List Price</span>
           <div class="scale-edit__money">
             <span>$</span
-            ><input
+            ><input rvControl
               [(ngModel)]="draft.listPrice"
               name="listPrice"
               aria-label="List Price"
@@ -130,7 +131,7 @@ import type { Product } from '../product-model';
       >
       <label class="workbench-field"
         ><span>Units on hand</span
-        ><input
+        ><input rvControl
           [(ngModel)]="draft.onHand"
           name="onHand"
           class="rv-control"
@@ -142,7 +143,7 @@ import type { Product } from '../product-model';
       >
       <label class="workbench-field"
         ><span>Note</span
-        ><textarea
+        ><textarea rvControl
           [(ngModel)]="draft.note"
           name="note"
           class="rv-control"
@@ -153,7 +154,7 @@ import type { Product } from '../product-model';
       >
       <p *ngIf="error" class="scale-profile__error" role="alert">{{ error }}</p>
     </div>
-    <button
+    <button rvControl
       *ngIf="product && fromView"
       class="rv-btn"
       type="button"

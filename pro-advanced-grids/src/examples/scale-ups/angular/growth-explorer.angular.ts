@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import {
   dropdownConfig,
   stringOptions,
@@ -71,6 +72,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
   selector: 'growth-explorer-angular',
   standalone: true,
   imports: [
+    UiControlDirective,
     CommonModule,
     UiComponent,
     UiSlotDirective,
@@ -109,7 +111,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
           }"
           (valueChange)="setFilterStage($event)"
         />
-        <button class="rv-btn" (click)="toggleAll()">
+        <button rvControl class="rv-btn" (click)="toggleAll()">
           {{
             expanded.size === provinces.length ? 'Collapse all' : 'Expand all'
           }}
@@ -127,7 +129,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
         (valueChange)="setQuery($event)"
       >
         <ng-template rvUiSlot="actions">
-          <button
+          <button rvControl
             #columnsButton
             class="rv-btn workbench-icon"
             (click)="showColumns()"
@@ -135,7 +137,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
             data-icon="columns"
           >
             Columns</button
-          ><button
+          ><button rvControl
             class="rv-btn workbench-icon"
             (click)="exportGrid()"
             aria-label="Export XLSX"
@@ -145,7 +147,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
           </button>
         </ng-template>
       </rv-ui>
-      <button
+      <button rvControl
         class="demo-shell__add rv-btn rv-btn-primary primary"
         aria-label="Add Company"
         data-icon="plus"
@@ -217,7 +219,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
       (cancel)="cancelDialog($event)"
       (close)="nativeDialogClosed()"
     >
-      <button
+      <button rvControl
         *ngIf="dialog === 'company' || dialog === 'edit'"
         class="scale-drawer-close"
         type="button"

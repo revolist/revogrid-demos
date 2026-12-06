@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
@@ -23,7 +24,7 @@ import { mountSupplierDetailCharts } from '../supplier-quality-detail-charts';
 @Component({
   selector: 'supplier-quality-details',
   standalone: true,
-  imports: [CommonModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, UiComponent],
   template: `<h2>{{ supplier.name }}</h2>
     <div class="quality-detail">
       <p class="quality-detail__meta">
@@ -99,9 +100,9 @@ import { mountSupplierDetailCharts } from '../supplier-quality-detail-charts';
         >
       </section>
       <div class="quality-detail__actions">
-        <button class="rv-btn" (click)="edit.emit(supplier)">
+        <button rvControl class="rv-btn" (click)="edit.emit(supplier)">
           Edit supplier</button
-        ><button class="rv-btn rv-btn-danger" (click)="remove.emit(supplier)">
+        ><button rvControl class="rv-btn rv-btn-danger" (click)="remove.emit(supplier)">
           Delete supplier
         </button>
       </div>

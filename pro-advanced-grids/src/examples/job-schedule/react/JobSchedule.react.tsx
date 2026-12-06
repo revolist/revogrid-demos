@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -435,7 +436,7 @@ export default function JobSchedule({
             {filtered.length} jobs · {crewMembers.length} crew members
           </p>
         </div>
-        <button
+        <UiButtonControl
           className="demo-shell__add rv-btn rv-btn-primary"
           aria-label="Add Job"
           onClick={() => editJob()}
@@ -472,27 +473,27 @@ export default function JobSchedule({
               role="group"
               aria-label="Weeks"
             >
-              <button
+              <UiButtonControl
                 className="rv-btn"
                 aria-label="Earlier week"
                 onClick={() => setFirstDay((day) => day - 7)}
               >
                 ‹
-              </button>
-              <button
+              </UiButtonControl>
+              <UiButtonControl
                 className="rv-btn"
                 disabled={firstDay === 7}
                 onClick={() => setFirstDay(7)}
               >
                 Today
-              </button>
-              <button
+              </UiButtonControl>
+              <UiButtonControl
                 className="rv-btn"
                 aria-label="Later week"
                 onClick={() => setFirstDay((day) => day + 7)}
               >
                 ›
-              </button>
+              </UiButtonControl>
             </div>
             <div className="workbench-toolbar-spacer" />
             <SearchActionBar
@@ -503,7 +504,7 @@ export default function JobSchedule({
               onValueChange={setQuery}
               actions={
                 <>
-                  <button
+                  <UiButtonControl
                     ref={columnsButton}
                     className="rv-btn workbench-icon"
                     aria-label="Columns"
@@ -511,7 +512,7 @@ export default function JobSchedule({
                     onClick={() => void showColumns()}
                   >
                     Columns
-                  </button>{' '}
+                  </UiButtonControl>{' '}
                 </>
               }
             />
@@ -526,22 +527,22 @@ export default function JobSchedule({
               if (!open) void clearSelection();
             }}
           >
-            <button
+            <UiButtonControl
               className="rv-btn"
               disabled={!canSlideJobs(selected)}
               onClick={() => startSlide(selected)}
             >
               Slide
-            </button>
-            <button
+            </UiButtonControl>
+            <UiButtonControl
               className="rv-btn rv-btn-danger"
               onClick={() => deleteJobs(selected)}
             >
               Delete
-            </button>
-            <button className="rv-btn" onClick={() => void clearSelection()}>
+            </UiButtonControl>
+            <UiButtonControl className="rv-btn" onClick={() => void clearSelection()}>
               Clear
-            </button>
+            </UiButtonControl>
           </ActionBar>
         )}
         <Toaster toaster={toaster} position="top-center" visibleCount={3} />

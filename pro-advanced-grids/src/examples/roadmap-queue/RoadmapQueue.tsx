@@ -1,3 +1,4 @@
+import { Input as UiInput } from '@revolist/ui/react-control';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
 import { Dropdown, SearchInput } from '@revolist/ui/react';
@@ -250,7 +251,7 @@ export default function RoadmapQueue() {
           <form onSubmit={add}>
             <label>
               Work item{' '}
-              <input
+              <UiInput
                 value={draft}
                 required
                 onChange={(event) => setDraft(event.target.value)}

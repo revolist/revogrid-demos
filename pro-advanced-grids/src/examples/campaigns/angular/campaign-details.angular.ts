@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
@@ -27,7 +28,7 @@ import type { Campaign } from '../data/campaign-fixtures';
 @Component({
   selector: 'campaign-details',
   standalone: true,
-  imports: [CommonModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, UiComponent],
   template: ` <div class="scale-profile campaign-profile">
     <div class="campaign-profile__heading">
       <span class="scale-profile__id">{{ row.id }}</span>
@@ -62,11 +63,11 @@ import type { Campaign } from '../data/campaign-fixtures';
         </div>
       </div>
       <div class="campaign-profile__header-actions">
-        <button class="rv-btn" data-icon="edit" (click)="edit.emit()">
+        <button rvControl class="rv-btn" data-icon="edit" (click)="edit.emit()">
           Edit</button
-        ><button class="rv-btn" (click)="pause.emit()">
+        ><button rvControl class="rv-btn" (click)="pause.emit()">
           {{ row.status === 'Paused' ? 'Resume' : 'Pause' }}</button
-        ><button
+        ><button rvControl
           class="rv-btn rv-btn-danger"
           data-icon="trash"
           (click)="remove.emit()"

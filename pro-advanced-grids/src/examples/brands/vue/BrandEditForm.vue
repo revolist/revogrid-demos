@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import {
   dropdownConfig as config,
   stringOptions as options,
@@ -57,7 +58,7 @@ function submit() {
       </p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input
+        ><input v-rv-control
           v-model="draft.label"
           class="rv-control"
           aria-label="Brand name"
@@ -151,7 +152,7 @@ function submit() {
       /></label>
       <p v-if="error" class="scale-profile__error" role="alert">{{ error }}</p>
     </div>
-    <button
+    <button v-rv-control
       v-if="brand && fromView"
       class="rv-btn"
       type="button"

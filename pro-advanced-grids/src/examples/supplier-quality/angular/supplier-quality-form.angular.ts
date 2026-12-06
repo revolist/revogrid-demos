@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import {
   dropdownConfig,
   stringOptions,
@@ -22,13 +23,13 @@ import { renderPersonOption } from '../../../shared/person-option';
 @Component({
   selector: 'supplier-quality-edit-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, FormsModule, UiComponent],
   template: `<form (ngSubmit)="save.emit(draft)">
     <h2>{{ supplier ? 'Edit Supplier' : 'New Supplier' }}</h2>
     <p>No lots until its first inspection.</p>
     <label class="workbench-field"
       ><span>Name</span
-      ><input class="rv-control" required name="name" [(ngModel)]="draft.name"
+      ><input rvControl class="rv-control" required name="name" [(ngModel)]="draft.name"
     /></label>
     <div class="workbench-field">
       <span>Division</span

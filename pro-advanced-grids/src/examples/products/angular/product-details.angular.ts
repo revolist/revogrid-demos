@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
@@ -29,7 +30,7 @@ import type { Product } from '../product-model';
 @Component({
   selector: 'product-details',
   standalone: true,
-  imports: [CommonModule, UiComponent, UiMenu, UiSlotDirective],
+  imports: [UiControlDirective, CommonModule, UiComponent, UiMenu, UiSlotDirective],
   template: `<div class="scale-profile product-profile">
     <div class="product-profile__heading">
       <span
@@ -61,11 +62,11 @@ import type { Product } from '../product-model';
         </p>
       </div>
       <details #actions class="product-profile__menu">
-        <summary aria-label="Product actions" aria-haspopup="menu">⋯</summary>
+        <summary rvControl aria-label="Product actions" aria-haspopup="menu">⋯</summary>
         <div>
           <rv-menu label="Product actions" (closeEvent)="closeActions()"
             ><ng-template rvUiSlot="default"
-              ><button
+              ><button rvControl
                 role="menuitem"
                 class="rv-menu-item"
                 (click)="deleteProduct()"
@@ -256,15 +257,15 @@ import type { Product } from '../product-model';
       </section>
     </div>
     <div class="product-profile__footer">
-      <button class="rv-btn" data-icon="edit" (click)="edit.emit()">
+      <button rvControl class="rv-btn" data-icon="edit" (click)="edit.emit()">
         Edit Product
       </button>
       <details #decisions class="product-profile__decision">
-        <summary aria-haspopup="menu">Set Decision</summary>
+        <summary rvControl aria-haspopup="menu">Set Decision</summary>
         <div class="product-profile__decision-menu">
           <rv-menu label="Product decision" (closeEvent)="closeDecisions()"
             ><ng-template rvUiSlot="default"
-              ><button
+              ><button rvControl
                 *ngFor="let item of decisionsOptions"
                 role="menuitem"
                 class="rv-menu-item"
@@ -274,11 +275,11 @@ import type { Product } from '../product-model';
                 {{ item[1] }}
               </button>
               <details #caps (keydown.escape)="closeCapsEvent($event)">
-                <summary aria-haspopup="menu">Cap Discount</summary>
+                <summary rvControl aria-haspopup="menu">Cap Discount</summary>
                 <div class="product-profile__caps">
                   <rv-menu label="Discount cap" (closeEvent)="closeCaps()"
                     ><ng-template rvUiSlot="default"
-                      ><button
+                      ><button rvControl
                         *ngFor="let value of capOptions"
                         role="menuitem"
                         class="rv-menu-item"
@@ -290,7 +291,7 @@ import type { Product } from '../product-model';
                   >
                 </div>
               </details>
-              <button
+              <button rvControl
                 role="menuitem"
                 class="rv-menu-item"
                 (click)="choose(null)"

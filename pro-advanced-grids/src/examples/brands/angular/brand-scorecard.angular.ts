@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { CommonModule } from '@angular/common';
 import {
@@ -58,6 +59,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
   selector: 'brand-scorecard-angular',
   standalone: true,
   imports: [
+    UiControlDirective,
     CommonModule,
     UiComponent,
     UiSlotDirective,
@@ -76,7 +78,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
         <div class="workbench-header-title-row"><h1>Brand Scorecard</h1></div>
         <p>{{ subtitle }}</p>
       </div>
-      <button
+      <button rvControl
         class="demo-shell__add rv-btn rv-btn-primary primary"
         aria-label="Add Brand"
         data-icon="plus"
@@ -96,7 +98,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
               config: config('Charted metric'),
             }"
             (valueChange)="setMetric($event)"
-          /><button
+          /><button rvControl
             class="rv-btn"
             [attr.aria-label]="'Rank brands by ' + selected.label"
             [attr.aria-pressed]="reverse"
@@ -118,7 +120,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
             config: config('Season decision'),
           }"
           (valueChange)="setDecision($event)"
-        /><button
+        /><button rvControl
           class="rv-btn"
           [attr.aria-label]="reviewLabel"
           [attr.aria-pressed]="reviewOnly"
@@ -140,7 +142,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
             (valueChange)="setQuery($event)"
           >
             <ng-template rvUiSlot="actions">
-              <button
+              <button rvControl
                 #columnsButton
                 class="rv-btn workbench-icon"
                 (click)="showColumns()"
@@ -148,7 +150,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
                 data-icon="columns"
               >
                 Columns</button
-              ><button
+              ><button rvControl
                 class="rv-btn workbench-icon"
                 (click)="exportGrid()"
                 aria-label="Export XLSX"
@@ -203,7 +205,7 @@ import '../../job-schedule/styles/job-schedule-framework.scss';
       (cancel)="cancelDialog($event)"
       (close)="nativeDialogClosed()"
     >
-      <button
+      <button rvControl
         *ngIf="dialog === 'details' || dialog === 'edit'"
         class="scale-drawer-close"
         type="button"

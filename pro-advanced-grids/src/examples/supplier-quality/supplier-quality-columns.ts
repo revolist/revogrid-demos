@@ -233,8 +233,7 @@ export function createSupplierColumns(context: SupplierColumnContext) {
               actionLabel: `${row.expanded ? 'Collapse' : 'Expand'} ${row.division} ${row.tier ?? 'division'}`,
               leading: row.tier
                 ? (h) =>
-                    h(
-                      'button',
+                    renderControl(h, 'button',
                       {
                         type: 'button',
                         class: 'quality-tier-add demo-cell-add',

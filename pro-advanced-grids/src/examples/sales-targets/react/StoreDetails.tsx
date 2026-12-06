@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { useState } from 'react';
 import { Tabs } from '@revolist/ui/react';
 import { number } from '../../../shared/workbench-values';
@@ -58,7 +59,7 @@ export function StoreDetails({
         <div className="scale-profile__meta">
           <span className="scale-profile__id">{store.id}</span>
           <div className="scale-profile__navigation">
-            <button
+            <UiButtonControl
               className="rv-btn"
               type="button"
               aria-label="Previous store"
@@ -66,11 +67,11 @@ export function StoreDetails({
               onClick={onPrevious}
             >
               ‹
-            </button>
+            </UiButtonControl>
             <span>
               {index + 1} of {count}
             </span>
-            <button
+            <UiButtonControl
               className="rv-btn"
               type="button"
               aria-label="Next store"
@@ -78,7 +79,7 @@ export function StoreDetails({
               onClick={onNext}
             >
               ›
-            </button>
+            </UiButtonControl>
           </div>
         </div>
         <div className="scale-profile__name">
@@ -316,28 +317,28 @@ export function StoreDetails({
       </div>
       <div className="workbench-actions">
         <div className="scale-profile__footer-extra">
-          <button
+          <UiButtonControl
             className="rv-btn rv-btn-danger scale-profile__delete"
             data-icon="trash"
             onClick={onRemove}
           >
             Delete
-          </button>
-          <button
+          </UiButtonControl>
+          <UiButtonControl
             className="rv-btn"
             data-icon="download"
             onClick={() => exportStoreCsv(store)}
           >
             Export CSV
-          </button>
+          </UiButtonControl>
         </div>
-        <button
+        <UiButtonControl
           className="rv-btn rv-btn-primary primary"
           data-icon="edit"
           onClick={onEdit}
         >
           Edit
-        </button>
+        </UiButtonControl>
       </div>
     </div>
   );

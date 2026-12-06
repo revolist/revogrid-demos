@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { computed, ref } from 'vue';
 import { Checkbox, DialogActionFooter, Dropdown, RadioGroup } from '@revolist/ui/vue';
@@ -60,7 +61,7 @@ function submit() {
       </p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input
+        ><input v-rv-control
           v-model="draft.label"
           class="rv-control"
           aria-label="Site name"
@@ -70,7 +71,7 @@ function submit() {
       /></label>
       <label class="workbench-field"
         ><span>Address</span
-        ><input
+        ><input v-rv-control
           v-model="draft.address"
           class="rv-control"
           aria-label="Address"
@@ -145,7 +146,7 @@ function submit() {
       </fieldset>
       <p v-if="error" class="visit-book-error" role="alert">{{ error }}</p>
     </div>
-    <button
+    <button v-rv-control
       v-if="site"
       class="rv-btn rv-btn-danger"
       type="button"

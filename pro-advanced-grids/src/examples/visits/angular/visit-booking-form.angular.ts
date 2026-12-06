@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { CommonModule } from '@angular/common';
 import {
@@ -41,7 +42,7 @@ import {
 @Component({
   selector: 'visit-booking-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiComponent],
+  imports: [UiControlDirective, CommonModule, FormsModule, UiComponent],
   template: ` <form (ngSubmit)="submit()">
       <h2>{{ editing ? 'Edit Visit' : 'Book Visit' }}</h2>
       <div class="visit-book-editor visit-book-editor--visit">
@@ -81,7 +82,7 @@ import {
         <div class="visit-book-row">
           <div class="workbench-field">
             <span>Date</span
-            ><button
+            ><button rvControl
               #dateTrigger
               type="button"
               [class]="'visit-book-date-trigger ' + (draft.date ? '' : 'empty')"
@@ -148,7 +149,7 @@ import {
           >Confirmed once the vendor has said yes to the day</small
         ><label class="workbench-field"
           ><span>Notes for the Crew</span
-          ><textarea
+          ><textarea rvControl
             [(ngModel)]="draft.notes"
             name="notes"
             aria-label="Notes for the Crew"
@@ -158,7 +159,7 @@ import {
         </label>
         <p *ngIf="error" class="visit-book-error" role="alert">{{ error }}</p>
       </div>
-      <button
+      <button rvControl
         *ngIf="fromView"
         type="button"
         class="rv-btn"

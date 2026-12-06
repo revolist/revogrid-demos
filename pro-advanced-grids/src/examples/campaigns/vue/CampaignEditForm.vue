@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import {
   dropdownConfig as config,
   stringOptions as options,
@@ -61,7 +62,7 @@ function submit() {
       </p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input
+        ><input v-rv-control
           v-model="draft.label"
           class="rv-control"
           aria-label="Campaign name"
@@ -142,7 +143,7 @@ function submit() {
           ><span>30-Day Budget</span>
           <div class="scale-edit__money">
             <span>$</span
-            ><input
+            ><input v-rv-control
               v-model.number="draft.budget"
               aria-label="30-Day Budget"
               class="rv-control"
@@ -155,7 +156,7 @@ function submit() {
         ><label class="workbench-field"
           ><span>Target ROAS</span>
           <div class="scale-edit__money">
-            <input
+            <input v-rv-control
               v-model.number="draft.target"
               aria-label="Target ROAS"
               class="rv-control"
@@ -169,7 +170,7 @@ function submit() {
       </div>
       <p v-if="error" class="scale-profile__error" role="alert">{{ error }}</p>
     </div>
-    <button
+    <button v-rv-control
       v-if="row && fromView"
       class="rv-btn"
       type="button"

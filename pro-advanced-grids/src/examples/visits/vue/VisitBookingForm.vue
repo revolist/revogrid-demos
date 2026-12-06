@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { dropdownConfig as config } from '../../../../../composables/demo-dropdown';
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
 import {
@@ -239,7 +240,7 @@ function submit() {
       <div class="visit-book-row">
         <div class="workbench-field">
           <span>Date</span
-          ><button
+          ><button v-rv-control
             ref="dateTrigger"
             type="button"
             class="visit-book-date-trigger"
@@ -330,7 +331,7 @@ function submit() {
         >Confirmed once the vendor has said yes to the day</small
       ><label class="workbench-field"
         ><span>Notes for the Crew</span
-        ><textarea
+        ><textarea v-rv-control
           v-model="draft.notes"
           aria-label="Notes for the Crew"
           placeholder="Access, parking, who to ask for"
@@ -339,7 +340,7 @@ function submit() {
       </label>
       <p v-if="error" class="visit-book-error" role="alert">{{ error }}</p>
     </div>
-    <button v-if="fromView" type="button" class="rv-btn" @click="emit('back')">
+    <button v-rv-control v-if="fromView" type="button" class="rv-btn" @click="emit('back')">
       Back</button
     ><DialogActionFooter
       class-name="workbench-actions"

@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { CommonModule } from '@angular/common';
 import {
@@ -57,6 +58,7 @@ type Chart = Awaited<ReturnType<typeof createLollipopChart>>;
   selector: 'reliability-index-angular',
   standalone: true,
   imports: [
+    UiControlDirective,
     CommonModule,
     UiComponent,
     UiSlotDirective,
@@ -79,7 +81,7 @@ type Chart = Awaited<ReturnType<typeof createLollipopChart>>;
           {{ paging }} paging
         </p>
       </div>
-      <button
+      <button rvControl
         class="demo-shell__add rv-btn rv-btn-primary"
         aria-label="New SLO"
         (click)="edit()"
@@ -112,7 +114,7 @@ type Chart = Awaited<ReturnType<typeof createLollipopChart>>;
           (valueChange)="setQuery($event)"
         >
           <ng-template rvUiSlot="actions"
-            ><button
+            ><button rvControl
               #columnsButton
               class="rv-btn workbench-icon"
               (click)="showColumns()"
@@ -120,7 +122,7 @@ type Chart = Awaited<ReturnType<typeof createLollipopChart>>;
               data-icon="columns"
             >
               Columns</button
-            ><button
+            ><button rvControl
               class="rv-btn workbench-icon"
               (click)="exportGrid()"
               aria-label="Export XLSX"

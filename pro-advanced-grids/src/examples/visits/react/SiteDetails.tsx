@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl, Summary as UiSummary } from '@revolist/ui/react-control';
 import { useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
 import { Menu, MenuItem, Tabs } from '@revolist/ui/react';
@@ -139,14 +140,14 @@ export function SiteDetails({
                 <strong>History</strong>
                 <small>Signed-off visits and today’s changes</small>
               </div>
-              <button
+              <UiButtonControl
                 className="rv-btn"
                 onClick={() =>
                   exportSiteHistory(site, detail.history, detail.changes)
                 }
               >
                 Export CSV
-              </button>
+              </UiButtonControl>
             </div>
             <div className="visit-kitchen-history__list">
               {detail.changes.map((item, index) => (
@@ -198,9 +199,9 @@ export function SiteDetails({
       </div>
       <div className="workbench-actions">
         <details ref={menu} className="visit-kitchen-view__menu">
-          <summary aria-label="More actions" role="button" aria-haspopup="menu">
+          <UiSummary aria-label="More actions" role="button" aria-haspopup="menu">
             ⋯
-          </summary>
+          </UiSummary>
           <div>
             <Menu label="Site actions" onClose={closeMenu}>
               <MenuItem
@@ -222,16 +223,16 @@ export function SiteDetails({
             </Menu>
           </div>
         </details>
-        <button className="rv-btn" data-icon="edit" onClick={onEdit}>
+        <UiButtonControl className="rv-btn" data-icon="edit" onClick={onEdit}>
           Edit
-        </button>
-        <button
+        </UiButtonControl>
+        <UiButtonControl
           className="rv-btn rv-btn-primary primary"
           data-icon="calendar-add"
           onClick={() => onBook({ kitchen: site })}
         >
           Book Visit
-        </button>
+        </UiButtonControl>
       </div>
     </div>
   );

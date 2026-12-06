@@ -1,3 +1,4 @@
+import { ButtonControl as UiButtonControl, Input as UiInput } from '@revolist/ui/react-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { useState } from 'react';
 import { Checkbox, DialogActionFooter, Dropdown, RadioGroup } from '@revolist/ui/react';
@@ -68,7 +69,7 @@ export function SiteEditForm({
         </p>
         <label className="workbench-field">
           <span>Name</span>
-          <input
+          <UiInput
             value={draft.label}
             onChange={(event) => update('label', event.target.value)}
             className="rv-control"
@@ -80,7 +81,7 @@ export function SiteEditForm({
         </label>
         <label className="workbench-field">
           <span>Address</span>
-          <input
+          <UiInput
             value={draft.address}
             onChange={(event) => update('address', event.target.value)}
             className="rv-control"
@@ -160,13 +161,13 @@ export function SiteEditForm({
         )}
       </div>
       {site && (
-        <button
+        <UiButtonControl
           className="rv-btn rv-btn-danger"
           type="button"
           onClick={onRemove}
         >
           Delete site
-        </button>
+        </UiButtonControl>
       )}
       <DialogActionFooter
         className="workbench-actions"

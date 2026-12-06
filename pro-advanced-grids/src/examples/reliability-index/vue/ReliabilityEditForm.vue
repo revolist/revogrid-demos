@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import {
   dropdownConfig as config,
   stringOptions as options,
@@ -15,15 +16,15 @@ const draft = ref(createSloDraft(props.row));
   <form @submit.prevent="emit('save', draft)">
     <h2>{{ row ? 'Edit SLO' : 'New SLO' }}</h2>
     <label class="workbench-field"
-      ><span>Name</span><input v-model="draft.name" class="rv-control" required
+      ><span>Name</span><input v-rv-control v-model="draft.name" class="rv-control" required
     /></label>
     <label class="workbench-field"
       ><span>Service</span
-      ><input v-model="draft.service" class="rv-control" required
+      ><input v-rv-control v-model="draft.service" class="rv-control" required
     /></label>
     <label class="workbench-field"
       ><span>Objective %</span
-      ><input
+      ><input v-rv-control
         v-model.number="draft.objective"
         class="rv-control"
         type="number"
@@ -47,7 +48,7 @@ const draft = ref(createSloDraft(props.row));
       />
     </div>
     <label class="workbench-field"
-      ><span>Owner</span><input v-model="draft.owner" class="rv-control"
+      ><span>Owner</span><input v-rv-control v-model="draft.owner" class="rv-control"
     /></label>
     <div class="workbench-field">
       <span>Team</span
