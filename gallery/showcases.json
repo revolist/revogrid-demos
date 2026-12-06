@@ -294,7 +294,7 @@
     "productUrl": "https://pro.rv-grid.com/",
     "frameworks": ["ts", "react", "vue", "angular"],
     "highlights": [
-      "Twelve scenarios",
+      "Thirteen scenarios",
       "Interactive grid controls",
       "In-memory editing"
     ],

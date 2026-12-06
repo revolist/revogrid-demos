@@ -61,6 +61,7 @@ const showcaseGroups = [
       'advanced:service-visits',
       'advanced:job-schedule',
       'advanced:project-budget',
+      'advanced:roadmap-queue',
       'gantt',
       'kanban',
       'scheduler',
@@ -107,16 +108,19 @@ const advancedGridExamples = [
   ['brand-scorecard', 'Brand Scorecard'],
   ['project-budget', 'Project Budget Tracker'],
   ['patient-cohorts', 'Patient Access'],
+  ['roadmap-queue', 'Exhibition Preparation', 'png'],
 ];
-const scenarioShowcases = advancedGridExamples.map(([id, title]) => ({
-  slug: `advanced:${id}`,
-  title,
-  summary: 'Interactive grid example',
-  edition: 'Pro',
-  frameworks: ['ts', 'react', 'vue', 'angular'],
-  href: `/examples/${id}/`,
-  preview: `/assets/previews/${id}.jpg`,
-}));
+const scenarioShowcases = advancedGridExamples.map(
+  ([id, title, imageExtension = 'jpg']) => ({
+    slug: `advanced:${id}`,
+    title,
+    summary: 'Interactive grid example',
+    edition: 'Pro',
+    frameworks: ['ts', 'react', 'vue', 'angular'],
+    href: `/examples/${id}/`,
+    preview: `/assets/previews/${id}.${imageExtension}`,
+  }),
+);
 const galleryCatalog = [
   ...catalog.filter((showcase) => showcase.slug !== 'advanced-grids'),
   ...scenarioShowcases,

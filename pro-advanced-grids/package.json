@@ -1,7 +1,7 @@
 {
   "name": "revogrid-demo-pro-advanced-grids",
   "version": "1.0.0",
-  "description": "Twelve advanced RevoGrid Pro examples for TypeScript, React, Vue, and Angular.",
+  "description": "Advanced RevoGrid Pro examples for TypeScript, React, Vue, and Angular.",
   "private": true,
   "type": "module",
   "engines": {
