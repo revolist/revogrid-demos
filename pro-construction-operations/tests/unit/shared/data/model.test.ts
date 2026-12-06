@@ -124,6 +124,23 @@ describe('Pebblestone construction CSV adapter', () => {
       changed.find((task) => task.id === 'task:2801:lookahead:3')?.name,
     ).toBe('Install glass panels L1 East — revised');
   });
+  it('extends the parent schedule to include an edited execution task', () => {
+    const taskId = 'task:2801:lookahead:3';
+    const parentId = 'task:2801:22';
+    const changed = applyConstructionTaskPatch(CONSTRUCTION_MODEL.tasks, {
+      taskId,
+      sourcePatch: { endDate: '2026-10-02' },
+    });
+
+    expect(
+      projectSource(CONSTRUCTION_MODEL, '2801', changed).find(
+        (task) => task.id === parentId,
+      )?.endDate,
+    ).toBe('2026-10-02');
+    expect(changed.find((task) => task.id === parentId)?.endDate).toBe(
+      '2026-09-25',
+    );
+  });
   it('persists project-summary edits separately from task records', () => {
     const project = CONSTRUCTION_MODEL.projects.find(
       (item) => item.id === 'project:2814',
