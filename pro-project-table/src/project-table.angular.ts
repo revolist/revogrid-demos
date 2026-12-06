@@ -2,9 +2,11 @@ import '@revolist/ui/styles.css';
 import { UiControlDirective } from '@revolist/ui/angular-control';
 import { CommonModule } from '@angular/common';
 import {
+  ChangeDetectorRef,
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
+  inject,
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
@@ -330,6 +332,7 @@ export class ColorGridComponent implements OnDestroy {
   @ViewChild('gridRef', { static: true, read: ElementRef })
   gridRef!: ElementRef<HTMLRevoGridElement>;
 
+  private readonly changeDetector = inject(ChangeDetectorRef);
   theme = currentTheme().isDark() ? 'darkMaterial' : 'material';
   private readonly disconnectTheme = observeCurrentTheme((isDark) => {
     this.theme = isDark ? 'darkMaterial' : 'material';
@@ -399,6 +402,7 @@ export class ColorGridComponent implements OnDestroy {
       setColumns: (columns) => {
         this.columns = columns as typeof this.columns;
         this.syncToolbarState();
+        this.changeDetector.markForCheck();
       },
       getHiddenColumns: () => this.hiddenColumns,
       setHiddenColumns: (columns) => {

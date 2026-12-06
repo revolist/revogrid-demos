@@ -39,7 +39,6 @@ import {
   renderProjectRating,
   renderProjectSkillBadge,
   sectionTone,
-  tone,
 } from './renderers';
 import {
   renderBlockFilterHeader,
@@ -442,20 +441,7 @@ function createProjectDynamicColumn(
 
   if (item.id === 'status') {
     return {
-      column: {
-        ...base,
-        size: 128,
-        columnType: 'dropdown',
-        filter: ['selection'],
-        filterPlaceholder: 'All',
-        dropdown: { source: projectStatusOptions, syncCellTemplate: true },
-        cellTemplate: (h, props) =>
-          h(
-            'span',
-            { class: `project-block project-block--${tone(props.value)}` },
-            props.value,
-          ),
-      },
+      column: createBlockColumn(item.label, prop, 128, projectStatusOptions),
       defaultValue: (row) => row.status,
     };
   }

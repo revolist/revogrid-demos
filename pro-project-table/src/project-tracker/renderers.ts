@@ -1,5 +1,5 @@
 import { avatarTemplate } from '@revolist/revogrid-pro';
-import type { ColumnRegular } from '@revolist/revogrid';
+import type { ColumnProp, ColumnRegular } from '@revolist/revogrid';
 import type { ProjectGroupProp, ProjectRow, ProjectSection } from './types';
 import { projectOwnerProfiles } from './options';
 
@@ -48,7 +48,7 @@ function formatGroupLabel(groupProp: ProjectGroupProp, value: unknown) {
 
 function createBlockColumn(
   name: string,
-  prop: 'status' | 'priority' | 'risk',
+  prop: ColumnProp,
   size: number,
   source: Array<{ value: string; label: string; tone: string }>,
   filterHeaderTemplate?: ColumnRegular['filterHeaderTemplate'],
