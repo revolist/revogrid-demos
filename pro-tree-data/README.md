@@ -8,7 +8,6 @@ Angular. It moves the maintained Tree Data example into the standalone
 
 - Flat `id` and `parentId` records projected into an expandable hierarchy
 - Expand all, collapse all, and animated branch transitions
-- Sticky parent rows that can be toggled at runtime
 - Tree-aware row selection and drag-and-drop ordering
 - Selection filters, sorting, range selection, and column resizing
 - Styled avatars, status badges, and currency values

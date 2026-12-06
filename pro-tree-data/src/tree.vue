@@ -11,7 +11,6 @@
           @click="exportToExcel"
         />
       </ButtonGroup>
-      <Switch v-model:checked="stickyParents" label="Sticky parents" />
     </div>
     <RevoGrid
       ref="gridRef"
@@ -24,7 +23,6 @@
       :row-order.prop="TREE_ROW_ORDER_CONFIG"
       :row-select.prop="TREE_ROW_SELECT_CONFIG"
       :tree.prop="treeConfig"
-      :sticky-cells.prop="TREE_STICKY_CELLS_CONFIG"
       :range="true"
       :readonly="true"
       :resize="true"
@@ -63,9 +61,8 @@ import {
   TREE_PLUGINS,
   TREE_ROW_ORDER_CONFIG,
   TREE_ROW_SELECT_CONFIG,
-  TREE_STICKY_CELLS_CONFIG,
 } from './tree.shared';
-import { ButtonGroup, IconButton, Switch } from '@revolist/ui/vue';
+import { ButtonGroup, IconButton } from '@revolist/ui/vue';
 import expandIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-down.svg?raw';
 import collapseIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-up.svg?raw';
 import excelIcon from '@fortawesome/fontawesome-free/svgs/solid/file-excel.svg?raw';
@@ -75,12 +72,9 @@ const gridRef = ref<{ $el: HTMLRevoGridElement } | HTMLRevoGridElement | null>(
   null,
 );
 const rows = ref(createTreeRows());
-const stickyParents = ref(true);
 const exporting = ref(false);
 const expandedRowIds = ref<Set<string> | undefined>();
-const columns = computed(() =>
-  createTreeColumns(rows.value, stickyParents.value),
-);
+const columns = computed(() => createTreeColumns(rows.value));
 const filterConfig = computed(() => createTreeFilterConfig(rows.value));
 const plugins = [...TREE_PLUGINS];
 const columnTypes = TREE_COLUMN_TYPES;
@@ -88,7 +82,6 @@ const darkTheme = ref(typeof window !== 'undefined' && currentTheme().isDark());
 const treeConfig = computed(() =>
   createTreeConfig(rows.value, {
     expandedRowIds: expandedRowIds.value,
-    stickyParents: stickyParents.value,
   }),
 );
 let disconnectTheme: (() => void) | undefined;
