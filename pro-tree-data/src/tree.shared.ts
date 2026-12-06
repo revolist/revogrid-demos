@@ -14,8 +14,6 @@ import {
   RowOddPlugin,
   RowOrderPlugin,
   RowSelectPlugin,
-  type StickyCellsConfig,
-  StickyCellsPlugin,
   TreeDataPlugin,
 } from '@revolist/revogrid-pro';
 import { createTreeExcelExportOptions } from './tree.excel';
@@ -41,7 +39,6 @@ export const TREE_PLUGINS = [
   RowSelectPlugin,
   RowOddPlugin,
   ColumnStretchPlugin,
-  StickyCellsPlugin,
 ];
 
 export const TREE_ROW_ORDER_CONFIG = {
@@ -58,10 +55,6 @@ export const TREE_DATA_GRID_FORMATTING = {} as const;
 export const TREE_DATA_GRID_CONTEXT_MENU = {
   formatting: {},
 } as const;
-
-export const TREE_STICKY_CELLS_CONFIG: StickyCellsConfig = {
-  maxRows: 1,
-};
 
 export const TREE_EXPORT_CONFIG: ExportExcelEvent = {
   sheetName: 'Tree Data',
@@ -422,11 +415,7 @@ function statusTemplate(
 
 export function createTreeColumns(
   rows: TreeDataRow[] = createTreeRows(),
-  stickyParents = true,
 ): ColumnRegular[] {
-  const parentIds = new Set(
-    rows.flatMap((row) => (row.parentId === null ? [] : [row.parentId])),
-  );
   const excelExport = createTreeExcelExportOptions(rows);
   const childCell = ({ model }: { model: Record<string, unknown> }) => ({
     subRow: Boolean(model.parentId),
@@ -448,8 +437,6 @@ export function createTreeColumns(
       avatarSize: 20,
       cellTemplate: avatarWithTextRenderer,
       cellProperties: childCell,
-      stickyCell: ({ model }) =>
-        stickyParents && parentIds.has(String(model.id)),
       excelExport: excelExport.teamMember,
     },
     {
@@ -496,7 +483,6 @@ export function createTreeColumns(
 }
 
 type TreeConfigOptions = {
-  stickyParents?: boolean;
   expandedRowIds?: Iterable<string>;
 };
 
@@ -504,13 +490,11 @@ export function createTreeConfig(
   rows: TreeDataRow[],
   options: TreeConfigOptions = {},
 ) {
-  const stickyParents = options.stickyParents ?? true;
   return {
     expandedRowIds: new Set(
       options.expandedRowIds ??
         rows.filter((row) => row.parentId === null).map((row) => row.id),
     ),
-    stickyParents,
     animation: true,
   };
 }

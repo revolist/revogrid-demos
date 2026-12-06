@@ -1,5 +1,5 @@
 import { h as preactH } from 'preact';
-import { ButtonGroup, IconButton, Switch } from '@revolist/ui/preact';
+import { ButtonGroup, IconButton } from '@revolist/ui/preact';
 import { renderPreactInto } from '@revolist/ui/preact-mount';
 import expandIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-down.svg?raw';
 import collapseIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-up.svg?raw';
@@ -9,15 +9,14 @@ interface TreeToolbarActions {
   expandAll: () => void;
   collapseAll: () => void;
   exportToExcel: () => Promise<void>;
-  setStickyParents: (checked: boolean) => void;
 }
 
 function TreeToolbar(
   actions: TreeToolbarActions,
-  state: { exporting: boolean; stickyParents: boolean },
+  state: { exporting: boolean },
   update: () => void,
 ) {
-  const { exporting, stickyParents } = state;
+  const { exporting } = state;
 
   async function exportToExcel() {
     state.exporting = true;
@@ -53,15 +52,6 @@ function TreeToolbar(
         onClick: exportToExcel,
       }),
     ),
-    preactH(Switch, {
-      label: 'Sticky parents',
-      checked: stickyParents,
-      onChange(checked: boolean) {
-        state.stickyParents = checked;
-        update();
-        actions.setStickyParents(checked);
-      },
-    }),
   );
 }
 
@@ -69,7 +59,7 @@ export function mountTreeToolbar(
   host: HTMLElement,
   actions: TreeToolbarActions,
 ) {
-  const state = { exporting: false, stickyParents: true };
+  const state = { exporting: false };
   const update = () =>
     renderPreactInto(host, TreeToolbar(actions, state, update));
   update();

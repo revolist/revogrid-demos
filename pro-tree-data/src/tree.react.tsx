@@ -22,10 +22,9 @@ import {
   TREE_PLUGINS,
   TREE_ROW_ORDER_CONFIG,
   TREE_ROW_SELECT_CONFIG,
-  TREE_STICKY_CELLS_CONFIG,
   type TreeDataRow,
 } from './tree.shared';
-import { ButtonGroup, IconButton, Switch } from '@revolist/ui/react';
+import { ButtonGroup, IconButton } from '@revolist/ui/react';
 import expandIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-down.svg?raw';
 import collapseIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-up.svg?raw';
 import excelIcon from '@fortawesome/fontawesome-free/svgs/solid/file-excel.svg?raw';
@@ -37,14 +36,13 @@ export default function TreeData({ rows }: { rows?: TreeDataRow[] }) {
     () => (rows?.length ? rows : createTreeRows()),
     [rows],
   );
-  const [stickyParents, setStickyParents] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [expandedRowIds, setExpandedRowIds] = useState<
     Set<string> | undefined
   >();
   const columns = useMemo(
-    () => createTreeColumns(source, stickyParents),
-    [source, stickyParents],
+    () => createTreeColumns(source),
+    [source],
   );
   const filterConfig = useMemo(() => createTreeFilterConfig(source), [source]);
   const dataGridFormatting = useMemo(() => TREE_DATA_GRID_FORMATTING, []);
@@ -58,16 +56,14 @@ export default function TreeData({ rows }: { rows?: TreeDataRow[] }) {
     () =>
       createTreeConfig(source, {
         expandedRowIds,
-        stickyParents,
       }),
-    [expandedRowIds, source, stickyParents],
+    [expandedRowIds, source],
   );
   const pluginProps = useMemo(
     () =>
       ({
         rowOrder,
         rowSelect,
-        stickyCells: TREE_STICKY_CELLS_CONFIG,
         tree,
         'onTree-state-changed': (
           event: CustomEvent<{ expandedRowIds: Set<string> }>,
@@ -119,7 +115,6 @@ export default function TreeData({ rows }: { rows?: TreeDataRow[] }) {
             onClick={exportToExcel}
           />
         </ButtonGroup>
-        <Switch label="Sticky parents" checked={stickyParents} onChange={setStickyParents} />
       </div>
       <RevoGrid
         ref={gridRef}

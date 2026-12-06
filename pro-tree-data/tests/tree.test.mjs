@@ -7,7 +7,7 @@ import {
   createTreeRows,
 } from '../src/tree.shared.ts';
 
-test('expanded tree has enough rows to exercise internal sticky scrolling', () => {
+test('expanded tree has enough rows to exercise scrolling', () => {
   const rows = createTreeRows();
 
   assert.ok(rows.length >= 24);
@@ -78,12 +78,11 @@ test('tree config preserves live expansion state across framework refreshes', ()
   const expandedRowIds = new Set(['product', 'platform', 'experience']);
   const config = createTreeConfig(rows, {
     expandedRowIds,
-    stickyParents: false,
   });
 
   assert.deepEqual(config.expandedRowIds, expandedRowIds);
   assert.notEqual(config.expandedRowIds, expandedRowIds);
-  assert.equal(config.stickyParents, false);
+  assert.equal('stickyParents' in config, false);
 });
 
 test('selection filters reuse team member and status cell templates', () => {

@@ -31,9 +31,8 @@ import {
   TREE_PLUGINS,
   TREE_ROW_ORDER_CONFIG,
   TREE_ROW_SELECT_CONFIG,
-  TREE_STICKY_CELLS_CONFIG,
 } from './tree.shared';
-import { ButtonGroup, IconButton, Switch } from '@revolist/ui/angular';
+import { ButtonGroup, IconButton } from '@revolist/ui/angular';
 import expandIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-down.svg?raw';
 import collapseIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-up.svg?raw';
 import excelIcon from '@fortawesome/fontawesome-free/svgs/solid/file-excel.svg?raw';
@@ -41,7 +40,7 @@ import excelIcon from '@fortawesome/fontawesome-free/svgs/solid/file-excel.svg?r
 @Component({
   selector: 'tree-data-grid',
   standalone: true,
-  imports: [RevoGrid, ButtonGroup, IconButton, Switch],
+  imports: [RevoGrid, ButtonGroup, IconButton],
   schemas: [NO_ERRORS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['./tree.scss'],
@@ -58,11 +57,6 @@ import excelIcon from '@fortawesome/fontawesome-free/svgs/solid/file-excel.svg?r
             (click)="exportToExcel()"
           />
         </rv-button-group>
-        <rv-switch
-          label="Sticky parents"
-          [checked]="stickyParents"
-          (checkedChange)="setStickyParents($event)"
-        />
       </div>
       <revo-grid
         #grid
@@ -75,7 +69,6 @@ import excelIcon from '@fortawesome/fontawesome-free/svgs/solid/file-excel.svg?r
         [rowOrder]="rowOrder"
         [rowSelect]="rowSelect"
         [tree]="treeConfig"
-        [stickyCells]="stickyCells"
         [range]="true"
         [readonly]="true"
         [resize]="true"
@@ -114,8 +107,6 @@ export class TreeDataGridComponent implements OnDestroy {
   readonly columnTypes = TREE_COLUMN_TYPES;
   readonly rowOrder = TREE_ROW_ORDER_CONFIG;
   readonly rowSelect = TREE_ROW_SELECT_CONFIG;
-  readonly stickyCells = TREE_STICKY_CELLS_CONFIG;
-  stickyParents = true;
   expandedRowIds: Set<string> | undefined;
   treeConfig = createTreeConfig(this.rows);
 
@@ -135,21 +126,10 @@ export class TreeDataGridComponent implements OnDestroy {
     );
   }
 
-  setStickyParents(checked: boolean) {
-    this.stickyParents = checked;
-    this.treeConfig = createTreeConfig(this.rows, {
-      expandedRowIds: this.expandedRowIds,
-      stickyParents: this.stickyParents,
-    });
-    this.columns = createTreeColumns(this.rows, this.stickyParents);
-    this.changeDetector.markForCheck();
-  }
-
   handleTreeState(event: CustomEvent<{ expandedRowIds: Set<string> }>) {
     this.expandedRowIds = new Set(event.detail.expandedRowIds);
     this.treeConfig = createTreeConfig(this.rows, {
       expandedRowIds: this.expandedRowIds,
-      stickyParents: this.stickyParents,
     });
   }
 

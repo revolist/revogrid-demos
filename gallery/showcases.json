@@ -212,7 +212,7 @@
   {
     "slug": "tree-data",
     "title": "Tree Data: Organization Explorer",
-    "summary": "An interactive organization hierarchy with animated branches, sticky parents, tree-aware selection and ordering, filtering, and Excel export.",
+    "summary": "An interactive organization hierarchy with animated branches, tree-aware selection and ordering, filtering, and Excel export.",
     "edition": "Pro",
     "sourceDir": "pro-tree-data",
     "repositoryUrl": "https://github.com/revolist/revogrid-demos/tree/main/pro-tree-data",
@@ -222,7 +222,6 @@
     "frameworks": ["ts", "react", "vue", "angular"],
     "highlights": [
       "Expandable hierarchy",
-      "Sticky parent rows",
       "Tree-aware row workflows"
     ],
     "media": { "poster": "assets/pro-tree-data-poster.svg" }

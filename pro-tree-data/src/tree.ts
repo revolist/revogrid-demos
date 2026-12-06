@@ -4,7 +4,6 @@ import {
   ExportExcelPlugin,
   TREE_COLLAPSE_ALL_EVENT,
   TREE_EXPAND_ALL_EVENT,
-  TREE_STATE_CHANGED_EVENT,
 } from '@revolist/revogrid-pro';
 import {
   currentTheme,
@@ -22,7 +21,6 @@ import {
   TREE_PLUGINS,
   TREE_ROW_ORDER_CONFIG,
   TREE_ROW_SELECT_CONFIG,
-  TREE_STICKY_CELLS_CONFIG,
   type TreeDataRow,
 } from './tree.shared';
 import { mountTreeToolbar } from './tree.toolbar';
@@ -35,8 +33,7 @@ export function load(parentSelector: string, rows?: TreeDataRow[]) {
   if (!parent) return () => undefined;
 
   const source = rows?.length ? rows : createTreeRows();
-  let treeConfig = createTreeConfig(source);
-  let expandedRowIds = new Set(treeConfig.expandedRowIds);
+  const treeConfig = createTreeConfig(source);
   const container = document.createElement('section');
   container.className = 'tree-showcase';
   container.setAttribute('aria-label', 'Tree Data organization explorer');
@@ -55,7 +52,6 @@ export function load(parentSelector: string, rows?: TreeDataRow[]) {
   grid.tree = treeConfig;
   grid.range = true;
   grid.readonly = true;
-  grid.stickyCells = TREE_STICKY_CELLS_CONFIG;
   grid.resize = true;
   grid.filter = createTreeFilterConfig(source);
   grid.dataGridFormatting = TREE_DATA_GRID_FORMATTING;
@@ -67,20 +63,6 @@ export function load(parentSelector: string, rows?: TreeDataRow[]) {
     grid.dispatchEvent(new CustomEvent(TREE_EXPAND_ALL_EVENT));
   const collapseAll = () =>
     grid.dispatchEvent(new CustomEvent(TREE_COLLAPSE_ALL_EVENT));
-  const toggleSticky = (checked: boolean) => {
-    treeConfig = createTreeConfig(source, {
-      expandedRowIds,
-      stickyParents: checked,
-    });
-    grid.tree = treeConfig;
-    grid.columns = createTreeColumns(source, checked);
-  };
-  const syncTreeState = (event: Event) => {
-    expandedRowIds = new Set(
-      (event as CustomEvent<{ expandedRowIds: Set<string> }>).detail
-        .expandedRowIds,
-    );
-  };
   const exportToExcel = async () => {
     const plugins = await grid.getPlugins();
     const exportPlugin = plugins.find(
@@ -93,9 +75,7 @@ export function load(parentSelector: string, rows?: TreeDataRow[]) {
     expandAll,
     collapseAll,
     exportToExcel,
-    setStickyParents: toggleSticky,
   });
-  grid.addEventListener(TREE_STATE_CHANGED_EVENT, syncTreeState);
   container.append(toolbar, grid);
   parent.appendChild(container);
   grid.source = source;
@@ -106,7 +86,6 @@ export function load(parentSelector: string, rows?: TreeDataRow[]) {
   return () => {
     disconnectTheme();
     unmountToolbar();
-    grid.removeEventListener(TREE_STATE_CHANGED_EVENT, syncTreeState);
     container.remove();
   };
 }

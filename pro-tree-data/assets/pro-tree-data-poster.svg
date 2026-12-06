@@ -10,7 +10,7 @@
   <rect width="1440" height="900" fill="url(#bg)"/>
   <rect x="70" y="70" width="1300" height="760" rx="30" fill="#fff" stroke="#dbe4f0" stroke-width="3"/>
   <text x="120" y="145" fill="#172033" font-family="Inter,Arial,sans-serif" font-size="38" font-weight="500">Tree Data: Organization Explorer</text>
-  <text x="120" y="194" fill="#64748b" font-family="Inter,Arial,sans-serif" font-size="22">Expandable hierarchy, sticky parents, row ordering, filtering, and export</text>
+  <text x="120" y="194" fill="#64748b" font-family="Inter,Arial,sans-serif" font-size="22">Expandable hierarchy, row ordering, filtering, and export</text>
   <g font-family="Inter,Arial,sans-serif" font-size="19" font-weight="500">
     <rect x="120" y="230" width="150" height="50" rx="10" fill="#2563eb"/><text x="148" y="262" fill="#fff">Expand all</text>
     <rect x="286" y="230" width="160" height="50" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="315" y="262" fill="#334155">Collapse all</text>
