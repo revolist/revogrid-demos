@@ -9,11 +9,16 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { RevoGrid } from '@revolist/angular-datagrid';
-import { Dropdown, SearchInput, Popover } from '@revolist/ui/angular';
+import {
+  Dropdown,
+  Popover,
+  SvgIcon,
+  UiComponent,
+  UiSlotDirective,
+} from '@revolist/ui/angular';
 import { UiControlDirective } from '@revolist/ui/angular-control';
 import { ColumnStretchPlugin } from '@revolist/revogrid-pro';
 import {
-  exhibitionOpening,
   initialTasks,
   stages,
   signalOptions,
@@ -24,7 +29,7 @@ import {
   type Signal,
   type Task,
 } from './data';
-import { createColumns, createGrouping } from './roadmap';
+import { createColumns, createGrouping, groupToggle } from './roadmap';
 
 @Component({
   selector: 'roadmap-queue-demo',
@@ -33,67 +38,78 @@ import { createColumns, createGrouping } from './roadmap';
     CommonModule,
     RevoGrid,
     Dropdown,
-    SearchInput,
+    UiComponent,
+    UiSlotDirective,
     Popover,
+    SvgIcon,
     UiControlDirective,
   ],
   encapsulation: ViewEncapsulation.None,
   styleUrl: './roadmap.css',
   schemas: [NO_ERRORS_SCHEMA],
   template: ` <section class="roadmap-demo">
-    <header class="roadmap-header">
-      <div>
-        <h2>Exhibition Preparation</h2>
-        <p>Tides &amp; Time · opens {{ exhibitionOpening }}</p>
-      </div>
-      <div class="roadmap-stats">
-        <span
-          >Items <b>{{ source.length }}</b></span
-        ><span
-          >Delayed <b>{{ countSignal('Delayed') }}</b></span
-        ><span
-          >Needs review <b>{{ countSignal('Needs review') }}</b></span
-        ><span
-          >Ready <b>{{ countStageAll('Ready') }} / {{ source.length }}</b></span
-        >
-      </div>
-    </header>
     <div class="roadmap-toolbar">
-      <rv-search-input
-        [value]="query"
-        placeholder="Search exhibition..."
-        aria-label="Search exhibition work"
-        (valueChange)="setQuery($event)"
-      />
-      <div class="roadmap-toolbar-actions">
-        <rv-dropdown
-          className="rv-multi-select roadmap-signal-filter"
-          [source]="signalOptions"
-          [config]="signalDropdownConfig"
-          placeholder="Readiness"
-          [value]="selectedSignals"
-          (valueChange)="setSignals($event)"
-        />
-        <rv-dropdown
-          className="rv-multi-select roadmap-display-filter"
-          [source]="displayOptions"
-          [config]="displayDropdownConfig"
-          placeholder="Display"
-          [value]="displaySelection"
-          (valueChange)="setDisplay($event)"
-        />
-        <button rvControl class="rv-btn" type="button" (click)="toggleGroups()">
-          {{ expanded ? 'Collapse groups' : 'Expand groups' }}</button
-        ><button
+      <div class="roadmap-toolbar-summary">
+        <button
           rvControl
-          class="rv-btn rv-btn-solid rv-btn-icon"
+          class="rv-btn rv-btn-primary rv-btn-icon"
           type="button"
           aria-label="New work item"
           (click)="open('new', $event)"
         >
           +
         </button>
+        <div class="roadmap-stats">
+          <span
+            >Items <b>{{ source.length }}</b></span
+          ><span
+            >Delayed <b>{{ countSignal('Delayed') }}</b></span
+          ><span
+            >Needs review <b>{{ countSignal('Needs review') }}</b></span
+          ><span
+            >Ready
+            <b>{{ countStageAll('Ready') }} / {{ source.length }}</b></span
+          >
+        </div>
       </div>
+      <rv-ui
+        component="SearchActionBar"
+        [props]="{
+          value: query,
+          placeholder: 'Search exhibition...',
+          'aria-label': 'Search exhibition work',
+        }"
+        (valueChange)="setQuery($event)"
+      >
+        <ng-template rvUiSlot="actions">
+          <button
+            rvControl
+            class="rv-btn-icon"
+            type="button"
+            [attr.aria-label]="groupAction.label"
+            [title]="groupAction.label"
+            (click)="toggleGroups()"
+          >
+            <rv-svg-icon [svg]="groupAction.icon" />
+          </button>
+          <rv-dropdown
+            className="rv-multi-select roadmap-display-filter"
+            [source]="displayOptions"
+            [config]="displayDropdownConfig"
+            placeholder="Display"
+            [value]="displaySelection"
+            (valueChange)="setDisplay($event)"
+          />
+          <rv-dropdown
+            className="rv-multi-select roadmap-signal-filter"
+            [source]="signalOptions"
+            [config]="signalDropdownConfig"
+            placeholder="Readiness"
+            [value]="selectedSignals"
+            (valueChange)="setSignals($event)"
+          />
+        </ng-template>
+      </rv-ui>
     </div>
     <revo-grid
       #grid
@@ -165,7 +181,6 @@ export class RoadmapQueueAngularComponent {
   anchor: HTMLElement | null = null;
   selectedTask: Task | null = null;
   draft = '';
-  exhibitionOpening = exhibitionOpening;
   stages = stages;
   countStageAll(stage: Task['stage']) {
     return this.source.filter((task) => task.stage === stage).length;
@@ -237,6 +252,10 @@ export class RoadmapQueueAngularComponent {
     this.visible = new Set(this.displaySelection);
     this.columns = this.makeColumns();
   }
+  get groupAction() {
+    return groupToggle(this.expanded);
+  }
+
   async toggleGroups() {
     const plugins = await this.gridRef?.nativeElement.getPlugins();
     const grouping = plugins?.find(

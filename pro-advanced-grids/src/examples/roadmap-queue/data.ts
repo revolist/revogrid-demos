@@ -1,4 +1,3 @@
-export const exhibitionOpening = '15 Jul 2026';
 export type Stage = 'Proposed' | 'Scheduled' | 'In preparation' | 'Ready';
 export type Signal =
   | 'Pending'
@@ -37,6 +36,7 @@ export const displayDropdownConfig = {
   selectedDisplay: 'count' as const,
   search: false,
   ariaLabel: 'Display options',
+  popupClassName: 'roadmap-display-menu',
 };
 export const initialDisplay = displayOptions
   .filter((option) => option.value !== 'context')

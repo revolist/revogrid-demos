@@ -12,7 +12,6 @@
   margin: 0;
   background: var(--rv-ui-surface, white);
 }
-.roadmap-header,
 .roadmap-toolbar,
 .roadmap-footer {
   display: flex;
@@ -22,27 +21,20 @@
   padding: 16px;
   border-bottom: 1px solid var(--rv-ui-border, #e5e5e5);
 }
-.roadmap-header {
-  align-items: end;
-}
-.roadmap-header h2 {
-  margin: 0;
-  font-size: 20px;
-}
-.roadmap-header p {
-  margin: 4px 0 0;
-  color: var(--rv-ui-text-muted, #777);
-}
 .roadmap-stats,
-.roadmap-toolbar-actions,
+.roadmap-toolbar-summary,
 .roadmap-stage-mix {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 .roadmap-stats {
+  flex-wrap: wrap;
   color: var(--rv-ui-text-muted, #777);
   font-size: 12px;
+}
+.roadmap-stats span {
+  white-space: nowrap;
 }
 .roadmap-stats b,
 .roadmap-count {
@@ -54,15 +46,35 @@
   font-weight: 500;
 }
 .roadmap-toolbar {
+  flex-wrap: wrap;
   padding-block: 12px;
 }
-.roadmap-toolbar .rv-search-input {
-  min-width: 250px;
+.roadmap-toolbar-summary > button {
+  flex: none;
 }
-.roadmap-signal-filter,
-.roadmap-display-filter {
-  width: 150px;
+.roadmap-toolbar .rv-search-action-bar {
+  margin-inline-start: auto;
+}
+.roadmap-toolbar .rv-search-action-bar__actions button .rv-svg-icon {
+  --rv-icon-size: 10px;
+}
+.roadmap-toolbar :is(.roadmap-signal-filter, .roadmap-display-filter) {
+  flex: 0 0 112px;
   min-width: 0;
+}
+.roadmap-toolbar .roadmap-signal-filter {
+  flex-basis: 126px;
+}
+/* Standalone dropdown triggers already reserve room for their chevron. */
+.roadmap-toolbar
+  :is(.roadmap-signal-filter, .roadmap-display-filter)
+  .dropdown-trigger {
+  --rv-dropdown-arrow-right: 8px;
+  --rv-dropdown-value-right-space: 0px;
+  padding-inline: 8px 23px;
+  font-size: 12px;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .roadmap-grid {
   --revo-grid-header-height: 0px;
@@ -89,6 +101,9 @@
   height: 100%;
   background: var(--rv-ui-surface-sunken, #f8f8f8);
 }
+.roadmap-grid .groupingRow + .groupingRow .roadmap-group {
+  box-shadow: inset 0 1px var(--rv-ui-border, #e5e5e5);
+}
 .roadmap-group-toggle {
   display: grid;
   place-items: center;
@@ -98,12 +113,11 @@
   padding: 0;
   border: 0;
   border-radius: 8px;
-  background: var(--rv-ui-surface-hover, #f0f0f0);
+  background: transparent;
   color: var(--rv-ui-text-muted, #666);
   cursor: pointer;
 }
 .roadmap-group-toggle:hover {
-  background: var(--rv-ui-border, #e5e5e5);
   color: var(--rv-ui-text, #222);
 }
 .roadmap-group-toggle:focus-visible {
@@ -203,6 +217,11 @@
   border-radius: 5px;
   white-space: nowrap;
 }
+.revo-dropdown-menu:is(.roadmap-readiness-menu, .roadmap-display-menu)
+  .dropdown-options
+  .dropdown-option {
+  font-size: 12px;
+}
 .roadmap-readiness-menu .option-content > span {
   padding: 3px 6px;
   border-radius: 5px;
@@ -257,6 +276,9 @@
 .roadmap-popover button {
   text-align: left;
 }
+.roadmap-popover strong {
+  font-weight: 500;
+}
 .rv-popover.roadmap-popover > :is(strong, button) {
   display: block;
   width: 100%;
@@ -269,12 +291,7 @@
   gap: 10px;
 }
 @media (max-width: 800px) {
-  .roadmap-header,
-  .roadmap-toolbar,
   .roadmap-footer {
-    flex-wrap: wrap;
-  }
-  .roadmap-toolbar-actions {
     flex-wrap: wrap;
   }
   .roadmap-group-description {
@@ -329,6 +346,16 @@
 .roadmap-grid .rgCell.disabled {
   background: transparent;
 }
+.roadmap-grid
+  :is(
+    .badge-cell.badge-cell--compact,
+    .roadmap-date,
+    .roadmap-count,
+    .rv-completion__value,
+    .rv-completion__missing
+  ) {
+  font-size: 12px;
+}
 .roadmap-grid .roadmap-date {
   line-height: 1.25;
   box-sizing: border-box;
@@ -344,6 +371,33 @@
 .roadmap-grid .rv-assignee-avatar {
   --avatar-cell-size: 22px !important;
 }
-.roadmap-toolbar .rv-search-input {
-  width: min(385px, 100%);
+@media (max-width: 540px) {
+  .roadmap-toolbar .rv-search-action-bar {
+    flex: 1 1 100%;
+    flex-direction: column;
+    height: auto;
+  }
+  .roadmap-toolbar .rv-search-action-bar > .rv-search-input {
+    flex: none;
+    width: 100%;
+    height: var(--rv-search-action-height);
+  }
+  .roadmap-toolbar .rv-search-action-bar__actions {
+    min-height: var(--rv-search-action-height);
+    border-top: 1px solid var(--rv-ui-border);
+  }
+  .roadmap-toolbar :is(.roadmap-signal-filter, .roadmap-display-filter) {
+    flex: 1 1 0%;
+  }
+  .roadmap-toolbar .roadmap-signal-filter {
+    flex-grow: 1.15;
+  }
+  .roadmap-toolbar
+    :is(.roadmap-signal-filter, .roadmap-display-filter)
+    .dropdown-trigger {
+    padding-inline-start: 6px;
+  }
+  .roadmap-toolbar .rv-search-action-bar__actions > button {
+    border-inline-start: 0;
+  }
 }

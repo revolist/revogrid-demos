@@ -2,10 +2,9 @@ import { createControl } from '@revolist/ui/control-presentation';
 import { defineCustomElements } from '@revolist/revogrid/loader';
 import { ColumnStretchPlugin } from '@revolist/revogrid-pro';
 import { applyControlPresentation } from '@revolist/ui';
-import { createSearchInput, PopoverController } from '@revolist/ui/native';
+import { createSearchActionBar, PopoverController } from '@revolist/ui/native';
 import { defineDropdown, destroyDropdown } from '@revolist/ui/dropdown/index';
 import {
-  exhibitionOpening,
   initialTasks,
   stages,
   signalOptions,
@@ -16,7 +15,8 @@ import {
   type Signal,
   type Task,
 } from './data';
-import { createColumns, createGrouping } from './roadmap';
+import { createColumns, createGrouping, groupToggle } from './roadmap';
+import '@revolist/ui/search-action-bar.scss';
 import './roadmap.css';
 
 defineCustomElements();
@@ -35,14 +35,41 @@ export function load(parentSelector: string, rows: Task[] = initialTasks) {
   let activeAnchor: HTMLElement | null = null;
   const section = document.createElement('section');
   section.className = 'roadmap-demo';
-  section.innerHTML = `<header class="roadmap-header"><div><h2>Exhibition Preparation</h2><p>Tides &amp; Time · opens ${exhibitionOpening}</p></div><div class="roadmap-stats"></div></header><div class="roadmap-toolbar"><div class="roadmap-search"></div><div class="roadmap-toolbar-actions"><div class="roadmap-signal-filter"></div><div class="roadmap-display-filter"></div><button type="button" class="rv-btn" data-action="groups">Collapse groups</button><button type="button" class="rv-btn rv-btn-solid rv-btn-icon" data-action="new" aria-label="New work item">+</button></div></div><div class="roadmap-grid-host"></div><footer class="roadmap-footer"><div class="roadmap-stage-mix"></div><span class="roadmap-visible-count"></span></footer>`;
+  section.innerHTML = `
+    <div class="roadmap-toolbar">
+      <div class="roadmap-toolbar-summary">
+        <button type="button" class="rv-btn rv-btn-primary rv-btn-icon"
+          data-action="new" aria-label="New work item">+</button>
+        <div class="roadmap-stats"></div>
+      </div>
+    </div>
+    <div class="roadmap-grid-host"></div>
+    <footer class="roadmap-footer">
+      <div class="roadmap-stage-mix"></div>
+      <span class="roadmap-visible-count"></span>
+    </footer>`;
   const find = <T extends Element>(selector: string) =>
     section.querySelector<T>(selector)!;
   const stats = find<HTMLDivElement>('.roadmap-stats');
   const mix = find<HTMLDivElement>('.roadmap-stage-mix');
   const counter = find<HTMLSpanElement>('.roadmap-visible-count');
-  const groupButton = find<HTMLButtonElement>('[data-action="groups"]');
-  const signalHost = find<HTMLDivElement>('.roadmap-signal-filter');
+  const groupButton = createControl(document, 'button');
+  groupButton.type = 'button';
+  groupButton.classList.add('rv-btn-icon');
+  const groupIcon = document.createElement('span');
+  groupIcon.className = 'rv-svg-icon';
+  groupIcon.setAttribute('aria-hidden', 'true');
+  groupButton.append(groupIcon);
+  const renderGroupToggle = () => {
+    const { icon, label } = groupToggle(expanded);
+    groupIcon.innerHTML = icon;
+    groupButton.setAttribute('aria-label', label);
+    groupButton.title = label;
+  };
+  const displayHost = document.createElement('div');
+  displayHost.className = 'roadmap-display-filter';
+  const signalHost = document.createElement('div');
+  signalHost.className = 'roadmap-signal-filter';
   const renderSignals = () =>
     defineDropdown(signalHost, {
       className: 'rv-multi-select',
@@ -66,13 +93,13 @@ export function load(parentSelector: string, rows: Task[] = initialTasks) {
   grid.plugins = [ColumnStretchPlugin];
   grid.stretch = 'all';
   find('.roadmap-grid-host').append(grid);
-  const search = createSearchInput(document, {
-    inputAttributes: {
-      placeholder: 'Search exhibition...',
-      'aria-label': 'Search exhibition work',
-    },
+  const search = createSearchActionBar(document, {
+    label: 'Search exhibition work',
+    placeholder: 'Search exhibition...',
   });
-  find('.roadmap-search').append(search.root);
+  search.setActions([groupButton, displayHost, signalHost]);
+  renderGroupToggle();
+  find('.roadmap-toolbar').append(search.element);
   applyControlPresentation(section);
   parent.append(section);
   const filtered = () => {
@@ -191,7 +218,6 @@ export function load(parentSelector: string, rows: Task[] = initialTasks) {
     query = search.input.value;
     refresh();
   });
-  const displayHost = find<HTMLDivElement>('.roadmap-display-filter');
   const renderDisplay = () =>
     defineDropdown(displayHost, {
       className: 'rv-multi-select',
@@ -217,7 +243,7 @@ export function load(parentSelector: string, rows: Task[] = initialTasks) {
     if (!grouping) return;
     expanded = !expanded;
     grouping.setAllGroupsExpanded(expanded);
-    groupButton.textContent = expanded ? 'Collapse groups' : 'Expand groups';
+    renderGroupToggle();
   });
   const add = find<HTMLButtonElement>('[data-action="new"]');
   add.addEventListener('click', () =>
@@ -263,6 +289,7 @@ export function load(parentSelector: string, rows: Task[] = initialTasks) {
     popover.close(false);
     destroyDropdown(signalHost);
     destroyDropdown(displayHost);
+    search.destroy();
     section.remove();
   };
 }

@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { VGrid } from '@revolist/vue3-datagrid';
-import { Dropdown, Popover, SearchInput } from '@revolist/ui/vue';
+import { Dropdown, Popover, SearchActionBar, SvgIcon } from '@revolist/ui/vue';
 import { vRvControl } from '@revolist/ui/vue-control';
 import { ColumnStretchPlugin } from '@revolist/revogrid-pro';
 import {
-  exhibitionOpening,
   initialTasks,
   stages,
   signalOptions,
@@ -16,7 +15,7 @@ import {
   type Signal,
   type Task,
 } from './data';
-import { createColumns, createGrouping } from './roadmap';
+import { createColumns, createGrouping, groupToggle } from './roadmap';
 import './roadmap.css';
 
 const source = ref<Task[]>(initialTasks.map((task) => ({ ...task })));
@@ -26,6 +25,7 @@ const visible = ref(new Set(initialDisplay));
 const dense = ref(true);
 const context = ref(false);
 const expanded = ref(true);
+const groupAction = computed(() => groupToggle(expanded.value));
 const gridRef = ref<{ $el: HTMLRevoGridElement } | null>(null);
 const toggleGroups = async () => {
   const grid = gridRef.value?.$el;
@@ -117,65 +117,73 @@ const addTask = () => {
 
 <template>
   <section class="roadmap-demo">
-    <header class="roadmap-header">
-      <div>
-        <h2>Exhibition Preparation</h2>
-        <p>Tides &amp; Time · opens {{ exhibitionOpening }}</p>
-      </div>
-      <div class="roadmap-stats">
-        <span
-          >Items <b>{{ source.length }}</b></span
-        ><span
-          >Delayed
-          <b>{{ source.filter((t) => t.signal === 'Delayed').length }}</b></span
-        ><span
-          >Needs review
-          <b>{{
-            source.filter((t) => t.signal === 'Needs review').length
-          }}</b></span
-        ><span
-          >Ready
-          <b
-            >{{ source.filter((t) => t.stage === 'Ready').length }} /
-            {{ source.length }}</b
-          ></span
-        >
-      </div>
-    </header>
     <div class="roadmap-toolbar">
-      <SearchInput
-        v-model="query"
-        placeholder="Search exhibition..."
-        aria-label="Search exhibition work"
-      />
-      <div class="roadmap-toolbar-actions">
-        <Dropdown
-          v-model="selectedSignals"
-          class="rv-multi-select roadmap-signal-filter"
-          :source="signalOptions"
-          :config="signalDropdownConfig"
-          placeholder="Readiness"
-        />
-        <Dropdown
-          class="rv-multi-select roadmap-display-filter"
-          :source="displayOptions"
-          :config="displayDropdownConfig"
-          :value="displaySelection"
-          placeholder="Display"
-          @change="setDisplay"
-        />
-        <button v-rv-control class="rv-btn" type="button" @click="toggleGroups">
-          {{ expanded ? 'Collapse groups' : 'Expand groups' }}</button
-        ><button
+      <div class="roadmap-toolbar-summary">
+        <button
           v-rv-control
-          class="rv-btn rv-btn-solid rv-btn-icon"
+          class="rv-btn rv-btn-primary rv-btn-icon"
           type="button"
           aria-label="New work item"
           @click="open('new', $event)"
         >
           +
         </button>
+        <div class="roadmap-stats">
+          <span
+            >Items <b>{{ source.length }}</b></span
+          ><span
+            >Delayed
+            <b>{{
+              source.filter((t) => t.signal === 'Delayed').length
+            }}</b></span
+          ><span
+            >Needs review
+            <b>{{
+              source.filter((t) => t.signal === 'Needs review').length
+            }}</b></span
+          ><span
+            >Ready
+            <b
+              >{{ source.filter((t) => t.stage === 'Ready').length }} /
+              {{ source.length }}</b
+            ></span
+          >
+        </div>
       </div>
+      <SearchActionBar
+        :value="query"
+        placeholder="Search exhibition..."
+        aria-label="Search exhibition work"
+        @value-change="query = $event"
+      >
+        <template #actions>
+          <button
+            v-rv-control
+            class="rv-btn-icon"
+            type="button"
+            :aria-label="groupAction.label"
+            :title="groupAction.label"
+            @click="toggleGroups"
+          >
+            <SvgIcon :svg="groupAction.icon" />
+          </button>
+          <Dropdown
+            class="rv-multi-select roadmap-display-filter"
+            :source="displayOptions"
+            :config="displayDropdownConfig"
+            :value="displaySelection"
+            placeholder="Display"
+            @change="setDisplay"
+          />
+          <Dropdown
+            v-model="selectedSignals"
+            class="rv-multi-select roadmap-signal-filter"
+            :source="signalOptions"
+            :config="signalDropdownConfig"
+            placeholder="Readiness"
+          />
+        </template>
+      </SearchActionBar>
     </div>
     <VGrid
       ref="gridRef"

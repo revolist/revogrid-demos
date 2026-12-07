@@ -16,6 +16,9 @@ import hammer from '@fortawesome/fontawesome-free/svgs/solid/hammer.svg?raw';
 import calendar from '@fortawesome/fontawesome-free/svgs/regular/calendar.svg?raw';
 import ellipsis from '@fortawesome/fontawesome-free/svgs/solid/ellipsis.svg?raw';
 import chevron from '@fortawesome/fontawesome-free/svgs/solid/chevron-right.svg?raw';
+import expandIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-down.svg?raw';
+import collapseIcon from '@fortawesome/fontawesome-free/svgs/solid/angles-up.svg?raw';
+
 import {
   descriptions,
   signalTone,
@@ -23,6 +26,12 @@ import {
   type Stage,
   type Task,
 } from './data';
+
+export function groupToggle(expanded: boolean) {
+  return expanded
+    ? { label: 'Collapse groups', icon: collapseIcon }
+    : { label: 'Expand groups', icon: expandIcon };
+}
 
 const icons: Record<string, string> = {
   Loans: landmark,

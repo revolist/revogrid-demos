@@ -1,12 +1,11 @@
 import { Input as UiInput } from '@revolist/ui/react-control';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
-import { Dropdown, SearchInput } from '@revolist/ui/react';
+import { Dropdown, SearchActionBar, SvgIcon } from '@revolist/ui/react';
 import { PopoverController } from '@revolist/ui/core/popover-controller';
 import { ButtonControl } from '@revolist/ui/react-control';
 import { ColumnStretchPlugin } from '@revolist/revogrid-pro';
 import {
-  exhibitionOpening,
   initialTasks,
   stages,
   signalOptions,
@@ -17,7 +16,7 @@ import {
   type Signal,
   type Task,
 } from './data';
-import { createColumns, createGrouping } from './roadmap';
+import { createColumns, createGrouping, groupToggle } from './roadmap';
 import './roadmap.css';
 
 export default function RoadmapQueue() {
@@ -38,6 +37,7 @@ export default function RoadmapQueue() {
     setVisible(new Set(values));
   };
   const [expanded, setExpanded] = useState(true);
+  const groupAction = groupToggle(expanded);
   const gridRef = useRef<HTMLRevoGridElement>(null);
   const toggleGroups = async () => {
     const plugins = await gridRef.current?.getPlugins();
@@ -54,12 +54,15 @@ export default function RoadmapQueue() {
   const popupRef = useRef<HTMLDivElement>(null);
   const controller = useRef<PopoverController | null>(null);
   useLayoutEffect(() => {
-    if (!popup || !anchor || !popupRef.current) return;
+    const content = popupRef.current;
+    if (!popup || !anchor || !content) return;
     const instance = (controller.current ??= new PopoverController());
     let disposing = false;
     instance.open({
       anchor,
-      content: popupRef.current,
+      content,
+      // Keep React form events inside the root that owns the popover.
+      appendTo: content.parentElement ?? undefined,
       onClose: () => {
         if (!disposing) setPopup(null);
       },
@@ -139,70 +142,76 @@ export default function RoadmapQueue() {
   };
   return (
     <section className="roadmap-demo">
-      <header className="roadmap-header">
-        <div>
-          <h2>Exhibition Preparation</h2>
-          <p>Tides &amp; Time · opens {exhibitionOpening}</p>
-        </div>
-        <div className="roadmap-stats">
-          <span>
-            Items <b>{source.length}</b>
-          </span>
-          <span>
-            Delayed <b>{source.filter((t) => t.signal === 'Delayed').length}</b>
-          </span>
-          <span>
-            Needs review{' '}
-            <b>{source.filter((t) => t.signal === 'Needs review').length}</b>
-          </span>
-          <span>
-            Ready{' '}
-            <b>
-              {source.filter((t) => t.stage === 'Ready').length} /{' '}
-              {source.length}
-            </b>
-          </span>
-        </div>
-      </header>
       <div className="roadmap-toolbar">
-        <SearchInput
-          value={query}
-          placeholder="Search exhibition..."
-          aria-label="Search exhibition work"
-          onValueChange={setQuery}
-        />
-        <div className="roadmap-toolbar-actions">
-          <Dropdown
-            className="rv-multi-select roadmap-signal-filter"
-            source={signalOptions}
-            config={signalDropdownConfig}
-            placeholder="Readiness"
-            value={selectedSignals}
-            onChange={(value) =>
-              setSignals(
-                Array.isArray(value) ? (value as Signal[]) : [value as Signal],
-              )
-            }
-          />
-          <Dropdown
-            className="rv-multi-select roadmap-display-filter"
-            source={displayOptions}
-            config={displayDropdownConfig}
-            placeholder="Display"
-            value={displaySelection}
-            onChange={setDisplay}
-          />
-          <ButtonControl className="rv-btn" onClick={toggleGroups}>
-            {expanded ? 'Collapse groups' : 'Expand groups'}
-          </ButtonControl>
+        <div className="roadmap-toolbar-summary">
           <ButtonControl
-            className="rv-btn rv-btn-solid rv-btn-icon"
+            className="rv-btn rv-btn-primary rv-btn-icon"
             aria-label="New work item"
             onClick={(event) => open('new', event)}
           >
             +
           </ButtonControl>
+          <div className="roadmap-stats">
+            <span>
+              Items <b>{source.length}</b>
+            </span>
+            <span>
+              Delayed{' '}
+              <b>{source.filter((t) => t.signal === 'Delayed').length}</b>
+            </span>
+            <span>
+              Needs review{' '}
+              <b>{source.filter((t) => t.signal === 'Needs review').length}</b>
+            </span>
+            <span>
+              Ready{' '}
+              <b>
+                {source.filter((t) => t.stage === 'Ready').length} /{' '}
+                {source.length}
+              </b>
+            </span>
+          </div>
         </div>
+        <SearchActionBar
+          value={query}
+          placeholder="Search exhibition..."
+          aria-label="Search exhibition work"
+          onValueChange={setQuery}
+          actions={
+            <>
+              <ButtonControl
+                className="rv-btn-icon"
+                aria-label={groupAction.label}
+                title={groupAction.label}
+                onClick={toggleGroups}
+              >
+                <SvgIcon svg={groupAction.icon} />
+              </ButtonControl>
+              <Dropdown
+                className="rv-multi-select roadmap-display-filter"
+                source={displayOptions}
+                config={displayDropdownConfig}
+                placeholder="Display"
+                value={displaySelection}
+                onChange={setDisplay}
+              />
+              <Dropdown
+                className="rv-multi-select roadmap-signal-filter"
+                source={signalOptions}
+                config={signalDropdownConfig}
+                placeholder="Readiness"
+                value={selectedSignals}
+                onChange={(value) =>
+                  setSignals(
+                    Array.isArray(value)
+                      ? (value as Signal[])
+                      : [value as Signal],
+                  )
+                }
+              />
+            </>
+          }
+        />
       </div>
       <RevoGrid
         ref={gridRef}
