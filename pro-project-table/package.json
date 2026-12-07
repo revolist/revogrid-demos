@@ -31,7 +31,7 @@
     "@revolist/react-datagrid": "4.32.6",
     "@revolist/revogrid": "4.32.6",
     "@revolist/revogrid-column-numeral": "2.0.11",
-    "@revolist/revogrid-pro": "npm:@revolist/rv-pro-trial@4.6.2",
+    "@revolist/revogrid-pro": "npm:@revolist/rv-pro-trial@4.6.3",
     "@revolist/svelte-datagrid": "4.32.6",
     "@revolist/vue3-datagrid": "4.32.6",
     "numeral": "^2.0.6",
