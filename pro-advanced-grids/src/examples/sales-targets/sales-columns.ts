@@ -124,6 +124,7 @@ export function createSalesColumns({
           name: '',
           size: 28,
           pin: 'colPinStart',
+          columnProperties: () => ({ class: 'sales-region-toggle-header' }),
           columnTemplate: (h) =>
             renderCellAction(h, {
               label: 'Toggle all regions',

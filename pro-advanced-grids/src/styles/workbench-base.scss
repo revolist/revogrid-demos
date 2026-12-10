@@ -1994,7 +1994,7 @@ body {
 .workbench--sales-to-target
   .workbench-grid
   revogr-header
-  .rgHeaderCell:has([aria-label='Toggle all regions'])
+  .rgHeaderCell.sales-region-toggle-header
   .header-content {
   padding: 0;
 }
