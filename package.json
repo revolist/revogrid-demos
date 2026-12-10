@@ -117,10 +117,10 @@
   },
   "pnpm": {
     "overrides": {
-      "@revolist/revogrid": "4.32.6"
+      "@revolist/revogrid": "4.34.0"
     }
   },
   "dependencies": {
-    "@revolist/ui": "4.6.3"
+    "@revolist/ui": "4.7.1"
   }
 }
