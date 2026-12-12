@@ -39,6 +39,11 @@
   margin-inline-start: auto;
 }
 
+.construction-fabrication__fit {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
 .construction-fabrication__workspace {
   display: flex;
   flex: 1 1 0;
@@ -310,6 +315,7 @@
 .construction-fabrication__project-root {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   max-width: 100%;
   gap: 6px;
 }
@@ -575,6 +581,7 @@
 
 .construction-fabrication__project-name,
 .construction-fabrication__activity-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

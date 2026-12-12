@@ -47,7 +47,7 @@ export function createConstructionWorkspaceState(): ConstructionWorkspaceState {
     period: { ...DEFAULT_LOOK_AHEAD },
     filters: { ...DEFAULT_LOOK_AHEAD_FILTERS },
     projectDepartment: 'all',
-    scale: 'day-week',
+    scale: 'fit',
     tasks: [...CONSTRUCTION_MODEL.tasks],
     expandedRowIds: new Set(),
     resourcesOpen: false,

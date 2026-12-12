@@ -28,6 +28,7 @@ export function createSchedulerBindings(
       dateRange: { start: options.period.start, end: options.period.end },
       locale: 'en-AU',
       timeZone: CONSTRUCTION_TIME_ZONE,
+      durationMode: 'calendarDays',
       slotMinutes: 1440,
       timeRange: { start: '00:00', end: '24:00' },
       rowSize: 48,

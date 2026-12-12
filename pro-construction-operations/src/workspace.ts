@@ -48,6 +48,7 @@ import {
   resourceSearchText,
 } from './shared/scheduler/search';
 import { constructionViewTabs, defaultExpandedRows } from './shared/state';
+import { fitConstructionTimeline } from './shared/gantt/timeline';
 import type {
   ConstructionScale,
   ConstructionTask,
@@ -84,7 +85,7 @@ export function mountConstructionFabricationWorkspace(
   let period: LookAheadPeriod = { ...DEFAULT_LOOK_AHEAD };
   let filters: LookAheadFilters = { ...DEFAULT_LOOK_AHEAD_FILTERS };
   let projectDepartment: ProjectDepartmentFilter = 'all';
-  let scale: ConstructionScale = 'day-week';
+  let scale: ConstructionScale = 'fit';
   let tasks: ConstructionTask[] = [...CONSTRUCTION_MODEL.tasks];
   let expandedRowIds = new Set<string>();
   let filtersOpen = false;
@@ -178,6 +179,7 @@ export function mountConstructionFabricationWorkspace(
   };
   const openProject = (projectRef: string) => {
     selectedProject = projectRef;
+    scale = 'fit';
     expandedRowIds = expandedFor('project');
     view = 'project';
     resourcesOpen = false;
@@ -214,6 +216,7 @@ export function mountConstructionFabricationWorkspace(
         'Company Master',
         () => {
           view = 'master';
+          scale = 'fit';
           expandedRowIds = new Set();
           resourcesOpen = false;
           filtersOpen = false;
@@ -541,6 +544,26 @@ export function mountConstructionFabricationWorkspace(
     shell.className = `construction-fabrication construction-fabrication--${view} ${currentTheme().isDark() ? 'construction-fabrication--dark' : ''}`;
     shell.setAttribute('aria-label', 'Construction and Fabrication Operations');
     const breadcrumb = buildBreadcrumb();
+    if (view !== 'lookahead' && !resourcesOpen) {
+      const fitButton = createButton(
+        view === 'master' ? 'Fit portfolio' : 'Fit project',
+        () => {
+          if (scale === 'fit') {
+            const grid = host.querySelector('revo-grid');
+            if (grid) void fitConstructionTimeline(grid);
+            return;
+          }
+          scale = 'fit';
+          render();
+          host
+            .querySelector<HTMLButtonElement>('.construction-fabrication__fit')
+            ?.focus();
+        },
+        { active: scale === 'fit', title: 'Show the full schedule' },
+      );
+      fitButton.classList.add('construction-fabrication__fit');
+      breadcrumb.append(fitButton);
+    }
     if (view === 'master') breadcrumb.append(...buildSearch());
     shell.append(breadcrumb);
     const workspace = document.createElement('div');

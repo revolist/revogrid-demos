@@ -53,12 +53,22 @@ export function applyConstructionTaskChange(
     return { accepted: false, tasks, refreshProjection: false };
   }
   const patch = detail?.sourcePatch ?? detail?.changes;
+  const nextTasks = applyConstructionTaskPatch(tasks, detail);
+  const envelopeChanged = tasks.some(
+    (task, index) =>
+      task.entityKind === 'supplemental' &&
+      task.parentId === String(detail.taskId) &&
+      nextTasks[index] !== task,
+  );
   const refreshProjection =
     STRUCTURAL_TASK_ACTIONS.has(detail?.action) ||
-    Boolean(patch && ('parentId' in patch || 'type' in patch || 'id' in patch));
+    Boolean(
+      patch && ('parentId' in patch || 'type' in patch || 'id' in patch),
+    ) ||
+    envelopeChanged;
   return {
     accepted: true,
-    tasks: applyConstructionTaskPatch(tasks, detail),
+    tasks: nextTasks,
     refreshProjection,
   };
 }

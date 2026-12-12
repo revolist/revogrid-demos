@@ -1,6 +1,11 @@
 import { createGanttBindings } from './gantt/bindings';
+import { fitInitialConstructionTimeline } from './gantt/timeline';
 import { createSchedulerBindings } from './scheduler/bindings';
 import { applySchedulerTaskChanges } from './scheduler/updates';
+import {
+  schedulerEventsFor,
+  schedulerResourcesFor,
+} from './scheduler/projection';
 import { applyConstructionTaskChange } from './services/task-change';
 import type { FilterAst } from '@revolist/revogrid-pro';
 import type {
@@ -28,6 +33,7 @@ export interface ConstructionGridOptions {
   setTasks: (tasks: ConstructionTask[]) => void;
   setExpandedRowIds: (ids: Set<string>) => void;
   refreshProjection?: () => void;
+  getGrid?: () => HTMLRevoGridElement | undefined;
 }
 
 export type ConstructionGridMount = (
@@ -51,7 +57,10 @@ export function configureConstructionGrid(
   grid: HTMLRevoGridElement,
   options: ConstructionGridOptions,
 ): () => void {
-  const { source, ...properties } = createConstructionGridBindings(options);
+  const { source, ...properties } = createConstructionGridBindings({
+    ...options,
+    getGrid: () => grid,
+  });
   grid.className = properties.eventScheduler
     ? 'construction-fabrication__grid skip-style cell-border'
     : 'construction-fabrication__grid skip-style';
@@ -65,6 +74,9 @@ export function configureConstructionGrid(
       );
       options.tasks = nextTasks;
       options.setTasks(nextTasks);
+      const currentSource = options.sourceForView();
+      grid.eventSchedulerResources = schedulerResourcesFor(currentSource);
+      grid.eventSchedulerEvents = schedulerEventsFor(currentSource);
     };
     grid.addEventListener(
       'event-scheduler-event-changed',
@@ -78,6 +90,9 @@ export function configureConstructionGrid(
       );
   }
 
+  const handleGridRender = () => {
+    void fitInitialConstructionTimeline(grid, options);
+  };
   const handleTreeStateChange = (event: Event) => {
     const nextIds = (event as CustomEvent<{ expandedRowIds: Set<string> }>)
       .detail.expandedRowIds;
@@ -107,10 +122,12 @@ export function configureConstructionGrid(
   };
   grid.addEventListener('tree-state-changed', handleTreeStateChange);
   grid.addEventListener('gantt-before-task-change', handleTaskChange);
+  grid.addEventListener('aftergridrender', handleGridRender);
   grid.source = source;
   return () => {
     grid.removeEventListener('tree-state-changed', handleTreeStateChange);
     grid.removeEventListener('gantt-before-task-change', handleTaskChange);
+    grid.removeEventListener('aftergridrender', handleGridRender);
   };
 }
 

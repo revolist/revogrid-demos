@@ -7,7 +7,11 @@ export type ConstructionDepartment =
   | 'procurement'
   | 'external';
 export type ConstructionView = 'master' | 'project' | 'lookahead';
-export type ConstructionScale = 'day-week' | 'week-month' | 'month-quarter';
+export type ConstructionScale =
+  | 'fit'
+  | 'day-week'
+  | 'week-month'
+  | 'month-quarter';
 
 export interface ProjectEntity {
   id: string;
