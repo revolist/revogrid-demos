@@ -217,7 +217,12 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
     )?.dataset.toolbarMenu;
 
     const searchInput = this.querySelector<HTMLInputElement>('[data-project-search]');
-    const searchFocused = this.ownerDocument.activeElement === searchInput;
+    const activeElement = this.ownerDocument.activeElement;
+    const searchFocused = activeElement === searchInput;
+    const focusedColumn =
+      activeElement instanceof HTMLInputElement && this.contains(activeElement)
+        ? activeElement.dataset.hideColumn
+        : undefined;
     const cursor = searchInput?.selectionStart ?? this.searchValue.length;
     this.disposeMenuContent();
     this.searchBar?.destroy();
@@ -297,7 +302,18 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
       const menu = this.querySelector<HTMLDetailsElement>(
         `.project-grid-menu[data-toolbar-menu="${openMenu}"]`,
       );
-      if (menu) menu.open = true;
+      if (menu) {
+        menu.open = true;
+        if (focusedColumn !== undefined) {
+          const options =
+            menu.querySelectorAll<HTMLInputElement>('[data-hide-column]');
+          const checkbox = Array.from(options).find(
+            (option) => option.dataset.hideColumn === focusedColumn,
+          );
+          const target = checkbox ?? menu.querySelector('summary');
+          target?.focus({ preventScroll: true });
+        }
+      }
     }
   }
 
