@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Alert, Badge, Button, MetricPanel } from '@revolist/ui/vue';
 import type { simulateBreakdown } from './model/scenarios.ts';
 import type { Strategy } from './model/types.ts';
 import type { Translate, viewFormatters } from './view-model.ts';
@@ -34,41 +35,37 @@ const policies = {
 
 <template>
   <div class="pp-scenario">
-    <div class="pp-incident">
-      <div class="pp-incident-icon" aria-hidden="true">!</div>
-      <div>
-        <h2>
-          {{ t('Machine unavailable') }} · {{ scenario.outage.machineId }}
-        </h2>
-        <p>
-          {{ t(scenario.outage.reason) }} ·
-          {{ format.time(scenario.outage.start) }} →
-          {{ format.time(scenario.outage.end) }} UTC
-        </p>
-      </div>
-      <button class="pp-button pp-button-quiet" @click="$emit('discard')">
-        {{ t('Discard scenario') }}
-      </button>
-    </div>
+    <Alert
+      tone="warning"
+      :title="t('Machine unavailable') + ' · ' + scenario.outage.machineId"
+      :description="`${t(scenario.outage.reason)} · ${format.time(scenario.outage.start)} → ${format.time(scenario.outage.end)} UTC`"
+    >
+      <template #actions>
+        <Button variant="ghost" size="compact" @click="$emit('discard')">
+          {{ t('Discard scenario') }}
+        </Button>
+      </template>
+    </Alert>
 
-    <div class="pp-impact">
-      <div>
-        <strong>{{ scenario.direct.length }}</strong
-        ><span>{{ t('Directly affected operations') }}</span>
-      </div>
-      <div>
-        <strong>{{ scenario.downstream.length }}</strong
-        ><span>{{ t('Downstream operations') }}</span>
-      </div>
-      <div>
-        <strong>{{ scenario.orders.length }}</strong
-        ><span>{{ t('Affected orders') }}</span>
-      </div>
-      <div>
-        <strong>{{ format.money(scenario.affectedValue) }}</strong
-        ><span>{{ t('Affected order value') }}</span>
-      </div>
-    </div>
+    <MetricPanel
+      class-name="pp-impact"
+      :label="t('Outage impact')"
+      :items="[
+        {
+          label: t('Directly affected operations'),
+          value: scenario.direct.length,
+        },
+        {
+          label: t('Downstream operations'),
+          value: scenario.downstream.length,
+        },
+        { label: t('Affected orders'), value: scenario.orders.length },
+        {
+          label: t('Affected order value'),
+          value: format.money(scenario.affectedValue),
+        },
+      ]"
+    />
 
     <div class="pp-section-heading">
       <div>
@@ -81,7 +78,7 @@ const policies = {
           }}
         </p>
       </div>
-      <span class="pp-chip">{{ t('What-if preview') }}</span>
+      <Badge variant="accent">{{ t('What-if preview') }}</Badge>
     </div>
 
     <div class="pp-wait">
@@ -107,17 +104,17 @@ const policies = {
     </div>
 
     <div class="pp-approve">
-      <span>{{
+      <span class="pp-approve-note">{{
         selected
           ? t('The approved schedule stays live until you approve the preview.')
           : t('Select a proposal to preview its schedule across all views.')
       }}</span>
-      <button v-if="selected" class="pp-button" @click="$emit('timeline')">
+      <Button v-if="selected" size="compact" @click="$emit('timeline')">
         {{ t('View timeline') }}
-      </button>
-      <button
+      </Button>
+      <Button
         v-if="!readOnly"
-        class="pp-button pp-button-primary"
+        variant="primary"
         :disabled="
           !selected ||
           !!scenario.proposals.find(
@@ -127,7 +124,7 @@ const policies = {
         @click="$emit('approve')"
       >
         {{ t('Approve proposal') }}
-      </button>
+      </Button>
     </div>
 
     <div class="pp-cards">
@@ -168,15 +165,17 @@ const policies = {
             <dd>{{ proposal.reassigned }}</dd>
           </div>
         </dl>
-        <p v-if="proposal.plan.issues.length" class="pp-error">
-          {{
+        <Alert
+          v-if="proposal.plan.issues.length"
+          tone="warning"
+          :description="
             t('{count} unscheduled operations', {
               count: proposal.plan.issues.length,
             })
-          }}
-        </p>
-        <button
-          class="pp-button"
+          "
+        />
+        <Button
+          size="compact"
           :aria-pressed="selected === proposal.strategy"
           @click="$emit('select', proposal.strategy)"
         >
@@ -185,7 +184,7 @@ const policies = {
               ? t('Selected for preview')
               : t('Preview proposal')
           }}
-        </button>
+        </Button>
       </article>
     </div>
 

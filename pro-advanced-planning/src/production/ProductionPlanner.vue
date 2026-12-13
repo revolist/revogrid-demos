@@ -1,12 +1,13 @@
 <script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue';
 import {
-  computed,
-  onMounted,
-  onUnmounted,
-  ref,
-  shallowRef,
-  useTemplateRef,
-} from 'vue';
+  Alert,
+  Badge,
+  Button,
+  Dialog,
+  MetricPanel,
+  SearchInput,
+} from '@revolist/ui/vue';
 import timelineIcon from '@fortawesome/fontawesome-free/svgs/solid/chart-gantt.svg?url';
 import ordersIcon from '@fortawesome/fontawesome-free/svgs/solid/list-check.svg?url';
 import capacityIcon from '@fortawesome/fontawesome-free/svgs/solid/industry.svg?url';
@@ -31,6 +32,7 @@ import {
 } from './view-model.ts';
 import ScenarioComparison from './ScenarioComparison.vue';
 import WorkspaceViews from './WorkspaceViews.vue';
+import '@revolist/ui/styles.css';
 import '@revolist/gantt/styles.css';
 import '@revolist/scheduler/styles.css';
 import './production.css';
@@ -104,7 +106,8 @@ const query = ref('');
 const week = ref(0);
 const notice = ref('');
 const problem = ref('');
-const integration = useTemplateRef('integration');
+const integrationOpen = ref(false);
+const integrationTrigger = shallowRef<HTMLElement>();
 const data = computed(() => ({
   ...props.planner.data,
   orders: saved.value.orders,
@@ -155,33 +158,35 @@ const metrics = computed(() => {
       ? scenario.value.direct.length
       : values.capacityConflicts;
   return [
-    { label: 'On-time delivery', value: percent(values.onTime), tone: 'teal' },
     {
-      label: 'Machine utilization',
+      label: t.value('On-time delivery'),
+      value: percent(values.onTime),
+      valueTone: 'positive',
+    },
+    {
+      label: t.value('Machine utilization'),
       value: percent(values.utilization),
-      tone: 'blue',
     },
     {
-      label: 'Delayed orders',
+      label: t.value('Delayed orders'),
       value: values.delayed,
-      tone: values.delayed ? 'amber' : 'neutral',
+      valueTone: values.delayed ? 'negative' : 'neutral',
     },
     {
-      label: 'Capacity conflicts',
+      label: t.value('Capacity conflicts'),
       value: conflicts,
-      tone: conflicts ? 'amber' : 'neutral',
+      valueTone: conflicts ? 'negative' : 'neutral',
     },
     {
-      label: 'Overtime cost',
+      label: t.value('Overtime cost'),
       value: format.value.money(values.overtime),
-      tone: 'neutral',
     },
     {
-      label: 'Order value at risk',
+      label: t.value('Order value at risk'),
       value: format.value.money(values.valueAtRisk),
-      tone: values.valueAtRisk ? 'amber' : 'neutral',
+      valueTone: values.valueAtRisk ? 'negative' : 'neutral',
     },
-  ];
+  ] as const;
 });
 const actions: Record<ChangeEntry['kind'], string> = {
   approve: 'Proposal approved',
@@ -276,9 +281,14 @@ function editOrder(id: string, field: string, rawValue: unknown) {
   });
 }
 
-function openIntegration() {
-  integration.value?.showModal();
+function openIntegration(event: MouseEvent) {
+  integrationTrigger.value = event.currentTarget as HTMLElement;
+  integrationOpen.value = true;
   track('integration_example_opened');
+}
+
+function closeIntegration() {
+  integrationOpen.value = false;
 }
 
 function reset() {
@@ -295,9 +305,14 @@ function reset() {
   <div
     class="pp-app"
     :class="{ 'pp-embedded': embedded }"
-    :style="{ '--pp-accent': brand.accent || '#08796a' }"
+    data-theme="light"
+    :style="{ '--pp-brand-accent': brand.accent }"
   >
-    <aside class="pp-sidebar" :aria-label="t('Workspace navigation')">
+    <aside
+      class="pp-sidebar"
+      data-theme="dark"
+      :aria-label="t('Workspace navigation')"
+    >
       <div class="pp-brand">
         <span class="pp-brand-mark" aria-hidden="true">{{
           brand.initials || brand.name.slice(0, 1)
@@ -312,14 +327,16 @@ function reset() {
         ><span class="pp-sidebar-dot"></span>
       </div>
       <nav :aria-label="t('Planner views')">
-        <button
+        <Button
           v-for="item in navigation"
+          variant="ghost"
+          class-name="pp-nav-item"
           :key="item.id"
           :aria-current="item.id === view ? 'page' : undefined"
           @click="view = item.id"
         >
           <img :src="item.icon" alt="" />{{ t(item.title) }}
-        </button>
+        </Button>
       </nav>
       <div class="pp-sidebar-footer">
         <i></i>{{ t('Plant calendar · UTC') }}
@@ -332,20 +349,22 @@ function reset() {
           {{ t('Operations') }} <span aria-hidden="true">/</span>
           <strong>{{ t('Production planning') }}</strong>
         </div>
-        <button class="pp-button pp-button-quiet" @click="openIntegration">
+        <Button variant="ghost" size="compact" @click="openIntegration">
           <span aria-hidden="true">↗</span> {{ t('Embed in your ERP') }}
-        </button>
+        </Button>
       </header>
 
       <div class="pp-content">
         <div class="pp-title">
           <div>
             <div class="pp-title-meta">
-              <span class="pp-state"><i></i>{{ preview }}</span
-              ><span>{{
+              <Badge variant="accent">{{ preview }}</Badge>
+              <span>{{
                 t('Revision {revision}', { revision: saved.revision })
-              }}</span
-              ><span v-if="planner.readOnly">{{ t('Read-only') }}</span>
+              }}</span>
+              <Badge v-if="planner.readOnly" variant="neutral">{{
+                t('Read-only')
+              }}</Badge>
             </div>
             <h1>{{ t('Production planning') }}</h1>
             <p>
@@ -361,8 +380,10 @@ function reset() {
               }}
             </p>
           </div>
-          <button
-            class="pp-button pp-button-primary pp-simulate"
+          <Button
+            variant="primary"
+            size="large"
+            class-name="pp-simulate"
             :disabled="breakdownApproved"
             @click="simulate"
           >
@@ -374,36 +395,37 @@ function reset() {
                   : 'Simulate machine breakdown',
               )
             }}
-          </button>
+          </Button>
         </div>
 
-        <div class="pp-kpis" :aria-label="t('Production KPIs')">
-          <div
-            v-for="metric in metrics"
-            :key="metric.label"
-            class="pp-kpi"
-            :data-tone="metric.tone"
-          >
-            <span>{{ t(metric.label) }}</span
-            ><strong>{{ metric.value }}</strong>
-          </div>
-        </div>
+        <MetricPanel
+          class-name="pp-kpis"
+          :label="t('Production KPIs')"
+          :items="metrics"
+        />
 
-        <p v-if="problem" role="alert" class="pp-banner pp-error">
-          {{ problem }}
-        </p>
-        <p v-else-if="notice" role="status" class="pp-banner">{{ notice }}</p>
-        <p
+        <Alert
+          v-if="problem"
+          role="alert"
+          tone="danger"
+          :description="problem"
+        />
+        <Alert
+          v-else-if="notice"
+          role="status"
+          tone="success"
+          :description="notice"
+        />
+        <Alert
           v-if="activePlan.issues.length && view !== 'scenario'"
           role="status"
-          class="pp-banner pp-error"
-        >
-          {{
+          tone="warning"
+          :description="
             t('{count} unscheduled operations', {
               count: activePlan.issues.length,
             })
-          }}
-        </p>
+          "
+        />
 
         <section class="pp-panel" :aria-label="t(currentView.title)">
           <div class="pp-panel-heading">
@@ -425,33 +447,34 @@ function reset() {
                 view === 'orders' || view === 'timeline' || view === 'capacity'
               "
             >
-              <input
+              <SearchInput
                 v-if="view !== 'capacity'"
                 v-model="query"
+                root-class-name="pp-order-search"
                 type="search"
                 :aria-label="t('Filter orders')"
                 :placeholder="t('Find an order…')"
               />
               <div v-if="view !== 'orders'" class="pp-week">
-                <button
-                  class="pp-button"
+                <Button
+                  size="compact"
                   :disabled="week === 0"
                   :aria-label="t('Previous week')"
                   @click="week--"
                 >
                   ‹
-                </button>
-                <span
+                </Button>
+                <span class="pp-week-label"
                   >{{ format.date(weekStart) }}–{{ format.date(weekEnd) }}</span
                 >
-                <button
-                  class="pp-button"
+                <Button
+                  size="compact"
                   :disabled="week === maxWeek"
                   :aria-label="t('Next week')"
                   @click="week++"
                 >
                   ›
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -468,9 +491,9 @@ function reset() {
                   : t('Outage impact on the live plan')
               }}</span
             >
-            <button class="pp-button" @click="view = 'scenario'">
+            <Button size="compact" @click="view = 'scenario'">
               {{ t('Back to comparison') }}
-            </button>
+            </Button>
           </div>
 
           <ScenarioComparison
@@ -500,13 +523,13 @@ function reset() {
                 )
               }}
             </p>
-            <button
+            <Button
               v-if="!breakdownApproved"
-              class="pp-button pp-button-primary"
+              variant="primary"
               @click="simulate"
             >
               {{ t('Simulate machine breakdown') }}
-            </button>
+            </Button>
           </div>
           <div v-else-if="view === 'history'" class="pp-history">
             <p v-if="!saved.history.length">
@@ -576,97 +599,96 @@ function reset() {
             }}</span>
             <span v-else>{{ t('All schedule times in UTC') }}</span>
             <div v-if="!planner.readOnly" class="pp-footer-actions">
-              <button
-                class="pp-button pp-button-quiet"
+              <Button
+                variant="ghost"
+                size="compact"
                 :disabled="!planner.canUndo || !!scenario"
                 @click="perform(planner.undo)"
               >
                 {{ t('Undo') }}
-              </button>
-              <button
-                class="pp-button pp-button-quiet"
+              </Button>
+              <Button
+                variant="ghost"
+                size="compact"
                 :disabled="!planner.canRedo || !!scenario"
                 @click="perform(planner.redo)"
               >
                 {{ t('Redo') }}
-              </button>
-              <button
-                class="pp-button pp-button-quiet"
+              </Button>
+              <Button
+                variant="ghost"
+                size="compact"
                 :disabled="!planner.canRollback || !!scenario"
                 @click="perform(planner.rollback)"
               >
                 {{ t('Roll back to original') }}
-              </button>
-              <button class="pp-button pp-button-quiet" @click="reset">
+              </Button>
+              <Button variant="ghost" size="compact" @click="reset">
                 {{ t('Reset demo') }}
-              </button>
+              </Button>
             </div>
           </footer>
         </section>
       </div>
     </main>
 
-    <dialog
-      ref="integration"
-      class="pp-integration"
-      :aria-label="t('Embed in your ERP')"
+    <Dialog
+      :open="integrationOpen"
+      :title="t('Embed in your ERP')"
+      :close-label="t('Close integration details')"
+      :on-close="closeIntegration"
+      :return-focus="integrationTrigger"
     >
-      <form method="dialog">
-        <button
-          class="pp-button pp-button-quiet"
-          :aria-label="t('Close integration details')"
-        >
-          ×
-        </button>
-      </form>
-      <h2>{{ t('Embed in your ERP') }}</h2>
-      <p>
-        {{
-          t(
-            'Provide your orders, operation routes, machines and shifts. The planner owns the schedule and sends each committed revision back to your application.',
-          )
-        }}
-      </p>
-      <dl>
-        <dt>{{ t('Application-owned data') }}</dt>
-        <dd>
+      <div class="pp-integration-details">
+        <p>
           {{
             t(
-              'TypeScript planner, configurable constraints and a replaceable persistence adapter.',
+              'Provide your orders, operation routes, machines and shifts. The planner owns the schedule and sends each committed revision back to your application.',
             )
           }}
-        </dd>
-        <dt>{{ t('Supported hosts') }}</dt>
-        <dd>
-          {{
-            t(
-              'Vue component and a self-hosted frame for React, Angular and plain HTML.',
-            )
-          }}
-        </dd>
-        <dt>{{ t('Self-hosting') }}</dt>
-        <dd>
-          {{
-            t(
-              'Build the static workspace and serve it on your own origin. Configure the host data, brand and permissions.',
-            )
-          }}
-        </dd>
-      </dl>
-      <div class="pp-integration-actions">
-        <a
-          class="pp-button"
-          :href="integrationExampleUrl"
-          @click="track('integration_example_opened')"
-          >{{ t('Open embedded example') }}</a
-        >
-        <a
-          class="pp-button pp-button-primary"
-          href="mailto:contact@revolist.eu?subject=Production%20planning%20integration"
-          @click="track('consultation_requested')"
-          >{{ t('Request integration consultation') }}</a
-        >
+        </p>
+        <dl>
+          <dt>{{ t('Application-owned data') }}</dt>
+          <dd>
+            {{
+              t(
+                'TypeScript planner, configurable constraints and a replaceable persistence adapter.',
+              )
+            }}
+          </dd>
+          <dt>{{ t('Supported hosts') }}</dt>
+          <dd>
+            {{
+              t(
+                'Vue component and a self-hosted frame for React, Angular and plain HTML.',
+              )
+            }}
+          </dd>
+          <dt>{{ t('Self-hosting') }}</dt>
+          <dd>
+            {{
+              t(
+                'Build the static workspace and serve it on your own origin. Configure the host data, brand and permissions.',
+              )
+            }}
+          </dd>
+        </dl>
       </div>
-    </dialog>
+      <template #footer>
+        <div class="pp-integration-actions">
+          <Button
+            :href="integrationExampleUrl"
+            @click="track('integration_example_opened')"
+            >{{ t('Open embedded example') }}</Button
+          >
+          <Button
+            variant="primary"
+            href="mailto:contact@revolist.eu?subject=Production%20planning%20integration"
+            @click="track('consultation_requested')"
+            >{{ t('Request integration consultation') }}</Button
+          >
+        </div>
+      </template>
+    </Dialog>
   </div>
 </template>

@@ -36,7 +36,7 @@ const unsubscribe = planner.subscribe((change, snapshot) => {
 
 ## Host the UI
 
-Use the Vue component in a Vue ERP. Its props accept the planner instance, the sample downtime to simulate, brand name/site/accent, locale and a translation map. The `change` event carries the committed revision and the `analytics` event carries only demo interaction metadata.
+Use the Vue component in a Vue ERP. The workspace uses the public Revo UI Vue components for its controls, metrics, and dialog. Its props accept the planner instance, the sample downtime to simulate, brand name/site/accent, locale and a translation map. The `change` event carries the committed revision and the `analytics` event carries only demo interaction metadata.
 
 ```vue
 <ProductionPlanner

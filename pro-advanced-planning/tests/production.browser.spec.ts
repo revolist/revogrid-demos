@@ -82,16 +82,16 @@ test('outage preview synchronizes the timeline, orders, capacity and workload, t
 
   await page.getByRole('button', { name: 'Back to comparison' }).click();
   await page.getByRole('button', { name: 'Approve proposal' }).click();
-  await expect(page.locator('.pp-banner[role=status]')).toHaveText(
+  await expect(page.locator('.rv-alert[role=status]')).toHaveText(
     'Proposal approved',
   );
   await expect(page.getByText('Revision 1', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
-  await expect(page.locator('.pp-banner[role=status]')).toHaveText(
+  await expect(page.locator('.rv-alert[role=status]')).toHaveText(
     'Change undone',
   );
   await page.getByRole('button', { name: 'Redo', exact: true }).click();
-  await expect(page.locator('.pp-banner[role=status]')).toHaveText(
+  await expect(page.locator('.rv-alert[role=status]')).toHaveText(
     'Change redone',
   );
   await page.reload();
@@ -108,7 +108,7 @@ test('outage preview synchronizes the timeline, orders, capacity and workload, t
     page.getByRole('button', { name: /Spindle failure/ }),
   ).toHaveCount(0);
   await page.getByRole('button', { name: 'Reset demo' }).click();
-  await expect(page.locator('.pp-banner[role=status]')).toHaveText(
+  await expect(page.locator('.rv-alert[role=status]')).toHaveText(
     'Workspace reset',
   );
   await page.reload();
@@ -127,14 +127,21 @@ test('discard preserves the live plan; the branded embed honors read-only mode a
     .click();
   await page.getByTestId('proposal-balance').getByRole('button').click();
   await page.getByRole('button', { name: 'Discard scenario' }).click();
-  await expect(page.locator('.pp-banner[role=status]')).toHaveText(
+  await expect(page.locator('.rv-alert[role=status]')).toHaveText(
     'Scenario discarded',
   );
   await expect(page.getByText('Revision 0', { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Embed in your ERP' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('link', { name: 'Open embedded example' }).click();
+  const embed = page.getByRole('button', { name: 'Embed in your ERP' });
+  const dialog = page.getByRole('dialog', { name: 'Embed in your ERP' });
+  await embed.focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(embed).toBeFocused();
+  await embed.click();
+  await dialog.getByRole('link', { name: 'Open embedded example' }).click();
   await expect(
     page.getByRole('link', { name: 'ForgeWorks ERP' }),
   ).toBeVisible();
@@ -176,7 +183,7 @@ test('editable order grid rejects bad priorities and commits valid inline edits'
   await priorityCell.dblclick();
   await editor.fill('2');
   await editor.press('Enter');
-  await expect(page.locator('.pp-banner[role=status]')).toHaveText(
+  await expect(page.locator('.rv-alert[role=status]')).toHaveText(
     'Order commitment edited',
   );
   await expect
@@ -205,7 +212,7 @@ test('dragging a Scheduler operation commits the same assignment in Gantt', asyn
     steps: 10,
   });
   await page.mouse.up();
-  await expect(page.locator('.pp-banner[role=status]')).toHaveText(
+  await expect(page.locator('.rv-alert[role=status]')).toHaveText(
     'Operation moved',
   );
   await expect

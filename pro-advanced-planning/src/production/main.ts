@@ -1,4 +1,5 @@
 import { createApp, h, ref } from 'vue';
+import { Alert } from '@revolist/ui/vue';
 import ProductionPlanner from './ProductionPlanner.vue';
 import { pushPlannerAnalytics } from './analytics.ts';
 import { demoBreakdown, makeProductionData } from './model/fixtures.ts';
@@ -81,11 +82,12 @@ createApp({
           ])
         : null,
       !restored
-        ? h(
-            'p',
-            { class: 'pp-storage-notice', role: 'alert' },
-            'The saved schedule could not be loaded. The original plan is active.',
-          )
+        ? h(Alert, {
+            role: 'alert',
+            tone: 'warning',
+            description:
+              'The saved schedule could not be loaded. The original plan is active.',
+          })
         : null,
       workspace(),
     ]),

@@ -1,20 +1,20 @@
 # Production planning performance
 
-Measured on December 12, 2026 on an Apple M1 Pro Mac with 16 GiB RAM, macOS 27.2.1, Node v26.7.0 and headless Chromium 147.0.7727.15. RevoGrid 4.34.0 and Pro trial products 4.7.1 were served from the production Vite build on localhost.
+Measured on December 13, 2026 on an Apple M1 Pro Mac with 16 GiB RAM, macOS 27.2.1, Node v26.7.0 and headless Chromium 147.0.7727.15. RevoGrid 4.34.0 and Pro trial products 4.7.1 were served from the production Vite build with the Revo UI workspace on localhost.
 
 Each cell shows the median and the observed minimum–maximum over 5 runs per size. The initialized Gantt received all authored operations. Its calendar window and virtual viewport determined the visible rows.
 
 | Operations | Build initial plan (ms) | Validated reschedule (ms) | Generate proposals (ms) | Browser initial timeline (ms) | Open outage comparison (ms) | Comparison → machine view (ms) |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 200 | 2.8 (2.5–7.7) | 0.5 (0.4–1.9) | 5.7 (4.1–17.7) | 968.6 (812.7–1,135.3) | 93.8 (81.0–127.5) | 249.6 (240.9–259.3) |
-| 1,000 | 13.1 (12.5–16.2) | 2.3 (1.9–5.9) | 15.7 (15.3–21.0) | 1,174.0 (1,067.0–1,745.4) | 113.6 (106.0–131.8) | 265.9 (257.9–273.4) |
-| 10,000 | 335.7 (265.5–393.9) | 44.2 (33.0–73.2) | 293.4 (223.3–378.9) | 1,686.3 (1,569.2–2,533.0) | 291.8 (273.9–312.0) | 405.5 (378.6–440.3) |
+| 200 | 2.4 (2.3–4.7) | 0.4 (0.4–0.5) | 4.2 (3.7–5.5) | 826.6 (799.3–1,392.2) | 89.5 (81.6–97.0) | 232.2 (231.7–249.1) |
+| 1,000 | 14.1 (11.9–235.2) | 2.2 (2.1–34.4) | 15.3 (14.5–280.7) | 858.6 (852.4–1,378.9) | 99.2 (98.2–114.2) | 249.0 (248.4–257.5) |
+| 10,000 | 186.0 (185.2–189.1) | 23.3 (22.7–33.5) | 141.7 (138.5–151.7) | 1,424.0 (1,404.6–1,532.7) | 266.0 (256.2–301.3) | 399.3 (398.6–418.0) |
 
 | Operations | Initial JS heap (MiB) | Comparison JS heap (MiB) | Machine view JS heap (MiB) |
 | ---: | ---: | ---: | ---: |
-| 200 | 23.1 (21.6–23.2) | 28.4 (22.6–28.5) | 26.2 (26.2–28.5) |
-| 1,000 | 25.5 (24.0–25.5) | 34.0 (25.2–34.1) | 29.5 (29.3–36.7) |
-| 10,000 | 73.8 (65.8–77.6) | 87.0 (77.6–98.9) | 95.4 (88.2–104.2) |
+| 200 | 22.1 (22.0–25.0) | 27.7 (23.5–27.8) | 29.5 (27.4–29.6) |
+| 1,000 | 25.9 (25.9–26.0) | 34.7 (34.6–34.8) | 30.3 (30.3–30.4) |
+| 10,000 | 66.6 (62.1–74.9) | 86.4 (78.0–93.3) | 103.5 (96.1–109.9) |
 
 The model timings include input validation, building the wait-for-repair schedule and three recovery plans, or committing a valid move with its affected successors. Fixture creation, persistence, browser rendering and network traffic are outside those model timings.
 
