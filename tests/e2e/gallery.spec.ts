@@ -502,6 +502,9 @@ test('tree keeps the active ancestor pinned as users scroll expanded branches', 
   const toolbar = page.getByRole('group', { name: 'Tree actions' });
   const grid = page.locator('revo-grid');
   const pinnedRows = grid.locator('revogr-data[type="rowPinStart"]');
+  const bodyScroller = grid.locator(
+    'revogr-viewport-scroll.rgCol:not([row-header]) .vertical-inner',
+  );
   const expand = toolbar.getByRole('button', { name: 'Expand all' });
   const collapse = toolbar.getByRole('button', { name: 'Collapse all' });
   const exportButton = toolbar.getByRole('button', { name: 'Export to Excel' });
@@ -513,11 +516,12 @@ test('tree keeps the active ancestor pinned as users scroll expanded branches', 
   await page.keyboard.press('Enter');
   await expect(member).toBeVisible();
 
-  await grid.hover();
+  await bodyScroller.hover();
   await page.mouse.wheel(0, 130);
   await expect(
     pinnedRows.getByText('Maya Chen', { exact: true }),
   ).toBeVisible();
+  await bodyScroller.hover();
   await page.mouse.wheel(0, 600);
   await expect(
     pinnedRows.getByText('Ava Martin', { exact: true }),
@@ -525,6 +529,7 @@ test('tree keeps the active ancestor pinned as users scroll expanded branches', 
   await expect(pinnedRows.getByText('Maya Chen', { exact: true })).toHaveCount(
     0,
   );
+  await bodyScroller.hover();
   await page.mouse.wheel(0, -600);
   await expect(pinnedRows.getByText('Ava Martin', { exact: true })).toHaveCount(
     0,
@@ -533,6 +538,7 @@ test('tree keeps the active ancestor pinned as users scroll expanded branches', 
   await expect(
     pinnedRows.getByText('Maya Chen', { exact: true }),
   ).toBeVisible();
+  await bodyScroller.hover();
   await page.mouse.wheel(0, -130);
   await expect(pinnedRows.getByText('Maya Chen', { exact: true })).toHaveCount(
     0,
