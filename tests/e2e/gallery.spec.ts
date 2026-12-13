@@ -496,7 +496,7 @@ for (const slug of [...featureSlugs, ...retainedSlugs]) {
 test('tree keeps the active ancestor pinned as users scroll expanded branches', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1200, height: 480 });
+  await page.setViewportSize({ width: 1200, height: 300 });
   await page.goto('/tree-data/demo/');
 
   const toolbar = page.getByRole('group', { name: 'Tree actions' });
@@ -518,15 +518,23 @@ test('tree keeps the active ancestor pinned as users scroll expanded branches', 
   await expect(
     pinnedRows.getByText('Maya Chen', { exact: true }),
   ).toBeVisible();
-  await page.mouse.wheel(0, 1300);
+  await page.mouse.wheel(0, 600);
   await expect(
     pinnedRows.getByText('Ava Martin', { exact: true }),
   ).toBeVisible();
   await expect(pinnedRows.getByText('Maya Chen', { exact: true })).toHaveCount(
     0,
   );
-  await page.mouse.wheel(0, -1300);
+  await page.mouse.wheel(0, -600);
   await expect(pinnedRows.getByText('Ava Martin', { exact: true })).toHaveCount(
+    0,
+  );
+
+  await expect(
+    pinnedRows.getByText('Maya Chen', { exact: true }),
+  ).toBeVisible();
+  await page.mouse.wheel(0, -130);
+  await expect(pinnedRows.getByText('Maya Chen', { exact: true })).toHaveCount(
     0,
   );
 
