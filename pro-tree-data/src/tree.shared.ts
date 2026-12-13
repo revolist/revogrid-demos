@@ -17,7 +17,10 @@ import {
   StickyCellsPlugin,
   TreeDataPlugin,
 } from '@revolist/revogrid-pro';
-import { createTreeExcelExportOptions } from './tree.excel';
+import {
+  createTreeExcelExportOptions,
+  omitPinnedTreeAncestors,
+} from './tree.excel';
 
 export type TreeDataRow = {
   id: string;
@@ -61,6 +64,7 @@ export const TREE_DATA_GRID_CONTEXT_MENU = {
 export const TREE_EXPORT_CONFIG: ExportExcelEvent = {
   sheetName: 'Tree Data',
   workbookName: 'tree-data.xlsx',
+  exportTransformers: [omitPinnedTreeAncestors],
 };
 
 const currencyFormatter = new Intl.NumberFormat('en-US', {

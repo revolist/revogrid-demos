@@ -5,6 +5,7 @@ import {
   createTreeConfig,
   createTreeFilterConfig,
   createTreeRows,
+  TREE_EXPORT_CONFIG,
 } from '../src/tree.shared.ts';
 
 test('expanded tree has enough rows to exercise scrolling', () => {
@@ -71,6 +72,33 @@ test('Excel export preserves tree presentation and native salary values', () => 
   assert.equal(salaryCell?.value, 154000);
   assert.equal(salaryCell?.format, '$#,##0');
   assert.equal(salaryCell?.align, 'right');
+});
+
+test('Excel export keeps each tree record once while a parent is pinned', () => {
+  const [parent, child] = createTreeRows();
+  const header = [{ value: 'Team member' }];
+  const parentCells = [{ value: parent.fullName }];
+  const childCells = [{ value: child.fullName }];
+  const context = {
+    sourceRows: [
+      { rowType: 'rowPinStart', model: parent },
+      { rowType: 'rgRow', model: parent },
+      { rowType: 'rgRow', model: child },
+    ],
+    rows: [parent, parent, child],
+    headerRowsCount: 1,
+    cellRows: [header, parentCells, parentCells, childCells],
+    gridDerivedOptions: { stickyRowsCount: 2 },
+  };
+
+  const transformed = TREE_EXPORT_CONFIG.exportTransformers[0](context);
+  assert.deepEqual(transformed.cellRows, [header, parentCells, childCells]);
+  assert.equal(transformed.gridDerivedOptions.stickyRowsCount, 1);
+  assert.deepEqual(context.rows, [parent, child]);
+  assert.deepEqual(
+    context.sourceRows.map(({ model }) => model),
+    [parent, child],
+  );
 });
 
 test('tree config preserves live expansion state across framework refreshes', () => {
