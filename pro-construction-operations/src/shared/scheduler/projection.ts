@@ -52,8 +52,10 @@ export function schedulerEventsFor(
   }
   return source.flatMap((task) => {
     const resourceIds = resourceIdsByTask.get(task.id);
-    if ((!resourceIds && !task.schedulerResourceIds) || task.type === 'summary')
+    const untracked = !resourceIds && task.schedulerResourceIds === undefined;
+    if (untracked || task.type === 'summary') {
       return [];
+    }
     return [
       {
         id: task.id,

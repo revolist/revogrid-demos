@@ -55,13 +55,12 @@ export function createGanttBindings(
   const sourceById = new Map(source.map((task) => [task.id, task]));
   const parentIds = new Set(source.map((task) => task.parentId));
   const isMaster = options.view === 'master';
-  const contextRange =
-    options.view === 'lookahead'
-      ? {
-          startDate: addDays(options.period.start, -LOOK_AHEAD_CONTEXT_DAYS),
-          endDate: addDays(options.period.end, LOOK_AHEAD_CONTEXT_DAYS),
-        }
-      : undefined;
+  const contextRange = options.view === 'lookahead'
+    ? {
+        startDate: addDays(options.period.start, -LOOK_AHEAD_CONTEXT_DAYS),
+        endDate: addDays(options.period.end, LOOK_AHEAD_CONTEXT_DAYS),
+      }
+    : undefined;
   const base = createBaseGridBindings();
   return {
     ...base,
