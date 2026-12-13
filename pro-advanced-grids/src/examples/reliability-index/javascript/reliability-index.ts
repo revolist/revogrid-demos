@@ -521,7 +521,11 @@ export const reliabilityIndex: Example = {
         { submit: { variant: 'danger', icon: 'trash' } },
       );
     }
-    const columns = createReliabilityColumns({ sortBy, showDetails });
+    const columns = createReliabilityColumns({
+      sortBy,
+      showDetails,
+      getMeasurement: () => ({ scope: scope.value, windowValue }),
+    });
     bench.onDispose(() => {
       disposed = true;
       legendRoot?.unmount();

@@ -465,6 +465,18 @@ export function createBrandColumns({
       name: brand.label,
       size: 78,
       columnType: 'number',
+      excelExport: {
+        cellProperties: ({ model }) => {
+          if (!model.call && !model.ranking && !model.overall) return;
+          const presentation = brandPresentation(brand, model);
+          if (
+            presentation?.kind === 'decision' ||
+            presentation?.kind === 'text'
+          ) {
+            return presentation.text;
+          }
+        },
+      },
       columnTemplate(h) {
         return h(
           'div',

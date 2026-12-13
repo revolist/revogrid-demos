@@ -52,6 +52,10 @@ export function createVisitColumns({
   };
   const itemsFor = (model: any, day: number) =>
     (model.visits as Visit[]).filter((visit) => visit.day === day);
+  const visitDescriptions = (items: Visit[]) =>
+    items
+      .map((item) => `${services[item.service].label} · ${item.status}`)
+      .join(', ');
   const days = (offset: number): ColumnRegular => ({
     prop: 'day',
     size: compact ? 33 : 39,
@@ -72,6 +76,15 @@ export function createVisitColumns({
         className: 'visit-day',
       });
     },
+    excelExport: {
+      columnProperties: ({ column }) => column.dateSlot?.date,
+      cellProperties: ({ model, column }) => {
+        if (!column.dateSlot) return null;
+        const day = firstDay + offset + column.dateSlot.index;
+        const items = itemsFor(model, day);
+        return items.length ? visitDescriptions(items) : null;
+      },
+    },
     cellTemplate: statusActionRenderer,
     statusAction: {
       format: (_value, model, column) => {
@@ -88,9 +101,7 @@ export function createVisitColumns({
               }
             : undefined;
         const first = items[0];
-        const titles = items
-          .map((item) => `${services[item.service].label} · ${item.status}`)
-          .join(', ');
+        const titles = visitDescriptions(items);
         return {
           label: `${model.label} · ${slot.label} · ${titles}`,
           className: `visit-cell visit-cell--${first.status.toLowerCase()}`,
@@ -151,6 +162,14 @@ export function createVisitColumns({
       sortable: true,
       order: 'asc',
       size: 136,
+      excelExport: {
+        cellProperties: ({ model }) => {
+          const { onTrack, total } = model.coverage as ReturnType<
+            typeof coverage
+          >;
+          return `${onTrack} of ${total}`;
+        },
+      },
       cellTemplate: progressDetailRenderer,
       progressDetail: {
         format: (_value, model) => {

@@ -139,9 +139,12 @@ export default function ReliabilityIndex({
     setActiveId(row.id);
     setDialog('details');
   }, []);
+  const measurement = useRef({ scope, windowValue });
+  measurement.current = { scope, windowValue };
   const columns = useMemo(
     () =>
       createReliabilityColumns({
+        getMeasurement: () => measurement.current,
         sortBy: (key) =>
           setSorting((current) =>
             current.sort === key

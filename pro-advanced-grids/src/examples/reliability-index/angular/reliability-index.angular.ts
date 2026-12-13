@@ -283,6 +283,10 @@ export class ReliabilityIndexAngular implements AfterViewInit, OnDestroy {
   readonly columns = createReliabilityColumns({
     sortBy: (key) => this.zone.run(() => this.sortBy(key)),
     showDetails: (row) => this.zone.run(() => this.showDetails(row)),
+    getMeasurement: () => ({
+      scope: this.scope,
+      windowValue: this.windowValue,
+    }),
   });
   readonly cancelAction = {
     label: 'Cancel',
