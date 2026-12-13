@@ -75,7 +75,9 @@ export function createOrderExplorerPreset(
         orderDate: [
           { id: 201, type: 'last7Days' as FilterData['type'], relation: 'and' },
         ],
-        expedited: [selectionItem(202, 'expedited', ['Yes'])],
+        expedited: [
+          { id: 202, type: 'isTrue' as FilterData['type'], relation: 'and' },
+        ],
       };
     case 'review-queue':
       return {

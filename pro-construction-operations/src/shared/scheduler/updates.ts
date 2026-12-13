@@ -1,28 +1,56 @@
+import type {
+  EventSchedulerEventChangedDetail,
+  EventSchedulerEventEntity,
+} from '@revolist/scheduler';
+import { formatLocalIsoDateTimeInTimeZone } from '@revolist/ui/date-utils';
+import { addDays } from '@revolist/ui/dates';
+import { CONSTRUCTION_MODEL } from '../data/model';
+import { CONSTRUCTION_TIME_ZONE } from '../data/time-zone';
 import type { ConstructionTask } from '../types';
+
+const resourceNames = new Map(
+  CONSTRUCTION_MODEL.resources.map(({ id, name }) => [
+    String(id),
+    String(name),
+  ]),
+);
+
+function localDateTime(value: string) {
+  return formatLocalIsoDateTimeInTimeZone(
+    new Date(value),
+    CONSTRUCTION_TIME_ZONE,
+  );
+}
+
+function commitSchedulerEvent(
+  task: ConstructionTask,
+  event: EventSchedulerEventEntity,
+) {
+  const end = localDateTime(event.endDateTime);
+  const exclusiveEndDate = end.slice(0, 10);
+  const resourceIds =
+    event.resourceIds ?? (event.resourceId == null ? [] : [event.resourceId]);
+  const schedulerResourceIds = resourceIds.map(String);
+  return {
+    ...task,
+    name: event.title ?? task.name,
+    startDate: localDateTime(event.startDateTime).slice(0, 10),
+    endDate: end.endsWith('T00:00:00')
+      ? addDays(exclusiveEndDate, -1)
+      : exclusiveEndDate,
+    workflowStatus: event.status ?? task.workflowStatus,
+    schedulerResourceIds,
+    resourceName: schedulerResourceIds
+      .map((id) => resourceNames.get(id) ?? id)
+      .join(', '),
+  };
+}
 
 export function applySchedulerTaskChanges(
   tasks: ConstructionTask[],
-  detail: any,
+  { event }: Pick<EventSchedulerEventChangedDetail, 'event'>,
 ): ConstructionTask[] {
-  const events = new Map(
-    (detail?.events ?? []).map((event: any) => [String(event.id), event]),
+  return tasks.map((task) =>
+    task.id === String(event.id) ? commitSchedulerEvent(task, event) : task,
   );
-  return tasks.map((task) => {
-    const event: any = events.get(task.id);
-    return event
-      ? {
-          ...task,
-          name: event.title ?? task.name,
-          startDate: String(event.startDateTime).slice(0, 10),
-          endDate: (() => {
-            const value = String(event.endDateTime);
-            if (!value.includes('T00:00')) return value.slice(0, 10);
-            const end = new Date(`${value.slice(0, 10)}T00:00:00Z`);
-            end.setUTCDate(end.getUTCDate() - 1);
-            return end.toISOString().slice(0, 10);
-          })(),
-          workflowStatus: event.status ?? task.workflowStatus,
-        }
-      : task;
-  });
 }

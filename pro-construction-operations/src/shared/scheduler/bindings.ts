@@ -1,10 +1,8 @@
 import { EventSchedulerPlugin } from '@revolist/scheduler';
 import { parseZonedDateTimeControlValue } from '@revolist/ui/date-utils';
 import { createBaseGridBindings } from '../base-grid';
-import {
-  CONSTRUCTION_TIME_ZONE,
-  constructionTimelineFlags,
-} from '../timeline-flags';
+import { CONSTRUCTION_TIME_ZONE } from '../data/time-zone';
+import { constructionTimelineFlags } from '../timeline-flags';
 import { schedulerEventsFor, schedulerResourcesFor } from './projection';
 import { resourceIdsForSearch } from './search';
 import type {

@@ -207,13 +207,7 @@ export function createHRWorkspaceController(
 
   return {
     async save(settings) {
-      const columns = await grid.getColumns();
-      draft = {
-        ...draft,
-        ...settings,
-        columnOrder: columns.map((column) => String(column.prop)),
-        columnWidths: getColumnWidths(columns),
-      };
+      draft = { ...draft, ...settings };
       writeHRWorkspace(draft, storage);
       return { ...draft };
     },

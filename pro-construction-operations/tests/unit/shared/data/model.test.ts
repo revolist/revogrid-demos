@@ -234,13 +234,39 @@ describe('Pebblestone construction CSV adapter', () => {
       resources.find(({ name }) => name === 'Hired EWP - scissor lift')
         ?.avatarUrl,
     );
-    expect(glass.startDateTime).toContain('2026-08-27');
+    expect(glass.startDateTime).toBe('2026-08-26T14:00:00.000Z');
     const changed = applySchedulerTaskChanges(CONSTRUCTION_MODEL.tasks, {
-      events: [{ ...glass, endDateTime: '2026-09-04T00:00:00+10:00' }],
+      event: { ...glass, endDateTime: '2026-09-04T00:00:00+10:00' },
     });
     expect(changed.find((task) => task.id === glass.id)?.endDate).toBe(
       '2026-09-03',
     );
+  });
+  it('preserves Sydney dates and the accepted crew after reprojecting the same task', () => {
+    const source = projectSource(CONSTRUCTION_MODEL, '2801');
+    const task = source.find(({ id }) => id === 'task:2801:lookahead:1')!;
+    const original = {
+      ...task,
+      startDate: '2026-08-23',
+      endDate: '2026-08-27',
+    };
+    const [event] = schedulerEventsFor([original]);
+    expect(event.startDateTime).toBe('2026-08-22T14:00:00.000Z');
+    expect(event.endDateTime).toBe('2026-08-27T14:00:00.000Z');
+
+    const [updated] = applySchedulerTaskChanges([original], {
+      event: { ...event, resourceId: 'resource:install-crew-b' },
+    });
+    expect(updated).toMatchObject({
+      startDate: original.startDate,
+      endDate: original.endDate,
+      name: original.name,
+      workflowStatus: original.workflowStatus,
+      resourceName: 'Install Crew B',
+    });
+    expect(schedulerEventsFor([updated])).toEqual([
+      { ...event, resourceId: 'resource:install-crew-b' },
+    ]);
   });
   it('does not create metadata for an unmatched source project', () => {
     const model = buildConstructionModel();

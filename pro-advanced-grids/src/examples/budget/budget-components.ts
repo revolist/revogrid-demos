@@ -15,6 +15,15 @@ export const planAmount = (plan: BudgetPlan) =>
   plan.hours * plan.rate + plan.qty * plan.price + plan.fixed;
 export const partsAmount = (parts: BudgetParts, plan: BudgetPlan) =>
   parts.hours * plan.rate + parts.qty * plan.price + parts.fixed;
+export function budgetRemainingForStatus(
+  status: string,
+  parts: BudgetParts,
+  plan: BudgetPlan,
+) {
+  const leftParts = status === 'done' ? { hours: 0, qty: 0, fixed: 0 } : parts;
+  return { leftParts, remaining: partsAmount(leftParts, plan) };
+}
+
 /** Project a mixed plan into the existing grid's primary basis plus additions. */
 export function primaryBasis(plan: BudgetPlan) {
   if (plan.hours || plan.rate)

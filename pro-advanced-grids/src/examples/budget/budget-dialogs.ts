@@ -18,6 +18,7 @@ import { calendarField } from '../../shared/ui-calendar-field';
 import {
   planAmount,
   partsAmount,
+  budgetRemainingForStatus,
   primaryBasis,
   type BudgetParts,
   type BudgetPlan,
@@ -1429,22 +1430,18 @@ export function createBudgetDialogs(
               : status.value === 'In Progress'
                 ? 'inProgress'
                 : 'notStarted';
-        const leftParts: BudgetParts =
-          lineStatus === 'done'
-            ? { hours: 0, qty: 0, fixed: 0 }
-            : row?.actual
-              ? { ...row.leftParts }
-              : { hours: plan.hours, qty: plan.qty, fixed: plan.fixed };
+        const leftParts = row?.actual
+          ? { ...row.leftParts }
+          : { hours: plan.hours, qty: plan.qty, fixed: plan.fixed };
         const draft = {
           label: value,
           vendor: vendor.value,
           stream: stream.value,
           lineStatus,
           plan,
-          leftParts,
+          ...budgetRemainingForStatus(lineStatus, leftParts, plan),
           ...basis,
           actual: row?.actual ?? 0,
-          remaining: partsAmount(leftParts, plan),
           start: dateOffset(start.value),
           plannedEnd: dateOffset(end.value),
           decision: row?.decision ?? 'Open',
