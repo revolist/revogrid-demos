@@ -9,7 +9,7 @@ import {
 import type { ColumnData, ColumnRegular, DataType } from '@revolist/revogrid';
 import { ROW_ACTION_COLUMN_WIDTH } from '../../../../composables/row-action';
 import { groupedMetrics } from '../../shared/workbench-columns';
-import { salesHeaderTemplate } from './sales-config';
+import { salesHeaderTemplate, salesPeriodLabel } from './sales-config';
 import { number } from '../../shared/workbench-values';
 import {
   regions,
@@ -295,7 +295,15 @@ export function createSalesColumns({
         ...(index < 2 ? [variance(index)] : []),
         ratioColumn(index),
         ...(index === 2 ? [history] : []),
-      ],
+      ].map(
+        (column): ColumnRegular => ({
+          ...column,
+          excelExport: {
+            columnProperties: ({ value }) =>
+              `${value} · ${salesPeriodLabel(name, getMonth())}`,
+          },
+        }),
+      ),
     })),
     {
       prop: 'actions',

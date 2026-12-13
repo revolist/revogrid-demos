@@ -18,6 +18,26 @@ import {
 import { plannedPeriods, type Line } from './budget-model';
 import type { BudgetSortKey } from './budget-sort';
 
+type BudgetSchedule = Pick<Line, 'start' | 'plannedEnd'> & { finish: number };
+
+function getBudgetSchedule(
+  model: Record<string, unknown>,
+): BudgetSchedule | undefined {
+  const line = model.line as Line | undefined;
+  if (line) {
+    return {
+      start: line.start,
+      plannedEnd: line.plannedEnd,
+      finish: projectedFinish(line),
+    };
+  }
+  return model.schedule as BudgetSchedule | undefined;
+}
+
+function exportBudgetDate(day: number): string {
+  return new Date(Date.UTC(2026, 7, 1 + day)).toISOString().slice(0, 10);
+}
+
 export function createBudgetScheduleType() {
   return createTimeRangeColumnType({
     start: '2026-08-01',
@@ -30,12 +50,11 @@ export function createBudgetScheduleType() {
     mode: 'timeline',
     range: { start: 0, end: 100 },
     timeline: (model) => {
-      const row = (model.line ?? model.schedule) as
-        (Line & { finish?: number }) | undefined;
+      const row = getBudgetSchedule(model);
       if (!row) return;
-      const finish = row.finish ?? projectedFinish(row);
+      const { finish } = row;
       const completed = model.actual > 0 && model.actual >= model.forecast;
-      const geometry = scheduleGeometry({ ...row, finish }, completed);
+      const geometry = scheduleGeometry(row, completed);
       const status = budgetHealth({
         ...row,
         budget: model.budget,
@@ -183,6 +202,16 @@ export function createBudgetColumns(options: {
       name: 'Schedule',
       size: 216,
       columnType: 'budgetSchedule',
+      excelExport: {
+        cellProperties: ({ model }) => {
+          const schedule = getBudgetSchedule(model);
+          if (!schedule) return null;
+          const start = exportBudgetDate(schedule.start);
+          const finish = exportBudgetDate(schedule.finish);
+          const planned = exportBudgetDate(schedule.plannedEnd);
+          return `${start} to ${finish} (planned through ${planned})`;
+        },
+      },
     },
     ...(['budget', 'actual'] as const).map((key) => ({
       prop: key,

@@ -370,6 +370,14 @@ export function createSupplierColumns(context: SupplierColumnContext) {
       name: 'Lot Scores',
       size: 390,
       columnType: 'qualityScorePlot',
+      excelExport: {
+        cellProperties: ({ model }) => {
+          const { lots } = model.reading as Reading;
+          return lots.length
+            ? lots.map(({ id, score }) => `${id}: ${score}`).join(', ')
+            : 'No lots inspected';
+        },
+      },
     },
     {
       prop: 'actions',
