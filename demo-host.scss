@@ -21,6 +21,10 @@ body {
   overflow: hidden;
 }
 
+revo-grid > revogr-attribution {
+  display: none;
+}
+
 #app {
   padding: 20px;
 }
