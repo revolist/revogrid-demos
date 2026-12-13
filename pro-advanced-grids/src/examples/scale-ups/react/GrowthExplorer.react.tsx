@@ -129,10 +129,7 @@ export default function GrowthExplorer({
           );
         })
     : [];
-  const peerIndex = Math.max(
-    0,
-    peers.findIndex((item) => item.id === activeId),
-  );
+  const peerIndex = peers.findIndex((item) => item.id === activeId);
   const showCompany = useCallback((company: Company) => {
     setActiveId(company.id);
     setDialog('company');

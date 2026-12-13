@@ -15,6 +15,7 @@ import { number } from '../../../shared/workbench-values';
 import { answers, euros, type Company, type Flag } from '../data/scale-up-data';
 import {
   companyDetail,
+  companyPeerNavigation,
   canSetCompanyStage,
   exportCompanyCsv,
 } from '../scale-up-details';
@@ -29,20 +30,22 @@ import { percentChange } from '../scale-up-financials';
       <div class="scale-profile__meta">
         <span class="scale-profile__id">{{ company.id }}</span>
         <div class="scale-profile__navigation">
-          <button rvControl
+          <button
+            rvControl
             class="rv-btn"
             type="button"
             aria-label="Previous company"
-            [disabled]="index <= 0"
+            [disabled]="navigation.previousDisabled"
             (click)="previous.emit()"
           >
             ‹</button
-          ><span>{{ index + 1 }} of {{ count }}</span
-          ><button rvControl
+          ><span>{{ navigation.label }}</span
+          ><button
+            rvControl
             class="rv-btn"
             type="button"
             aria-label="Next company"
-            [disabled]="index >= count - 1"
+            [disabled]="navigation.nextDisabled"
             (click)="next.emit()"
           >
             ›
@@ -103,9 +106,8 @@ import { percentChange } from '../scale-up-financials';
                 }}</small>
               </div>
               <div class="scale-profile__rank">
-                <small
-                  >{{ index + 1 }} of {{ count }} in
-                  {{ company.province }}</small
+                <small *ngIf="index >= 0"
+                  >{{ navigation.label }} in {{ company.province }}</small
                 ><span>#{{ provinceRank ?? '–' }}</span>
               </div>
             </div>
@@ -343,6 +345,9 @@ export class CompanyDetailsAngular {
   @Input({ required: true }) company!: Company;
   @Input() index = 0;
   @Input() count = 0;
+  get navigation() {
+    return companyPeerNavigation(this.index, this.count);
+  }
   @Input() provinceRank?: number;
   @Output() previous = new EventEmitter<void>();
   @Output() next = new EventEmitter<void>();

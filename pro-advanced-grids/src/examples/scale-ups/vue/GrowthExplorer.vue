@@ -152,10 +152,7 @@ const peers = computed(() => {
     });
 });
 const peerIndex = computed(() =>
-  Math.max(
-    0,
-    peers.value.findIndex((item) => item.id === activeId.value),
-  ),
+  peers.value.findIndex((item) => item.id === activeId.value),
 );
 const provinceOptions = options(['All provinces', ...provinces]),
   stageOptions = options(['All companies', 'Shortlisted or in talks']),

@@ -1,5 +1,8 @@
 import type { ColumnRegular } from '@revolist/revogrid';
-import type { ExcelExportColumnOptions } from '@revolist/revogrid-pro';
+import type {
+  ExcelExportColumnOptions,
+  ExcelExportContextTransformer,
+} from '@revolist/revogrid-pro';
 import type { TreeDataRow } from './tree.shared';
 
 const TREE_EXCEL_HEADER_STYLE = {
@@ -24,6 +27,29 @@ const TREE_STATUS_EXCEL_STYLES = {
   Blocked: { backgroundColor: '#FEE2E2', textColor: '#991B1B' },
   Planned: { backgroundColor: '#E0F2FE', textColor: '#075985' },
 } as const;
+
+/** Tree Data uses top-pinned rows to repeat visible ancestors while scrolling. */
+export const omitPinnedTreeAncestors: ExcelExportContextTransformer = (
+  context,
+) => {
+  const pinnedRows = context.sourceRows.filter(
+    ({ rowType }) => rowType === 'rowPinStart',
+  ).length;
+  if (!pinnedRows) {
+    return;
+  }
+
+  const header = context.headerRowsCount;
+  context.sourceRows = context.sourceRows.slice(pinnedRows);
+  context.rows = context.rows.slice(pinnedRows);
+  return {
+    cellRows: [
+      ...context.cellRows.slice(0, header),
+      ...context.cellRows.slice(header + pinnedRows),
+    ],
+    gridDerivedOptions: { stickyRowsCount: header },
+  };
+};
 
 export function createTreeExcelExportOptions(
   rows: TreeDataRow[],
