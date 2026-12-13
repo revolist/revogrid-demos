@@ -30,6 +30,8 @@ import {
   workflowStatusBadgeRenderer,
 } from './formatting';
 
+import { planningPriorityFilterOptions } from './workspace';
+
 const ownerEditorOptions = planningPeople.map(({ id, name }) => ({
   value: id,
   label: name,
@@ -96,12 +98,6 @@ const workflowEditorOptions = Object.entries(workflowLabels).map(
   }),
 );
 
-const priorityFilterItems = [
-  { value: '500', label: 'Normal' },
-  { value: '700', label: 'High' },
-  { value: '900', label: 'Critical' },
-];
-
 const priorityFilterItemTemplate = (
   h: Parameters<typeof priorityIndicatorRenderer>[0],
   { value }: { value: string },
@@ -130,7 +126,7 @@ export const planningFilterConfig = {
   multiFilterItems: {},
   selection: {
     getItems: {
-      priority: () => priorityFilterItems,
+      priority: () => planningPriorityFilterOptions,
       assignees: () => ganttAssigneeFilterItems,
     },
     itemTemplate: {

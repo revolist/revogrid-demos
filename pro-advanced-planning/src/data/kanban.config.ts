@@ -1,8 +1,16 @@
 import { renderKanbanProgress } from '@revolist/kanban';
-import type { KanbanConfig } from '@revolist/kanban';
+import type {
+  KanbanCardEditorDialogOptions,
+  KanbanConfig,
+} from '@revolist/kanban';
 import { avatarTemplate } from '@revolist/revogrid-pro';
 import type { PlanningTask } from './types';
 import { planningFields } from './fields';
+import { planningPriorities } from './workspace';
+
+export const planningKanbanCardEditor = {
+  fields: [{ id: 'priority', options: planningPriorities }],
+} satisfies KanbanCardEditorDialogOptions;
 import {
   getOwnerAvatar,
   getOwnerAvatarIndex,

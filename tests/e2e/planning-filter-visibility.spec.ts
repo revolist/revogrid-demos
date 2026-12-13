@@ -50,3 +50,47 @@ test('retained workspace filters remain visible and can be cleared in every view
       .filter({ hasText: 'Define requirements' }),
   ).toBeVisible();
 });
+
+test('shares the saved Kanban priority with Grid and the workspace filter', async ({
+  page,
+}) => {
+  await page.goto(process.env.PLANNING_DEMO_URL ?? '/planning/demo/');
+  const workspace = page.locator('.planning-demo');
+  const name = 'API integration';
+  await workspace.getByRole('searchbox', { name: 'Search tasks' }).fill(name);
+  await workspace.getByRole('tab', { name: /^kanban$/i }).click();
+  await workspace
+    .locator('.planning-card__title')
+    .filter({ hasText: /^API integration$/ })
+    .dblclick();
+
+  const editor = page.getByRole('dialog');
+  const priority = editor.getByRole('combobox', {
+    name: 'Priority',
+    exact: true,
+  });
+  await expect(priority).toHaveAttribute('data-value', '900');
+  await priority.click();
+  await page.getByRole('option', { name: 'High', exact: true }).click();
+  await editor.getByRole('button', { name: /save/i }).click();
+
+  await workspace.getByRole('tab', { name: /^grid$/i }).click();
+  await workspace
+    .getByRole('combobox', { name: 'Priority', exact: true })
+    .click();
+  await page.getByRole('option', { name: 'High', exact: true }).click();
+  const taskCell = workspace
+    .locator('.rgCell')
+    .getByText(name, { exact: true });
+  await expect(taskCell).toBeVisible();
+  const grid = workspace.locator('revo-grid');
+  await expect
+    .poll(() =>
+      grid.evaluate(
+        async (element: HTMLRevoGridElement, name) =>
+          (await element.getVisibleSource()).find((task) => task.name === name),
+        name,
+      ),
+    )
+    .toMatchObject({ priority: 700, budget: 2200, percentDone: 50 });
+});

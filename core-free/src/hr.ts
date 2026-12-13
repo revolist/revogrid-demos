@@ -147,6 +147,7 @@ export async function load(
   grid.themeDefinitions = HR_THEME_DEFINITIONS;
   grid.theme = currentTheme;
   grid.hideAttribution = true;
+  grid.resize = true;
   grid.canMoveColumns = true;
   grid.rowSize = 36;
   grid.filter = workspaceState.filter ?? true;

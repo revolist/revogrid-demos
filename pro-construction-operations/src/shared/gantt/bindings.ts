@@ -1,16 +1,18 @@
-import { GanttPlugin } from '@revolist/gantt';
+import { GanttPlugin, type GanttTaskTooltipContext } from '@revolist/gantt';
 import { rowHeaders } from '@revolist/revogrid-pro';
 import { addDays } from '@revolist/ui/dates';
 import { createConstructionColumns } from '../columns';
 import { createBaseGridBindings } from '../base-grid';
 import { CONSTRUCTION_MODEL } from '../data/model';
-import { constructionPrimaryCalendar } from '../data/duration';
+import { constructionAssignmentsFor } from '../data/assignments';
+import {
+  constructionPrimaryCalendar,
+  formatWorkingDurationDays,
+} from '../data/duration';
 import { dependenciesFor, trimmedProjectRows } from '../data/projections';
 import { constructionTaskBarVisual } from '../services/presentation';
-import {
-  CONSTRUCTION_TIME_ZONE,
-  constructionTimelineFlags,
-} from '../timeline-flags';
+import { CONSTRUCTION_TIME_ZONE } from '../data/time-zone';
+import { constructionTimelineFlags } from '../timeline-flags';
 import {
   validateConstructionHierarchyAction,
   validateConstructionProjectDrop,
@@ -74,7 +76,10 @@ export function createGanttBindings(
     ...(isMaster ? {} : { rowOrder: createRowOrder(options.expandedRowIds) }),
     columns: createConstructionColumns(source, options),
     ganttResources: CONSTRUCTION_MODEL.resources,
-    ganttAssignments: CONSTRUCTION_MODEL.assignments,
+    ganttAssignments: constructionAssignmentsFor(
+      options.tasks,
+      CONSTRUCTION_MODEL.assignments,
+    ),
     ganttCalendars: CONSTRUCTION_MODEL.calendars,
     ganttDependencies: dependenciesFor(source),
     gantt: {
@@ -142,6 +147,21 @@ export function createGanttBindings(
               ],
             }
           : {}),
+        taskTooltipHook: ({ row, defaultTooltip }: GanttTaskTooltipContext) => {
+          const task = sourceById.get(row.id);
+          if (!task) {
+            return undefined;
+          }
+          const duration = formatWorkingDurationDays({
+            ...task,
+            startDate: row.startDate,
+            endDate: row.endDate,
+          });
+          return defaultTooltip.replace(
+            /^Duration: .*$/m,
+            `Duration: ${duration}`,
+          );
+        },
         taskBarColorHook: ({ row }: any) =>
           constructionTaskBarVisual(row, sourceById, parentIds.has(row.id)),
       },

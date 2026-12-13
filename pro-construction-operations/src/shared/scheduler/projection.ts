@@ -1,13 +1,21 @@
-import type { ConstructionModel, ConstructionTask } from '../types';
+import { parseZonedDateTimeControlValue } from '@revolist/ui/date-utils';
+import { addDays } from '@revolist/ui/dates';
+import type { ConstructionTask } from '../types';
 import { CONSTRUCTION_MODEL } from '../data/model';
+import { constructionAssignmentsFor } from '../data/assignments';
+import { CONSTRUCTION_TIME_ZONE } from '../data/time-zone';
 
 export function schedulerResourcesFor(
   source: ConstructionTask[],
   model = CONSTRUCTION_MODEL,
 ) {
   const taskIds = new Set(source.map(({ id }) => id));
+  const assignments = [
+    ...model.assignments,
+    ...constructionAssignmentsFor(source, model.assignments),
+  ];
   const resourceIds = new Set(
-    model.assignments
+    assignments
       .filter((assignment) => taskIds.has(String(assignment.taskId)))
       .map((assignment) => String(assignment.resourceId)),
   );
@@ -22,31 +30,41 @@ export function schedulerResourcesFor(
     }));
 }
 
+function constructionMidnight(date: string): string {
+  return parseZonedDateTimeControlValue(
+    `${date.slice(0, 10)}T00:00`,
+    CONSTRUCTION_TIME_ZONE,
+  )!.toISOString();
+}
+
 export function schedulerEventsFor(
   source: ConstructionTask[],
   model = CONSTRUCTION_MODEL,
 ) {
-  const exclusiveEnd = (date: string) => {
-    const next = new Date(`${date.slice(0, 10)}T00:00:00Z`);
-    next.setUTCDate(next.getUTCDate() + 1);
-    return next.toISOString().slice(0, 10);
-  };
-  const assignmentByTask = new Map(
-    model.assignments.map((assignment) => [
-      String(assignment.taskId),
-      assignment,
-    ]),
-  );
+  const resourceIdsByTask = new Map<string, string[]>();
+  for (const assignment of constructionAssignmentsFor(
+    source,
+    model.assignments,
+  )) {
+    const ids = resourceIdsByTask.get(assignment.taskId) ?? [];
+    ids.push(String(assignment.resourceId));
+    resourceIdsByTask.set(assignment.taskId, ids);
+  }
   return source.flatMap((task) => {
-    const assignment = assignmentByTask.get(task.id);
-    if (!assignment || task.type === 'summary') return [];
+    const resourceIds = resourceIdsByTask.get(task.id);
+    const untracked = !resourceIds && task.schedulerResourceIds === undefined;
+    if (untracked || task.type === 'summary') {
+      return [];
+    }
     return [
       {
         id: task.id,
-        resourceId: String(assignment.resourceId),
-        title: String(task.name),
-        startDateTime: `${String(task.startDate).slice(0, 10)}T00:00:00+10:00`,
-        endDateTime: `${exclusiveEnd(String(task.endDate))}T00:00:00+10:00`,
+        ...(resourceIds?.length === 1
+          ? { resourceId: resourceIds[0] }
+          : { resourceIds: resourceIds ?? [] }),
+        title: task.name,
+        startDateTime: constructionMidnight(task.startDate),
+        endDateTime: constructionMidnight(addDays(task.endDate, 1)),
         status: task.workflowStatus,
         color: task.department === 'fabrication' ? '#26837e' : '#2c6883',
       },

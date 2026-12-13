@@ -24,12 +24,16 @@ export function projectedFinish(row: {
   unit: string;
   units: number;
   rate: number;
+  baseFee: number;
+  lineStatus?: string;
   actual: number;
   remaining: number;
 }) {
-  if (row.actual > 0 && row.remaining === 0) return row.plannedEnd;
+  if (row.lineStatus === 'done' || (row.actual > 0 && row.remaining === 0)) {
+    return row.plannedEnd;
+  }
   const duration = Math.max(0, row.plannedEnd - row.start);
-  const planned = row.units * row.rate;
+  const planned = row.units * row.rate + row.baseFee;
   const projection =
     row.unit === 'Hours' && planned > 0
       ? row.start +

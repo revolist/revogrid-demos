@@ -38,6 +38,7 @@ export type ConstructionTask = Omit<
   workArea?: string;
   wbs?: string;
   resourceName?: string;
+  schedulerResourceIds?: readonly string[];
   originalStatus?: string;
   statusLabel?: string;
   legacyPushToMaster?: string;

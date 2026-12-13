@@ -44,6 +44,7 @@ import {
   gridColumnTypes,
   gridColumns,
   createKanbanConfig,
+  planningKanbanCardEditor,
   planningFilterDropdowns,
   planningFilterConfig,
   planningDataGridFormatting,
@@ -238,6 +239,7 @@ export function load(parentSelector: string): (() => void) | undefined {
       grid.plugins = [KanbanPlugin, AdvanceFilterPlugin];
       grid.columns = gridColumns;
       grid.kanban = createKanbanConfig();
+      grid.kanbanCardEditorDialog = planningKanbanCardEditor;
       grid.filter = filterConfigs.kanban;
     } else if (view === 'gantt') {
       const disconnectMobilePanel = configureMobileGanttPanel(grid);

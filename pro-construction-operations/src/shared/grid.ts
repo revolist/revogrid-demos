@@ -3,6 +3,7 @@ import { createSchedulerBindings } from './scheduler/bindings';
 import { applySchedulerTaskChanges } from './scheduler/updates';
 import { applyConstructionTaskChange } from './services/task-change';
 import type { FilterAst } from '@revolist/revogrid-pro';
+import type { EventSchedulerEventChangedDetail } from '@revolist/scheduler';
 import type {
   ConstructionScale,
   ConstructionTask,
@@ -61,7 +62,7 @@ export function configureConstructionGrid(
     const handleSchedulerChange = (event: Event) => {
       const nextTasks = applySchedulerTaskChanges(
         options.tasks,
-        (event as CustomEvent).detail,
+        (event as CustomEvent<EventSchedulerEventChangedDetail>).detail,
       );
       options.tasks = nextTasks;
       options.setTasks(nextTasks);
