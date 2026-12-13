@@ -82,7 +82,7 @@ test('tree config preserves live expansion state across framework refreshes', ()
 
   assert.deepEqual(config.expandedRowIds, expandedRowIds);
   assert.notEqual(config.expandedRowIds, expandedRowIds);
-  assert.equal('stickyParents' in config, false);
+  assert.equal(config.stickyParents, true);
 });
 
 test('selection filters reuse team member and status cell templates', () => {

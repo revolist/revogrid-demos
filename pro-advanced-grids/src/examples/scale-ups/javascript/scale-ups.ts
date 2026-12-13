@@ -1,6 +1,7 @@
 import { scaleSummary } from '../scale-up-summary';
 import {
   companyDetail,
+  companyPeerNavigation,
   canSetCompanyStage,
   exportCompanyCsv,
 } from '../scale-up-details';
@@ -315,11 +316,12 @@ export const scaleUpIndex: Example = {
           (measure(b) ?? -Infinity) - (measure(a) ?? -Infinity) ||
           a.label.localeCompare(b.label),
       );
-      const position = Math.max(0, peers.indexOf(company));
+      const position = peers.findIndex((peer) => peer.id === company.id);
+      const peerNavigation = companyPeerNavigation(position, peers.length);
       const navigation = createRecordNavigation(document, {
         index: position,
-        count: peers.length,
-        label: `${position + 1} of ${peers.length}`,
+        count: peerNavigation.count,
+        label: peerNavigation.label,
         previousLabel: 'Previous company',
         nextLabel: 'Next company',
         className: 'scale-profile__navigation',
@@ -444,11 +446,12 @@ export const scaleUpIndex: Example = {
             change,
           );
           const rank = make('div', '', 'scale-profile__rank');
+          if (position >= 0) {
+            rank.append(
+              make('small', `${peerNavigation.label} in ${company.province}`),
+            );
+          }
           rank.append(
-            make(
-              'small',
-              `${position + 1} of ${peers.length} in ${company.province}`,
-            ),
             make('span', `#${provinceRanks.get(company.province) ?? '–'}`),
           );
           top.append(scoreCopy, rank);

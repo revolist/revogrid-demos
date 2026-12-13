@@ -7,6 +7,7 @@ import { number } from '../../../shared/workbench-values';
 import { answers, euros, type Company, type Flag } from '../data/scale-up-data';
 import {
   companyDetail,
+  companyPeerNavigation,
   canSetCompanyStage,
   exportCompanyCsv,
 } from '../scale-up-details';
@@ -55,6 +56,7 @@ export function CompanyDetails({
   const [tab, setTab] = useState('Overview');
   const [stageError, setStageError] = useState('');
   const detail = companyDetail(company);
+  const navigation = companyPeerNavigation(index, count);
   const section = (
     name: string,
     subtitle: string,
@@ -85,19 +87,17 @@ export function CompanyDetails({
               className="rv-btn"
               type="button"
               aria-label="Previous company"
-              disabled={index <= 0}
+              disabled={navigation.previousDisabled}
               onClick={onPrevious}
             >
               ‹
             </UiButtonControl>
-            <span>
-              {index + 1} of {count}
-            </span>
+            <span>{navigation.label}</span>
             <UiButtonControl
               className="rv-btn"
               type="button"
               aria-label="Next company"
-              disabled={index >= count - 1}
+              disabled={navigation.nextDisabled}
               onClick={onNext}
             >
               ›
@@ -153,9 +153,11 @@ export function CompanyDetails({
                     </small>
                   </div>
                   <div className="scale-profile__rank">
-                    <small>
-                      {index + 1} of {count} in {company.province}
-                    </small>
+                    {index >= 0 && (
+                      <small>
+                        {navigation.label} in {company.province}
+                      </small>
+                    )}
                     <span>#{provinceRank ?? '–'}</span>
                   </div>
                 </div>

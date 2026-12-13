@@ -444,10 +444,7 @@ export class GrowthExplorerAngular implements AfterViewInit, OnDestroy {
       });
   }
   get peerIndex() {
-    return Math.max(
-      0,
-      this.peers.findIndex((item) => item.id === this.activeId),
-    );
+    return this.peers.findIndex((item) => item.id === this.activeId);
   }
   get dialogLabel() {
     return this.dialog === 'company'

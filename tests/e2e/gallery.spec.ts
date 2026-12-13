@@ -493,53 +493,90 @@ for (const slug of [...featureSlugs, ...retainedSlugs]) {
   });
 }
 
-test('tree toolbar groups icon actions and keeps Sticky parents on the right', async ({
+test('tree keeps the active ancestor pinned as users scroll expanded branches', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1200, height: 480 });
   await page.goto('/tree-data/demo/');
 
-  const toolbar = page.locator('.tree-toolbar');
-  const actions = toolbar.getByRole('group', { name: 'Tree actions' });
-  const sticky = toolbar.getByRole('switch', { name: 'Sticky parents' });
-  const expand = actions.getByRole('button', { name: 'Expand all' });
-  const collapse = actions.getByRole('button', { name: 'Collapse all' });
-  const exportButton = actions.getByRole('button', { name: 'Export to Excel' });
-
-  for (const button of [expand, collapse, exportButton]) {
-    await expect(button.locator('svg')).toBeVisible();
-    await expect(button).toHaveCSS('width', '28px');
-    await expect(button).toHaveCSS('height', '28px');
-    await expect(button).toHaveCSS('border-radius', '6px');
-  }
-  await expect(actions).toHaveCSS('height', '38px');
-  await collapse.hover();
-  await expect(collapse).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await expect(sticky).toBeChecked();
-  const actionsBox = await actions.boundingBox();
-  const stickyBox = await sticky.boundingBox();
-  expect(stickyBox!.x).toBeGreaterThan(actionsBox!.x + actionsBox!.width);
-
+  const toolbar = page.getByRole('group', { name: 'Tree actions' });
   const grid = page.locator('revo-grid');
+  const pinnedRows = grid.locator('revogr-data[type="rowPinStart"]');
+  const expand = toolbar.getByRole('button', { name: 'Expand all' });
+  const collapse = toolbar.getByRole('button', { name: 'Collapse all' });
+  const exportButton = toolbar.getByRole('button', { name: 'Export to Excel' });
   const member = grid.getByText('Eva Green', { exact: true });
+
   await collapse.click();
   await expect(member).toHaveCount(0);
   await expand.focus();
   await page.keyboard.press('Enter');
   await expect(member).toBeVisible();
-  await sticky.click();
-  await expect(sticky).not.toBeChecked();
-  await expect
-    .poll(() =>
-      grid.evaluate(
-        (element) => (element as HTMLRevoGridElement).tree?.stickyParents,
-      ),
-    )
-    .toBe(false);
-  await expect(member).toBeVisible();
+
+  await grid.hover();
+  await page.mouse.wheel(0, 130);
+  await expect(
+    pinnedRows.getByText('Maya Chen', { exact: true }),
+  ).toBeVisible();
+  await page.mouse.wheel(0, 1300);
+  await expect(
+    pinnedRows.getByText('Ava Martin', { exact: true }),
+  ).toBeVisible();
+  await expect(pinnedRows.getByText('Maya Chen', { exact: true })).toHaveCount(
+    0,
+  );
+  await page.mouse.wheel(0, -1300);
+  await expect(pinnedRows.getByText('Ava Martin', { exact: true })).toHaveCount(
+    0,
+  );
 
   const download = page.waitForEvent('download');
   await exportButton.click();
   expect((await download).suggestedFilename()).toMatch(/\.xlsx$/);
+});
+
+test('project table Hide columns labels remain legible in both themes', async ({
+  page,
+}) => {
+  await page.goto('/project-table/demo/');
+  const trigger = page.getByLabel('Hide columns');
+  const menu = page.locator('.project-grid-menu__panel--columns');
+
+  for (const dark of [false, true]) {
+    await page.evaluate((dark) => {
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    }, dark);
+    await trigger.click();
+    await expect(menu.getByRole('checkbox')).toHaveCount(11);
+    const contrast = await menu.evaluate((panel) => {
+      const luminance = (color: string) => {
+        const channels = color.match(/\d+(?:\.\d+)?/g)!.slice(0, 3);
+        const rgb = channels.map((channel) => Number(channel) / 255);
+        const [red, green, blue] = rgb.map((value) =>
+          value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+        );
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+      };
+      const surface = luminance(getComputedStyle(panel).backgroundColor);
+      return Array.from(
+        panel.querySelectorAll('label span:last-child'),
+        (label) => {
+          const text = luminance(getComputedStyle(label).color);
+          return (
+            (Math.max(surface, text) + 0.05) / (Math.min(surface, text) + 0.05)
+          );
+        },
+      );
+    });
+    expect(Math.min(...contrast)).toBeGreaterThanOrEqual(4.5);
+    const budget = menu.getByRole('checkbox', { name: 'Budget', exact: true });
+    await budget.uncheck();
+    await expect(budget).not.toBeChecked();
+    await budget.check();
+    await expect(budget).toBeChecked();
+    await trigger.click();
+  }
 });
 
 test('construction gallery route keeps the canonical TypeScript build and current scoped styles', async ({

@@ -16,6 +16,17 @@ export const scaleQuarterLabels = [
   'Q2 2026',
   'Q3 2026',
 ];
+/** Position within the current filtered list. An excluded company stays open without navigation. */
+export function companyPeerNavigation(index: number, count: number) {
+  const included = index >= 0;
+  return {
+    label: included ? `${index + 1} of ${count}` : 'Outside the current filter',
+    count: included ? count : 0,
+    previousDisabled: index <= 0,
+    nextDisabled: !included || index >= count - 1,
+  };
+}
+
 export function canSetCompanyStage(company: Company, stage: string) {
   return !(
     ['Shortlisted', 'In Talks'].includes(stage) &&

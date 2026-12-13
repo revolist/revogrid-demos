@@ -14,6 +14,7 @@ import {
   RowOddPlugin,
   RowOrderPlugin,
   RowSelectPlugin,
+  StickyCellsPlugin,
   TreeDataPlugin,
 } from '@revolist/revogrid-pro';
 import { createTreeExcelExportOptions } from './tree.excel';
@@ -31,6 +32,7 @@ export type TreeDataRow = {
 
 export const TREE_PLUGINS = [
   TreeDataPlugin,
+  StickyCellsPlugin,
   DimensionAnimationPlugin,
   RowOrderPlugin,
   AdvanceFilterPlugin,
@@ -495,6 +497,7 @@ export function createTreeConfig(
       options.expandedRowIds ??
         rows.filter((row) => row.parentId === null).map((row) => row.id),
     ),
+    stickyParents: true,
     animation: true,
   };
 }
