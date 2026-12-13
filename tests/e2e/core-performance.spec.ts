@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test('core demo separates preparation, grid paint, and scroll measurements', async ({
   page,
@@ -122,20 +122,29 @@ test('saving a sorted view remains saved after sorting settles', async ({
   await expect(page.getByText('Unsaved changes')).toBeVisible();
 });
 
-test('saved view keeps the resized and reordered columns after reload', async ({
-  page,
-}) => {
-  await page.goto(process.env.CORE_DEMO_PATH ?? '/core/demo/');
+async function selectDataSource(page: Page, rowCount: string) {
+  const grid = page.locator('revo-grid').first();
+  await expect(
+    grid.getByRole('columnheader', { name: /^Name/ }).first(),
+  ).toBeVisible();
+  await expect(page.locator('.hr-loading-overlay')).toHaveCount(0, {
+    timeout: 30_000,
+  });
   await page
     .getByRole('combobox', { name: 'Data Source', exact: true })
     .click();
   await page
-    .getByRole('option', { name: '1,000 rows × 100 columns', exact: true })
+    .getByRole('option', {
+      name: `${rowCount} rows × 100 columns`,
+      exact: true,
+    })
     .click();
   await expect(page.locator('.hr-loading-overlay')).toHaveCount(0, {
     timeout: 30_000,
   });
+}
 
+async function changeColumnLayout(page: Page) {
   const grid = page.locator('revo-grid').first();
   const name = grid.getByRole('columnheader', { name: /^Name/ }).first();
   const company = grid.getByRole('columnheader', { name: /^Company/ }).first();
@@ -163,7 +172,7 @@ test('saved view keeps the resized and reordered columns after reload', async ({
     steps: 10,
   });
   await page.mouse.up();
-  const readLayout = async () => {
+  return async () => {
     const [nameBox, companyBox] = await Promise.all([
       name.boundingBox(),
       company.boundingBox(),
@@ -173,6 +182,14 @@ test('saved view keeps the resized and reordered columns after reload', async ({
       nameWidth: Math.round(nameBox?.width ?? 0),
     };
   };
+}
+
+test('saved view keeps the resized and reordered columns after reload', async ({
+  page,
+}) => {
+  await page.goto(process.env.CORE_DEMO_PATH ?? '/core/demo/');
+  await selectDataSource(page, '1,000');
+  const readLayout = await changeColumnLayout(page);
   const expected = { companyFirst: true, nameWidth: 270 };
   await expect.poll(readLayout).toEqual(expected);
   await page.getByRole('button', { name: 'Save view' }).click();
@@ -180,5 +197,26 @@ test('saved view keeps the resized and reordered columns after reload', async ({
   await expect.poll(readLayout).toEqual(expected);
   await page.reload();
   await expect(page.getByText('Saved locally')).toBeVisible();
+  await expect.poll(readLayout).toEqual(expected);
+});
+
+test('saved view uses the displayed layout after changing Data Source', async ({
+  page,
+}) => {
+  await page.goto(process.env.CORE_DEMO_PATH ?? '/core/demo/');
+  await selectDataSource(page, '1,000');
+  const readLayout = await changeColumnLayout(page);
+  await expect.poll(readLayout).toEqual({ companyFirst: true, nameWidth: 270 });
+
+  await selectDataSource(page, '10,000');
+  const expected = { companyFirst: false, nameWidth: 210 };
+  await expect.poll(readLayout).toEqual(expected);
+  await page.getByRole('button', { name: 'Save view' }).click();
+  await expect(page.getByText('Saved locally')).toBeVisible();
+
+  await page.reload();
+  await expect(
+    page.getByRole('combobox', { name: 'Data Source', exact: true }),
+  ).toContainText('10,000 rows');
   await expect.poll(readLayout).toEqual(expected);
 });

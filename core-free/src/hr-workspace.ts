@@ -148,6 +148,16 @@ export function createHRWorkspaceController(
   let draft: HRWorkspaceState = { ...initialState };
 
   const markDirty = () => onDirty();
+  const onColumnsSet = ({
+    detail,
+  }: CustomEvent<HTMLRevoGridElementEventMap['aftercolumnsset']>) => {
+    const columns = detail.columns.columns.rgCol;
+    draft = {
+      ...draft,
+      columnOrder: columns.map((column) => String(column.prop)),
+      columnWidths: getColumnWidths(columns),
+    };
+  };
   const onColumnDrag = (event: CustomEvent<{ columns: ColumnRegular[] }>) => {
     draft = {
       ...draft,
@@ -200,6 +210,7 @@ export function createHRWorkspaceController(
     markDirty();
   };
 
+  grid.addEventListener('aftercolumnsset', onColumnsSet);
   grid.addEventListener('columndragend', onColumnDrag as EventListener);
   grid.addEventListener('aftercolumnresize', onColumnResize as EventListener);
   grid.addEventListener('aftersortingapply', onSorting as EventListener);
@@ -216,6 +227,7 @@ export function createHRWorkspaceController(
       clearHRWorkspace(storage);
     },
     destroy() {
+      grid.removeEventListener('aftercolumnsset', onColumnsSet);
       grid.removeEventListener('columndragend', onColumnDrag as EventListener);
       grid.removeEventListener(
         'aftercolumnresize',

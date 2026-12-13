@@ -133,3 +133,42 @@ test('saves the reordered and resized layout from the grid events', async () => 
   assert.deepEqual(loadHRWorkspace(storage), saved);
   controller.destroy();
 });
+
+test('saves the replacement column layout and keeps other view settings', async () => {
+  const storage = createStorage();
+  const grid = new EventTarget();
+  const sorting = { columns: [{ prop: 'name', order: 'asc' }] };
+  const filter = { collection: { name: { type: 'contains', value: 'Ada' } } };
+  const controller = createHRWorkspaceController(
+    grid,
+    {
+      columnOrder: ['company', 'name'],
+      columnWidths: { name: 270 },
+      sorting,
+      filter,
+    },
+    () => {},
+    storage,
+  );
+  grid.dispatchEvent(
+    new CustomEvent('aftercolumnsset', {
+      detail: {
+        columns: {
+          columns: {
+            rgCol: [
+              { prop: 'name', size: 210 },
+              { prop: 'company', size: 150 },
+            ],
+          },
+        },
+      },
+    }),
+  );
+
+  const saved = await controller.save({ rowCount: 10000, theme: 'ocean' });
+  assert.deepEqual(saved.columnOrder, ['name', 'company']);
+  assert.deepEqual(saved.columnWidths, { name: 210, company: 150 });
+  assert.deepEqual(saved.sorting, sorting);
+  assert.deepEqual(saved.filter, filter);
+  controller.destroy();
+});
