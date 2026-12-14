@@ -68,6 +68,25 @@
     }
   },
   {
+    "slug": "excel-workbook",
+    "title": "Excel Workbook",
+    "summary": "Plan Northstar’s operating budget in four linked sheets. Edit formulas, review vendor expenses, and open or export an Excel workbook.",
+    "edition": "Pro",
+    "sourceDir": "pro-excel-workbook",
+    "repositoryUrl": "https://github.com/revolist/revogrid-demos/tree/main/pro-excel-workbook",
+    "productUrl": "https://pro.rv-grid.com/",
+    "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
+    "frameworks": ["ts", "react", "vue", "angular"],
+    "highlights": [
+      "Cross-sheet formulas",
+      "Excel import and export",
+      "Validation and cell notes"
+    ],
+    "media": {
+      "poster": "assets/excel-workbook-poster.png"
+    }
+  },
+  {
     "slug": "ecommerce",
     "title": "E-commerce Analytics",
     "summary": "A polished customer analytics grid with expressive filters, grouped metrics, column controls, contextual actions, and Excel export.",

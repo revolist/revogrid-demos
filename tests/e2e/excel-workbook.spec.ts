@@ -1,0 +1,517 @@
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+
+const defaultUrl = '/excel-workbook/demo/';
+const workbookUrl = process.env.EXCEL_WORKBOOK_DEMO_URL ?? defaultUrl;
+const { Workbook } = createRequire(resolve('pro-excel-workbook/package.json'))(
+  'exceljs',
+);
+
+test.afterEach(async ({ page }) => {
+  expect((await page.pageErrors()).map((error) => error.stack)).toEqual([]);
+});
+
+const sheet = (page: Page, name: string) =>
+  page
+    .getByRole('button', { name, exact: true })
+    .and(
+      page.getByRole('navigation', { name: 'Worksheets' }).getByRole('button'),
+    );
+const grid = (page: Page) => page.locator('revo-grid.northstar-grid');
+const address = (page: Page) =>
+  page.getByRole('textbox', { name: 'Cell address' });
+const formula = (page: Page) =>
+  page.locator('.northstar-formula-host:not([inert]) input');
+const cell = (page: Page, column: number, row: number) =>
+  grid(page)
+    .locator(
+      `revogr-data[type="rgRow"] .rgCell[data-rgcol="${column}"][data-rgrow="${row - 1}"]`,
+    )
+    .last();
+
+async function open(page: Page) {
+  await page.goto(workbookUrl);
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Budget');
+}
+
+async function goTo(page: Page, destination: string) {
+  const box = address(page);
+  await box.fill(destination);
+  await box.press('Enter');
+}
+
+async function ownedValues(page: Page, row: number, props: string[]) {
+  return grid(page).evaluate(
+    async (element, { row, props }) => {
+      const source = await (element as HTMLRevoGridElement).getSource();
+      return props.map((prop) => source[row - 1][prop]);
+    },
+    { row, props },
+  );
+}
+
+async function paste(page: Page, text: string) {
+  await page.evaluate((text) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', text);
+    document.activeElement?.dispatchEvent(
+      new ClipboardEvent('paste', {
+        clipboardData,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  }, text);
+}
+
+test('adding and renaming a worksheet keeps the workbook description visible', async ({
+  page,
+}) => {
+  await open(page);
+  const description = page.getByText(
+    'Edit a cell. Four linked sheets recalculate instantly.',
+  );
+  await expect(description).toBeVisible();
+  await page.getByRole('button', { name: 'Add worksheet' }).click();
+  const addedSheet = sheet(page, 'Sheet1');
+  await expect(addedSheet).toHaveAttribute('aria-pressed', 'true');
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Sheet1');
+  await expect(description).toBeVisible();
+
+  await addedSheet.dblclick();
+  const rename = page.getByRole('textbox', { name: 'Worksheet name' });
+  const bounds = await addedSheet.boundingBox();
+  await rename.fill('FY2027 Operating Scenario');
+  const editor = await rename.boundingBox();
+  expect(await addedSheet.boundingBox()).toEqual(bounds);
+  expect(editor!.x).toBeGreaterThanOrEqual(bounds!.x);
+  expect(editor!.x + editor!.width).toBeLessThanOrEqual(
+    bounds!.x + bounds!.width,
+  );
+  await rename.press('Enter');
+  await expect(sheet(page, 'FY2027 Operating Scenario')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(grid(page)).toHaveAttribute(
+    'aria-label',
+    'FY2027 Operating Scenario',
+  );
+  await expect(description).toBeVisible();
+});
+
+test('the worksheet list stays accessible when tabs scroll', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const browse = page.getByRole('combobox', { name: 'All worksheets' });
+  const menu = page.getByRole('listbox', { name: 'All worksheets' });
+  await browse.click();
+  await expect(
+    menu.getByRole('option', { name: 'Budget', selected: true }),
+  ).toBeVisible();
+  await menu.getByRole('option', { name: 'Forecast' }).click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Forecast');
+  await expect(sheet(page, 'Forecast')).toBeInViewport();
+  await browse.click();
+  await expect(
+    menu.getByRole('option', { name: 'Forecast', selected: true }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(browse).toBeFocused();
+});
+
+test('dragging a tab updates the worksheet list order and preserves its color', async ({
+  page,
+}) => {
+  await open(page);
+  await expect(sheet(page, 'Budget')).toHaveAccessibleDescription('1 note');
+  await expect(sheet(page, 'Revenue')).not.toHaveAttribute('aria-description');
+  const budget = sheet(page, 'Budget');
+  await sheet(page, 'Forecast').dragTo(budget, {
+    targetPosition: { x: 8, y: 18 },
+  });
+  const nav = page.getByRole('navigation', { name: 'Worksheets' });
+  await expect(nav.getByRole('button', { pressed: true })).toHaveText(/Budget/);
+  const browse = page.getByRole('combobox', { name: 'All worksheets' });
+  await browse.click();
+  const list = page.getByRole('listbox', { name: 'All worksheets' });
+  await expect(list.getByRole('option')).toHaveText([
+    'Forecast',
+    '✓Budget',
+    'Revenue',
+    'Expenses',
+  ]);
+  const forecast = list.getByRole('option', { name: 'Forecast' });
+  const budgetOption = list.getByRole('option', { name: 'Budget' });
+  expect((await budgetOption.boundingBox())!.y).toBeGreaterThan(
+    (await forecast.boundingBox())!.y,
+  );
+  await expect(forecast.locator('.rv-worksheet-tab-picker__swatch')).toHaveCSS(
+    'background-color',
+    'rgb(124, 58, 237)',
+  );
+  await page.keyboard.press('Escape');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export XLSX' }).click();
+  const exported = new Workbook();
+  await exported.xlsx.load(await readFile(await (await download).path()));
+  expect(
+    exported.worksheets.map((entry: { name: string }) => entry.name),
+  ).toEqual(['Forecast', 'Budget', 'Revenue', 'Expenses']);
+});
+
+test('worksheet note counts update after a note is created and removed', async ({
+  page,
+}) => {
+  await open(page);
+  const budget = sheet(page, 'Budget');
+  await expect(budget).toHaveAccessibleDescription('1 note');
+  const mutateNote = (remove: boolean) =>
+    grid(page).evaluate(async (element, remove) => {
+      const plugins = await (element as HTMLRevoGridElement).getPlugins();
+      const notes = plugins.find(
+        (plugin) => 'upsertNote' in plugin && 'removeNote' in plugin,
+      ) as {
+        upsertNote: (input: {
+          target: { kind: string; rowKey: string; colProp: string };
+          body: string;
+        }) => Promise<unknown>;
+        removeNote: (target: {
+          kind: string;
+          rowKey: string;
+          colProp: string;
+        }) => Promise<void>;
+      };
+      const target = { kind: 'cell', rowKey: 'Budget:4', colProp: 'B' };
+      if (remove) await notes.removeNote(target);
+      else
+        await notes.upsertNote({ target, body: 'Review at the next meeting.' });
+    }, remove);
+  await mutateNote(false);
+  await expect(budget).toHaveAccessibleDescription('2 notes');
+  await mutateNote(true);
+  await expect(budget).toHaveAccessibleDescription('1 note');
+});
+
+test('deleting a worksheet requires confirmation and activates its neighbor', async ({
+  page,
+}) => {
+  await open(page);
+  await sheet(page, 'Revenue').click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Revenue');
+
+  const remove = async () => {
+    await sheet(page, 'Revenue').click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'Delete worksheet' }).click();
+    return page.getByRole('dialog', { name: 'Delete “Revenue”?' });
+  };
+  const first = await remove();
+  await first.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(sheet(page, 'Revenue')).toHaveAttribute('aria-pressed', 'true');
+
+  const second = await remove();
+  await second.getByRole('button', { name: 'Delete worksheet' }).click();
+  await expect(sheet(page, 'Revenue')).toHaveCount(0);
+  await expect(sheet(page, 'Expenses')).toHaveAttribute('aria-pressed', 'true');
+  await sheet(page, 'Budget').click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Budget');
+  expect(await ownedValues(page, 3, ['B'])).toEqual(['=#REF!']);
+  await expect(cell(page, 1, 3)).toHaveText(/^#(?:REF!|ERROR)$/);
+
+  for (const name of ['Expenses', 'Forecast']) {
+    await sheet(page, name).press('Shift+F10');
+    await page.getByRole('menuitem', { name: 'Delete worksheet' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Delete worksheet' })
+      .click();
+    await expect(sheet(page, name)).toHaveCount(0);
+    await expect(grid(page)).toHaveAttribute('aria-label', 'Budget');
+  }
+  await sheet(page, 'Budget').click({ button: 'right' });
+  await expect(
+    page.getByRole('menuitem', { name: 'Delete worksheet' }),
+  ).toBeDisabled();
+});
+
+test('worksheet changes preserve the edited cell, its calculation and its undo history', async ({
+  page,
+}) => {
+  await open(page);
+  await goTo(page, 'D18');
+  await expect(formula(page)).toHaveValue(/8,?000/);
+  await formula(page).fill('12000');
+  await formula(page).press('Enter');
+  await expect(cell(page, 3, 24)).toContainText('17,065');
+
+  await sheet(page, 'Forecast').press('Enter');
+  await expect(sheet(page, 'Forecast')).toBeFocused();
+  await expect(cell(page, 6, 13)).toContainText('164,624');
+
+  await sheet(page, 'Budget').press('Enter');
+  await expect(address(page)).toHaveValue('D18');
+  await expect(cell(page, 3, 18)).toContainText('12,000');
+  await page.getByRole('button', { name: /^Undo/ }).first().click();
+  await expect(cell(page, 3, 24)).toContainText('13,065');
+  await page.getByRole('button', { name: /^Redo/ }).first().click();
+  await expect(cell(page, 3, 24)).toContainText('17,065');
+});
+
+test('paste, undo and range formatting preserve financial values and formulas', async ({
+  page,
+}) => {
+  await open(page);
+  await cell(page, 3, 18).click();
+  await paste(page, '€12,000\t13,000\n1,500\t2,750');
+
+  await expect
+    .poll(() => ownedValues(page, 18, ['D', 'E']))
+    .toEqual([12000, 13000]);
+  await expect
+    .poll(() => ownedValues(page, 19, ['D', 'E']))
+    .toEqual([1500, 2750]);
+  await expect(cell(page, 3, 24)).toContainText('15,765');
+  await page.getByRole('button', { name: /^Undo/ }).first().click();
+  await expect
+    .poll(() => ownedValues(page, 18, ['D', 'E']))
+    .toEqual([8000, 9500]);
+
+  const first = (await cell(page, 3, 18).boundingBox())!;
+  const last = (await cell(page, 3, 19).boundingBox())!;
+  await page.mouse.move(first.x + 8, first.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(last.x + 8, last.y + 8, { steps: 8 });
+  await page.mouse.up();
+  await page.getByRole('button', { name: 'Percent format' }).click();
+  await expect(cell(page, 3, 18)).toContainText('%');
+  await expect(cell(page, 3, 19)).toContainText('%');
+});
+
+test('negative vendor costs are rejected while the workbook keeps its previous amount', async ({
+  page,
+}) => {
+  await open(page);
+  await sheet(page, 'Expenses').click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Expenses');
+  await goTo(page, 'D2');
+  await expect(formula(page)).toHaveValue(/4,?200/);
+  const previous = await ownedValues(page, 2, ['D']);
+  await formula(page).fill('-42');
+  await formula(page).press('Enter');
+  await expect(
+    page.locator('.northstar-formula-host [aria-invalid=true]').first(),
+  ).toBeVisible();
+  expect(await ownedValues(page, 2, ['D'])).toEqual(previous);
+
+  await formula(page).fill('4300');
+  await formula(page).press('Enter');
+  await expect.poll(() => ownedValues(page, 2, ['D'])).toEqual([4300]);
+  await sheet(page, 'Budget').click();
+  await expect(cell(page, 3, 22)).toContainText('16,450');
+});
+
+test('an invalid address keeps the current target and a corrected address selects the cell on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  await open(page);
+  await goTo(page, 'D24');
+  await expect(formula(page)).toHaveValue('=D12-D23');
+  await goTo(page, 'AAA9999');
+  await expect(address(page)).toHaveAttribute('aria-invalid', 'true');
+  await expect(formula(page)).toHaveValue('=D12-D23');
+
+  await goTo(page, 'D18');
+  await expect(address(page)).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(address(page)).toHaveValue('D18');
+  await expect(formula(page)).toHaveValue(/8,?000/);
+  await page.keyboard.press('ArrowRight');
+  await expect(address(page)).toHaveValue('E18');
+});
+
+test('going to an already visible cell keeps the worksheet in place', async ({
+  page,
+}) => {
+  await open(page);
+  await expect(cell(page, 0, 1)).toBeInViewport();
+  await goTo(page, 'C12');
+  await expect(formula(page)).toHaveValue('=C6-C11');
+  await expect(cell(page, 0, 1)).toBeInViewport();
+});
+
+test('percentage assumptions use the same units in the cell editor and formula bar', async ({
+  page,
+}) => {
+  await open(page);
+  await sheet(page, 'Forecast').click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Forecast');
+  await cell(page, 1, 4).dblclick();
+  const editor = grid(page).locator('revogr-edit input');
+  await editor.fill('18');
+  await editor.press('Enter');
+  await expect.poll(() => ownedValues(page, 4, ['B'])).toEqual([0.18]);
+  await expect(cell(page, 1, 4)).toHaveText('18.0%');
+
+  await goTo(page, 'B4');
+  await expect(formula(page)).toHaveValue(/18(?:\.0)?%/);
+  await formula(page).fill('20%');
+  await formula(page).press('Enter');
+  await expect.poll(() => ownedValues(page, 4, ['B'])).toEqual([0.2]);
+  await expect(cell(page, 1, 4)).toHaveText('20.0%');
+
+  await formula(page).fill('=1/5');
+  await formula(page).press('Enter');
+  await expect.poll(() => ownedValues(page, 4, ['B'])).toEqual(['=1/5']);
+  await expect(page.locator('.northstar-badge')).toHaveText('Formula');
+});
+
+test('vendor sorting and filtering keep the heading and total anchored across worksheets', async ({
+  page,
+}) => {
+  await open(page);
+  await sheet(page, 'Expenses').click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Expenses');
+  const category = grid(page)
+    .locator('.rgHeaderCell')
+    .filter({ hasText: /^B$/ })
+    .first();
+  const vendorOrder = () =>
+    grid(page).evaluate(async (element) => {
+      const rows = await (element as HTMLRevoGridElement).getVisibleSource();
+      return rows.slice(0, 15).map(({ rowId }) => rowId);
+    });
+  const original = await vendorOrder();
+  await category.click();
+  await expect.poll(vendorOrder).not.toEqual(original);
+  const sorted = await vendorOrder();
+  expect(sorted[0]).toBe(0);
+  expect(sorted[14]).toBe(14);
+
+  await sheet(page, 'Budget').click();
+  await expect(cell(page, 3, 22)).toContainText('16,350');
+  await sheet(page, 'Expenses').click();
+  await expect.poll(vendorOrder).toEqual(sorted);
+  expect((await ownedValues(page, 2, ['A']))[0]).toBe('Office lease · Lisbon');
+
+  await page
+    .getByRole('button', { name: 'Filter Category', exact: true })
+    .click();
+  await page.getByRole('checkbox', { name: 'Select all values' }).uncheck();
+  await page.getByRole('checkbox', { name: 'Facilities', exact: true }).check();
+  await page.getByRole('button', { name: 'Close filter', exact: true }).click();
+  await expect.poll(vendorOrder).toEqual([0, 1, 9, 14]);
+  await sheet(page, 'Budget').click();
+  await expect(cell(page, 3, 22)).toContainText('16,350');
+  await sheet(page, 'Expenses').click();
+  await expect.poll(vendorOrder).toEqual([0, 1, 9, 14]);
+});
+
+test('reference sheet labels, values, and formatting tools stay aligned', async ({
+  page,
+}) => {
+  await open(page);
+  await expect(cell(page, 2, 3)).toHaveText('€82,360');
+  await expect(cell(page, 3, 24)).toHaveText('−€13,065');
+  await expect(cell(page, 13, 24)).toHaveText('€39,357');
+  await expect(cell(page, 1, 1)).toHaveCSS('text-align', 'right');
+  await expect(cell(page, 0, 3)).toHaveCSS('text-align', 'left');
+  await expect(
+    page.getByRole('toolbar', { name: 'Formatting toolbar' }),
+  ).toBeVisible();
+
+  await page
+    .getByRole('button', { name: 'Open source on Revenue for Subscriptions' })
+    .click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Revenue');
+  await expect(address(page)).toHaveValue('B8');
+  await sheet(page, 'Budget').click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Budget');
+  await goTo(page, 'D18');
+  await expect(address(page)).toHaveValue('D18');
+});
+
+test('XLSX preserves a hidden rate, the named formula and untouched workbook cells', async ({
+  page,
+}) => {
+  const source = new Workbook();
+  const rates = source.addWorksheet('Rates', { state: 'veryHidden' });
+  rates.getCell('A1').value = 0.2;
+  rates.getCell('A1').name = 'TaxRate';
+  const summary = source.addWorksheet('Summary');
+  summary.getCell('A1').value = { formula: 'TaxRate*100', result: 20 };
+  summary.getCell('B1').value = 8;
+  summary.mergeCells('A2:B2');
+  summary.getCell('A2').value = 'Operating assumptions';
+  summary.getCell('A3').value = {
+    text: 'Source',
+    hyperlink: 'https://example.com/',
+  };
+
+  await open(page);
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'Quarterly plan.xlsx',
+    mimeType:
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: Buffer.from(await source.xlsx.writeBuffer()),
+  });
+  await expect(
+    page.getByRole('heading', { name: 'Quarterly plan' }),
+  ).toBeVisible();
+  await expect(sheet(page, 'Rates')).toHaveCount(0);
+  await expect(sheet(page, 'Summary')).toHaveAttribute('aria-pressed', 'true');
+  await expect(cell(page, 0, 1)).toHaveText('20');
+  await goTo(page, 'B1');
+  await expect(formula(page)).toHaveValue('8');
+  await formula(page).fill('11');
+  await formula(page).press('Enter');
+  await expect(cell(page, 1, 1)).toHaveText('11');
+
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export XLSX' }).click();
+  const downloaded = await pending;
+  expect(downloaded.suggestedFilename()).toBe('Quarterly plan.xlsx');
+  const saved = new Workbook();
+  await saved.xlsx.load(await readFile(await downloaded.path()));
+  expect(saved.getWorksheet('Rates').state).toBe('veryHidden');
+  expect(saved.definedNames.getRanges('TaxRate').ranges).toEqual([
+    'Rates!$A$1',
+  ]);
+  const exported = saved.getWorksheet('Summary');
+  expect(exported.getCell('A1').value).toEqual({
+    formula: 'TaxRate*100',
+    result: 20,
+  });
+  expect(exported.getCell('B1').value).toBe(11);
+  expect(exported.getCell('B2').master.address).toBe('A2');
+  expect(exported.getCell('A3').value).toEqual({
+    text: 'Source',
+    hyperlink: 'https://example.com/',
+  });
+});
+
+test('opening a long workbook filename keeps the full worksheet within a phone viewport', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  const source = new Workbook();
+  source.addWorksheet('Forecast').getCell('A1').value = 2027;
+  const title = `Quarterly operating budget ${'forecast-'.repeat(12)}2027`;
+
+  await open(page);
+  await page.locator('input[type=file]').setInputFiles({
+    name: `${title}.xlsx`,
+    mimeType:
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: Buffer.from(await source.xlsx.writeBuffer()),
+  });
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await expect(cell(page, 0, 1)).toHaveText('2027');
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(320);
+});

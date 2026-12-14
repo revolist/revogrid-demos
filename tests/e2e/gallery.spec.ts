@@ -35,7 +35,6 @@ test('gallery is complete, keyboard navigable, and responsive', async ({
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'See what you can build',
   );
-  await expect(page.locator('.showcase-card')).toHaveCount(33);
   for (const section of [
     'Analytics & business',
     'Planning & workflows',
@@ -53,7 +52,16 @@ test('gallery is complete, keyboard navigable, and responsive', async ({
     page.getByRole('heading', { name: 'Pivot Table & Charts' }),
   ).toBeVisible();
   const scenarios = page.locator('.showcase-card a[href^="/examples/"]');
-  await expect(scenarios).toHaveCount(12);
+  await expect(scenarios).toHaveCount(13);
+  const manifest = await (await page.request.get('/manifest.json')).json();
+  await expect(page.locator('.showcase-card')).toHaveCount(
+    manifest.showcases.length - 1 + (await scenarios.count()),
+  );
+  await expect(
+    page
+      .getByRole('region', { name: 'Analytics & business' })
+      .getByRole('link', { name: /Excel Workbook/ }),
+  ).toHaveAttribute('href', '/excel-workbook/demo/');
   const preview = scenarios.first().locator('img');
   await expect(preview).toHaveCSS('filter', 'grayscale(1)');
   await expect
@@ -483,7 +491,7 @@ test('gallery follows the system theme and remembers a theme choice', async ({
   );
 });
 
-for (const slug of [...featureSlugs, ...retainedSlugs]) {
+for (const slug of [...featureSlugs, ...retainedSlugs, 'excel-workbook']) {
   test(`${slug} legacy route opens its demo`, async ({ page }) => {
     await page.goto(`/${slug}/`);
     await expect(page).toHaveURL(new RegExp(`/${slug}/demo/`));
