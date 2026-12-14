@@ -425,6 +425,12 @@ test('worksheet note counts update after a note is created and removed', async (
   await open(page);
   const budget = sheet(page, 'Budget');
   await expect(budget).toHaveAccessibleDescription('1 note');
+  const badge = budget.locator('[data-worksheet-note-badge]');
+  const tooltip = page.getByRole('tooltip').filter({ hasText: /notes?/ });
+  await badge.hover();
+  await expect(tooltip).toHaveText('1 note');
+  await page.mouse.move(0, 0);
+  await expect(tooltip).toBeHidden();
   const mutateNote = (remove: boolean) =>
     grid(page).evaluate(async (element, remove) => {
       const plugins = await (element as HTMLRevoGridElement).getPlugins();
@@ -448,6 +454,9 @@ test('worksheet note counts update after a note is created and removed', async (
     }, remove);
   await mutateNote(false);
   await expect(budget).toHaveAccessibleDescription('2 notes');
+  await badge.hover();
+  await expect(tooltip).toHaveText('2 notes');
+  await page.mouse.move(0, 0);
   await mutateNote(true);
   await expect(budget).toHaveAccessibleDescription('1 note');
 });
@@ -805,6 +814,11 @@ test('reference sheet labels, values, and formatting tools stay aligned', async 
   await expect(
     page.getByRole('toolbar', { name: 'Formatting toolbar' }),
   ).toBeVisible();
+  const fontSize = page.locator('.rv-format-panel__size');
+  const fontSizeInput = fontSize.getByRole('spinbutton');
+  await fontSizeInput.focus();
+  await expect(fontSize).toHaveCSS('outline-style', 'solid');
+  await expect(fontSizeInput).toHaveCSS('outline-style', 'none');
 
   await page
     .getByRole('button', { name: 'Open source on Revenue for Subscriptions' })
@@ -815,6 +829,19 @@ test('reference sheet labels, values, and formatting tools stay aligned', async 
   await expect(grid(page)).toHaveAttribute('aria-label', 'Budget');
   await goTo(page, 'D18');
   await expect(address(page)).toHaveValue('D18');
+
+  await sheet(page, 'Forecast').click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Forecast');
+  const changeBadge = (row: number) =>
+    cell(page, 7, row).locator('.northstar-change');
+  const percentBadge = await changeBadge(8).boundingBox();
+  const currencyBadge = await changeBadge(13).boundingBox();
+  expect(percentBadge).not.toBeNull();
+  expect(currencyBadge).not.toBeNull();
+  expect(percentBadge!.x + percentBadge!.width).toBeCloseTo(
+    currencyBadge!.x + currencyBadge!.width,
+    0,
+  );
 });
 
 test('XLSX exports the four linked Northstar worksheets and edits', async ({
