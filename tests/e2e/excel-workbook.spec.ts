@@ -262,6 +262,60 @@ test('worksheet changes preserve the edited cell, its calculation and its undo h
   await expect(cell(page, 3, 24)).toContainText('17,065');
 });
 
+test('new formulas reference cells and ranges in other worksheets', async ({
+  page,
+}) => {
+  await open(page);
+  const enter = async (value: string) => {
+    await page.getByRole('button', { name: 'Edit formula', exact: true }).click();
+    await formula(page).fill(value);
+    await formula(page).press('Enter');
+  };
+  await page.getByRole('button', { name: 'Add worksheet' }).click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Sheet1');
+  await goTo(page, 'A1');
+  await enter('24');
+  await goTo(page, 'A2');
+  await enter('18');
+
+  await page.getByRole('button', { name: 'Add worksheet' }).click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Sheet2');
+  await goTo(page, 'A1');
+  await enter('=Sheet1!A1');
+  await expect(cell(page, 0, 1)).toHaveText('24');
+  await goTo(page, 'A2');
+  await enter('=SUM(Sheet1!A1:A2)');
+  await expect(cell(page, 0, 2)).toHaveText('42');
+
+  await sheet(page, 'Sheet1').click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Sheet1');
+  await sheet(page, 'Sheet1').dblclick();
+  const rename = page.getByRole('textbox', { name: 'Worksheet name' });
+  await rename.fill('Vendor Plan');
+  await rename.press('Enter');
+  await sheet(page, 'Vendor Plan').click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Vendor Plan');
+  await goTo(page, 'A1');
+  await enter('30');
+  await expect(cell(page, 0, 1)).toHaveText('30');
+
+  await sheet(page, 'Sheet2').click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Sheet2');
+  await expect(cell(page, 0, 1)).toHaveText('30');
+  await expect(cell(page, 0, 2)).toHaveText('48');
+  await goTo(page, 'A2');
+  await expect(formula(page)).toHaveValue("=SUM('Vendor Plan'!A1:A2)");
+
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export XLSX' }).click();
+  const downloaded = new Workbook();
+  await downloaded.xlsx.load(await readFile(await (await pending).path()));
+  expect(downloaded.getWorksheet('Sheet2').getCell('A2').value).toEqual({
+    formula: "SUM('Vendor Plan'!A1:A2)",
+    result: 48,
+  });
+});
+
 test('paste, undo and range formatting preserve financial values and formulas', async ({
   page,
 }) => {
