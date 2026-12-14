@@ -1,8 +1,7 @@
 import { defineCustomElements } from '@revolist/revogrid/loader';
 import { observeCurrentTheme } from '../../composables/useRandomData';
-import { createDemo, selectedFile } from './demo';
+import { createDemo } from './demo';
 import { columnTypes, rowHeaders } from './grid';
-import { workbookLinks } from './toolbar';
 import './workbook.scss';
 
 export function load(parentSelector: string) {
@@ -14,12 +13,7 @@ export function load(parentSelector: string) {
   root.innerHTML = `
     <header class="northstar-heading">
       <div><h1></h1><p></p></div>
-      <div class="northstar-links">${workbookLinks
-        .map(
-          ({ icon, label, href }) =>
-            `<a data-icon="${icon}" aria-label="${label}" href="${href}" target="_blank" rel="noopener">${['source', 'github'].includes(icon) ? '' : label}</a>`,
-        )
-        .join('')}</div>
+      <div class="workbench-header-host-actions"></div>
     </header>
     <div class="northstar-workbook">
       <div class="northstar-sheet-tabs"></div>
@@ -27,10 +21,8 @@ export function load(parentSelector: string) {
         <div data-history></div>
         <div class="northstar-formatting"></div>
         <div class="northstar-toolgroup northstar-file-tools">
-          <input type="file" accept=".xlsx" hidden />
           <button type="button" class="northstar-action" data-icon="find" aria-label="Find" data-find></button>
           <button type="button" class="northstar-action" data-icon="notes" aria-label="Notes" data-notes></button>
-          <button type="button" class="northstar-action" data-icon="import" aria-label="Import XLSX" data-import></button>
           <button type="button" class="northstar-action" data-icon="export" aria-label="Export XLSX" data-export></button>
         </div>
       </div>
@@ -52,9 +44,7 @@ export function load(parentSelector: string) {
   const address = get<HTMLInputElement>('[name=address]');
   const formula = get('.northstar-formula-host');
   const history = get('[data-history]');
-  const importer = get<HTMLButtonElement>('[data-import]');
   const exporter = get<HTMLButtonElement>('[data-export]');
-  const file = get<HTMLInputElement>('[type=file]');
   const find = get<HTMLButtonElement>('[data-find]');
   const notes = get<HTMLButtonElement>('[data-notes]');
 
@@ -101,7 +91,7 @@ export function load(parentSelector: string) {
     history.inert = disabled;
     formula.inert = disabled || state.navigating;
     workbook.setAttribute('aria-busy', String(state.busy));
-    for (const control of [address, importer, exporter, find, notes]) {
+    for (const control of [address, exporter, find, notes]) {
       control.disabled = disabled;
     }
     get('h1').textContent = state.title;
@@ -128,11 +118,6 @@ export function load(parentSelector: string) {
   };
   find.onclick = () => demo.find(find);
   notes.onclick = () => demo.note(notes);
-  importer.onclick = () => file.click();
-  file.onchange = () => {
-    const workbook = selectedFile(file);
-    if (workbook) void demo.import(workbook);
-  };
   exporter.onclick = () => {
     void demo.export();
   };

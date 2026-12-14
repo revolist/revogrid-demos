@@ -380,7 +380,7 @@ const northstarNotes: GridNote[] = [
 export function createWorkspace() {
   let sheets = createNorthstarWorkbook();
   let active = sheets[0];
-  let adapter = new InMemoryGridNoteAdapter(northstarNotes);
+  const adapter = new InMemoryGridNoteAdapter(northstarNotes);
   const formats = new Map<string, DataGridFormattingRuntimeState>();
   const exportedFormats = new Map<string, Record<string, string>>();
   const historyStates = new Map<string, HistoryStorageState>();
@@ -672,16 +672,6 @@ export function createWorkspace() {
         removeWorksheetReferences(value, removed.name),
       );
       return removed;
-    },
-    replace(next: Sheet[]) {
-      sheets = next;
-      active = sheets.find((sheet) => !sheet.hidden) ?? sheets[0];
-      formats.clear();
-      exportedFormats.clear();
-      historyStates.clear();
-      removedIds.clear();
-      expenseView = undefined;
-      adapter = new InMemoryGridNoteAdapter();
     },
     async snapshot(grid: HTMLRevoGridElement) {
       await capture(grid);

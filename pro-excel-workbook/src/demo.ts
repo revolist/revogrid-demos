@@ -25,7 +25,7 @@ import {
   worksheetDescription,
   worksheetTabColor,
 } from './presentation';
-import { downloadWorkbook, readWorkbook } from './workbook-file';
+import { downloadWorkbook } from './workbook-file';
 
 const defaultAddresses: Record<string, string> = {
   Budget: 'D24',
@@ -56,7 +56,7 @@ export function createDemo(render: () => void) {
   const tooltips = new TooltipController();
   let noteCounts = new Map<string, number>();
   let noteRequest = 0;
-  let filename = 'Northstar-FY2027.xlsx';
+  const filename = 'Northstar-FY2027.xlsx';
 
   function worksheetAddress() {
     return (
@@ -343,7 +343,7 @@ export function createDemo(render: () => void) {
     mount(root: HTMLElement) {
       tooltips.bind(root, '', {
         filter:
-          '.northstar-file-tools button[aria-label], .northstar-links a[aria-label], .northstar-link-pill[aria-label]',
+          '.northstar-file-tools button[aria-label], .northstar-link-pill[aria-label]',
         delay: 400,
         renderContent: ({ target }) => target.getAttribute('aria-label') ?? '',
       });
@@ -450,23 +450,6 @@ export function createDemo(render: () => void) {
       const grid = readyGrid();
       if (grid) void note(grid, state.view.sheet, state.address, button);
     },
-    async import(file: File) {
-      if (!readyGrid()) return;
-      await run(async (signal) => {
-        const workbook = await readWorkbook(file);
-        signal.throwIfAborted();
-        workspace.replace(workbook);
-        noteCounts.clear();
-        void refreshNoteCounts();
-        addresses.clear();
-        filename = file.name;
-        state.title = file.name.replace(/\.xlsx$/i, '');
-        state.description = '';
-        const worksheetCount = workspace.sheets.length;
-        state.status = `Opened ${file.name} · ${worksheetCount} worksheet${worksheetCount === 1 ? '' : 's'}`;
-        publishSheet();
-      }, 'Could not open the workbook.');
-    },
     async export() {
       const grid = readyGrid();
       if (!grid) return;
@@ -478,10 +461,4 @@ export function createDemo(render: () => void) {
       }, 'Could not export the workbook.');
     },
   };
-}
-
-export function selectedFile(input: HTMLInputElement) {
-  const file = input.files?.[0];
-  input.value = '';
-  return file;
 }

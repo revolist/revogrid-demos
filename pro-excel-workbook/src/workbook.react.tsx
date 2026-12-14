@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
 import { observeCurrentTheme } from '../../composables/useRandomData';
-import { createDemo, selectedFile } from './demo';
+import { createDemo } from './demo';
 import { columnTypes, rowHeaders } from './grid';
-import { workbookLinks } from './toolbar';
 import './workbook.scss';
 
 export default function Workbook() {
@@ -13,7 +12,6 @@ export default function Workbook() {
   );
   const [dark, setDark] = useState(false);
   const grid = useRef<HTMLRevoGridElement>(null);
-  const file = useRef<HTMLInputElement>(null);
   const workbook = useRef<HTMLElement>(null);
   const formula = useRef<HTMLDivElement>(null);
   const history = useRef<HTMLDivElement | null>(null);
@@ -51,20 +49,7 @@ export default function Workbook() {
           <h1>{state.title}</h1>
           {state.description && <p>{state.description}</p>}
         </div>
-        <div className="northstar-links">
-          {workbookLinks.map(({ icon, label, href }) => (
-            <a
-              key={icon}
-              data-icon={icon}
-              aria-label={label}
-              href={href}
-              target="_blank"
-              rel="noopener"
-            >
-              {icon === 'source' || icon === 'github' ? null : label}
-            </a>
-          ))}
-        </div>
+        <div className="workbench-header-host-actions" />
       </header>
       <div className="northstar-workbook" aria-busy={state.busy}>
         <div className="northstar-sheet-tabs" />
@@ -76,16 +61,6 @@ export default function Workbook() {
           <div ref={history} />
           <div className="northstar-formatting" />
           <div className="northstar-toolgroup northstar-file-tools">
-            <input
-              ref={file}
-              type="file"
-              accept=".xlsx"
-              hidden
-              onChange={(event) => {
-                const workbook = selectedFile(event.currentTarget);
-                if (workbook) void demo.import(workbook);
-              }}
-            />
             <button
               type="button"
               className="northstar-action"
@@ -101,14 +76,6 @@ export default function Workbook() {
               aria-label="Notes"
               disabled={controlsDisabled}
               onClick={(event) => demo.note(event.currentTarget)}
-            />
-            <button
-              type="button"
-              className="northstar-action"
-              data-icon="import"
-              aria-label="Import XLSX"
-              disabled={controlsDisabled}
-              onClick={() => file.current?.click()}
             />
             <button
               type="button"

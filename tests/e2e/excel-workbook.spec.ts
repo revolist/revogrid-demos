@@ -84,11 +84,30 @@ test('adding and renaming a worksheet keeps the workbook description visible', a
     'Edit a cell. Four linked sheets recalculate instantly.',
   );
   await expect(description).toBeVisible();
-  await page.getByRole('button', { name: 'Add worksheet' }).click();
+  const headerActions = page.locator(
+    '.northstar-heading > .workbench-header-host-actions',
+  );
+  await expect(headerActions).toBeEmpty();
+  await headerActions.evaluate((slot) => {
+    const button = slot.ownerDocument.createElement('button');
+    button.textContent = 'Host action';
+    slot.append(button);
+  });
+  const add = page.getByRole('button', { name: 'Add worksheet' });
+  const iconOffset = await add.evaluate((button) => {
+    const icon = button.querySelector('svg')!.getBoundingClientRect();
+    const label = button.lastElementChild!.getBoundingClientRect();
+    return icon.top + icon.height / 2 - label.top - label.height / 2;
+  });
+  expect(Math.abs(iconOffset)).toBeLessThan(1);
+  await add.click();
   const addedSheet = sheet(page, 'Sheet1');
   await expect(addedSheet).toHaveAttribute('aria-pressed', 'true');
   await expect(grid(page)).toHaveAttribute('aria-label', 'Sheet1');
   await expect(description).toBeVisible();
+  await expect(
+    headerActions.getByRole('button', { name: 'Host action' }),
+  ).toBeVisible();
 
   await addedSheet.dblclick();
   const rename = page.getByRole('textbox', { name: 'Worksheet name' });
@@ -119,17 +138,39 @@ test('the worksheet list stays accessible when tabs scroll', async ({
   await open(page);
   const browse = page.getByRole('combobox', { name: 'All worksheets' });
   const menu = page.getByRole('listbox', { name: 'All worksheets' });
-  await browse.click();
-  const alignment = await browse.evaluate((trigger) => {
+  const icon = browse.locator('.rv-worksheet-tabs__browse-icon svg');
+  const tooltip = page.getByRole('tooltip').filter({ hasText: 'All worksheets' });
+  await expect(icon).toBeVisible();
+  await browse.hover();
+  await expect(tooltip).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(tooltip).toBeHidden();
+  await browse.focus();
+  await expect(tooltip).toBeVisible();
+  await browse.press('Enter');
+  await expect(tooltip).toBeHidden();
+  await expect(icon).toBeVisible();
+  const { alignment, fitsSlot } = await browse.evaluate((trigger) => {
     const button = trigger.getBoundingClientRect();
-    const icon = trigger
-      .querySelector('.rv-worksheet-tabs__browse-icon')!
+    const slot = trigger
+      .closest('.rv-worksheet-tabs__browse')!
       .getBoundingClientRect();
-    return [
-      icon.x + icon.width / 2 - button.x - button.width / 2,
-      icon.y + icon.height / 2 - button.y - button.height / 2,
-    ];
+    const icon = trigger
+      .querySelector('.rv-worksheet-tabs__browse-icon svg')!
+      .getBoundingClientRect();
+    return {
+      alignment: [
+        icon.x + icon.width / 2 - button.x - button.width / 2,
+        icon.y + icon.height / 2 - button.y - button.height / 2,
+      ],
+      fitsSlot:
+        button.left >= slot.left &&
+        button.top >= slot.top &&
+        button.right <= slot.right &&
+        button.bottom <= slot.bottom,
+    };
   });
+  expect(fitsSlot).toBe(true);
   expect(alignment.map(Math.abs).every((offset) => offset < 1)).toBe(true);
   await expect(
     menu.getByRole('option', { name: 'Budget', selected: true }),
@@ -530,27 +571,36 @@ test('new formulas reference cells and ranges in other worksheets', async ({
   page,
 }) => {
   await open(page);
-  const enter = async (value: string) => {
+  const enterFormula = async (value: string) => {
     await page
       .getByRole('button', { name: 'Edit formula', exact: true })
       .click();
     await formula(page).fill(value);
     await formula(page).press('Enter');
   };
+  const enterNumber = async (row: number, value: number) => {
+    await cell(page, 0, row).dblclick();
+    const editor = grid(page).locator('revogr-edit input:visible');
+    await editor.fill(String(value));
+    await editor.press('Enter');
+    await expect.poll(() => ownedValues(page, row, ['A'])).toEqual([value]);
+  };
   await page.getByRole('button', { name: 'Add worksheet' }).click();
   await expect(grid(page)).toHaveAttribute('aria-label', 'Sheet1');
-  await goTo(page, 'A1');
-  await enter('24');
-  await goTo(page, 'A2');
-  await enter('18');
+  for (const [row, value] of [[1, 24], [2, 18]]) {
+    await cell(page, 0, row).click();
+    await page.getByRole('combobox', { name: 'Category', exact: true }).click();
+    await page.getByRole('option', { name: 'Number', exact: true }).click();
+    await enterNumber(row, value);
+  }
 
   await page.getByRole('button', { name: 'Add worksheet' }).click();
   await expect(grid(page)).toHaveAttribute('aria-label', 'Sheet2');
   await goTo(page, 'A1');
-  await enter('=Sheet1!A1');
+  await enterFormula('=Sheet1!A1');
   await expect(cell(page, 0, 1)).toHaveText('24');
   await goTo(page, 'A2');
-  await enter('=SUM(Sheet1!A1:A2)');
+  await enterFormula('=SUM(Sheet1!A1:A2)');
   await expect(cell(page, 0, 2)).toHaveText('42');
 
   await sheet(page, 'Sheet1').click();
@@ -561,9 +611,7 @@ test('new formulas reference cells and ranges in other worksheets', async ({
   await rename.press('Enter');
   await sheet(page, 'Vendor Plan').click();
   await expect(grid(page)).toHaveAttribute('aria-label', 'Vendor Plan');
-  await goTo(page, 'A1');
-  await enter('30');
-  await expect(cell(page, 0, 1)).toHaveText('30');
+  await enterNumber(1, 30);
 
   await sheet(page, 'Sheet2').click();
   await expect(grid(page)).toHaveAttribute('aria-label', 'Sheet2');
@@ -769,82 +817,57 @@ test('reference sheet labels, values, and formatting tools stay aligned', async 
   await expect(address(page)).toHaveValue('D18');
 });
 
-test('XLSX preserves a hidden rate, the named formula and untouched workbook cells', async ({
+test('XLSX exports the four linked Northstar worksheets and edits', async ({
   page,
 }) => {
-  const source = new Workbook();
-  const rates = source.addWorksheet('Rates', { state: 'veryHidden' });
-  rates.getCell('A1').value = 0.2;
-  rates.getCell('A1').name = 'TaxRate';
-  const summary = source.addWorksheet('Summary');
-  summary.getCell('A1').value = { formula: 'TaxRate*100', result: 20 };
-  summary.getCell('B1').value = 8;
-  summary.mergeCells('A2:B2');
-  summary.getCell('A2').value = 'Operating assumptions';
-  summary.getCell('A3').value = {
-    text: 'Source',
-    hyperlink: 'https://example.com/',
-  };
-
   await open(page);
-  await page.locator('input[type=file]').setInputFiles({
-    name: 'Quarterly plan.xlsx',
-    mimeType:
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    buffer: Buffer.from(await source.xlsx.writeBuffer()),
-  });
-  await expect(
-    page.getByRole('heading', { name: 'Quarterly plan' }),
-  ).toBeVisible();
-  await expect(sheet(page, 'Rates')).toHaveCount(0);
-  await expect(sheet(page, 'Summary')).toHaveAttribute('aria-pressed', 'true');
-  await expect(cell(page, 0, 1)).toHaveText('20');
-  await goTo(page, 'B1');
-  await expect(formula(page)).toHaveValue('8');
-  await formula(page).fill('11');
+  await expect(page.getByRole('button', { name: 'Import XLSX' })).toHaveCount(0);
+  await expect(page.locator('input[type=file]')).toHaveCount(0);
+
+  await goTo(page, 'D18');
+  await formula(page).fill('12000');
   await formula(page).press('Enter');
-  await expect(cell(page, 1, 1)).toHaveText('11');
+  await expect(cell(page, 3, 18)).toContainText('12,000');
 
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export XLSX' }).click();
   const downloaded = await pending;
-  expect(downloaded.suggestedFilename()).toBe('Quarterly plan.xlsx');
+  expect(downloaded.suggestedFilename()).toBe('Northstar-FY2027.xlsx');
   const saved = new Workbook();
   await saved.xlsx.load(await readFile(await downloaded.path()));
-  expect(saved.getWorksheet('Rates').state).toBe('veryHidden');
-  expect(saved.definedNames.getRanges('TaxRate').ranges).toEqual([
-    'Rates!$A$1',
+  expect(saved.worksheets.map((sheet) => sheet.name)).toEqual([
+    'Budget',
+    'Revenue',
+    'Expenses',
+    'Forecast',
   ]);
-  const exported = saved.getWorksheet('Summary');
-  expect(exported.getCell('A1').value).toEqual({
-    formula: 'TaxRate*100',
-    result: 20,
+
+  const budget = saved.getWorksheet('Budget');
+  expect(budget.getCell('D18').value).toBe(12000);
+  expect(budget.getCell('D18').numFmt).toContain('€');
+  expect(budget.getCell('D22').value).toEqual({
+    formula: 'Expenses!$D$15',
+    result: 16350,
   });
-  expect(exported.getCell('B1').value).toBe(11);
-  expect(exported.getCell('B2').master.address).toBe('A2');
-  expect(exported.getCell('A3').value).toEqual({
-    text: 'Source',
-    hyperlink: 'https://example.com/',
+  expect(budget.getCell('D24').value).toEqual({
+    formula: 'D12-D23',
+    result: budget.getCell('D12').result - budget.getCell('D23').result,
+  });
+  expect(saved.getWorksheet('Forecast').getCell('B8').value).toEqual({
+    formula: 'Budget!N6',
+    result: budget.getCell('N6').result,
   });
 });
 
-test('opening a long workbook filename keeps the full worksheet within a phone viewport', async ({
+test('the Northstar workbook and export fit on a phone viewport', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 480 });
-  const source = new Workbook();
-  source.addWorksheet('Forecast').getCell('A1').value = 2027;
-  const title = `Quarterly operating budget ${'forecast-'.repeat(12)}2027`;
-
   await open(page);
-  await page.locator('input[type=file]').setInputFiles({
-    name: `${title}.xlsx`,
-    mimeType:
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    buffer: Buffer.from(await source.xlsx.writeBuffer()),
-  });
-  await expect(page.getByRole('heading', { name: title })).toBeVisible();
-  await expect(cell(page, 0, 1)).toHaveText('2027');
+  await expect(
+    page.getByRole('heading', { name: 'Northstar — FY2027 Operating Budget' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Export XLSX' })).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(320);

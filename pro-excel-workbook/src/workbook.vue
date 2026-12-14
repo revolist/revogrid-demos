@@ -2,9 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { VGrid } from '@revolist/vue3-datagrid';
 import { observeCurrentTheme } from '../../composables/useRandomData';
-import { createDemo, selectedFile } from './demo';
+import { createDemo } from './demo';
 import { columnTypes, rowHeaders } from './grid';
-import { workbookLinks } from './toolbar';
 import './workbook.scss';
 
 const demo = createDemo(() => {
@@ -12,7 +11,6 @@ const demo = createDemo(() => {
 });
 const state = shallowRef({ ...demo.state });
 const dark = ref(false);
-const fileInput = ref<HTMLInputElement>();
 const workbook = ref<HTMLElement>();
 const formula = ref<HTMLElement>();
 const history = ref<HTMLElement>();
@@ -42,11 +40,6 @@ function connect(event: Event) {
       history.value,
     );
 }
-
-function importFile(event: Event) {
-  const file = selectedFile(event.currentTarget as HTMLInputElement);
-  if (file) void demo.import(file);
-}
 </script>
 
 <template>
@@ -56,21 +49,7 @@ function importFile(event: Event) {
         <h1>{{ state.title }}</h1>
         <p v-if="state.description">{{ state.description }}</p>
       </div>
-      <div class="northstar-links">
-        <a
-          v-for="link in workbookLinks"
-          :key="link.icon"
-          :data-icon="link.icon"
-          :aria-label="link.label"
-          :href="link.href"
-          target="_blank"
-          rel="noopener"
-        >
-          {{
-            link.icon === 'source' || link.icon === 'github' ? '' : link.label
-          }}
-        </a>
-      </div>
+      <div class="workbench-header-host-actions"></div>
     </header>
     <div class="northstar-workbook" :aria-busy="state.busy">
       <div class="northstar-sheet-tabs" />
@@ -78,13 +57,6 @@ function importFile(event: Event) {
         <div ref="history" :inert="controlsDisabled" />
         <div class="northstar-formatting" :inert="controlsDisabled" />
         <div class="northstar-toolgroup northstar-file-tools">
-          <input
-            ref="fileInput"
-            type="file"
-            accept=".xlsx"
-            hidden
-            @change="importFile"
-          />
           <button
             type="button"
             class="northstar-action"
@@ -100,14 +72,6 @@ function importFile(event: Event) {
             aria-label="Notes"
             :disabled="controlsDisabled"
             @click="demo.note($event.currentTarget as HTMLElement)"
-          />
-          <button
-            type="button"
-            class="northstar-action"
-            data-icon="import"
-            aria-label="Import XLSX"
-            :disabled="controlsDisabled"
-            @click="fileInput?.click()"
           />
           <button
             type="button"

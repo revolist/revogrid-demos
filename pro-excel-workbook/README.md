@@ -6,7 +6,7 @@ To reference another worksheet, select a cell, click **Edit formula** (ƒx), and
 
 In Expenses, use the column letters to sort and the dropdown arrows beside the headings to filter. The Category, Billing, and Status cells have dropdown editors. The workbook keeps the current sort and filter when you switch sheets. Undo history resets when you leave a sorted or filtered Expenses view so a saved edit cannot replay against a different vendor. Use the formatting toolbar to format a cell or range. The Notes button opens notes for the selected cell. Use Find or right-click a cell for additional grid actions.
 
-**Import XLSX** opens a local workbook. Its hidden sheets can feed formulas and remain hidden in the downloaded file. The grid displays rich content as text and locks cells covered by a merge. **Export XLSX** writes the edits back to the imported workbook and retains supported file metadata, including number formats, hyperlinks, merged ranges, and defined names. The demo evaluates supported formulas, and Excel recalculates the workbook when it opens. The import limit is 100,000 cells per workbook and 10 MB per file.
+**Export XLSX** downloads the current workbook with all worksheets, formulas, and number formats. Excel recalculates the workbook when it opens.
 
 From the demos workspace, run `pnpm --dir pro-excel-workbook dev:vue`. Use `dev:ts`, `dev:react`, or `dev:angular` for the other framework implementations. Run `pnpm --dir pro-excel-workbook test` for the XLSX file tests. The demo uses the trial package under the `@revolist/revogrid-pro` alias.
 

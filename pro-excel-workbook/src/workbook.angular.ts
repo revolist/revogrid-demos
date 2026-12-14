@@ -11,9 +11,8 @@ import {
 } from '@angular/core';
 import { RevoGrid } from '@revolist/angular-datagrid';
 import { observeCurrentTheme } from '../../composables/useRandomData';
-import { createDemo, selectedFile } from './demo';
+import { createDemo } from './demo';
 import { columnTypes, rowHeaders } from './grid';
-import { workbookLinks } from './toolbar';
 
 @Component({
   selector: 'northstar-workbook',
@@ -31,23 +30,7 @@ import { workbookLinks } from './toolbar';
             <p>{{ state.description }}</p>
           }
         </div>
-        <div class="northstar-links">
-          @for (link of workbookLinks; track link.icon) {
-            <a
-              [attr.data-icon]="link.icon"
-              [attr.aria-label]="link.label"
-              [href]="link.href"
-              target="_blank"
-              rel="noopener"
-            >
-              {{
-                link.icon === 'source' || link.icon === 'github'
-                  ? ''
-                  : link.label
-              }}
-            </a>
-          }
-        </div>
+        <div class="workbench-header-host-actions"></div>
       </header>
       <div class="northstar-workbook" [attr.aria-busy]="state.busy">
         <div class="northstar-sheet-tabs"></div>
@@ -58,13 +41,6 @@ import { workbookLinks } from './toolbar';
             [attr.inert]="controlsDisabled ? '' : null"
           ></div>
           <div class="northstar-toolgroup northstar-file-tools">
-            <input
-              #file
-              type="file"
-              accept=".xlsx"
-              hidden
-              (change)="importFile($event)"
-            />
             <button
               #findButton
               type="button"
@@ -82,14 +58,6 @@ import { workbookLinks } from './toolbar';
               aria-label="Notes"
               [disabled]="controlsDisabled"
               (click)="demo.note(noteButton)"
-            ></button>
-            <button
-              type="button"
-              class="northstar-action"
-              data-icon="import"
-              aria-label="Import XLSX"
-              [disabled]="controlsDisabled"
-              (click)="file.click()"
             ></button>
             <button
               type="button"
@@ -174,7 +142,6 @@ export class WorkbookComponent implements AfterViewInit, OnDestroy {
   readonly rowHeaders = rowHeaders;
   readonly columnTypes = columnTypes;
   @ViewChild('workbook', { static: true }) private workbook!: ElementRef<HTMLElement>;
-  readonly workbookLinks = workbookLinks;
   dark = false;
   get controlsDisabled() {
     return this.state.busy || !this.state.gridReady;
@@ -199,10 +166,6 @@ export class WorkbookComponent implements AfterViewInit, OnDestroy {
     );
   }
 
-  importFile(event: Event) {
-    const file = selectedFile(event.currentTarget as HTMLInputElement);
-    if (file) void this.demo.import(file);
-  }
 
   ngAfterViewInit() {
     this.demo.mount(this.workbook.nativeElement);

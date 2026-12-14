@@ -86,12 +86,9 @@ body {
   outline-offset: -2px;
 }
 
-.northstar-heading,
-.northstar-links {
+.northstar-heading {
   display: flex;
   align-items: center;
-}
-.northstar-heading {
   justify-content: space-between;
   gap: 12px;
   padding: 0 6px 0 10px;
@@ -107,38 +104,8 @@ body {
   color: var(--ns-muted);
   font-size: 14px;
 }
-.northstar-links {
-  gap: 4px;
-  white-space: nowrap;
-}
-.northstar-links a {
-  color: inherit;
-  text-decoration: none;
-}
-.northstar-links a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  height: 36px;
-  min-width: 36px;
-  padding: 0 10px;
-  border-radius: 8px;
-  font-size: 14px;
-}
-.northstar-links a:not([data-icon='trial']):hover {
-  background: var(--ns-line);
-}
-.northstar-links a[data-icon='trial'] {
-  height: 38px;
-  padding-inline: 20px;
-  background: #5cc488;
-  color: #0b3b22;
-  border-radius: 999px;
-  font-weight: 500;
-}
-.northstar-links a[data-icon='trial']:hover {
-  background: #4fb97c;
+.northstar-heading > .workbench-header-host-actions:empty {
+  display: none;
 }
 
 .northstar-workbook {
@@ -284,14 +251,8 @@ body {
   background: currentColor;
   mask: var(--ns-icon) center / contain no-repeat;
 }
-.northstar [data-icon='feedback']::before,
-.northstar [data-icon='trial']::before,
 .northstar .rv-history-controls button > * {
   display: none;
-}
-.northstar-links [data-icon]::before {
-  width: 18px;
-  height: 18px;
 }
 
 .northstar-formula {
@@ -558,9 +519,6 @@ body {
   }
   .northstar-heading {
     padding: 10px 12px 0;
-  }
-  .northstar-links {
-    display: none;
   }
   .northstar-workbook {
     border-radius: 0;

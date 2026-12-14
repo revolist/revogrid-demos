@@ -59,7 +59,7 @@ export default defineConfig(({ mode }) => {
         ...(proBuild
           ? [
               {
-                find: /^@revolist\/revogrid-pro$/,
+                find: /^@revolist\/revogrid-pro(?:\/worksheet-tabs)?$/,
                 replacement: proBuild.entry,
               },
               {
