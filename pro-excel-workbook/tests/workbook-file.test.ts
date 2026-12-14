@@ -151,3 +151,20 @@ test('omits a deleted imported worksheet and its defined names on export', async
     'SUM(#REF!)',
   );
 });
+
+test('exports worksheet visibility changes while preserving very hidden worksheets', async () => {
+  const workbook = new ExcelJS.Workbook();
+  workbook.addWorksheet('Budget').getCell('A1').value = 1;
+  workbook.addWorksheet('Revenue', { state: 'hidden' }).getCell('A1').value = 2;
+  workbook.addWorksheet('Inputs', { state: 'veryHidden' }).getCell('A1').value =
+    3;
+
+  const sheets = await open(workbook);
+  sheets[0].hidden = true;
+  sheets[1].hidden = false;
+  const result = await reopen(sheets);
+  assert.deepEqual(
+    result.worksheets.map((sheet) => sheet.state),
+    ['hidden', 'visible', 'veryHidden'],
+  );
+});

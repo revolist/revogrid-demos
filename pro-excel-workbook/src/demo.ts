@@ -1,4 +1,5 @@
 import type { FocusAfterRenderEvent } from '@revolist/revogrid';
+import { TooltipController } from '@revolist/ui/native';
 import type {
   FormulaBarState,
   GridNoteChangeEvent,
@@ -52,6 +53,7 @@ export function createDemo(render: () => void) {
   let disconnect: (() => void) | undefined;
   let operation: AbortController | undefined;
   let tabs: WorksheetTabsHandle | undefined;
+  const tooltips = new TooltipController();
   let noteCounts = new Map<string, number>();
   let noteRequest = 0;
   let filename = 'Northstar-FY2027.xlsx';
@@ -88,12 +90,18 @@ export function createDemo(render: () => void) {
         color: worksheetTabColor(sheet),
         noteCount: noteCounts.get(sheet.id),
       })),
+      hiddenSheets: workspace.hiddenSheets.map(({ id, name }) => ({
+        id,
+        name,
+      })),
       activeId: state.view.sheet.id,
       disabled: state.busy || !state.gridReady,
       onSelect: select,
       onAdd: addSheet,
       onRename: renameSheet,
       onDelete: deleteSheet,
+      onDuplicate: duplicateSheet,
+      onSetHidden: setSheetHidden,
       onReorder: reorderSheet,
       validateName: workspace.worksheetNameError,
       onChangeColor: setTabColor,
@@ -253,6 +261,30 @@ export function createDemo(render: () => void) {
     }, 'Could not delete the worksheet.');
   }
 
+  async function duplicateSheet(id: string) {
+    const grid = readyGrid();
+    if (!grid) return;
+    await run(async (signal) => {
+      const copy = await workspace.duplicateSheet(id, grid, signal);
+      if (!copy) return;
+      state.status = `Created ${copy.name}`;
+      publishSheet();
+    }, 'Could not duplicate the worksheet.');
+  }
+
+  async function setSheetHidden(id: string, hidden: boolean) {
+    const grid = readyGrid();
+    if (!grid) return;
+    await run(async (signal) => {
+      const sheet = await workspace.setSheetHidden(id, hidden, grid, signal);
+      if (!sheet) return;
+      state.status = hidden
+        ? `Hid worksheet ${sheet.name}`
+        : `Restored worksheet ${sheet.name}`;
+      publishSheet();
+    }, 'Could not change worksheet visibility.');
+  }
+
   function setTabColor(id: string, value: string | undefined) {
     const sheet = workspace.sheets.find((entry) => entry.id === id);
     if (!sheet || !value || !/^#[0-9a-f]{6}$/i.test(value)) return;
@@ -308,9 +340,15 @@ export function createDemo(render: () => void) {
 
   return {
     state,
-    mountTabs(host: HTMLElement) {
+    mount(root: HTMLElement) {
+      tooltips.bind(root, '', {
+        filter: '.northstar-file-tools button[aria-label], .northstar-links a[aria-label]',
+        delay: 400,
+        renderContent: ({ target }) => target.getAttribute('aria-label') ?? '',
+      });
       tabs?.destroy();
-      tabs = defineWorksheetTabs(host, tabOptions());
+      const tabHost = root.querySelector<HTMLElement>('.northstar-sheet-tabs');
+      tabs = tabHost ? defineWorksheetTabs(tabHost, tabOptions()) : undefined;
       void refreshNoteCounts();
     },
     connect(
@@ -382,6 +420,7 @@ export function createDemo(render: () => void) {
     },
     destroy() {
       noteRequest++;
+      tooltips.destroy();
       tabs?.destroy();
       tabs = undefined;
       operation?.abort();

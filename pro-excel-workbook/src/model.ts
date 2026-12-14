@@ -24,6 +24,7 @@ export type Sheet = {
   northstar: boolean;
   numberFormats?: Readonly<Record<string, string>>;
   hidden?: boolean;
+  veryHidden?: boolean;
   tabColor?: string;
   readOnlyCells?: ReadonlySet<string>;
   formulaNames?: FormulaNameDefinition[];

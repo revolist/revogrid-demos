@@ -239,6 +239,57 @@ test('deleting a worksheet requires confirmation and activates its neighbor', as
   ).toBeDisabled();
 });
 
+test('the tab menu duplicates, renames, colors, moves, hides, and restores a worksheet', async ({
+  page,
+}) => {
+  await open(page);
+  const action = async (name: string, label: string) => {
+    await sheet(page, name).click({ button: 'right' });
+    const item = page
+      .getByRole('menu', { name: `Actions for ${name}` })
+      .getByRole('menuitem', { name: label, exact: true });
+    await expect(item.locator('[aria-hidden="true"] svg')).toBeVisible();
+    await expect(item).toHaveCSS('font-weight', '400');
+    await item.click();
+  };
+
+  await action('Revenue', 'Duplicate worksheet');
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Revenue copy');
+  expect(await ownedValues(page, 3, ['B'])).toEqual([9200]);
+
+  await action('Revenue copy', 'Rename worksheet');
+  const name = page.getByRole('textbox', { name: 'Worksheet name' });
+  await name.fill('Scenario');
+  await name.press('Enter');
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Scenario');
+
+  await action('Scenario', 'Change color');
+  const picker = page.getByRole('dialog', {
+    name: 'Change Scenario tab color',
+  });
+  await picker.getByRole('radio', { name: 'Red', exact: true }).click();
+  await expect(picker).toBeHidden();
+  await expect(
+    page.getByRole('button', { name: 'Change Scenario tab color: #E53935' }),
+  ).toBeVisible();
+
+  await action('Scenario', 'Move left');
+  const tabs = page.getByRole('navigation', { name: 'Worksheets' });
+  await expect(tabs.locator('.rv-worksheet-tabs__tab')).toHaveText([
+    /Budget/,
+    'Scenario',
+    'Revenue',
+    /Expenses/,
+    /Forecast/,
+  ]);
+  await action('Scenario', 'Hide worksheet');
+  await expect(sheet(page, 'Scenario')).toHaveCount(0);
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Revenue');
+  await action('Revenue', 'Show “Scenario”');
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Scenario');
+  expect(await ownedValues(page, 3, ['B'])).toEqual([9200]);
+});
+
 test('worksheet changes preserve the edited cell, its calculation and its undo history', async ({
   page,
 }) => {

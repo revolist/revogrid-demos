@@ -61,6 +61,7 @@ import {
   expenseChoicePill,
   isChangeCell,
   northstarTemplate,
+  worksheetTabColor,
 } from './presentation';
 
 export const title = 'Northstar — FY2027 Operating Budget';
@@ -468,9 +469,24 @@ export function createWorkspace() {
     }
   }
 
+  function copyName(name: string) {
+    const used = new Set(
+      sheets.flatMap(({ id, name }) => [id.toLowerCase(), name.toLowerCase()]),
+    );
+    for (let index = 1; ; index++) {
+      const suffix = index === 1 ? ' copy' : ` copy ${index}`;
+      const candidate = name.slice(0, 31 - suffix.length) + suffix;
+      const key = candidate.toLowerCase();
+      if (!used.has(key) && !removedIds.has(key)) return candidate;
+    }
+  }
+
   return {
     get sheets() {
       return sheets.filter((sheet) => !sheet.hidden);
+    },
+    get hiddenSheets() {
+      return sheets.filter((sheet) => sheet.hidden && !sheet.veryHidden);
     },
     reorderSheet(id: string, targetId: string, placement: 'before' | 'after') {
       const visible = sheets.filter((sheet) => !sheet.hidden);
@@ -529,6 +545,69 @@ export function createWorkspace() {
       const rows = Array.from({ length: 50 }, () => Array<null>(26).fill(null));
       active = makeSheet(`Sheet${number}`, rows);
       sheets.push(active);
+    },
+    async duplicateSheet(
+      id: string,
+      grid: HTMLRevoGridElement,
+      signal: AbortSignal,
+    ) {
+      const source = sheets.find((sheet) => !sheet.hidden && sheet.id === id);
+      if (!source) return;
+      await capture(grid);
+      signal.throwIfAborted();
+      const name = copyName(source.name);
+      const numberFormats = {
+        ...source.numberFormats,
+        ...exportedFormats.get(id),
+      };
+      for (const { rowId } of source.rows) {
+        for (let column = 0; column < source.width; column++) {
+          const address = `${columnLetter(column)}${rowId + 1}`;
+          const kind = numberKind(source, rowId, column);
+          if (kind && !isChangeCell(source, column, rowId)) {
+            numberFormats[address] ??= numberFormatCode(kind);
+          }
+        }
+      }
+      active = {
+        id: name,
+        name,
+        rows: structuredClone(source.rows),
+        kinds: source.kinds,
+        width: source.width,
+        northstar: false,
+        numberFormats,
+        tabColor: worksheetTabColor(source),
+      };
+      const formatting = formats.get(id);
+      if (formatting) formats.set(active.id, structuredClone(formatting));
+      sheets.splice(sheets.indexOf(source) + 1, 0, active);
+      return active;
+    },
+    async setSheetHidden(
+      id: string,
+      hidden: boolean,
+      grid: HTMLRevoGridElement,
+      signal: AbortSignal,
+    ) {
+      const sheet = sheets.find((entry) => entry.id === id);
+      const visible = sheets.filter((entry) => !entry.hidden);
+      if (
+        !sheet ||
+        sheet.veryHidden ||
+        Boolean(sheet.hidden) === hidden ||
+        (hidden && visible.length < 2)
+      )
+        return;
+      await capture(grid);
+      signal.throwIfAborted();
+      sheet.hidden = hidden;
+      if (!hidden) active = sheet;
+      else if (active === sheet) {
+        const index = visible.indexOf(sheet);
+        active = visible[index + 1] ?? visible[index - 1];
+      }
+      return sheet;
     },
     worksheetNameError(id: string, name: string) {
       if (!name) return 'Enter a worksheet name.';

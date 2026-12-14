@@ -83,6 +83,7 @@ export async function readWorkbook(file: File): Promise<Sheet[]> {
           ? `#${tabColor.slice(2)}`
           : undefined,
       hidden: worksheet.state !== 'visible',
+      veryHidden: worksheet.state === 'veryHidden',
       readOnlyCells,
       [importedSheet]: { file: source, values },
     };
@@ -172,7 +173,8 @@ function writeCell(
 export async function writeWorkbook(sheets: readonly WorkbookSheet[]) {
   const { default: ExcelJS } = await import('exceljs');
   const workbook = new ExcelJS.Workbook();
-  const source = sheets[0]?.[importedSheet]?.file;
+  const source = sheets.find((sheet) => sheet[importedSheet])?.[importedSheet]
+    ?.file;
   if (source) await workbook.xlsx.load(source);
   const originalWorksheets = new Map(
     workbook.worksheets.map((worksheet) => [worksheet.name, worksheet]),
@@ -230,6 +232,11 @@ export async function writeWorkbook(sheets: readonly WorkbookSheet[]) {
     const worksheet =
       originalWorksheets.get(sheet.id) ?? workbook.addWorksheet(sheet.name);
     worksheet.name = sheet.name;
+    worksheet.state = sheet.veryHidden
+      ? 'veryHidden'
+      : sheet.hidden
+        ? 'hidden'
+        : 'visible';
     // ExcelJS serializes its workbook sheet list in orderNo order.
     Object.assign(worksheet, { orderNo: index });
     if (sheet.tabColor)
