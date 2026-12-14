@@ -61,7 +61,7 @@ const resourceAvatars = import.meta.glob<string>(
   { eager: true, import: 'default', query: '?url' },
 );
 
-function resourceNameKey(name = '') {
+export function resourceNameKey(name = '') {
   const key = name.trim().toLowerCase();
   return key === 'hired ewp' ? 'hired ewp - scissor lift' : key;
 }
@@ -266,7 +266,7 @@ export function buildConstructionModel(
         source: 'lookahead',
         startDate: String(master.startDate),
         endDate: String(master.endDate),
-        percentDone: Math.max(0, 100 - Number(master.percentDone || 0)),
+        percentDone: 0,
         workflowStatus: 'not-started',
         statusLabel: 'Remaining',
         tags: ['residual-scope'],

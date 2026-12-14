@@ -126,7 +126,7 @@ export function createConstructionColumns(
     ...createDefaultTaskTableColumn('name'),
     name: view === 'master' ? 'Project / schedule' : 'Activity',
     filter: ['string', FIlTER_SELECTION],
-    size: view === 'lookahead' ? 280 : view === 'project' ? 255 : 245,
+    size: view === 'lookahead' ? 340 : view === 'project' ? 320 : 300,
     rowDrag: false,
     columnProperties: () => ({
       class: 'construction-fabrication__activity-header',
@@ -137,6 +137,7 @@ export function createConstructionColumns(
         'span',
         {
           class: `construction-fabrication__activity construction-fabrication__activity--${role}`,
+          title: String(model.name),
         },
         [projectNameTemplate(h, model)],
       );
@@ -243,7 +244,7 @@ export function createConstructionColumns(
   if (view === 'lookahead') {
     return [
       nameColumn,
-      departmentColumn,
+      resourceColumn,
       {
         prop: 'workArea',
         name: 'Work area',
@@ -251,7 +252,7 @@ export function createConstructionColumns(
         readonly: true,
         filter: [FIlTER_SELECTION],
       },
-      resourceColumn,
+      departmentColumn,
       startColumn,
       finishColumn,
       durationColumn,

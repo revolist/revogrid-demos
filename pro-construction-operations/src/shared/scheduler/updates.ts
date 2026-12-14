@@ -1,56 +1,66 @@
-import type {
-  EventSchedulerEventChangedDetail,
-  EventSchedulerEventEntity,
-} from '@revolist/scheduler';
-import { formatLocalIsoDateTimeInTimeZone } from '@revolist/ui/date-utils';
-import { addDays } from '@revolist/ui/dates';
-import { CONSTRUCTION_MODEL } from '../data/model';
-import { CONSTRUCTION_TIME_ZONE } from '../data/time-zone';
-import type { ConstructionTask } from '../types';
+import type { EventSchedulerEventEntity } from '@revolist/scheduler';
+import { CONSTRUCTION_MODEL, resourceNameKey } from '../data/model';
+import type { ConstructionModel, ConstructionTask } from '../types';
+import { taskDatesFor } from './dates';
 
-const resourceNames = new Map(
-  CONSTRUCTION_MODEL.resources.map(({ id, name }) => [
-    String(id),
-    String(name),
-  ]),
-);
-
-function localDateTime(value: string) {
-  return formatLocalIsoDateTimeInTimeZone(
-    new Date(value),
-    CONSTRUCTION_TIME_ZONE,
-  );
+interface SchedulerTaskChanges {
+  readonly events?: readonly EventSchedulerEventEntity[];
+  readonly event?: EventSchedulerEventEntity;
 }
 
-function commitSchedulerEvent(
-  task: ConstructionTask,
+function workflowStatusFor(
   event: EventSchedulerEventEntity,
-) {
-  const end = localDateTime(event.endDateTime);
-  const exclusiveEndDate = end.slice(0, 10);
-  const resourceIds =
-    event.resourceIds ?? (event.resourceId == null ? [] : [event.resourceId]);
-  const schedulerResourceIds = resourceIds.map(String);
-  return {
-    ...task,
-    name: event.title ?? task.name,
-    startDate: localDateTime(event.startDateTime).slice(0, 10),
-    endDate: end.endsWith('T00:00:00')
-      ? addDays(exclusiveEndDate, -1)
-      : exclusiveEndDate,
-    workflowStatus: event.status ?? task.workflowStatus,
-    schedulerResourceIds,
-    resourceName: schedulerResourceIds
-      .map((id) => resourceNames.get(id) ?? id)
-      .join(', '),
-  };
+  task: ConstructionTask,
+): ConstructionTask['workflowStatus'] {
+  const status = event.status;
+  if (
+    status === 'not-started' ||
+    status === 'in-progress' ||
+    status === 'done' ||
+    status === 'blocked'
+  ) {
+    return status;
+  }
+  return task.workflowStatus;
 }
 
 export function applySchedulerTaskChanges(
   tasks: ConstructionTask[],
-  { event }: Pick<EventSchedulerEventChangedDetail, 'event'>,
+  detail: SchedulerTaskChanges,
+  model: ConstructionModel = CONSTRUCTION_MODEL,
 ): ConstructionTask[] {
-  return tasks.map((task) =>
-    task.id === String(event.id) ? commitSchedulerEvent(task, event) : task,
+  const events = new Map(
+    (detail?.event ? [detail.event] : (detail?.events ?? [])).map((event) => [
+      String(event.id),
+      event,
+    ]),
   );
+  const resources = new Map(
+    model.resources.map((resource) => [String(resource.id), resource]),
+  );
+  return tasks.map((task) => {
+    const event = events.get(task.id);
+    if (!event || task.entityKind === 'supplemental') return task;
+    const resourceIds =
+      event.resourceIds ?? (event.resourceId == null ? [] : [event.resourceId]);
+    const schedulerResourceIds = resourceIds.map(String);
+    const resource = resources.get(schedulerResourceIds[0]);
+    const resourceName = schedulerResourceIds
+      .map((id) => resources.get(id)?.name ?? id)
+      .join(', ');
+    const reassigned =
+      resource &&
+      resourceNameKey(resource.name) !== resourceNameKey(task.resourceName);
+    return {
+      ...task,
+      name: event.title ?? task.name,
+      ...taskDatesFor(event),
+      resourceName,
+      schedulerResourceIds,
+      calendarId: reassigned
+        ? (resource.calendarId ?? task.calendarId)
+        : task.calendarId,
+      workflowStatus: workflowStatusFor(event, task),
+    };
+  });
 }

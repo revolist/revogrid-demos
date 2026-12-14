@@ -1,23 +1,18 @@
-import { parseZonedDateTimeControlValue } from '@revolist/ui/date-utils';
-import { addDays } from '@revolist/ui/dates';
+import type { EventSchedulerEventEntity } from '@revolist/scheduler';
 import type { ConstructionTask } from '../types';
-import { CONSTRUCTION_MODEL } from '../data/model';
 import { constructionAssignmentsFor } from '../data/assignments';
-import { CONSTRUCTION_TIME_ZONE } from '../data/time-zone';
+import { CONSTRUCTION_MODEL } from '../data/model';
+import { schedulerDatesFor } from './dates';
+import { remainingWorkRanges } from './reservations';
 
 export function schedulerResourcesFor(
   source: ConstructionTask[],
   model = CONSTRUCTION_MODEL,
 ) {
-  const taskIds = new Set(source.map(({ id }) => id));
-  const assignments = [
-    ...model.assignments,
-    ...constructionAssignmentsFor(source, model.assignments),
-  ];
   const resourceIds = new Set(
-    assignments
-      .filter((assignment) => taskIds.has(String(assignment.taskId)))
-      .map((assignment) => String(assignment.resourceId)),
+    constructionAssignmentsFor(source, model).map((assignment) =>
+      String(assignment.resourceId),
+    ),
   );
   return model.resources
     .filter((resource) => resourceIds.has(String(resource.id)))
@@ -30,44 +25,45 @@ export function schedulerResourcesFor(
     }));
 }
 
-function constructionMidnight(date: string): string {
-  return parseZonedDateTimeControlValue(
-    `${date.slice(0, 10)}T00:00`,
-    CONSTRUCTION_TIME_ZONE,
-  )!.toISOString();
-}
-
 export function schedulerEventsFor(
   source: ConstructionTask[],
   model = CONSTRUCTION_MODEL,
-) {
-  const resourceIdsByTask = new Map<string, string[]>();
-  for (const assignment of constructionAssignmentsFor(
-    source,
-    model.assignments,
-  )) {
-    const ids = resourceIdsByTask.get(assignment.taskId) ?? [];
+): EventSchedulerEventEntity[] {
+  const resourcesByTask = new Map<string, string[]>();
+  for (const assignment of constructionAssignmentsFor(source, model)) {
+    const ids = resourcesByTask.get(String(assignment.taskId)) ?? [];
     ids.push(String(assignment.resourceId));
-    resourceIdsByTask.set(assignment.taskId, ids);
+    resourcesByTask.set(String(assignment.taskId), ids);
   }
+  const parentIds = new Set(source.map((task) => task.parentId));
   return source.flatMap((task) => {
-    const resourceIds = resourceIdsByTask.get(task.id);
-    const untracked = !resourceIds && task.schedulerResourceIds === undefined;
-    if (untracked || task.type === 'summary') {
+    const resourceIds = resourcesByTask.get(task.id) ?? [];
+    if (
+      (!resourceIds.length && task.schedulerResourceIds === undefined) ||
+      task.type === 'summary' ||
+      parentIds.has(task.id)
+    ) {
       return [];
     }
-    return [
-      {
-        id: task.id,
-        ...(resourceIds?.length === 1
-          ? { resourceId: resourceIds[0] }
-          : { resourceIds: resourceIds ?? [] }),
-        title: task.name,
-        startDateTime: constructionMidnight(task.startDate),
-        endDateTime: constructionMidnight(addDays(task.endDate, 1)),
-        status: task.workflowStatus,
-        color: task.department === 'fabrication' ? '#26837e' : '#2c6883',
-      },
-    ];
+    const event: EventSchedulerEventEntity = {
+      id: task.id,
+      ...(resourceIds.length === 1
+        ? { resourceId: resourceIds[0] }
+        : { resourceIds }),
+      title: String(task.name),
+      ...schedulerDatesFor(task),
+      status: task.workflowStatus,
+      color: task.department === 'fabrication' ? '#26837e' : '#2c6883',
+    };
+    if (task.entityKind !== 'supplemental') return [event];
+
+    return remainingWorkRanges(task, source).map((range) => ({
+      ...event,
+      id: `${task.id}:${range.startDate}:${range.endDate}`,
+      ...schedulerDatesFor(range),
+      readonly: true,
+      notes:
+        'Reserved for work not yet detailed. Update the schedule activities to change this reservation.',
+    }));
   });
 }

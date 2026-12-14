@@ -55,12 +55,28 @@ export function createGanttBindings(
   const sourceById = new Map(source.map((task) => [task.id, task]));
   const parentIds = new Set(source.map((task) => task.parentId));
   const isMaster = options.view === 'master';
-  const contextRange = options.view === 'lookahead'
-    ? {
-        startDate: addDays(options.period.start, -LOOK_AHEAD_CONTEXT_DAYS),
-        endDate: addDays(options.period.end, LOOK_AHEAD_CONTEXT_DAYS),
-      }
-    : undefined;
+  const projectId = isMaster
+    ? 'pebblestone-company-master'
+    : `pebblestone-${options.selectedProject}`;
+  const schedulePreset =
+    options.scale === 'fit' ? 'month-quarter' : options.scale;
+  const currentGantt = options.getGrid?.()?.gantt;
+  // Fit may add a custom level for a narrow pane. Carry it through unrelated
+  // binding updates so the runtime can retain the user's zoom and pan.
+  const fittedZoom =
+    options.scale === 'fit' &&
+    options.view !== 'lookahead' &&
+    currentGantt?.id === projectId &&
+    currentGantt.zoom?.levels?.some((level) => level.id === 'project-fit')
+      ? currentGantt.zoom
+      : undefined;
+  const contextRange =
+    options.view === 'lookahead'
+      ? {
+          startDate: addDays(options.period.start, -LOOK_AHEAD_CONTEXT_DAYS),
+          endDate: addDays(options.period.end, LOOK_AHEAD_CONTEXT_DAYS),
+        }
+      : undefined;
   const base = createBaseGridBindings();
   return {
     ...base,
@@ -72,21 +88,15 @@ export function createGanttBindings(
       rootParentId: null,
       expandedRowIds: new Set(options.expandedRowIds),
     },
-    rowHeaders: { ...rowHeaders({ rowDrag: !isMaster }), size: 52 },
+    rowHeaders: { ...rowHeaders({ rowDrag: !isMaster }), size: 44 },
     ...(isMaster ? {} : { rowOrder: createRowOrder(options.expandedRowIds) }),
     columns: createConstructionColumns(source, options),
     ganttResources: CONSTRUCTION_MODEL.resources,
-    ganttAssignments: constructionAssignmentsFor(
-      options.tasks,
-      CONSTRUCTION_MODEL.assignments,
-    ),
+    ganttAssignments: constructionAssignmentsFor(options.tasks),
     ganttCalendars: CONSTRUCTION_MODEL.calendars,
     ganttDependencies: dependenciesFor(source),
     gantt: {
-      id:
-        options.view === 'master'
-          ? 'pebblestone-company-master'
-          : `pebblestone-${options.selectedProject}`,
+      id: projectId,
       name:
         options.view === 'master'
           ? 'Pebblestone Company Master'
@@ -96,6 +106,7 @@ export function createGanttBindings(
       timeZone: CONSTRUCTION_TIME_ZONE,
       primaryCalendarId: constructionPrimaryCalendar,
       updatedAt: '2026-08-17T08:00:00Z',
+      initialTimelineWidth: '45%',
       contextMenu: {
         colorPalette: false,
         hidden: {
@@ -124,7 +135,8 @@ export function createGanttBindings(
               .valid,
         },
       },
-      zoomPreset: options.view === 'lookahead' ? 'day-week' : options.scale,
+      zoomPreset: options.view === 'lookahead' ? 'day-week' : schedulePreset,
+      ...(fittedZoom ? { zoom: fittedZoom } : {}),
       ...(contextRange ? { timelineRange: contextRange } : {}),
       scrollToTaskOnCellClick: true,
       visuals: {

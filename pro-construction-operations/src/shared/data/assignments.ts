@@ -1,4 +1,5 @@
-import type { ConstructionTask } from '../types';
+import { CONSTRUCTION_MODEL, resourceNameKey } from './model';
+import type { ConstructionModel, ConstructionTask } from '../types';
 
 export function createConstructionAssignment(
   taskId: string,
@@ -15,18 +16,36 @@ export function createConstructionAssignment(
 
 export function constructionAssignmentsFor(
   tasks: readonly ConstructionTask[],
-  assignments: readonly ReturnType<typeof createConstructionAssignment>[],
+  model: ConstructionModel = CONSTRUCTION_MODEL,
 ) {
-  const reassigned = tasks.filter(
-    (task) => task.schedulerResourceIds !== undefined,
+  const resourcesByName = new Map(
+    model.resources.map((resource) => [
+      resourceNameKey(resource.name),
+      resource,
+    ]),
   );
-  const reassignedIds = new Set(reassigned.map(({ id }) => id));
-  return [
-    ...assignments.filter(({ taskId }) => !reassignedIds.has(taskId)),
-    ...reassigned.flatMap((task) =>
-      (task.schedulerResourceIds ?? []).map((resourceId) =>
-        createConstructionAssignment(task.id, resourceId),
-      ),
-    ),
-  ];
+  const assignmentsByTask = new Map(
+    model.assignments.map((assignment) => [
+      String(assignment.taskId),
+      assignment,
+    ]),
+  );
+
+  return tasks.flatMap((task) => {
+    const ids = task.schedulerResourceIds;
+    const resource = resourcesByName.get(resourceNameKey(task.resourceName));
+    const resourceIds = ids ?? (resource ? [String(resource.id)] : []);
+    const assignment = assignmentsByTask.get(task.id);
+    return resourceIds.map((resourceId, index) => ({
+      ...assignment,
+      id:
+        index === 0 && assignment
+          ? assignment.id
+          : `assignment:${task.id}:${resourceId}`,
+      taskId: task.id,
+      resourceId,
+      allocationUnits: assignment?.allocationUnits ?? 100,
+      responsibility: assignment?.responsibility ?? 'assigned',
+    }));
+  });
 }
