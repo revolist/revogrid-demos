@@ -110,9 +110,34 @@ test('the worksheet list stays accessible when tabs scroll', async ({
   const browse = page.getByRole('combobox', { name: 'All worksheets' });
   const menu = page.getByRole('listbox', { name: 'All worksheets' });
   await browse.click();
+  const alignment = await browse.evaluate((trigger) => {
+    const button = trigger.getBoundingClientRect();
+    const icon = trigger
+      .querySelector('.rv-worksheet-tabs__browse-icon')!
+      .getBoundingClientRect();
+    return [
+      icon.x + icon.width / 2 - button.x - button.width / 2,
+      icon.y + icon.height / 2 - button.y - button.height / 2,
+    ];
+  });
+  expect(alignment.map(Math.abs).every((offset) => offset < 1)).toBe(true);
   await expect(
     menu.getByRole('option', { name: 'Budget', selected: true }),
   ).toBeVisible();
+  const columns = await menu.getByRole('option').evaluateAll((options) =>
+    options.map((option) => {
+      const swatch = option.querySelector('.rv-worksheet-tab-picker__swatch')!;
+      return [
+        swatch.getBoundingClientRect().x,
+        swatch.nextElementSibling!.getBoundingClientRect().x,
+      ];
+    }),
+  );
+  expect(
+    columns.every(
+      ([swatch, label]) => swatch === columns[0][0] && label === columns[0][1],
+    ),
+  ).toBe(true);
   await menu.getByRole('option', { name: 'Forecast' }).click();
   await expect(grid(page)).toHaveAttribute('aria-label', 'Forecast');
   await expect(sheet(page, 'Forecast')).toBeInViewport();
@@ -318,7 +343,9 @@ test('new formulas reference cells and ranges in other worksheets', async ({
 }) => {
   await open(page);
   const enter = async (value: string) => {
-    await page.getByRole('button', { name: 'Edit formula', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'Edit formula', exact: true })
+      .click();
     await formula(page).fill(value);
     await formula(page).press('Enter');
   };
