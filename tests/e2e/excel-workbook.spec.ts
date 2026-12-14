@@ -190,6 +190,127 @@ test('dragging a tab updates the worksheet list order and preserves its color', 
   ).toEqual(['Forecast', 'Budget', 'Revenue', 'Expenses']);
 });
 
+test('dragging a worksheet slides the moved tab and its neighbors in both directions', async ({
+  page,
+}) => {
+  await open(page);
+  const nav = page.getByRole('navigation', { name: 'Worksheets' });
+  // Give the browser test time to sample the real animation on a busy runner.
+  await nav.evaluate((element) =>
+    element.style.setProperty('--rv-ui-motion-normal', '10s'),
+  );
+  const positions = () =>
+    nav.evaluate((element) =>
+      Array.from(element.children, (tab) => ({
+        name: tab.querySelector('button')!.firstChild!.textContent,
+        x: tab.getBoundingClientRect().x,
+      })),
+    );
+  const seek = (progress: number) =>
+    nav.evaluate((element, progress) => {
+      for (const animation of element.getAnimations({ subtree: true })) {
+        const duration = animation.effect?.getComputedTiming().duration;
+        if (typeof duration === 'number' && duration === 10_000) {
+          animation.pause();
+          animation.currentTime = duration * progress;
+        }
+      }
+    }, progress);
+
+  const forecast = sheet(page, 'Forecast');
+  for (const placement of ['before', 'after']) {
+    const before = await positions();
+    const target = sheet(page, placement === 'before' ? 'Budget' : 'Expenses');
+    const { width } = (await target.boundingBox())!;
+    await forecast.dragTo(target, {
+      targetPosition: { x: placement === 'before' ? 8 : width - 8, y: 18 },
+    });
+    await seek(0);
+    const start = await positions();
+    await seek(0.25);
+    const during = await positions();
+    await seek(1);
+    const end = await positions();
+    const expectedOrder =
+      placement === 'before'
+        ? ['Forecast', 'Budget', 'Revenue', 'Expenses']
+        : ['Budget', 'Revenue', 'Expenses', 'Forecast'];
+    expect(end.map(({ name }) => name)).toEqual(expectedOrder);
+    for (const [index, tab] of end.entries()) {
+      const previous = before.find(({ name }) => name === tab.name)!.x;
+      expect(start[index].x).toBeCloseTo(previous, 0);
+      expect(during[index].x).toBeGreaterThan(Math.min(previous, tab.x));
+      expect(during[index].x).toBeLessThan(Math.max(previous, tab.x));
+    }
+    await expect(sheet(page, 'Budget')).toHaveAttribute('aria-pressed', 'true');
+  }
+});
+
+test('canceling a drag and dropping at the same position leave worksheet tabs in place', async ({
+  page,
+}) => {
+  await open(page);
+  const nav = page.getByRole('navigation', { name: 'Worksheets' });
+  const budget = sheet(page, 'Budget');
+  const revenue = sheet(page, 'Revenue');
+  const tabs = nav.locator('.rv-worksheet-tabs__tab');
+  const originalOrder = await tabs.allTextContents();
+  const animations = () =>
+    nav.evaluate((element) => element.getAnimations({ subtree: true }).length);
+  await nav.evaluate((element) =>
+    element.style.setProperty('--rv-ui-motion-normal', '10s'),
+  );
+  const budgetBox = (await budget.boundingBox())!;
+  const revenueBox = (await revenue.boundingBox())!;
+  const x = revenueBox.x + 8;
+  const y = revenueBox.y + 18;
+  await page.mouse.move(budgetBox.x + budgetBox.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y, { steps: 8 });
+  await page.mouse.move(x + 1, y);
+  await expect(nav.locator('[data-dragging]')).toContainText('Budget');
+  await expect(nav.locator('[data-drop="before"]')).toContainText('Revenue');
+  await page.mouse.move(x, y - 70);
+  await page.mouse.up();
+  await expect(nav.locator('[data-dragging], [data-drop]')).toHaveCount(0);
+  await expect(tabs).toHaveText(originalOrder);
+  expect(await animations()).toBe(0);
+
+  await budget.dragTo(revenue, { targetPosition: { x: 8, y: 18 } });
+  await expect(tabs).toHaveText(originalOrder);
+  expect(await animations()).toBe(0);
+});
+
+test('worksheet reorder works without animation in a narrow layout with reduced motion', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  const nav = page.getByRole('navigation', { name: 'Worksheets' });
+  await nav.evaluate((element) =>
+    element.style.setProperty('--rv-ui-motion-normal', '10s'),
+  );
+  const budgetItem = nav.locator('[data-worksheet-id]').filter({
+    has: page.getByRole('button', { name: 'Budget', exact: true }),
+  });
+  await sheet(page, 'Revenue').dragTo(budgetItem, {
+    targetPosition: { x: 8, y: 18 },
+  });
+  expect(await nav.evaluate((element) =>
+    element.getAnimations({ subtree: true }).length,
+  )).toBe(0);
+  await expect(sheet(page, 'Budget')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('combobox', { name: 'All worksheets' }).click();
+  const list = page.getByRole('listbox', { name: 'All worksheets' });
+  await expect(list.getByRole('option')).toHaveText([
+    'Revenue',
+    '✓Budget',
+    'Expenses',
+    'Forecast',
+  ]);
+});
+
 test('worksheet note counts update after a note is created and removed', async ({
   page,
 }) => {
