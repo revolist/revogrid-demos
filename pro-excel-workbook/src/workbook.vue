@@ -13,7 +13,7 @@ const demo = createDemo(() => {
 const state = shallowRef({ ...demo.state });
 const dark = ref(false);
 const fileInput = ref<HTMLInputElement>();
-const tabs = ref<HTMLElement>();
+const workbook = ref<HTMLElement>();
 const formula = ref<HTMLElement>();
 const history = ref<HTMLElement>();
 const controlsDisabled = computed(
@@ -22,7 +22,7 @@ const controlsDisabled = computed(
 let disconnectTheme: (() => void) | undefined;
 
 onMounted(() => {
-  if (tabs.value) demo.mountTabs(tabs.value);
+  if (workbook.value) demo.mount(workbook.value);
   disconnectTheme = observeCurrentTheme((value) => {
     dark.value = value;
   });
@@ -50,7 +50,7 @@ function importFile(event: Event) {
 </script>
 
 <template>
-  <section class="northstar" :data-theme="dark ? 'dark' : 'light'">
+  <section ref="workbook" class="northstar" :data-rv-color-scheme="dark ? 'dark' : 'light'">
     <header class="northstar-heading">
       <div>
         <h1>{{ state.title }}</h1>
@@ -62,7 +62,6 @@ function importFile(event: Event) {
           :key="link.icon"
           :data-icon="link.icon"
           :aria-label="link.label"
-          :title="link.label"
           :href="link.href"
           target="_blank"
           rel="noopener"
@@ -74,7 +73,7 @@ function importFile(event: Event) {
       </div>
     </header>
     <div class="northstar-workbook" :aria-busy="state.busy">
-      <div ref="tabs" class="northstar-sheet-tabs" />
+      <div class="northstar-sheet-tabs" />
       <div class="northstar-toolbar" role="group" aria-label="Workbook tools">
         <div ref="history" :inert="controlsDisabled" />
         <div class="northstar-formatting" :inert="controlsDisabled" />
@@ -91,7 +90,6 @@ function importFile(event: Event) {
             class="northstar-action"
             data-icon="find"
             aria-label="Find"
-            title="Find"
             :disabled="controlsDisabled"
             @click="demo.find($event.currentTarget as HTMLElement)"
           />
@@ -100,7 +98,6 @@ function importFile(event: Event) {
             class="northstar-action"
             data-icon="notes"
             aria-label="Notes"
-            title="Notes"
             :disabled="controlsDisabled"
             @click="demo.note($event.currentTarget as HTMLElement)"
           />
@@ -109,7 +106,6 @@ function importFile(event: Event) {
             class="northstar-action"
             data-icon="import"
             aria-label="Import XLSX"
-            title="Import XLSX"
             :disabled="controlsDisabled"
             @click="fileInput?.click()"
           />
@@ -118,7 +114,6 @@ function importFile(event: Event) {
             class="northstar-action"
             data-icon="export"
             aria-label="Export XLSX"
-            title="Export XLSX"
             :disabled="controlsDisabled"
             @click="demo.export()"
           />
@@ -192,12 +187,6 @@ function importFile(event: Event) {
         :data-error="state.error || Boolean(state.addressError)"
       >
         <span>{{ state.addressError || state.status }}</span>
-        <div class="northstar-legend">
-          <span><b>123</b> Input</span><span><i>ƒx</i> Formula</span>
-        </div>
-        <a href="https://rv-grid.com/" target="_blank" rel="noopener"
-          >Built with RevoGrid</a
-        >
       </footer>
     </div>
   </section>

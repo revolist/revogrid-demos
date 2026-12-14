@@ -1,6 +1,7 @@
 import {
   defaultCellCompare,
   definePlugin,
+  filterNames,
   SortingPlugin,
   type ColumnRegular,
   type Order,
@@ -713,7 +714,20 @@ export function createWorkspace() {
         history,
         sorting: expense ? expenseView?.sorting : undefined,
         filter: expense
-          ? { ...filterConfig, filterAst: expenseView?.filterAst }
+          ? {
+              ...filterConfig,
+              filterAst: expenseView?.filterAst,
+              localization: {
+                filterNames,
+                captions: {
+                  popupHeaderColumnName: ({
+                    prop,
+                  }: {
+                    prop?: ColumnRegular['prop'];
+                  }) => String(sheet.rows[0]?.[String(prop ?? '')] ?? ''),
+                },
+              },
+            }
           : (false as const),
         formulaWorkbook: {
           sheetId: sheet.name,

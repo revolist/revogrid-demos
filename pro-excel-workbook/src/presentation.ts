@@ -22,15 +22,17 @@ export function worksheetTabColor(sheet: Sheet) {
   );
 }
 
-export const sheetDescriptions: Record<string, string> = {
-  Budget:
-    'Budget · Monthly plan with revenue from Revenue and vendor costs from Expenses',
-  Revenue: 'Revenue · Revenue by segment. Totals feed Budget rows 3 and 4',
-  Expenses:
-    'Expenses · Recurring vendors with Category, Billing and Status dropdowns',
-  Forecast:
-    'Forecast · FY2028 projection using Budget totals and assumptions in rows 3 to 6',
+const sheetDescriptions: Record<string, string> = {
+  Budget: 'Monthly plan with revenue from Revenue and vendor costs from Expenses',
+  Revenue: 'Revenue by segment. Totals feed Budget rows 3 and 4',
+  Expenses: 'Recurring vendors with Category, Billing and Status dropdowns',
+  Forecast: 'FY2028 projection using Budget totals and assumptions in rows 3 to 6',
 };
+
+export function worksheetDescription(sheet: Sheet) {
+  const description = sheet.northstar ? sheetDescriptions[sheet.id] : undefined;
+  return description ? `${sheet.name} · ${description}` : sheet.name;
+}
 
 const tones = {
   green: ['#dcf3e5', '#11633c'],
@@ -106,7 +108,10 @@ export function sourceLink(
 }
 
 function toneStyle([backgroundColor, color]: readonly [string, string]) {
-  return { backgroundColor, color };
+  return {
+    backgroundColor: `light-dark(${backgroundColor}, color-mix(in srgb, ${color} 30%, var(--rv-ui-surface)))`,
+    color: `light-dark(${color}, ${backgroundColor})`,
+  };
 }
 
 export function expenseChoicePill(
@@ -169,7 +174,9 @@ export function northstarTemplate(
       ]);
     }
     if (expenses && (index === 1 || index === 6)) {
-      return expenseChoicePill(h, { label });
+      return h('span', { class: 'northstar-cell-label' }, [
+        expenseChoicePill(h, { label }),
+      ]);
     }
     if (expenses && row > 0 && row < 13) {
       if (index === 0 || index === 5) {
@@ -213,7 +220,6 @@ export function northstarTemplate(
             class: 'northstar-pill northstar-link-pill',
             style: toneStyle(tones[linkTones[link.id]]),
             'data-icon': 'linked',
-            title: `Open the source cell on ${link.worksheet}`,
             'aria-label': `Open source on ${link.worksheet} for ${label}`,
             onClick: (event: MouseEvent) => {
               event.stopPropagation();
@@ -240,11 +246,13 @@ export function northstarTemplate(
             ? (['#ecfdf3', '#067647'] as const)
             : (['#fff1ea', '#b93815'] as const);
       const arrow = value === 0 ? '' : value > 0 ? '▲ ' : '▼ ';
-      return h(
-        'span',
-        { class: 'northstar-pill northstar-change', style: toneStyle(tone) },
-        arrow + format.format(Math.abs(value)),
-      );
+      return h('span', { class: 'northstar-cell-label' }, [
+        h(
+          'span',
+          { class: 'northstar-pill northstar-change', style: toneStyle(tone) },
+          arrow + format.format(Math.abs(value)),
+        ),
+      ]);
     }
     return label;
   };

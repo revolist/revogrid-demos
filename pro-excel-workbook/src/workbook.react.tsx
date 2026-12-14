@@ -14,7 +14,7 @@ export default function Workbook() {
   const [dark, setDark] = useState(false);
   const grid = useRef<HTMLRevoGridElement>(null);
   const file = useRef<HTMLInputElement>(null);
-  const tabs = useRef<HTMLDivElement>(null);
+  const workbook = useRef<HTMLElement>(null);
   const formula = useRef<HTMLDivElement>(null);
   const history = useRef<HTMLDivElement | null>(null);
   const { state } = demo;
@@ -31,7 +31,7 @@ export default function Workbook() {
 
   useEffect(() => observeCurrentTheme(setDark), []);
   useEffect(() => {
-    if (tabs.current) demo.mountTabs(tabs.current);
+    if (workbook.current) demo.mount(workbook.current);
     const element = connectedGrid.current;
     if (element && formula.current && history.current) {
       demo.connect(
@@ -45,7 +45,7 @@ export default function Workbook() {
   }, [demo]);
 
   return (
-    <section className="northstar" data-theme={dark ? 'dark' : 'light'}>
+    <section ref={workbook} className="northstar" data-rv-color-scheme={dark ? 'dark' : 'light'}>
       <header className="northstar-heading">
         <div>
           <h1>{state.title}</h1>
@@ -57,7 +57,6 @@ export default function Workbook() {
               key={icon}
               data-icon={icon}
               aria-label={label}
-              title={label}
               href={href}
               target="_blank"
               rel="noopener"
@@ -68,7 +67,7 @@ export default function Workbook() {
         </div>
       </header>
       <div className="northstar-workbook" aria-busy={state.busy}>
-        <div ref={tabs} className="northstar-sheet-tabs" />
+        <div className="northstar-sheet-tabs" />
         <div
           className="northstar-toolbar"
           role="group"
@@ -92,7 +91,6 @@ export default function Workbook() {
               className="northstar-action"
               data-icon="find"
               aria-label="Find"
-              title="Find"
               disabled={controlsDisabled}
               onClick={(event) => demo.find(event.currentTarget)}
             />
@@ -101,7 +99,6 @@ export default function Workbook() {
               className="northstar-action"
               data-icon="notes"
               aria-label="Notes"
-              title="Notes"
               disabled={controlsDisabled}
               onClick={(event) => demo.note(event.currentTarget)}
             />
@@ -110,7 +107,6 @@ export default function Workbook() {
               className="northstar-action"
               data-icon="import"
               aria-label="Import XLSX"
-              title="Import XLSX"
               disabled={controlsDisabled}
               onClick={() => file.current?.click()}
             />
@@ -119,7 +115,6 @@ export default function Workbook() {
               className="northstar-action"
               data-icon="export"
               aria-label="Export XLSX"
-              title="Export XLSX"
               disabled={controlsDisabled}
               onClick={() => void demo.export()}
             />
@@ -189,17 +184,6 @@ export default function Workbook() {
           data-error={state.error || Boolean(state.addressError)}
         >
           <span>{state.addressError || state.status}</span>
-          <div className="northstar-legend">
-            <span>
-              <b>123</b> Input
-            </span>
-            <span>
-              <i>ƒx</i> Formula
-            </span>
-          </div>
-          <a href="https://rv-grid.com/" target="_blank" rel="noopener">
-            Built with RevoGrid
-          </a>
         </footer>
       </div>
     </section>

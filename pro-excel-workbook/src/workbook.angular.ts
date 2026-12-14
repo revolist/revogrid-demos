@@ -23,7 +23,7 @@ import { workbookLinks } from './toolbar';
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['./workbook.scss'],
   template: `
-    <section class="northstar" [attr.data-theme]="dark ? 'dark' : 'light'">
+    <section #workbook class="northstar" [attr.data-rv-color-scheme]="dark ? 'dark' : 'light'">
       <header class="northstar-heading">
         <div>
           <h1>{{ state.title }}</h1>
@@ -36,7 +36,6 @@ import { workbookLinks } from './toolbar';
             <a
               [attr.data-icon]="link.icon"
               [attr.aria-label]="link.label"
-              [title]="link.label"
               [href]="link.href"
               target="_blank"
               rel="noopener"
@@ -51,7 +50,7 @@ import { workbookLinks } from './toolbar';
         </div>
       </header>
       <div class="northstar-workbook" [attr.aria-busy]="state.busy">
-        <div #tabs class="northstar-sheet-tabs"></div>
+        <div class="northstar-sheet-tabs"></div>
         <div class="northstar-toolbar" role="group" aria-label="Workbook tools">
           <div #history [attr.inert]="controlsDisabled ? '' : null"></div>
           <div
@@ -72,7 +71,6 @@ import { workbookLinks } from './toolbar';
               class="northstar-action"
               data-icon="find"
               aria-label="Find"
-              title="Find"
               [disabled]="controlsDisabled"
               (click)="demo.find(findButton)"
             ></button>
@@ -82,7 +80,6 @@ import { workbookLinks } from './toolbar';
               class="northstar-action"
               data-icon="notes"
               aria-label="Notes"
-              title="Notes"
               [disabled]="controlsDisabled"
               (click)="demo.note(noteButton)"
             ></button>
@@ -91,7 +88,6 @@ import { workbookLinks } from './toolbar';
               class="northstar-action"
               data-icon="import"
               aria-label="Import XLSX"
-              title="Import XLSX"
               [disabled]="controlsDisabled"
               (click)="file.click()"
             ></button>
@@ -100,7 +96,6 @@ import { workbookLinks } from './toolbar';
               class="northstar-action"
               data-icon="export"
               aria-label="Export XLSX"
-              title="Export XLSX"
               [disabled]="controlsDisabled"
               (click)="demo.export()"
             ></button>
@@ -167,12 +162,6 @@ import { workbookLinks } from './toolbar';
           [attr.data-error]="state.error || !!state.addressError"
         >
           <span>{{ state.addressError || state.status }}</span>
-          <div class="northstar-legend">
-            <span><b>123</b> Input</span><span><i>ƒx</i> Formula</span>
-          </div>
-          <a href="https://rv-grid.com/" target="_blank" rel="noopener"
-            >Built with RevoGrid</a
-          >
         </footer>
       </div>
     </section>
@@ -184,7 +173,7 @@ export class WorkbookComponent implements AfterViewInit, OnDestroy {
   readonly state = this.demo.state;
   readonly rowHeaders = rowHeaders;
   readonly columnTypes = columnTypes;
-  @ViewChild('tabs', { static: true }) private tabs!: ElementRef<HTMLElement>;
+  @ViewChild('workbook', { static: true }) private workbook!: ElementRef<HTMLElement>;
   readonly workbookLinks = workbookLinks;
   dark = false;
   get controlsDisabled() {
@@ -216,7 +205,7 @@ export class WorkbookComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    this.demo.mountTabs(this.tabs.nativeElement);
+    this.demo.mount(this.workbook.nativeElement);
   }
 
   ngOnDestroy() {

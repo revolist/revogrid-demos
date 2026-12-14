@@ -21,8 +21,8 @@ import {
 } from './grid';
 import {
   followLinkEvent,
-  sheetDescriptions,
   sourceLink,
+  worksheetDescription,
   worksheetTabColor,
 } from './presentation';
 import { downloadWorkbook, readWorkbook } from './workbook-file';
@@ -75,7 +75,7 @@ export function createDemo(render: () => void) {
     navigating: false,
     busy: false,
     error: false,
-    status: sheetDescriptions[workspace.active.id],
+    status: worksheetDescription(workspace.active),
     address: worksheetAddress(),
     addressDraft: undefined as string | undefined,
     addressError: '',
@@ -309,7 +309,7 @@ export function createDemo(render: () => void) {
       await workspace.select(id, grid, signal);
       signal.throwIfAborted();
       if (address) addresses.set(id, address);
-      if (workspace.active.northstar) state.status = sheetDescriptions[id];
+      state.status = worksheetDescription(workspace.active);
       publishSheet();
     }, 'Could not open the worksheet.');
   }
@@ -342,7 +342,8 @@ export function createDemo(render: () => void) {
     state,
     mount(root: HTMLElement) {
       tooltips.bind(root, '', {
-        filter: '.northstar-file-tools button[aria-label], .northstar-links a[aria-label]',
+        filter:
+          '.northstar-file-tools button[aria-label], .northstar-links a[aria-label], .northstar-link-pill[aria-label]',
         delay: 400,
         renderContent: ({ target }) => target.getAttribute('aria-label') ?? '',
       });

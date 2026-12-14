@@ -17,7 +17,7 @@ export function load(parentSelector: string) {
       <div class="northstar-links">${workbookLinks
         .map(
           ({ icon, label, href }) =>
-            `<a data-icon="${icon}" aria-label="${label}" title="${label}" href="${href}" target="_blank" rel="noopener">${['source', 'github'].includes(icon) ? '' : label}</a>`,
+            `<a data-icon="${icon}" aria-label="${label}" href="${href}" target="_blank" rel="noopener">${['source', 'github'].includes(icon) ? '' : label}</a>`,
         )
         .join('')}</div>
     </header>
@@ -28,10 +28,10 @@ export function load(parentSelector: string) {
         <div class="northstar-formatting"></div>
         <div class="northstar-toolgroup northstar-file-tools">
           <input type="file" accept=".xlsx" hidden />
-          <button type="button" class="northstar-action" data-icon="find" aria-label="Find" title="Find" data-find></button>
-          <button type="button" class="northstar-action" data-icon="notes" aria-label="Notes" title="Notes" data-notes></button>
-          <button type="button" class="northstar-action" data-icon="import" aria-label="Import XLSX" title="Import XLSX" data-import></button>
-          <button type="button" class="northstar-action" data-icon="export" aria-label="Export XLSX" title="Export XLSX" data-export></button>
+          <button type="button" class="northstar-action" data-icon="find" aria-label="Find" data-find></button>
+          <button type="button" class="northstar-action" data-icon="notes" aria-label="Notes" data-notes></button>
+          <button type="button" class="northstar-action" data-icon="import" aria-label="Import XLSX" data-import></button>
+          <button type="button" class="northstar-action" data-icon="export" aria-label="Export XLSX" data-export></button>
         </div>
       </div>
       <div class="northstar-formula">
@@ -39,7 +39,7 @@ export function load(parentSelector: string) {
         <div class="northstar-formula-host"></div>
         <span class="northstar-badge"></span>
       </div>
-      <footer class="northstar-status" role="status"><span></span><div class="northstar-legend"><span><b>123</b> Input</span><span><i>ƒx</i> Formula</span></div><a href="https://rv-grid.com/" target="_blank" rel="noopener">Built with RevoGrid</a></footer>
+      <footer class="northstar-status" role="status"><span></span></footer>
     </div>`;
   parent.append(root);
 
@@ -64,7 +64,7 @@ export function load(parentSelector: string) {
   const demo = createDemo(refresh);
   const { state } = demo;
 
-  demo.mountTabs(get('.northstar-sheet-tabs'));
+  demo.mount(root);
 
   function mountSheet() {
     grid?.remove();
@@ -140,7 +140,7 @@ export function load(parentSelector: string) {
 
   const stopTheme = observeCurrentTheme((value) => {
     dark = value;
-    root.dataset.theme = dark ? 'dark' : 'light';
+    root.dataset.rvColorScheme = dark ? 'dark' : 'light';
     grid.theme = dark ? 'darkCompact' : 'compact';
   });
 
