@@ -11,6 +11,7 @@ import { formatNumberDraft, parseNumberInput } from '@revolist/ui/number-input';
 import {
   AdvanceFilterPlugin,
   AutoFillPlugin,
+  BEFORE_FILTER_OPTION_SOURCE_ROW_EVENT,
   BEFORE_GRID_EDIT_RESOLVE_EVENT,
   BEFORE_HIST_EDIT_EVENT,
   CellValidatePlugin,
@@ -329,9 +330,14 @@ const basePlugins = [
 ];
 const KeepExpenseLabels = definePlugin(
   ({ addEventListener }) => {
+    const isLabelRow = (rowId: number) =>
+      rowId === vendorHeaderRow || rowId === vendorSummaryRow;
+    addEventListener(BEFORE_FILTER_OPTION_SOURCE_ROW_EVENT, (event) => {
+      if (isLabelRow(event.detail.row.rowId)) event.preventDefault();
+    });
     addEventListener('beforefiltertrimmed', ({ detail }) => {
       for (const [index, row] of detail.source.entries()) {
-        if (row.rowId === vendorHeaderRow || row.rowId === vendorSummaryRow) {
+        if (isLabelRow(row.rowId)) {
           delete detail.itemsToFilter[index];
         }
       }

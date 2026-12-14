@@ -747,16 +747,30 @@ test('percentage assumptions use the same units in the cell editor and formula b
   await expect(page.locator('.northstar-badge')).toHaveText('Formula');
 });
 
-test('expense filter popups use field names while the grid uses column letters', async ({
+test('expense filter popups use field names and list only data values', async ({
   page,
 }) => {
   await open(page);
   await sheet(page, 'Expenses').click();
   await expect(grid(page)).toHaveAttribute('aria-label', 'Expenses');
-  for (const [letter, label] of [['B', 'Category'], ['C', 'Billing'], ['G', 'Status']]) {
+  for (const [letter, label, value] of [
+    ['A', 'Vendor', '1Password Teams'],
+    ['B', 'Category', 'Facilities'],
+    ['C', 'Billing', 'Annual'],
+    ['G', 'Status', 'Active'],
+  ]) {
     await expect(grid(page).getByRole('columnheader', { name: letter, exact: true })).toBeVisible();
     await page.getByRole('button', { name: `Filter ${label}`, exact: true }).click();
     await expect(page.locator('.filter-popup-header-column')).toHaveText(label);
+    await expect(
+      page.getByRole('checkbox', { name: value, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('checkbox', { name: label, exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole('checkbox', { name: 'Total recurring', exact: true }),
+    ).toHaveCount(0);
     await page.getByRole('button', { name: 'Close filter', exact: true }).click();
   }
 });
