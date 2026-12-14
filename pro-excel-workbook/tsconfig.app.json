@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": false,
+    "experimentalDecorators": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true,
+    "paths": {
+      "@revolist/revogrid-pro/worksheet-tabs": [
+        "../../../packages/pro/plugins/worksheet-tabs/index.ts",
+        "../../../../packages/pro/plugins/worksheet-tabs/index.ts"
+      ],
+      "@revolist/ui/native": ["./node_modules/@revolist/ui/native.d.ts"],
+      "@revolist/ui/dropdown/control": [
+        "./node_modules/@revolist/ui/dropdown/control.d.ts"
+      ],
+      "@revolist/ui/color-palette/palette": [
+        "./node_modules/@revolist/ui/color-palette/palette.d.ts"
+      ]
+    },
+    "types": ["vite/client"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

@@ -6,6 +6,7 @@ packages:
   - "pro-ai-agent"
   - "core-project-portfolio"
   - "pro-excel"
+  - "pro-excel-workbook"
   - "pro-e-commerce"
   - "pro-project-table"
   - "pro-construction-operations"
