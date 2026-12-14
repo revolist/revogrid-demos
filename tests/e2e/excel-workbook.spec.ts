@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const defaultUrl = '/excel-workbook/demo/';
 const workbookUrl = process.env.EXCEL_WORKBOOK_DEMO_URL ?? defaultUrl;
@@ -40,6 +40,16 @@ async function goTo(page: Page, destination: string) {
   const box = address(page);
   await box.fill(destination);
   await box.press('Enter');
+}
+
+async function previewWorksheetMove(page: Page, source: Locator, target: Locator) {
+  const start = (await source.boundingBox())!;
+  const end = (await target.boundingBox())!;
+  const y = end.y + end.height / 2;
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(end.x + 8, y, { steps: 8 });
+  await page.mouse.move(end.x + 9, y);
 }
 
 async function ownedValues(page: Page, row: number, props: string[]) {
@@ -157,9 +167,8 @@ test('dragging a tab updates the worksheet list order and preserves its color', 
   await expect(sheet(page, 'Budget')).toHaveAccessibleDescription('1 note');
   await expect(sheet(page, 'Revenue')).not.toHaveAttribute('aria-description');
   const budget = sheet(page, 'Budget');
-  await sheet(page, 'Forecast').dragTo(budget, {
-    targetPosition: { x: 8, y: 18 },
-  });
+  await previewWorksheetMove(page, sheet(page, 'Forecast'), budget);
+  await page.mouse.up();
   const nav = page.getByRole('navigation', { name: 'Worksheets' });
   await expect(nav.getByRole('button', { pressed: true })).toHaveText(/Budget/);
   const browse = page.getByRole('combobox', { name: 'All worksheets' });
@@ -190,7 +199,7 @@ test('dragging a tab updates the worksheet list order and preserves its color', 
   ).toEqual(['Forecast', 'Budget', 'Revenue', 'Expenses']);
 });
 
-test('dragging a worksheet slides the moved tab and its neighbors in both directions', async ({
+test('moving a worksheet from its context menu slides the affected tabs in both directions', async ({
   page,
 }) => {
   await open(page);
@@ -218,13 +227,10 @@ test('dragging a worksheet slides the moved tab and its neighbors in both direct
     }, progress);
 
   const forecast = sheet(page, 'Forecast');
-  for (const placement of ['before', 'after']) {
+  for (const direction of ['left', 'right']) {
     const before = await positions();
-    const target = sheet(page, placement === 'before' ? 'Budget' : 'Expenses');
-    const { width } = (await target.boundingBox())!;
-    await forecast.dragTo(target, {
-      targetPosition: { x: placement === 'before' ? 8 : width - 8, y: 18 },
-    });
+    await forecast.click({ button: 'right' });
+    await page.getByRole('menuitem', { name: `Move ${direction}` }).click();
     await seek(0);
     const start = await positions();
     await seek(0.25);
@@ -232,21 +238,25 @@ test('dragging a worksheet slides the moved tab and its neighbors in both direct
     await seek(1);
     const end = await positions();
     const expectedOrder =
-      placement === 'before'
-        ? ['Forecast', 'Budget', 'Revenue', 'Expenses']
+      direction === 'left'
+        ? ['Budget', 'Revenue', 'Forecast', 'Expenses']
         : ['Budget', 'Revenue', 'Expenses', 'Forecast'];
     expect(end.map(({ name }) => name)).toEqual(expectedOrder);
     for (const [index, tab] of end.entries()) {
       const previous = before.find(({ name }) => name === tab.name)!.x;
       expect(start[index].x).toBeCloseTo(previous, 0);
-      expect(during[index].x).toBeGreaterThan(Math.min(previous, tab.x));
-      expect(during[index].x).toBeLessThan(Math.max(previous, tab.x));
+      if (Math.abs(previous - tab.x) > 0.5) {
+        expect(during[index].x).toBeGreaterThan(Math.min(previous, tab.x));
+        expect(during[index].x).toBeLessThan(Math.max(previous, tab.x));
+      } else {
+        expect(during[index].x).toBeCloseTo(tab.x, 0);
+      }
     }
     await expect(sheet(page, 'Budget')).toHaveAttribute('aria-pressed', 'true');
   }
 });
 
-test('canceling a drag and dropping at the same position leave worksheet tabs in place', async ({
+test('tabs make room before a drop and return to normal when the drag is canceled', async ({
   page,
 }) => {
   await open(page);
@@ -264,21 +274,57 @@ test('canceling a drag and dropping at the same position leave worksheet tabs in
   const revenueBox = (await revenue.boundingBox())!;
   const x = revenueBox.x + 8;
   const y = revenueBox.y + 18;
-  await page.mouse.move(budgetBox.x + budgetBox.width / 2, y);
-  await page.mouse.down();
-  await page.mouse.move(x, y, { steps: 8 });
-  await page.mouse.move(x + 1, y);
-  await expect(nav.locator('[data-dragging]')).toContainText('Budget');
-  await expect(nav.locator('[data-drop="before"]')).toContainText('Revenue');
+  const forecast = sheet(page, 'Forecast');
+  const originalForecastX = (await forecast.boundingBox())!.x;
+  const preview = nav.locator('[data-insertion-preview]');
+  const tabX = (tab: typeof budget) =>
+    tab.evaluate((element) => Math.round(element.getBoundingClientRect().x));
+  const forecastGap = async () => Math.abs((await tabX(forecast)) - Math.round(budgetBox.x));
+  await page.addStyleTag({
+    content: '[data-drag-motion] .rv-worksheet-tabs__tab { transition-duration: 650ms; }',
+  });
+
+  await previewWorksheetMove(page, forecast, budget);
+  await expect(preview).toContainText('Forecast');
+  await expect.poll(animations).toBeGreaterThan(0);
+  await expect.poll(forecastGap).toBeLessThanOrEqual(1);
+  await expect.poll(() => tabX(budget)).toBeGreaterThan(Math.round(budgetBox.x));
+  await expect(tabs).toHaveText(originalOrder);
+  await expect(budget).toHaveAttribute('aria-pressed', 'true');
+
+  // Move within the same destination after the tabs slide to catch hit-test feedback loops.
+  await page.mouse.move(budgetBox.x + 12, y);
+  await expect(preview).toContainText('Forecast');
+  await expect.poll(forecastGap).toBeLessThanOrEqual(1);
+
+  await page.mouse.move(revenueBox.x + 8, y);
+  await page.mouse.move(revenueBox.x + 9, y);
+  await expect.poll(async () =>
+    Math.abs((await tabX(forecast)) - Math.round(revenueBox.x)),
+  ).toBeLessThanOrEqual(1);
+  await expect(tabs).toHaveText(originalOrder);
+
   await page.mouse.move(x, y - 70);
+  await expect(preview).toHaveCount(0);
+  await expect.poll(() => tabX(budget)).toBe(Math.round(budgetBox.x));
   await page.mouse.up();
-  await expect(nav.locator('[data-dragging], [data-drop]')).toHaveCount(0);
+  await expect(nav.locator('[data-dragging]')).toHaveCount(0);
+  await expect(tabs).toHaveText(originalOrder);
+  await expect.poll(animations).toBe(0);
+  expect(await tabX(forecast)).toBe(Math.round(originalForecastX));
+
+  await previewWorksheetMove(page, budget, revenue);
+  await page.mouse.up();
   await expect(tabs).toHaveText(originalOrder);
   expect(await animations()).toBe(0);
 
-  await budget.dragTo(revenue, { targetPosition: { x: 8, y: 18 } });
-  await expect(tabs).toHaveText(originalOrder);
-  expect(await animations()).toBe(0);
+  // Keep the preview open until the tabs reach the gap, then drop there.
+  await previewWorksheetMove(page, forecast, budget);
+  await expect.poll(forecastGap).toBeLessThanOrEqual(1);
+  await page.mouse.up();
+  await expect(nav.locator('[data-insertion-preview], [data-dragging]')).toHaveCount(0);
+  await expect(tabs).toHaveText([originalOrder[3], ...originalOrder.slice(0, 3)]);
+  await expect.poll(forecastGap).toBeLessThanOrEqual(1);
 });
 
 test('worksheet reorder works without animation in a narrow layout with reduced motion', async ({
@@ -291,15 +337,12 @@ test('worksheet reorder works without animation in a narrow layout with reduced 
   await nav.evaluate((element) =>
     element.style.setProperty('--rv-ui-motion-normal', '10s'),
   );
-  const budgetItem = nav.locator('[data-worksheet-id]').filter({
-    has: page.getByRole('button', { name: 'Budget', exact: true }),
-  });
-  await sheet(page, 'Revenue').dragTo(budgetItem, {
-    targetPosition: { x: 8, y: 18 },
-  });
+  await previewWorksheetMove(page, sheet(page, 'Revenue'), sheet(page, 'Budget'));
+  await expect(nav.locator('[data-insertion-preview]')).toContainText('Revenue');
   expect(await nav.evaluate((element) =>
     element.getAnimations({ subtree: true }).length,
   )).toBe(0);
+  await page.mouse.up();
   await expect(sheet(page, 'Budget')).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('combobox', { name: 'All worksheets' }).click();
   const list = page.getByRole('listbox', { name: 'All worksheets' });
@@ -309,6 +352,30 @@ test('worksheet reorder works without animation in a narrow layout with reduced 
     'Expenses',
     'Forecast',
   ]);
+});
+
+test('dragging a tab in a right-to-left strip previews and commits the same slot', async ({
+  page,
+}) => {
+  await open(page);
+  const nav = page.getByRole('navigation', { name: 'Worksheets' });
+  await nav.evaluate((element) => { element.dir = 'rtl'; });
+  const budget = sheet(page, 'Budget');
+  const expenses = sheet(page, 'Expenses');
+  const original = (await expenses.boundingBox())!.x;
+  await previewWorksheetMove(page, budget, expenses);
+  await expect(nav.locator('[data-insertion-preview]')).toContainText('Budget');
+  await expect.poll(async () =>
+    Math.abs((await budget.boundingBox())!.x - original),
+  ).toBeLessThanOrEqual(1);
+  await page.mouse.up();
+  await expect(nav.locator('.rv-worksheet-tabs__tab')).toHaveText([
+    'Revenue',
+    'Expenses1',
+    'Budget1',
+    'Forecast1',
+  ]);
+  await expect(budget).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('worksheet note counts update after a note is created and removed', async ({
