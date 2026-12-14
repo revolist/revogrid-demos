@@ -16,6 +16,7 @@ import {
 export interface ReliabilityColumnContext {
   sortBy: (key: ReliabilitySort) => void;
   showDetails: (row: ViewRow) => void;
+  getMeasurement: () => { scope: string; windowValue: string };
 }
 /** Shared public grid renderers and sort actions for Service Health. */
 export function createReliabilityColumns(
@@ -90,6 +91,18 @@ export function createReliabilityColumns(
       columnType: 'number',
       name: 'Budget Left',
       size: 112,
+      excelExport: {
+        columnProperties: ({ value }) => {
+          const { scope, windowValue } = context.getMeasurement();
+          const window =
+            windowValue === 'Own'
+              ? 'Own window'
+              : `${parseInt(windowValue, 10)}-day window`;
+          const objective =
+            scope === 'Own objective' ? scope : `${scope} objective`;
+          return `${value} · ${objective} · ${window}`;
+        },
+      },
       columnTemplate: sortableHeader('budget', 'Budget Left'),
       cellTemplate: visualCellRenderer,
       visualCell: {

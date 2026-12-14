@@ -126,6 +126,7 @@
       :source="tasks"
       :columns="gridColumns"
       :kanban.prop="kanbanConfig"
+      :kanban-card-editor-dialog.prop="planningKanbanCardEditor"
       :filter.prop="kanbanFilterConfig"
       @gridedit="handlePlanningEdit"
       @filterastchange="
@@ -229,6 +230,7 @@ const {
   handleGridRowOrder,
   handlePlanningEdit,
   kanbanConfig,
+  planningKanbanCardEditor,
   kanbanFilterConfig,
   kanbanPlugins,
   planningDataGridContextMenu,

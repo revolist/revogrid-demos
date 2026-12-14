@@ -27,21 +27,26 @@ export const salesColumnDialog = {
   hideAttribution: true,
 };
 export const salesColumnMenu = advancedColumnMenu;
+export function salesPeriodLabel(name: string, month: number): string {
+  const start = Math.max(0, month - 2);
+  const endLabel = `${months[month]} ${month < 2 ? 2025 : 2026}`;
+  switch (name) {
+    case 'Stores':
+      return 'By region and country';
+    case 'Month':
+      return endLabel;
+    case 'Last 3 Months':
+      return `${months[start]} to ${endLabel}`;
+    case 'Year to Date':
+      return `Nov 2025 to ${endLabel}`;
+    default:
+      return '';
+  }
+}
+
 export function salesHeaderTemplate(name: string, getMonth: () => number) {
-  const periodName = (index: number) =>
-    `${months[index]} ${index < 2 ? 2025 : 2026}`;
   return (h: any) => {
-    const month = getMonth();
-    const subtitle =
-      name === 'Stores'
-        ? 'By region and country'
-        : name === 'Month'
-          ? periodName(month)
-          : name === 'Last 3 Months'
-            ? `${months[Math.max(0, month - 2)]} to ${periodName(month)}`
-            : name === 'Year to Date'
-              ? `Nov 2025 to ${periodName(month)}`
-              : '';
+    const subtitle = salesPeriodLabel(name, getMonth());
     return renderColumnHeader(h, {
       className: 'sales-group-heading',
       label: name,

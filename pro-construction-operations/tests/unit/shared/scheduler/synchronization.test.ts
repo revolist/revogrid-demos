@@ -149,4 +149,19 @@ describe('construction schedule synchronization', () => {
       'resource:hired-ewp-scissor-lift',
     );
   });
+  it('retains multiple resources across scheduler and Gantt projections', () => {
+    const task = CONSTRUCTION_MODEL.tasks.find(
+      (item) => item.id === basePlateId,
+    )!;
+    const [event] = schedulerEventsFor([task]);
+    const ids = ['resource:install-crew-a', 'resource:install-crew-b'];
+    const [changed] = applySchedulerTaskChanges([task], {
+      event: { ...event, resourceId: undefined, resourceIds: ids },
+    });
+    expect(changed.schedulerResourceIds).toEqual(ids);
+    expect(schedulerEventsFor([changed])[0].resourceIds).toEqual(ids);
+    const assignments = constructionAssignmentsFor([changed]);
+    expect(assignments.map((item) => item.resourceId)).toEqual(ids);
+    expect(new Set(assignments.map((item) => item.id)).size).toBe(2);
+  });
 });

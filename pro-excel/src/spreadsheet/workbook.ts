@@ -547,6 +547,15 @@ function currencyColumn(
     cellProperties: createSpreadsheetNumberCellProperties(
       validation.cellProperties,
     ),
+    excelExport: {
+      cellProperties: ({ value }) => {
+        if (typeof value !== 'string' || !value.trim()) return;
+        const numeric = Number(value);
+        return Number.isFinite(numeric)
+          ? { value: numeric, type: Number }
+          : undefined;
+      },
+    },
     validate: isNonNegativeNumber,
     validationTooltip: (value) =>
       isNonNegativeNumber(value) ? undefined : 'Enter a non-negative number.',

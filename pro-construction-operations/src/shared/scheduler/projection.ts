@@ -29,21 +29,27 @@ export function schedulerEventsFor(
   source: ConstructionTask[],
   model = CONSTRUCTION_MODEL,
 ): EventSchedulerEventEntity[] {
-  const assignmentByTask = new Map(
-    constructionAssignmentsFor(source, model).map((assignment) => [
-      String(assignment.taskId),
-      assignment,
-    ]),
-  );
+  const resourcesByTask = new Map<string, string[]>();
+  for (const assignment of constructionAssignmentsFor(source, model)) {
+    const ids = resourcesByTask.get(String(assignment.taskId)) ?? [];
+    ids.push(String(assignment.resourceId));
+    resourcesByTask.set(String(assignment.taskId), ids);
+  }
   const parentIds = new Set(source.map((task) => task.parentId));
   return source.flatMap((task) => {
-    const assignment = assignmentByTask.get(task.id);
-    if (!assignment || task.type === 'summary' || parentIds.has(task.id)) {
+    const resourceIds = resourcesByTask.get(task.id) ?? [];
+    if (
+      (!resourceIds.length && task.schedulerResourceIds === undefined) ||
+      task.type === 'summary' ||
+      parentIds.has(task.id)
+    ) {
       return [];
     }
     const event: EventSchedulerEventEntity = {
       id: task.id,
-      resourceId: String(assignment.resourceId),
+      ...(resourceIds.length === 1
+        ? { resourceId: resourceIds[0] }
+        : { resourceIds }),
       title: String(task.name),
       ...schedulerDatesFor(task),
       status: task.workflowStatus,

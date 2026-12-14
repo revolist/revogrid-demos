@@ -163,7 +163,14 @@ function edit(row?: Slo) {
   activeId.value = row?.id;
   dialog.value = 'edit';
 }
-const columns = createReliabilityColumns({ sortBy, showDetails });
+const columns = createReliabilityColumns({
+  sortBy,
+  showDetails,
+  getMeasurement: () => ({
+    scope: scope.value,
+    windowValue: windowValue.value,
+  }),
+});
 function save(draft: SloDraft) {
   if (
     !draft.name.trim() ||

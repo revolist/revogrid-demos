@@ -1,6 +1,19 @@
 import { CONSTRUCTION_MODEL, resourceNameKey } from './model';
 import type { ConstructionModel, ConstructionTask } from '../types';
 
+export function createConstructionAssignment(
+  taskId: string,
+  resourceId: string,
+) {
+  return {
+    id: `assignment:${taskId}:${resourceId}`,
+    taskId,
+    resourceId,
+    allocationUnits: 100,
+    responsibility: 'assigned',
+  };
+}
+
 export function constructionAssignmentsFor(
   tasks: readonly ConstructionTask[],
   model: ConstructionModel = CONSTRUCTION_MODEL,
@@ -19,19 +32,20 @@ export function constructionAssignmentsFor(
   );
 
   return tasks.flatMap((task) => {
+    const ids = task.schedulerResourceIds;
     const resource = resourcesByName.get(resourceNameKey(task.resourceName));
-    if (!resource) return [];
-
+    const resourceIds = ids ?? (resource ? [String(resource.id)] : []);
     const assignment = assignmentsByTask.get(task.id);
-    return [
-      {
-        ...assignment,
-        id: assignment?.id ?? `assignment:${task.id}:${resource.id}`,
-        taskId: task.id,
-        resourceId: resource.id,
-        allocationUnits: assignment?.allocationUnits ?? 100,
-        responsibility: assignment?.responsibility ?? 'assigned',
-      },
-    ];
+    return resourceIds.map((resourceId, index) => ({
+      ...assignment,
+      id:
+        index === 0 && assignment
+          ? assignment.id
+          : `assignment:${task.id}:${resourceId}`,
+      taskId: task.id,
+      resourceId,
+      allocationUnits: assignment?.allocationUnits ?? 100,
+      responsibility: assignment?.responsibility ?? 'assigned',
+    }));
   });
 }

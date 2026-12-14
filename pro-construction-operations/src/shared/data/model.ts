@@ -1,3 +1,4 @@
+import { createConstructionAssignment } from './assignments';
 import type {
   ConstructionDepartment,
   ConstructionModel,
@@ -275,17 +276,7 @@ export function buildConstructionModel(
   const tasks = [...canonical, ...generated];
   const assignments = tasks.flatMap((task) => {
     const resource = resourceByName.get(resourceNameKey(task.resourceName));
-    return resource
-      ? [
-          {
-            id: `assignment:${task.id}:${resource.id}`,
-            taskId: task.id,
-            resourceId: resource.id,
-            allocationUnits: 100,
-            responsibility: 'assigned',
-          },
-        ]
-      : [];
+    return resource ? [createConstructionAssignment(task.id, resource.id)] : [];
   });
   const dependencies = sourceDependencies.map((row) => ({
     id: `dependency:${row.id}`,

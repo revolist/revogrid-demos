@@ -5,6 +5,7 @@ import { taskDatesFor } from './dates';
 
 interface SchedulerTaskChanges {
   readonly events?: readonly EventSchedulerEventEntity[];
+  readonly event?: EventSchedulerEventEntity;
 }
 
 function workflowStatusFor(
@@ -29,7 +30,10 @@ export function applySchedulerTaskChanges(
   model: ConstructionModel = CONSTRUCTION_MODEL,
 ): ConstructionTask[] {
   const events = new Map(
-    (detail?.events ?? []).map((event) => [String(event.id), event]),
+    (detail?.event ? [detail.event] : (detail?.events ?? [])).map((event) => [
+      String(event.id),
+      event,
+    ]),
   );
   const resources = new Map(
     model.resources.map((resource) => [String(resource.id), resource]),
@@ -37,8 +41,13 @@ export function applySchedulerTaskChanges(
   return tasks.map((task) => {
     const event = events.get(task.id);
     if (!event || task.entityKind === 'supplemental') return task;
-    const resourceId = event.resourceId ?? event.resourceIds?.[0];
-    const resource = resources.get(String(resourceId));
+    const resourceIds =
+      event.resourceIds ?? (event.resourceId == null ? [] : [event.resourceId]);
+    const schedulerResourceIds = resourceIds.map(String);
+    const resource = resources.get(schedulerResourceIds[0]);
+    const resourceName = schedulerResourceIds
+      .map((id) => resources.get(id)?.name ?? id)
+      .join(', ');
     const reassigned =
       resource &&
       resourceNameKey(resource.name) !== resourceNameKey(task.resourceName);
@@ -46,7 +55,8 @@ export function applySchedulerTaskChanges(
       ...task,
       name: event.title ?? task.name,
       ...taskDatesFor(event),
-      resourceName: resource?.name ?? task.resourceName,
+      resourceName,
+      schedulerResourceIds,
       calendarId: reassigned
         ? (resource.calendarId ?? task.calendarId)
         : task.calendarId,

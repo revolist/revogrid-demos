@@ -9,6 +9,16 @@ export const planningProjects: ReadonlyArray<{
   { id: 'internal-tools', label: 'Internal tools' },
 ];
 
+export const planningPriorities = [
+  { value: 500, label: 'Normal' },
+  { value: 700, label: 'High' },
+  { value: 900, label: 'Critical' },
+];
+
+export const planningPriorityFilterOptions = planningPriorities.map(
+  ({ value, label }) => ({ value: String(value), label }),
+);
+
 export const planningFilterDropdowns = {
   project: {
     config: { ariaLabel: 'Project', nativeTabNavigation: true, topLayer: true },
@@ -36,9 +46,7 @@ export const planningFilterDropdowns = {
     },
     source: [
       { value: '', label: 'Priority: All' },
-      { value: '500', label: 'Normal' },
-      { value: '700', label: 'High' },
-      { value: '900', label: 'Critical' },
+      ...planningPriorityFilterOptions,
     ],
   },
 };

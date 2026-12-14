@@ -61,7 +61,12 @@ export function applyConstructionTaskPatch(
   const envelopeChanged = Object.keys(envelopePatch).length > 0;
 
   return tasks.map((task) => {
-    if (task.id === taskId) return { ...task, ...patch };
+    if (task.id === taskId)
+      return {
+        ...task,
+        ...patch,
+        ...('resourceName' in patch ? { schedulerResourceIds: undefined } : {}),
+      };
     if (
       envelopeChanged &&
       task.entityKind === 'supplemental' &&
@@ -71,7 +76,13 @@ export function applyConstructionTaskPatch(
           field in envelopePatch && task[field] !== envelopePatch[field],
       )
     ) {
-      return { ...task, ...envelopePatch };
+      return {
+        ...task,
+        ...envelopePatch,
+        ...('resourceName' in envelopePatch
+          ? { schedulerResourceIds: undefined }
+          : {}),
+      };
     }
     return task;
   });

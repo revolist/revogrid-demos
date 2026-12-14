@@ -950,6 +950,14 @@ test('budget bulk actions select groups, update lines, and undo deletion', async
     await page
       .getByRole('checkbox', { name: 'Select Site planning', exact: true })
       .waitFor();
+    const readLine = () =>
+      page
+        .locator('revo-grid')
+        .first()
+        .evaluate((grid) =>
+          grid.source.find((row) => row.label === 'Construction drawings'),
+        );
+    const original = await readLine();
     await page
       .getByRole('checkbox', {
         name: 'Select Construction drawings',
@@ -962,17 +970,15 @@ test('budget bulk actions select groups, update lines, and undo deletion', async
       .locator('.rv-toast')
       .getByText('1 line marked done.', { exact: true })
       .waitFor();
-    assert.equal(
-      await page
-        .locator('revo-grid')
-        .first()
-        .evaluate(
-          (grid) =>
-            grid.source.find((row) => row.label === 'Construction drawings')
-              ?.line.lineStatus,
-        ),
-      'done',
-    );
+    const completed = await readLine();
+    assert.equal(completed.line.lineStatus, 'done');
+    assert.equal(completed.forecast, completed.actual);
+    assert.deepEqual(completed.line.leftParts, { hours: 0, qty: 0, fixed: 0 });
+    await page.getByRole('button', { name: 'Undo' }).last().click();
+    const restored = await readLine();
+    assert.equal(restored.line.lineStatus, original.line.lineStatus);
+    assert.equal(restored.forecast, original.forecast);
+    assert.deepEqual(restored.line.leftParts, original.line.leftParts);
   } finally {
     await page.close();
   }

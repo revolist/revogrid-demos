@@ -2,6 +2,11 @@ import type { ConstructionTask } from '../types';
 import { CONSTRUCTION_MODEL } from './model';
 
 const DAY_MS = 86_400_000;
+const durationFormat = new Intl.NumberFormat(undefined, {
+  style: 'unit',
+  unit: 'day',
+  unitDisplay: 'long',
+});
 export const constructionPrimaryCalendar = 'cal-site_mon_fri';
 const calendars = new Map(
   CONSTRUCTION_MODEL.calendars.map((calendar) => [calendar.id, calendar]),
@@ -47,4 +52,8 @@ export function workingDurationDays(
       total--;
   }
   return total;
+}
+
+export function formatWorkingDurationDays(task: DurationTask): string {
+  return durationFormat.format(workingDurationDays(task));
 }

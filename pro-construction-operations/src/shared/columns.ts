@@ -10,7 +10,10 @@ import {
   renderBadgeValue,
 } from '@revolist/revogrid-pro';
 import '../../../composables/pro-compact-badges';
-import { workingDurationDays } from './data/duration';
+import {
+  formatWorkingDurationDays,
+  workingDurationDays,
+} from './data/duration';
 import { constructionResourceForName } from './data/model';
 import { resolveConstructionHierarchyRole } from './services/presentation';
 import type { ConstructionTask, ConstructionView } from './types';
@@ -22,12 +25,6 @@ interface ConstructionColumnOptions {
 }
 
 const DATE_COLUMN_SIZE = 130;
-
-const durationFormat = new Intl.NumberFormat(undefined, {
-  style: 'unit',
-  unit: 'day',
-  unitDisplay: 'long',
-});
 
 const statusTones: Record<string, string> = {
   Blocked: 'danger',
@@ -192,7 +189,7 @@ export function createConstructionColumns(
     step: 1,
     cellParser: (model: ConstructionTask) => workingDurationDays(model),
     cellTemplate: (_h: unknown, { model }: { model: ConstructionTask }) =>
-      durationFormat.format(workingDurationDays(model)),
+      formatWorkingDurationDays(model),
   };
   const progressColumn = {
     prop: 'percentDone',

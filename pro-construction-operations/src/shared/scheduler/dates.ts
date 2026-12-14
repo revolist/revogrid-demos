@@ -4,7 +4,7 @@ import {
 } from '@revolist/ui/date-utils';
 import { addDays } from '@revolist/ui/dates';
 import type { EventSchedulerEventEntity } from '@revolist/scheduler';
-import { CONSTRUCTION_TIME_ZONE } from '../timeline-flags';
+import { CONSTRUCTION_TIME_ZONE } from '../data/time-zone';
 import type { ConstructionTask } from '../types';
 
 type TaskDates = Pick<ConstructionTask, 'startDate' | 'endDate'>;
