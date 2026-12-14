@@ -10,4 +10,6 @@ From the demos workspace, run `pnpm --dir pro-excel-workbook dev:vue`. Use `dev:
 
 The worksheet tab strip comes from `@revolist/revogrid-pro/worksheet-tabs`. Inside the Pro checkout, Vite loads this export from local source. A standalone checkout needs a Pro or trial release that includes the export.
 
+Pass `localeText` to `defineWorksheetTabs` to translate the tab controls. `WorksheetTabsLocaleText` includes the picker, rename editor, delete confirmation, palette swatches, and note count formatting. Call `update` with a new `localeText` object to switch languages. Supply translated worksheet display names in `sheets` and return localized workbook validation messages from `validateName`.
+
 To preview changes from Pro before a trial release, set `REVOGRID_PRO_DIST` in the environment or in `pro-excel-workbook/.env.local` to the build output directory. Vite uses the JavaScript and stylesheet from that build for all four framework variants. Relative paths start at `pro-excel-workbook`.

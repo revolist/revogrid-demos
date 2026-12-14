@@ -16,6 +16,9 @@
       "@revolist/ui/native": ["./node_modules/@revolist/ui/native.d.ts"],
       "@revolist/ui/dropdown/control": [
         "./node_modules/@revolist/ui/dropdown/control.d.ts"
+      ],
+      "@revolist/ui/color-palette/palette": [
+        "./node_modules/@revolist/ui/color-palette/palette.d.ts"
       ]
     },
     "types": ["vite/client"]

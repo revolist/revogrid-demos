@@ -85,6 +85,11 @@ export default defineConfig(({ mode }) => {
                 find: /^@revolist\/ui\/dropdown\/control$/,
                 replacement: require.resolve('@revolist/ui/dropdown/control'),
               },
+              {
+                find: /^@revolist\/ui\/color-palette\/palette$/,
+                replacement:
+                  require.resolve('@revolist/ui/color-palette/palette'),
+              },
             ]
           : []),
       ],
