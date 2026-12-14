@@ -58,6 +58,7 @@ import {
 } from './model';
 import {
   cellPresentation,
+  expenseChoicePill,
   isChangeCell,
   northstarTemplate,
 } from './presentation';
@@ -277,6 +278,13 @@ export function sheetColumns(
             columnType: 'choice',
             dropdown: {
               source: choices.map((value) => ({ value, label: value })),
+              config: { popupClassName: 'northstar-expense-dropdown' },
+              ...(prop === 'C'
+                ? {}
+                : {
+                    renderOption: expenseChoicePill,
+                    renderValue: expenseChoicePill,
+                  }),
             },
             validate: (value: unknown, model: { rowId: number; A?: unknown }) =>
               model.rowId === vendorHeaderRow ||

@@ -1,5 +1,5 @@
 import { AdvanceFilterPlugin } from '@revolist/revogrid-pro';
-import type { ColumnRegular } from '@revolist/revogrid';
+import type { ColumnRegular, HyperFunc, VNode } from '@revolist/revogrid';
 import {
   isFormula,
   numberKind,
@@ -109,6 +109,20 @@ function toneStyle([backgroundColor, color]: readonly [string, string]) {
   return { backgroundColor, color };
 }
 
+export function expenseChoicePill(
+  h: HyperFunc<VNode>,
+  { label }: { label: string },
+) {
+  return h(
+    'span',
+    {
+      class: 'northstar-pill',
+      style: toneStyle(tones[vendorTones[label] ?? 'gray']),
+    },
+    label,
+  );
+}
+
 export function isChangeCell(sheet: Sheet, index: number, row: number) {
   return (
     sheet.northstar &&
@@ -154,17 +168,10 @@ export function northstarTemplate(
         }),
       ]);
     }
+    if (expenses && (index === 1 || index === 6)) {
+      return expenseChoicePill(h, { label });
+    }
     if (expenses && row > 0 && row < 13) {
-      if (index === 1 || index === 6) {
-        return h(
-          'span',
-          {
-            class: 'northstar-pill',
-            style: toneStyle(tones[vendorTones[label] ?? 'gray']),
-          },
-          label,
-        );
-      }
       if (index === 0 || index === 5) {
         const initials =
           index === 0

@@ -1,7 +1,16 @@
 @use './icons.scss';
 
+$workbook-font: Geist, system-ui, sans-serif;
+
 body {
+  --rv-ui-font-family: #{$workbook-font};
+  --rv-dialog-font: 13px/1.45 #{$workbook-font};
   margin: 0;
+  font-family: $workbook-font;
+}
+
+.rv-dialog-overlay:has([id^='rv-worksheet-delete-']) {
+  --rv-dialog-width: min(440px, calc(100vw - 32px));
 }
 
 .northstar {
@@ -34,10 +43,12 @@ body {
   gap: 14px;
   background: var(--ns-bg);
   color: var(--ns-text);
-  font:
-    13px/1.35 Geist,
-    system-ui,
-    sans-serif;
+  font: 13px/1.35 $workbook-font;
+}
+
+.northstar-expense-dropdown {
+  --rv-dropdown-menu-min-width: 0px;
+  width: anchor-size(--northstar-expense-editor width);
 }
 
 .northstar[data-theme='dark'] {
@@ -186,6 +197,16 @@ body {
 .northstar .rv-format-panel__select,
 .northstar .rv-format-panel__size {
   height: 28px;
+}
+.northstar .rv-format-panel__font,
+.northstar .rv-data-grid-formatting-panel__row > .rv-icon-toolbar {
+  height: var(--rv-control-height, 32px);
+}
+.northstar .rv-data-grid-formatting-panel__row > .rv-format-panel__size {
+  margin-inline: 4px;
+}
+.northstar .rv-data-grid-formatting-panel__row > .rv-icon-toolbar {
+  width: auto;
 }
 .northstar .rv-format-panel__button:not(.rv-format-panel__decimal) {
   min-width: 28px;
@@ -423,6 +444,18 @@ body {
 .northstar-grid .rgCell.northstar-error {
   color: var(--ns-error);
 }
+.northstar-grid revogr-edit:has(.revo-dropdown-editor) {
+  box-sizing: border-box;
+  padding-inline-end: 1px;
+  padding-block-end: 1px;
+  background-clip: content-box;
+}
+.northstar-grid .revo-dropdown-editor {
+  height: 100%;
+}
+.northstar-grid .revo-dropdown-editor .dropdown-trigger {
+  anchor-name: --northstar-expense-editor;
+}
 .northstar-grid .northstar-cell-label {
   display: flex;
   align-items: center;
@@ -472,6 +505,7 @@ body {
   border-radius: 5px;
   font-size: 9.5px;
   font-weight: 500;
+  line-height: 1;
 }
 .northstar-monogram.is-round {
   border-radius: 50%;
