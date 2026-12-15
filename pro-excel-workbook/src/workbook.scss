@@ -374,6 +374,9 @@ body {
 .northstar-grid .rgCell.northstar-right {
   text-align: right;
 }
+.northstar-grid .rgCell.northstar-number {
+  font-size: 11px;
+}
 .northstar-grid .rgCell.northstar-indent {
   padding-left: 24px;
 }
@@ -483,6 +486,7 @@ button.northstar-link-pill:hover {
 }
 .northstar-change {
   margin-inline-start: auto;
+  font-size: inherit;
   font-weight: 500;
 }
 

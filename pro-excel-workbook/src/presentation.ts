@@ -304,6 +304,7 @@ export function cellPresentation(
         'northstar-quarter-end': monthly && [3, 6, 9, 12].includes(index),
         'northstar-year-total':
           (monthly && index === 13) || (forecast && [1, 6].includes(index)),
+        'northstar-number': number,
         'northstar-right':
           number ||
           (kind === 'header' &&
