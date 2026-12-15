@@ -48,6 +48,7 @@ import {
 } from './fixtures';
 import {
   columnLetter,
+  financialTemplateFor,
   formulaSheets,
   getWorkbookFormulaNames,
   isFormula,
@@ -76,7 +77,10 @@ export const rowHeaders: ColumnRegular = {
 };
 export const columnTypes = { choice: ColumnDropdown };
 export const filterConfig = {
-  selection: { sourceRowTypes: ['rgRow' as const] },
+  selection: {
+    sourceRowTypes: ['rgRow' as const],
+    excelMode: 'windows' as const,
+  },
   columnFilterButton: false,
 };
 
@@ -250,6 +254,7 @@ export function sheetColumns(
 ): ColumnRegular[] {
   const monthly = ['Budget', 'Revenue'].includes(sheet.id) && sheet.northstar;
   const expense = sheet.id === 'Expenses' && sheet.northstar;
+  const expenseValues = financialTemplateFor(sheet) === 'Expenses';
   return Array.from({ length: sheet.width }, (_, index) => {
     const prop = columnLetter(index);
     const choices = expense ? editors[prop as keyof typeof editors] : undefined;
@@ -301,12 +306,12 @@ export function sheetColumns(
               const kind = numberKind(sheet, rowId, index);
               if (!kind) return true;
               const parsed = financialInput(value, kind);
-              if (expense && typeof parsed === 'number' && parsed < 0)
+              if (expenseValues && typeof parsed === 'number' && parsed < 0)
                 return false;
               return isFinancialValue(parsed, kind);
             },
             validationTooltip: () =>
-              expense
+              expenseValues
                 ? 'Enter a non-negative monthly cost or a formula.'
                 : 'Enter a number or a formula.',
           }),
@@ -583,6 +588,7 @@ export function createWorkspace() {
         kinds: source.kinds,
         width: source.width,
         northstar: false,
+        financialTemplate: financialTemplateFor(source),
         numberFormats,
         tabColor: worksheetTabColor(source),
       };

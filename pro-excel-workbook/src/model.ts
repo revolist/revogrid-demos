@@ -22,6 +22,7 @@ export type Sheet = {
   kinds: readonly RowKind[];
   width: number;
   northstar: boolean;
+  financialTemplate?: string;
   numberFormats?: Readonly<Record<string, string>>;
   hidden?: boolean;
   veryHidden?: boolean;
@@ -125,16 +126,21 @@ export function numberFormatCode(
   return `"€"#,##${pattern};"−€"#,##${pattern};"–"`;
 }
 
+export function financialTemplateFor(sheet: Sheet) {
+  return sheet.financialTemplate ?? (sheet.northstar ? sheet.id : undefined);
+}
+
 export function numberKind(sheet: Sheet, row: number, col: number) {
+  const template = financialTemplateFor(sheet);
   if (
-    !sheet.northstar ||
+    !template ||
     col === 0 ||
     ['header', 'section'].includes(sheet.kinds[row])
   )
     return '';
-  if (sheet.id === 'Expenses') return col === 3 || col === 4 ? 'currency' : '';
+  if (template === 'Expenses') return col === 3 || col === 4 ? 'currency' : '';
   if (sheet.kinds[row] === 'percent' || sheet.kinds[row] === 'assumption')
     return 'percent';
-  if (sheet.id === 'Forecast' && col === 7 && row !== 12) return 'percent';
+  if (template === 'Forecast' && col === 7 && row !== 12) return 'percent';
   return 'currency';
 }

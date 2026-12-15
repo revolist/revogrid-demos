@@ -235,7 +235,7 @@ export function createDemo(render: () => void) {
   function followSource(event: Event) {
     const row = (event as CustomEvent<number>).detail;
     const link = sourceLink(state.view.sheet, row, workspace.sheets);
-    if (link) void select(link.id, link.address);
+    if (link && !link.hidden) void select(link.id, link.address);
   }
 
   async function renameSheet(id: string, name: string) {

@@ -103,6 +103,7 @@ export function sourceLink(
       worksheet: worksheet.name,
       id: worksheet.id,
       address: match[2].toUpperCase() + match[3],
+      hidden: worksheet.hidden === true || worksheet.veryHidden === true,
     };
   }
 }
@@ -160,6 +161,8 @@ export function northstarTemplate(
           class: 'northstar-filter',
           'data-icon': 'filter',
           'aria-label': `Filter ${label}`,
+          onMouseDown: (event: MouseEvent) => event.stopPropagation(),
+          onTouchStart: (event: TouchEvent) => event.stopPropagation(),
           onClick: async (event: MouseEvent) => {
             event.stopPropagation();
             const anchor = event.currentTarget as HTMLElement;
@@ -211,13 +214,24 @@ export function northstarTemplate(
     }
     const link = index === 0 ? sourceLink(sheet, row, sheets) : undefined;
     if (link) {
+      const badge = 'northstar-pill northstar-link-pill';
+      if (link.hidden) {
+        return h('span', { class: 'northstar-cell-label' }, [
+          h('span', null, label),
+          h(
+            'span',
+            { class: badge, style: toneStyle(tones.gray) },
+            `${link.worksheet} (hidden)`,
+          ),
+        ]);
+      }
       return h('span', { class: 'northstar-cell-label' }, [
         h('span', null, label),
         h(
           'button',
           {
             type: 'button',
-            class: 'northstar-pill northstar-link-pill',
+            class: badge,
             style: toneStyle(tones[linkTones[link.id]]),
             'data-icon': 'linked',
             'aria-label': `Open source on ${link.worksheet} for ${label}`,

@@ -449,7 +449,7 @@ body {
   max-width: 100%;
   white-space: nowrap;
 }
-.northstar button.northstar-link-pill {
+.northstar .northstar-link-pill {
   flex: none;
   gap: 3px;
   height: 18px;
@@ -461,7 +461,7 @@ body {
   width: 11px;
   height: 11px;
 }
-.northstar-link-pill:hover {
+button.northstar-link-pill:hover {
   filter: brightness(0.94);
 }
 .northstar-monogram {
@@ -548,7 +548,36 @@ body {
     flex-wrap: wrap;
   }
   .northstar .rv-format-panel__preset {
-    width: 80px;
+    flex-shrink: 0;
+    width: 128px;
+  }
+}
+
+@media (max-height: 480px) {
+  .northstar .filter-panel-dialog:has(.filter-selection-list-host--excel) {
+    --northstar-popup-inset: var(--northstar-filter-top, 8px);
+    // Override the inline position and height measured when the filter opened.
+    inset: var(--northstar-popup-inset) auto auto 50% !important;
+    max-height: calc(100dvh - var(--northstar-popup-inset) - 8px) !important;
+    max-width: calc(100vw - 16px);
+    margin: 0;
+    transform: translateX(-50%);
+    animation: none;
+
+    .filter-popup-header {
+      min-height: 0;
+      margin-bottom: 6px;
+      padding-block: 4px;
+    }
+
+    .filter-excel-actions {
+      position: sticky;
+      bottom: -10px;
+      z-index: 1;
+      margin-top: 6px;
+      padding-block: 4px 8px;
+      background: var(--rg-theme-filter-panel-bg);
+    }
   }
 }
 

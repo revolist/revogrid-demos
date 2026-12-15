@@ -576,6 +576,58 @@ test('worksheet changes preserve the edited cell, its calculation and its undo h
   await expect(cell(page, 3, 24)).toContainText('17,065');
 });
 
+test('editing a duplicated expense keeps its monthly total and XLSX numeric', async ({
+  page,
+}) => {
+  await open(page);
+  const expenses = sheet(page, 'Expenses');
+  await expenses.click();
+  await expenses.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Duplicate worksheet' }).click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Expenses copy');
+
+  await cell(page, 3, 2).dblclick();
+  const editor = grid(page).locator('revogr-edit input:visible');
+  await editor.fill('4321');
+  await editor.press('Enter');
+  await expect.poll(() => ownedValues(page, 2, ['D'])).toEqual([4321]);
+  await expect(cell(page, 3, 2)).toHaveText('€4,321');
+  await expect(cell(page, 3, 15)).toHaveText('€16,471');
+
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export XLSX' }).click();
+  const download = await pending;
+  const saved = new Workbook();
+  await saved.xlsx.load(await readFile(await download.path()));
+  expect(saved.getWorksheet('Expenses copy').getCell('D2').value).toBe(4321);
+  expect(saved.getWorksheet('Expenses copy').getCell('D15').result).toBe(16471);
+  expect(saved.getWorksheet('Expenses').getCell('D2').value).toBe(4200);
+});
+
+test('a hidden source shows its status and becomes a link again when restored', async ({
+  page,
+}) => {
+  await open(page);
+  const budget = sheet(page, 'Budget');
+  const expenses = sheet(page, 'Expenses');
+  const source = page.getByRole('button', {
+    name: 'Open source on Expenses for Vendor costs',
+  });
+  await expenses.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Hide worksheet' }).click();
+  await expect(page.getByText('Expenses (hidden)', { exact: true })).toBeVisible();
+  await expect(source).toHaveCount(0);
+  await expect(cell(page, 3, 22)).toContainText('16,350');
+
+  await budget.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Show “Expenses”' }).click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Expenses');
+  await budget.click();
+  await source.click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Expenses');
+  await expect(address(page)).toHaveValue('D15');
+});
+
 test('new formulas reference cells and ranges in other worksheets', async ({
   page,
 }) => {
@@ -803,17 +855,90 @@ test('vendor sorting and filtering keep the heading and total anchored across wo
   await expect.poll(vendorOrder).toEqual(sorted);
   expect((await ownedValues(page, 2, ['A']))[0]).toBe('Office lease · Lisbon');
 
-  await page
-    .getByRole('button', { name: 'Filter Category', exact: true })
-    .click();
-  await page.getByRole('checkbox', { name: 'Select all values' }).uncheck();
-  await page.getByRole('checkbox', { name: 'Facilities', exact: true }).check();
-  await page.getByRole('button', { name: 'Close filter', exact: true }).click();
+  const filter = page.getByRole('button', {
+    name: 'Filter Category',
+    exact: true,
+  });
+  const selectAll = page.getByRole('checkbox', {
+    name: '(Select All)',
+    exact: true,
+  });
+  const facilities = page.getByRole('checkbox', {
+    name: 'Facilities',
+    exact: true,
+  });
+  await filter.click();
+  await selectAll.uncheck();
+  await expect(facilities).not.toBeChecked();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  expect(await vendorOrder()).toEqual(sorted);
+
+  await filter.click();
+  await expect(facilities).toBeChecked();
+  await selectAll.uncheck();
+  await expect(facilities).not.toBeChecked();
+  await facilities.check();
+  expect(await vendorOrder()).toEqual(sorted);
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect.poll(vendorOrder).toEqual([0, 1, 9, 14]);
   await sheet(page, 'Budget').click();
   await expect(cell(page, 3, 22)).toContainText('16,350');
   await sheet(page, 'Expenses').click();
   await expect.poll(vendorOrder).toEqual([0, 1, 9, 14]);
+});
+
+test.describe('phone filters', () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test('an open Expenses filter keeps its draft and actions after phone rotation', async ({
+    page,
+  }) => {
+    const portrait = { width: 320, height: 480 };
+    const landscape = { width: 480, height: 320 };
+    await page.setViewportSize(portrait);
+    await open(page);
+    await sheet(page, 'Expenses').tap();
+    const filter = page.getByRole('button', {
+      name: 'Filter Category',
+      exact: true,
+    });
+    const all = page.getByRole('checkbox', { name: '(Select All)', exact: true });
+    const facilities = page.getByRole('checkbox', {
+      name: 'Facilities',
+      exact: true,
+    });
+    const apply = page.getByRole('button', { name: 'Apply', exact: true });
+    const cancel = page.getByRole('button', { name: 'Cancel', exact: true });
+    const close = page.getByRole('button', { name: 'Close filter', exact: true });
+    const visibleRowIds = () =>
+      grid(page).evaluate(async (element: HTMLRevoGridElement) =>
+        (await element.getVisibleSource()).slice(0, 15).map(({ rowId }) => rowId),
+      );
+
+    async function selectFacilities() {
+      await filter.tap();
+      await all.tap();
+      await expect(facilities).not.toBeChecked();
+      await facilities.tap();
+      await page.setViewportSize(landscape);
+      await expect(facilities).toBeChecked();
+      await expect(apply).toBeInViewport({ ratio: 1 });
+      await expect(cancel).toBeInViewport({ ratio: 1 });
+      await expect(close).toBeInViewport({ ratio: 1 });
+    }
+
+    await selectFacilities();
+    await cancel.tap();
+    await expect(apply).toHaveCount(0);
+    await expect
+      .poll(visibleRowIds)
+      .toEqual(Array.from({ length: 15 }, (_, index) => index));
+
+    await page.setViewportSize(portrait);
+    await selectFacilities();
+    await apply.tap();
+    await expect.poll(visibleRowIds).toEqual([0, 1, 9, 14]);
+  });
 });
 
 test('reference sheet labels, values, and formatting tools stay aligned', async ({
@@ -909,6 +1034,21 @@ test('the Northstar workbook and export fit on a phone viewport', async ({
     page.getByRole('heading', { name: 'Northstar — FY2027 Operating Budget' }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Export XLSX' })).toBeVisible();
+  const preset = page
+    .getByRole('combobox', { name: 'Category', exact: true })
+    .getByText('Automatic', { exact: true });
+  await expect(preset).toBeVisible();
+  await expect
+    .poll(() =>
+      preset.evaluate((label) => {
+        const text = document.createRange();
+        text.selectNodeContents(label);
+        return (
+          text.getBoundingClientRect().width - label.getBoundingClientRect().width
+        );
+      }),
+    )
+    .toBeLessThanOrEqual(1);
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(320);
