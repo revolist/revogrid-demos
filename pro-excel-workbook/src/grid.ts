@@ -695,6 +695,10 @@ export function createWorkspace() {
     gridOptions() {
       const sheet = active;
       const expense = sheet.northstar && sheet.id === 'Expenses';
+      // Keep short sheets mounted so vertical scrolling can reuse formatted
+      // cells. Bound the total work, including the row header column.
+      const rowCount = sheet.rows.length;
+      const retainRows = rowCount <= 32 && rowCount * (sheet.width + 1) <= 512;
       const history: HistoryConfig = {
         sourceId: sheet.id,
         storageAdapter: {
@@ -711,6 +715,7 @@ export function createWorkspace() {
         columns: sheetColumns(sheet, sheets),
         stretch: sheet.northstar ? ('all' as const) : false,
         colSize: sheet.northstar ? 86 : 134,
+        disableVirtualY: retainRows,
         source: sheet.rows,
         plugins: expense ? expensePlugins : basePlugins,
         history,

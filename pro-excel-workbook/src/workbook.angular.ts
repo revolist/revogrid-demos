@@ -101,6 +101,7 @@ import { columnTypes, rowHeaders } from './grid';
             [theme]="dark ? 'darkCompact' : 'compact'"
             [rowSize]="24"
             [colSize]="view.grid.colSize"
+            [disableVirtualY]="view.grid.disableVirtualY"
             [stretch]="view.grid.stretch"
             [rowHeaders]="rowHeaders"
             [columnTypes]="columnTypes"

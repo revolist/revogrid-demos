@@ -124,6 +124,7 @@ function connect(event: Event) {
         :theme="dark ? 'darkCompact' : 'compact'"
         :row-size="24"
         :col-size="state.view.grid.colSize"
+        :disable-virtual-y="state.view.grid.disableVirtualY"
         :stretch="state.view.grid.stretch"
         :row-headers="rowHeaders"
         :column-types="columnTypes"
