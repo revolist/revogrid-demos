@@ -135,19 +135,16 @@ test('provides department templates to the dropdown popup and editor value', () 
   ).find((column) => column.prop === 'department') as
     | {
         dropdown?: {
-          config?: { popupClassName?: string };
           syncCellTemplate?: boolean;
+          cellTemplate?: unknown;
           renderOption?: unknown;
           renderSelectedValue?: unknown;
         };
       }
     | undefined;
 
-  assert.equal(
-    department?.dropdown?.config?.popupClassName,
-    'spreadsheet-department-dropdown',
-  );
   assert.equal(department?.dropdown?.syncCellTemplate, true);
+  assert.equal(typeof department?.dropdown?.cellTemplate, 'function');
   assert.equal(department?.dropdown?.renderOption, undefined);
   assert.equal(department?.dropdown?.renderSelectedValue, undefined);
 });

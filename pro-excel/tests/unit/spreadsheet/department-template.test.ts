@@ -3,13 +3,13 @@ import test from 'node:test';
 import { getSpreadsheetLeafColumns } from '../../../src/spreadsheet/columns';
 import { createSpreadsheetColumns } from '../../../src/spreadsheet/workbook';
 
-function getDepartmentTemplate() {
+function getDepartmentColumn() {
   const departmentColumn = getSpreadsheetLeafColumns(
     createSpreadsheetColumns([]),
   ).find((column) => column.prop === 'department');
 
-  assert.equal(typeof departmentColumn?.cellTemplate, 'function');
-  return departmentColumn.cellTemplate!;
+  assert.ok(departmentColumn?.cellTemplate);
+  return departmentColumn;
 }
 
 for (const value of ['', null, undefined]) {
@@ -20,32 +20,41 @@ for (const value of ['', null, undefined]) {
       return { args };
     };
 
-    const rendered = getDepartmentTemplate()(h as never, { value } as never);
+    const column = getDepartmentColumn();
+    const rendered = column.cellTemplate!(h as never, { value, column } as never);
 
     assert.equal(rendered, '');
     assert.equal(renderCalls, 0);
   });
 }
 
-test('department template keeps the tag for non-empty values', () => {
-  const h = (tag: string, props: { class: string }, value: string) => ({
+test('department template renders a colored pill for a body value', () => {
+  const column = getDepartmentColumn();
+  const h = (tag: string, props: Record<string, unknown>, value: string) => ({
     tag,
     props,
     value,
   });
 
-  const rendered = getDepartmentTemplate()(
+  const rendered = column.cellTemplate!(
     h as never,
-    { value: 'Sales' } as never,
+    { value: 'Sales', column } as never,
   ) as unknown as {
     tag: string;
-    props: { class: string };
+    props: { style: Record<string, string> };
     value: string;
   };
 
-  assert.deepEqual(rendered, {
-    tag: 'span',
-    props: { class: 'spreadsheet-department-tag' },
-    value: 'Sales',
-  });
+  assert.equal(rendered.value, 'Sales');
+  assert.match(rendered.props.style['--badge-cell-value-background-color'], /#ddeafe/);
+});
+
+test('department template renders pinned totals as plain text', () => {
+  const column = getDepartmentColumn();
+  const label = 'Total – 40 rows';
+  const rendered = column.cellTemplate!(
+    (() => assert.fail('The total should render without a wrapper')) as never,
+    { value: label, column, type: 'rowPinEnd' } as never,
+  );
+  assert.equal(rendered, label);
 });

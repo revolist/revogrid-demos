@@ -31,8 +31,6 @@
   --sheet-pill-bg: #f2f1ed;
   --sheet-pill-text: rgba(28, 25, 23, 0.68);
   --sheet-row-hover: var(--sheet-accent-soft);
-  --sheet-surface-shadow:
-    0 28px 70px -16px rgba(0, 0, 0, 0.14), 0 2px 8px -2px rgba(0, 0, 0, 0.06);
   --sheet-focus-ring: rgba(29, 78, 216, 0.2);
   --rv-change-highlight: rgba(250, 204, 21, 0.54);
   --rv-row-change-highlight: rgba(37, 99, 235, 0.13);
@@ -93,7 +91,6 @@
   --sheet-pill-bg: #1c1c21;
   --sheet-pill-text: #d8e0ea;
   --sheet-row-hover: #222228;
-  --sheet-surface-shadow: 0 40px 100px -24px rgba(0, 0, 0, 0.6);
   --sheet-focus-ring: rgba(96, 165, 250, 0.24);
   --rv-change-highlight: rgba(250, 204, 21, 0.34);
   --rv-row-change-highlight: rgba(114, 167, 255, 0.18);
@@ -212,14 +209,46 @@ revo-grid.spreadsheet-grid {
   }
 }
 
-/* Header rows own the horizontal divider; cells only draw column dividers. */
-.spreadsheet-workbench revo-grid.spreadsheet-grid revogr-header .header-rgRow {
-  box-shadow: inset 0 -1px 0 var(--rg-theme-header-border);
+.spreadsheet-workbench revo-grid.spreadsheet-grid revogr-header {
+  box-shadow: none;
+
+  .header-rgRow {
+    border-bottom: 1px solid var(--rg-theme-header-border);
+    box-shadow: none;
+  }
+
+  .rgHeaderCell {
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--rg-theme-header-border);
+    box-shadow: none;
+  }
+
+  .group-rgRow .spreadsheet-header-group > .header-content {
+    padding-inline: 6px;
+  }
 }
 
-.spreadsheet-workbench revo-grid.spreadsheet-grid revogr-header .rgHeaderCell {
-  border-bottom: 0;
-  box-shadow: inset -1px 0 0 var(--rg-theme-header-border);
+.spreadsheet-workbench revo-grid.spreadsheet-grid .rowHeaders revogr-header {
+  .row-header-select-all {
+    height: var(--rv-header-label-height, 30px);
+    min-height: 0;
+    padding: 0 5px 3px;
+  }
+}
+
+.spreadsheet-workbench
+  revo-grid.spreadsheet-grid.filter-header
+  .rowHeaders
+  .rgHeaderCell:has(.row-header-select-all) {
+  > .header-content {
+    width: 100%;
+  }
+
+  .filter-header-content {
+    display: flex;
+    padding-inline: 0;
+    width: 100%;
+  }
 }
 
 .spreadsheet-btn {
@@ -580,10 +609,21 @@ revo-grid.spreadsheet-grid {
     monospace;
   font-size: 10px;
   font-variant-numeric: tabular-nums;
+  justify-content: flex-end;
   line-height: 1;
+  min-height: 0;
+  padding-inline-end: 3px;
   position: relative;
-  text-align: center;
   user-select: none;
+}
+
+.spreadsheet-workbench
+  revo-grid
+  .rowHeaders
+  .row-header-drag-surface
+  .revo-draggable {
+  justify-content: flex-start;
+  padding-inline: 6px 0;
 }
 
 .spreadsheet-workbench revo-grid .rowHeaders .rgRow:hover .row-header-holder {
@@ -626,10 +666,6 @@ revo-grid.spreadsheet-grid {
   text-transform: none;
 }
 
-.spreadsheet-workbench revo-grid .spreadsheet-header-group-root {
-  box-shadow: none;
-}
-
 .spreadsheet-workbench revo-grid .spreadsheet-header-group-nested {
   color: var(--sheet-muted);
   font-size: 11px;
@@ -638,23 +674,18 @@ revo-grid.spreadsheet-grid {
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-group-formulas {
   color: var(--sheet-active-text);
-  box-shadow: inset 2px 0 0 var(--sheet-accent-border);
 }
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-group-governance {
   color: var(--sheet-warning);
-  box-shadow: inset 2px 0 0 rgba(161, 92, 0, 0.2);
 }
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-group-metrics {
   color: var(--sheet-muted);
-  box-shadow: inset 1px 0 0 var(--sheet-border-strong);
 }
 
 .spreadsheet-workbench revo-grid .spreadsheet-header-group-trend {
   color: var(--sheet-positive);
-  box-shadow: inset 1px 0 0
-    color-mix(in srgb, var(--sheet-positive) 22%, transparent);
 }
 
 .spreadsheet-workbench revo-grid.column-collapse .collapse-btn {
@@ -665,7 +696,7 @@ revo-grid.spreadsheet-grid {
   color: var(--sheet-faint);
   flex: 0 0 auto;
   height: $s;
-  margin-left: 6px;
+  margin-inline: 0 4px;
   min-height: $s;
   padding: 0;
   width: $s;
@@ -840,6 +871,27 @@ revo-grid.spreadsheet-grid {
 }
 
 .spreadsheet-workbench
+  revo-grid.spreadsheet-grid.filter-header
+  revogr-header
+  .rgHeaderCell
+  .filter-input
+  input[type='text']:not(:disabled) {
+  text-align: start;
+}
+
+.spreadsheet-workbench revo-grid.spreadsheet-grid {
+  .footer-wrapper revogr-data .rgRow:first-child .rgCell {
+    box-shadow:
+      inset -1px 0 0 var(--rg-theme-cell-border),
+      inset 0 -1px 0 var(--rg-theme-cell-border);
+  }
+
+  .rowHeaders .footer-wrapper revogr-data .rgRow:first-child .rgCell {
+    box-shadow: inset 0 -1px 0 var(--rg-theme-cell-border);
+  }
+}
+
+.spreadsheet-workbench
   revo-grid.filter-header
   revogr-header
   .rgHeaderCell
@@ -971,8 +1023,9 @@ revo-grid.spreadsheet-grid {
   text-align: right;
 }
 
-.spreadsheet-grid .spreadsheet-cell-department .validation-cell {
+.spreadsheet-grid .rgCell.spreadsheet-cell-department .validation-cell {
   justify-content: flex-start;
+  padding: 0;
   text-align: left;
 }
 
@@ -1065,16 +1118,6 @@ revo-grid.spreadsheet-grid {
   background: var(--sheet-invalid-bg);
 }
 
-.revo-dropdown-menu.spreadsheet-department-dropdown {
-  --sheet-border-strong: rgba(0, 0, 0, 0.14);
-  --sheet-panel: #f6f8fa;
-}
-
-.revo-dropdown-menu.spreadsheet-department-dropdown[data-theme^='dark'] {
-  --sheet-border-strong: rgba(255, 255, 255, 0.12);
-  --sheet-panel: #16161a;
-}
-
 .spreadsheet-workbench revo-grid .revo-dropdown-container,
 .spreadsheet-workbench revo-grid .dropdown-container,
 .spreadsheet-workbench revo-grid .dropdown-trigger {
@@ -1090,22 +1133,13 @@ revo-grid.spreadsheet-grid {
   padding: 0 6px;
 }
 
-.spreadsheet-department-tag {
-  align-items: center;
-  background: var(--sheet-panel);
-  border: 1px solid var(--sheet-border-strong);
-  box-sizing: border-box;
-  border-radius: 12px;
-  display: inline-flex;
-  font-family: inherit;
-  font-size: 10px;
-  justify-content: center;
-  line-height: 12px;
-  max-width: 100%;
-  overflow: hidden;
-  padding: 2px 5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.spreadsheet-workbench revo-grid .spreadsheet-cell-department .dropdown-trigger {
+  padding-inline: 3px;
+}
+
+.spreadsheet-grid .spreadsheet-cell-department .badge-cell {
+  letter-spacing: normal;
+  padding-inline: 6px;
 }
 
 .spreadsheet-margin,
