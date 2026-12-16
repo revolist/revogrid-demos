@@ -307,7 +307,14 @@ test('tabs make room before a drop and return to normal when the drag is cancele
   const tabs = nav.locator('.rv-worksheet-tabs__tab');
   const originalOrder = await tabs.allTextContents();
   const animations = () =>
-    nav.evaluate((element) => element.getAnimations({ subtree: true }).length);
+    nav.evaluate((element) =>
+      element.getAnimations({ subtree: true }).filter(({ effect }) =>
+        effect instanceof KeyframeEffect &&
+        effect.getKeyframes().some(
+          (keyframe) => keyframe.translate != null || keyframe.transform != null,
+        ),
+      ).length,
+    );
   await nav.evaluate((element) =>
     element.style.setProperty('--rv-ui-motion-normal', '10s'),
   );
@@ -615,7 +622,11 @@ test('a hidden source shows its status and becomes a link again when restored', 
   });
   await expenses.click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Hide worksheet' }).click();
-  await expect(page.getByText('Expenses (hidden)', { exact: true })).toBeVisible();
+  await expect(page.getByText('Expenses hidden', { exact: true })).toBeVisible();
+  const costLabel = cell(page, 0, 22).getByText('Vendor costs', { exact: true });
+  await expect.poll(() =>
+    costLabel.evaluate((label) => label.scrollWidth <= label.clientWidth),
+  ).toBe(true);
   await expect(source).toHaveCount(0);
   await expect(cell(page, 3, 22)).toContainText('16,350');
 
@@ -1025,6 +1036,166 @@ test('XLSX exports the four linked Northstar worksheets and edits', async ({
   });
 });
 
+test('the address and committed vendor agree after changing a filter and sorting', async ({
+  page,
+}) => {
+  await open(page);
+  await sheet(page, 'Expenses').click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Expenses');
+
+  async function filterCategory(category: string, previous = '(Select All)') {
+    await page
+      .getByRole('button', { name: 'Filter Category', exact: true })
+      .click();
+    const selected = page.getByRole('checkbox', {
+      name: category,
+      exact: true,
+    });
+    const deselected = page.getByRole('checkbox', {
+      name: previous,
+      exact: true,
+    });
+    await deselected.uncheck();
+    await expect(selected).toHaveAttribute('aria-checked', 'false');
+    await expect(deselected).toHaveAttribute('aria-checked', 'false');
+    await selected.check();
+    await expect(selected).toHaveAttribute('aria-checked', 'true');
+    await page.getByRole('button', { name: 'Apply', exact: true }).click();
+    await expect
+      .poll(() =>
+        grid(page).evaluate(async (element: HTMLRevoGridElement) => {
+          const source = await element.getVisibleSource();
+          return [...new Set(source.slice(1, -1).map((row) => row.B))];
+        }),
+      )
+      .toEqual([category]);
+  }
+
+  await filterCategory('Facilities');
+  await goTo(page, 'D10');
+  await expect(formula(page)).toHaveValue(/620/);
+  await filterCategory('Software', 'Facilities');
+  const sort = grid(page).getByRole('columnheader', { name: 'A', exact: true });
+  await sort.click();
+
+  const focusedVendor = () =>
+    grid(page).evaluate(async (element: HTMLRevoGridElement) => {
+      const focus = await element.getFocused();
+      return (
+        focus?.model && {
+          address: `${focus.column?.prop}${focus.model.rowId + 1}`,
+          row: focus.model.rowId + 1,
+          name: focus.model.A,
+        }
+      );
+    });
+  await expect
+    .poll(async () => (await focusedVendor())?.name)
+    .toBe('Figma Organization');
+  const vendor = (await focusedVendor())!;
+  expect(vendor.address).toBe('D5');
+  await expect(address(page)).toHaveValue(vendor.address);
+  await expect(formula(page)).toHaveValue(/540/);
+
+  await goTo(page, 'D10');
+  await expect(address(page)).toHaveAttribute('aria-invalid', 'true');
+  await address(page).press('Escape');
+  await expect(address(page)).toHaveValue(vendor.address);
+  await formula(page).fill('641');
+  await formula(page).press('Enter');
+  await expect
+    .poll(() => ownedValues(page, vendor.row, ['A', 'D']))
+    .toEqual(['Figma Organization', 641]);
+  expect(await ownedValues(page, 10, ['D'])).toEqual([620]);
+
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export XLSX' }).click();
+  const saved = new Workbook();
+  await saved.xlsx.load(await readFile(await (await pending).path()));
+  const expenses = saved.getWorksheet('Expenses');
+  expect(expenses.getCell(vendor.address).value).toBe(641);
+  expect(expenses.getCell('D10').value).toBe(620);
+});
+
+test('formatting undo and redo refresh a previously exported number format', async ({
+  page,
+}) => {
+  await open(page);
+  await goTo(page, 'D18');
+  await expect(formula(page)).toHaveValue(/8,?000/);
+
+  async function exportNumber() {
+    const pending = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export XLSX' }).click();
+    const saved = new Workbook();
+    await saved.xlsx.load(await readFile(await (await pending).path()));
+    return saved.getWorksheet('Budget').getCell('D18');
+  }
+
+  await page.getByRole('button', { name: 'Percent format' }).click();
+  await expect(cell(page, 3, 18)).toContainText('%');
+  const first = await exportNumber();
+  expect(first.value).toBe(8000);
+  expect(first.numFmt).toContain('%');
+
+  await page.getByRole('button', { name: /^Undo/ }).first().click();
+  await expect(cell(page, 3, 18)).toHaveText('€8,000');
+  const undone = await exportNumber();
+  expect(undone.value).toBe(8000);
+  expect(undone.numFmt).toContain('€');
+
+  await page.getByRole('button', { name: /^Redo/ }).first().click();
+  await expect(cell(page, 3, 18)).toContainText('%');
+  const redone = await exportNumber();
+  expect(redone.value).toBe(8000);
+  expect(redone.numFmt).toBe(first.numFmt);
+});
+
+test('duplicating an XLSX-length worksheet name preserves Unicode through export', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Add worksheet' }).click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Sheet1');
+  await sheet(page, 'Sheet1').dblclick();
+  const rename = page.getByRole('textbox', { name: 'Worksheet name' });
+  const prefix = 'x'.repeat(25);
+  const name = `${prefix}😀Plan`;
+  await rename.fill(name);
+  await rename.press('Enter');
+  await expect(sheet(page, name)).toBeVisible();
+  await sheet(page, name).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Duplicate worksheet' }).click();
+  const copy = `${prefix} copy`;
+  await expect(grid(page)).toHaveAttribute('aria-label', copy);
+
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export XLSX' }).click();
+  const saved = new Workbook();
+  await saved.xlsx.load(await readFile(await (await pending).path()));
+  expect(saved.worksheets.map((entry: { name: string }) => entry.name)).toEqual(
+    ['Budget', 'Revenue', 'Expenses', 'Forecast', name, copy],
+  );
+});
+
+test('export explains that a pending formula-bar draft is excluded', async ({
+  page,
+}) => {
+  await open(page);
+  await goTo(page, 'D18');
+  await expect(formula(page)).toHaveValue(/8,?000/);
+  await formula(page).fill('12000');
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export XLSX' }).click();
+  const saved = new Workbook();
+  await saved.xlsx.load(await readFile(await (await pending).path()));
+  expect(saved.getWorksheet('Budget').getCell('D18').value).toBe(8000);
+  await expect(formula(page)).toHaveValue('12000');
+  await expect(page.getByRole('status')).toContainText(
+    'Press Enter in the formula bar',
+  );
+});
+
 test('the Northstar workbook and export fit on a phone viewport', async ({
   page,
 }) => {
@@ -1053,3 +1224,21 @@ test('the Northstar workbook and export fit on a phone viewport', async ({
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(320);
 });
+
+for (const { width, height, control } of [
+  { width: 850, height: 720, control: 'More formatting options' },
+  { width: 844, height: 390, control: 'Wrap text' },
+  { width: 880, height: 720, control: 'Clear formatting' },
+]) {
+  test(`workbook toolbar keeps ${control} clickable at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    await goTo(page, 'D18');
+    const tool = page
+      .getByRole('toolbar', { name: 'Formatting toolbar' })
+      .getByRole('button', { name: control, exact: true });
+    await expect(tool).toBeEnabled();
+    // Trial clicks verify the real pointer target without changing workbook state.
+    await tool.click({ trial: true, timeout: 2500 });
+  });
+}

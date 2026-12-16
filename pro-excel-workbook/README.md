@@ -6,9 +6,9 @@ To reference another worksheet, select a cell, click **Edit formula** (ƒx), and
 
 In Expenses, use the column letters to sort and the dropdown arrows beside the headings to filter. The Category, Billing, and Status cells have dropdown editors. The workbook keeps the current sort and filter when you switch sheets. Undo history resets when you leave a sorted or filtered Expenses view so a saved edit cannot replay against a different vendor. Use the formatting toolbar to format a cell or range. The Notes button opens notes for the selected cell. Use Find or right-click a cell for additional grid actions.
 
-**Export XLSX** downloads the current workbook with all worksheets, formulas, and number formats. Excel recalculates the workbook when it opens.
+**Export XLSX** downloads all worksheets with their committed cell values, formulas, and number formats. Excel recalculates the workbook when it opens. Cell edits and saved notes reset when you leave the demo.
 
-From the demos workspace, run `pnpm --dir pro-excel-workbook dev:vue`. Use `dev:ts`, `dev:react`, or `dev:angular` for the other framework implementations. Run `pnpm --dir pro-excel-workbook test` for the XLSX file tests. The demo uses the trial package under the `@revolist/revogrid-pro` alias.
+From the demos workspace, run `pnpm install` and then `pnpm --dir pro-excel-workbook dev:vue`. Use `dev:ts`, `dev:react`, or `dev:angular` for the other framework implementations. See `package.json` for the supported Node.js versions and exact RevoGrid dependencies. Run `pnpm --dir pro-excel-workbook test` for the workbook tests. The demo uses the trial package under the `@revolist/revogrid-pro` alias.
 
 The worksheet tab strip comes from `@revolist/revogrid-pro/worksheet-tabs`. Inside the Pro checkout, Vite loads this export from local source. A standalone checkout needs a Pro or trial release that includes the export.
 

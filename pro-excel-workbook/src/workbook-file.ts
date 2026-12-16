@@ -267,6 +267,11 @@ export async function writeWorkbook(sheets: readonly WorkbookSheet[]) {
           ('formula' in existing || 'sharedFormula' in existing)
             ? existing
             : undefined;
+        // Keep Excel's cached result when the local evaluator cannot resolve
+        // an unchanged imported formula. Excel can recalculate it on open.
+        const keepImportedResult =
+          calculated === '#ERROR' ||
+          (calculated === '#NAME?' && formula?.result !== undefined);
         if (
           original &&
           !changed &&
@@ -283,11 +288,11 @@ export async function writeWorkbook(sheets: readonly WorkbookSheet[]) {
           writeCell(
             cell,
             raw,
-            calculated === '#ERROR' ? formula.result : result,
+            keepImportedResult ? formula.result : result,
           );
         } else if (!original || changed) {
           writeCell(cell, raw ?? null, result);
-        } else if (isFormula(raw) && calculated !== '#ERROR' && formula) {
+        } else if (isFormula(raw) && !keepImportedResult && formula) {
           cell.value = { ...formula, result };
         }
         if (format) cell.numFmt = format;
@@ -320,9 +325,14 @@ export async function downloadWorkbook(
   const workbook = await writeWorkbook(sheets);
   signal?.throwIfAborted();
   const url = URL.createObjectURL(workbook);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
+  try {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

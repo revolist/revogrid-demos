@@ -34,6 +34,9 @@ const defaultAddresses: Record<string, string> = {
   Forecast: 'G13',
 };
 
+const exportHelp =
+  'XLSX includes committed cells. Press Enter in the formula bar to apply an edit.';
+
 function createView(
   workspace: ReturnType<typeof createWorkspace>,
   revision: number,
@@ -142,21 +145,25 @@ export function createDemo(render: () => void) {
     state.addressError = '';
   }
 
-  function onFocus(event: CustomEvent<FocusAfterRenderEvent>) {
-    const { model, column } = event.detail;
-    if (event.currentTarget !== activeGrid || !model || !column) return;
-    const address = `${column.prop}${model.rowId + 1}`;
-    const kind = selectionKind(
-      model[column.prop],
-      column.columnType === 'choice',
-    );
+  function syncAddress(
+    grid: HTMLRevoGridElement,
+    focus: Pick<FocusAfterRenderEvent, 'model' | 'column'> | null,
+  ) {
+    const model = focus?.model;
+    const column = focus?.column;
+    const address = model && column ? `${column.prop}${model.rowId + 1}` : '';
+    const kind =
+      model && column
+        ? selectionKind(model[column.prop], column.columnType === 'choice')
+        : '';
     if (address === state.address && kind === state.kind) return;
     if (address !== state.address) {
       state.address = address;
-      addresses.set(state.view.sheet.id, address);
+      if (address) addresses.set(state.view.sheet.id, address);
+      else addresses.delete(state.view.sheet.id);
       if (
         !state.navigating &&
-        !activeGrid.ownerDocument.activeElement?.matches(
+        !grid.ownerDocument.activeElement?.matches(
           '.northstar-formula [name="address"]',
         )
       ) {
@@ -165,6 +172,25 @@ export function createDemo(render: () => void) {
     }
     state.kind = kind;
     update();
+  }
+
+  function onFocus(event: CustomEvent<FocusAfterRenderEvent>) {
+    if (
+      activeGrid &&
+      event.currentTarget === activeGrid &&
+      event.detail.model &&
+      event.detail.column
+    ) {
+      syncAddress(activeGrid, event.detail);
+    }
+  }
+
+  async function onProjectionChange(event: Event) {
+    const grid = activeGrid;
+    if (!grid || event.target !== grid || !state.gridReady) return;
+    // Sorting and filtering can replace the source row at the selected visual index.
+    const focus = await grid.getFocused();
+    if (grid === activeGrid && grid.isConnected) syncAddress(grid, focus);
   }
 
   function onFormulaBarChange(event: CustomEvent<FormulaBarState>) {
@@ -256,8 +282,10 @@ export function createDemo(render: () => void) {
       const deleted = await workspace.deleteSheet(id, grid, signal);
       if (!deleted) return;
       addresses.delete(id);
+      noteCounts.delete(id);
       state.status = `Deleted worksheet ${deleted.name}`;
       publishSheet();
+      void refreshNoteCounts();
     }, 'Could not delete the worksheet.');
   }
 
@@ -345,7 +373,10 @@ export function createDemo(render: () => void) {
         filter:
           '.northstar-file-tools button[aria-label], .northstar-link-pill[aria-label]',
         delay: 400,
-        renderContent: ({ target }) => target.getAttribute('aria-label') ?? '',
+        renderContent: ({ target }) =>
+          target.matches('[data-icon="export"]')
+            ? exportHelp
+            : target.getAttribute('aria-label') ?? '',
       });
       tabs?.destroy();
       const tabHost = root.querySelector<HTMLElement>('.northstar-sheet-tabs');
@@ -374,6 +405,9 @@ export function createDemo(render: () => void) {
         state.view.sheet,
       );
       grid.addEventListener('afterfocus', onFocus);
+      grid.addEventListener('aftersortingapply', onProjectionChange);
+      grid.addEventListener('afterfilterapply', onProjectionChange);
+      grid.addEventListener('aftertrimmed', onProjectionChange);
       grid.addEventListener('formulabarchange', onFormulaBarChange);
       grid.addEventListener('gridnotechange', onNoteChange);
       grid.addEventListener(followLinkEvent, followSource);
@@ -413,6 +447,9 @@ export function createDemo(render: () => void) {
       disconnect = () => {
         cancelAnimationFrame(frame);
         grid.removeEventListener('afterfocus', onFocus);
+        grid.removeEventListener('aftersortingapply', onProjectionChange);
+        grid.removeEventListener('afterfilterapply', onProjectionChange);
+        grid.removeEventListener('aftertrimmed', onProjectionChange);
         grid.removeEventListener('formulabarchange', onFormulaBarChange);
         grid.removeEventListener('gridnotechange', onNoteChange);
         grid.removeEventListener(followLinkEvent, followSource);
@@ -457,7 +494,7 @@ export function createDemo(render: () => void) {
         const snapshot = await workspace.snapshot(grid);
         await downloadWorkbook(snapshot, filename, signal);
         signal.throwIfAborted();
-        state.status = `Exported ${filename}`;
+        state.status = `Exported ${filename}. ${exportHelp}`;
       }, 'Could not export the workbook.');
     },
   };

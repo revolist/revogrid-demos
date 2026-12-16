@@ -1,9 +1,9 @@
 import { AdvanceFilterPlugin } from '@revolist/revogrid-pro';
 import type { ColumnRegular, HyperFunc, VNode } from '@revolist/revogrid';
 import {
+  firstWorksheetCellReference,
   isFormula,
   numberKind,
-  worksheetNameFromReference,
   type Sheet,
 } from './model';
 
@@ -25,7 +25,7 @@ export function worksheetTabColor(sheet: Sheet) {
 const sheetDescriptions: Record<string, string> = {
   Budget: 'Monthly plan with revenue from Revenue and vendor costs from Expenses',
   Revenue: 'Revenue by segment. Totals feed Budget rows 3 and 4',
-  Expenses: 'Recurring vendors with Category, Billing and Status dropdowns',
+  Expenses: 'Recurring vendors. Totals include all vendors when filters are applied.',
   Forecast: 'FY2028 projection using Budget totals and assumptions in rows 3 to 6',
 };
 
@@ -81,8 +81,6 @@ const percent = new Intl.NumberFormat('en-IE', {
   maximumFractionDigits: 1,
 });
 
-const linkedReference =
-  /('(?:[^']|'')*'|[\p{L}\p{N}_.]+)!\$?([A-Z]+)\$?(\d+)/iu;
 export const followLinkEvent = 'northstarfollowlink';
 
 export function sourceLink(
@@ -91,10 +89,12 @@ export function sourceLink(
   sheets: readonly Sheet[],
 ) {
   const match = [sheet.rows[row]?.B, sheet.rows[row]?.C]
-    .map((value) => (isFormula(value) ? linkedReference.exec(value) : null))
+    .map((value) =>
+      isFormula(value) ? firstWorksheetCellReference(value) : undefined,
+    )
     .find(Boolean);
   if (!match) return;
-  const name = worksheetNameFromReference(match[1]).toLowerCase();
+  const name = match.worksheet.toLowerCase();
   const worksheet = sheets.find(
     (entry) => entry.northstar && entry.name.toLowerCase() === name,
   );
@@ -102,7 +102,7 @@ export function sourceLink(
     return {
       worksheet: worksheet.name,
       id: worksheet.id,
-      address: match[2].toUpperCase() + match[3],
+      address: match.address,
       hidden: worksheet.hidden === true || worksheet.veryHidden === true,
     };
   }
@@ -216,14 +216,19 @@ export function northstarTemplate(
     if (link) {
       const badge = 'northstar-pill northstar-link-pill';
       if (link.hidden) {
-        return h('span', { class: 'northstar-cell-label' }, [
-          h('span', null, label),
-          h(
-            'span',
-            { class: badge, style: toneStyle(tones.gray) },
-            `${link.worksheet} (hidden)`,
-          ),
-        ]);
+        const hiddenStatus = `${link.worksheet} hidden`;
+        return h(
+          'span',
+          { class: 'northstar-cell-label northstar-hidden-source' },
+          [
+            h('span', { title: label }, label),
+            h(
+              'span',
+              { class: badge, style: toneStyle(tones.gray), title: hiddenStatus },
+              hiddenStatus,
+            ),
+          ],
+        );
       }
       return h('span', { class: 'northstar-cell-label' }, [
         h('span', null, label),
