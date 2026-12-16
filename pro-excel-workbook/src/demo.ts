@@ -26,6 +26,7 @@ import {
   worksheetTabColor,
 } from './presentation';
 import { downloadWorkbook } from './workbook-file';
+import { createBrowserWorkbook } from './exceljs-browser';
 
 const defaultAddresses: Record<string, string> = {
   Budget: 'D24',
@@ -492,7 +493,12 @@ export function createDemo(render: () => void) {
       if (!grid) return;
       await run(async (signal) => {
         const snapshot = await workspace.snapshot(grid);
-        await downloadWorkbook(snapshot, filename, signal);
+        await downloadWorkbook(
+          snapshot,
+          filename,
+          createBrowserWorkbook,
+          signal,
+        );
         signal.throwIfAborted();
         state.status = `Exported ${filename}. ${exportHelp}`;
       }, 'Could not export the workbook.');

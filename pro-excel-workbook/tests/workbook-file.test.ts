@@ -14,12 +14,13 @@ import {
 
 async function open(workbook: ExcelJS.Workbook) {
   const file = new File([await workbook.xlsx.writeBuffer()], 'budget.xlsx');
-  return readWorkbook(file);
+  return readWorkbook(file, new ExcelJS.Workbook());
 }
 
 async function reopen(sheets: Awaited<ReturnType<typeof readWorkbook>>) {
   const file = new ExcelJS.Workbook();
-  await file.xlsx.load(await (await writeWorkbook(sheets)).arrayBuffer());
+  const blob = await writeWorkbook(sheets, new ExcelJS.Workbook());
+  await file.xlsx.load(await blob.arrayBuffer());
   return file;
 }
 
@@ -209,7 +210,10 @@ test('revokes the generated URL if dispatching the download throws', async (t) =
     else Reflect.deleteProperty(globalThis, 'document');
   });
 
-  await assert.rejects(downloadWorkbook(sheets, 'test.xlsx'), failure);
+  await assert.rejects(
+    downloadWorkbook(sheets, 'test.xlsx', async () => new ExcelJS.Workbook()),
+    failure,
+  );
   assert.equal(create.mock.callCount(), 1);
   assert.deepEqual(
     revoke.mock.calls.map(({ arguments: args }) => args),

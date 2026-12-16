@@ -1117,6 +1117,50 @@ test('XLSX exports the four linked Northstar worksheets and edits', async ({
   });
 });
 
+test('XLSX export retries a transient library load failure without losing edits', async ({
+  page,
+}) => {
+  let requests = 0;
+  const downloads: string[] = [];
+  page.on('download', (download) => downloads.push(download.suggestedFilename()));
+  await page.route(/\/[^/?]*exceljs[^/?]*\.js(?:\?|$)/i, (route) => {
+    if (new URL(route.request().url()).searchParams.has('url')) {
+      return route.continue();
+    }
+    if (++requests === 1) return route.fulfill({ status: 503 });
+    return route.continue();
+  });
+
+  await open(page);
+  await goTo(page, 'D18');
+  await formula(page).fill('12000');
+  await formula(page).press('Enter');
+  await expect.poll(() => ownedValues(page, 18, ['D'])).toEqual([12000]);
+  expect(requests).toBe(0);
+
+  const exportButton = page.getByRole('button', { name: 'Export XLSX' });
+  const status = page.locator('.northstar-status');
+  await exportButton.click();
+  await expect(status).toHaveAttribute('data-error', 'true');
+  await expect(exportButton).toBeEnabled();
+  expect(requests).toBe(1);
+  expect(downloads).toEqual([]);
+  expect(await ownedValues(page, 18, ['D'])).toEqual([12000]);
+
+  const pending = page.waitForEvent('download', { timeout: 7_000 });
+  await exportButton.click();
+  const saved = new Workbook();
+  await saved.xlsx.load(await readFile(await (await pending).path()));
+  expect(requests).toBe(2);
+  expect(saved.getWorksheet('Budget').getCell('D18').value).toBe(12000);
+  expect(saved.getWorksheet('Budget').getCell('D24').result).toBeCloseTo(
+    -17064.72,
+    8,
+  );
+  await expect(status).toHaveAttribute('data-error', 'false');
+  expect(await ownedValues(page, 18, ['D'])).toEqual([12000]);
+});
+
 test('the address and committed vendor agree after changing a filter and sorting', async ({
   page,
 }) => {
