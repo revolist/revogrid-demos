@@ -344,14 +344,14 @@ export default function ConstructionFabricationGanttDemo() {
             </span>
           </>
         )}
-        {view !== 'lookahead' && !resourcesOpen && (
+        {view === 'project' && !resourcesOpen && (
           <div className="construction-fabrication__fit">
             <Button
               active={scale === 'fit'}
               title="Show the full schedule"
               onClick={fitTimeline}
             >
-              {view === 'master' ? 'Fit portfolio' : 'Fit project'}
+              Fit project
             </Button>
           </div>
         )}

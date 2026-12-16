@@ -133,7 +133,7 @@ import type {
             2-week Look-Ahead
           </span>
         }
-        @if (view !== 'lookahead' && !resourcesOpen) {
+        @if (view === 'project' && !resourcesOpen) {
           <button
             rvControl
             class="rv-choice-chip construction-fabrication__button construction-fabrication__button--default construction-fabrication__fit"
@@ -142,7 +142,7 @@ import type {
             title="Show the full schedule"
             (click)="fitTimeline()"
           >
-            {{ view === 'master' ? 'Fit portfolio' : 'Fit project' }}
+            Fit project
           </button>
         }
       </nav>

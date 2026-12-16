@@ -544,9 +544,9 @@ export function mountConstructionFabricationWorkspace(
     shell.className = `construction-fabrication construction-fabrication--${view} ${currentTheme().isDark() ? 'construction-fabrication--dark' : ''}`;
     shell.setAttribute('aria-label', 'Construction and Fabrication Operations');
     const breadcrumb = buildBreadcrumb();
-    if (view !== 'lookahead' && !resourcesOpen) {
+    if (view === 'project' && !resourcesOpen) {
       const fitButton = createButton(
-        view === 'master' ? 'Fit portfolio' : 'Fit project',
+        'Fit project',
         () => {
           if (scale === 'fit') {
             const grid = host.querySelector('revo-grid');

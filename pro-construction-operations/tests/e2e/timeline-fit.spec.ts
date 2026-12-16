@@ -6,9 +6,6 @@ test('the opening portfolio fits every project and the project can be fitted aga
   await page.setViewportSize({ width: 1040, height: 780 });
   await page.goto('/');
   const grid = page.locator('revo-grid');
-  await expect(
-    page.getByRole('button', { name: 'Fit portfolio', exact: true }),
-  ).toBeVisible();
 
   const visibleProjectBars = () =>
     grid.evaluate((element) => {
@@ -30,6 +27,9 @@ test('the opening portfolio fits every project and the project can be fitted aga
         .map((bar) => bar.dataset.ganttTaskId);
     });
   await expect.poll(visibleProjectBars).toHaveLength(3);
+  await expect(
+    page.getByRole('button', { name: 'Fit portfolio', exact: true }),
+  ).toHaveCount(0);
 
   await page
     .getByTitle('Open Riverbank Apartments schedule', { exact: true })

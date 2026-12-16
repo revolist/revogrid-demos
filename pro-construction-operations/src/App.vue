@@ -53,7 +53,7 @@
         </span>
       </template>
       <button
-        v-if="view !== 'lookahead' && !resourcesOpen"
+        v-if="view === 'project' && !resourcesOpen"
         v-rv-control
         class="rv-choice-chip construction-fabrication__button construction-fabrication__button--default construction-fabrication__fit"
         type="button"
@@ -61,7 +61,7 @@
         title="Show the full schedule"
         @click="fitTimeline"
       >
-        {{ view === 'master' ? 'Fit portfolio' : 'Fit project' }}
+        Fit project
       </button>
     </nav>
 
