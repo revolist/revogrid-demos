@@ -205,9 +205,15 @@ function makeFinancialFormulaBar(sheet: Sheet): FormulaBarControlAdapter {
       input.disabled = first.state.disabled;
       return {
         update(next) {
+          const previousKind = getKind(context);
           context = next;
           input.disabled = next.state.disabled;
-          if (host.ownerDocument.activeElement !== input) reset();
+          if (
+            getKind(next) !== previousKind ||
+            host.ownerDocument.activeElement !== input
+          ) {
+            reset();
+          }
         },
         focus() {
           input.focus();
