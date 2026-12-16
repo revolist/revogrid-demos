@@ -31,6 +31,10 @@ const SPREADSHEET_PERCENT_FILTER_FORMATTER = new Intl.NumberFormat('en-US', {
 });
 
 export const SPREADSHEET_FILTER_CONFIG = {
+  localization: {
+    captions: { filterHeaderSearch: 'Search' },
+    filterNames: {},
+  },
   selection: {
     sourceRowTypes: ['rgRow' as const],
     syncCellTemplate: {
