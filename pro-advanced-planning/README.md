@@ -4,6 +4,10 @@ An integrated Data Grid, Kanban board, Gantt, Scheduler, and Calendar demo
 backed by one canonical task store. Switch between each planning surface to
 see committed edits carried into the next view.
 
+## Embedded production planning
+
+Open `/production.html` from the demo server to simulate a CNC outage, compare recovery plans and approve a revision across the order, timeline, machine and workload views. See the [integration guide](./docs/production-planning-integration.md), [capability audit](./docs/production-planning-audit.md) [performance report](./docs/production-planning-performance.md), and [90-second tour](./docs/production-planning-sales-demo.md).
+
 ## Shared source and edit synchronization
 
 Every planning view receives the same application-owned task records. One
