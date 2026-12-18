@@ -3,8 +3,6 @@ import { isValidIsoDate } from '@revolist/ui/dates';
 import { demoColors } from '../../../composables/demo-colors';
 import { CONSTRUCTION_MODEL } from './data/model';
 
-export const CONSTRUCTION_TIME_ZONE = 'Australia/Sydney';
-
 const milestoneCaptions: Readonly<Record<string, string>> = {
   'task:2801:3': 'Contract',
   'task:2801:9': 'Approval',

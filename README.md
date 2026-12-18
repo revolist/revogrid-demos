@@ -26,7 +26,8 @@ revogrid-demos/
 ├── pro-advanced-kanban/       # revolist/kanban submodule
 ├── pro-advanced-scheduler/    # revolist/scheduler submodule
 ├── core-free/                 # retained Core showcase
-├── pro-excel/                 # retained spreadsheet showcase
+├── pro-excel/                 # collaboration workbook showcase
+├── pro-excel-workbook/        # Northstar financial planning workbook
 ├── pro-e-commerce/            # retained commerce showcase
 ├── pro-project-table/         # retained project showcase
 ├── pro-filtering/             # retained advanced filtering showcase
@@ -52,6 +53,7 @@ initializes them and advances every checkout to the latest remote `main`.
 | ------------ | ------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | Core         | RevoGrid Core                         | [`core-free`](./core-free/)                                         | [`/core/`](https://example.rv-grid.com/core/)                                           |
 | Pro          | Excel Workbench                       | [`pro-excel`](./pro-excel/)                                         | [`/excel/`](https://example.rv-grid.com/excel/)                                         |
+| Pro          | Excel Workbook                        | [`pro-excel-workbook`](./pro-excel-workbook/)                        | [`/excel-workbook/demo/`](https://example.rv-grid.com/excel-workbook/demo/)             |
 | Pro          | E-commerce Analytics                  | [`pro-e-commerce`](./pro-e-commerce/)                               | [`/ecommerce/`](https://example.rv-grid.com/ecommerce/)                                 |
 | Pro          | Project Portfolio                     | [`pro-project-table`](./pro-project-table/)                         | [`/project-table/`](https://example.rv-grid.com/project-table/)                         |
 | Pro          | Advanced Filtering: Order Explorer    | [`pro-filtering`](./pro-filtering/)                                 | [`/filtering/`](https://example.rv-grid.com/filtering/)                                 |
@@ -140,10 +142,10 @@ then choose the feature you want to run:
 
 ```bash
 pnpm config set @revolist:registry https://trial.rv-grid.com --location=project
-pnpm --dir pro-advanced-pivot i @revolist/revogrid-pro@npm:@revolist/rv-pro-trial@4.0.6 @revolist/pivot@npm:@revolist/pivot-trial@4.0.1
-pnpm --dir pro-advanced-gantt i @revolist/revogrid-pro@npm:@revolist/rv-pro-trial@4.0.6 @revolist/gantt@npm:@revolist/gantt-trial@4.0.1
-pnpm --dir pro-advanced-kanban i @revolist/revogrid-pro@npm:@revolist/rv-pro-trial@4.0.6 @revolist/kanban@npm:@revolist/kanban-trial@4.0.1
-pnpm --dir pro-advanced-scheduler i @revolist/revogrid-pro@npm:@revolist/rv-pro-trial@4.0.6 @revolist/scheduler@npm:@revolist/scheduler-trial@4.0.1
+pnpm --dir pro-advanced-pivot i @revolist/revogrid-pro@npm:@revolist/rv-pro-trial@4.11.1 @revolist/pivot@npm:@revolist/pivot-trial@4.11.1
+pnpm --dir pro-advanced-gantt i @revolist/revogrid-pro@npm:@revolist/rv-pro-trial@4.11.1 @revolist/gantt@npm:@revolist/gantt-trial@4.11.1
+pnpm --dir pro-advanced-kanban i @revolist/revogrid-pro@npm:@revolist/rv-pro-trial@4.11.1 @revolist/kanban@npm:@revolist/kanban-trial@4.11.1
+pnpm --dir pro-advanced-scheduler i @revolist/revogrid-pro@npm:@revolist/rv-pro-trial@4.11.1 @revolist/scheduler@npm:@revolist/scheduler-trial@4.11.1
 ```
 
 ### Pro version
@@ -153,10 +155,10 @@ matching production packages instead:
 
 ```bash
 pnpm config delete @revolist:registry --location=project
-pnpm --dir pro-advanced-pivot i @revolist/revogrid-pro@4.0.6 @revolist/pivot@4.0.1
-pnpm --dir pro-advanced-gantt i @revolist/revogrid-pro@4.0.6 @revolist/gantt@4.0.1
-pnpm --dir pro-advanced-kanban i @revolist/revogrid-pro@4.0.6 @revolist/kanban@4.0.1
-pnpm --dir pro-advanced-scheduler i @revolist/revogrid-pro@4.0.6 @revolist/scheduler@4.0.1
+pnpm --dir pro-advanced-pivot i @revolist/revogrid-pro@4.11.1 @revolist/pivot@4.11.1
+pnpm --dir pro-advanced-gantt i @revolist/revogrid-pro@4.11.1 @revolist/gantt@4.11.1
+pnpm --dir pro-advanced-kanban i @revolist/revogrid-pro@4.11.1 @revolist/kanban@4.11.1
+pnpm --dir pro-advanced-scheduler i @revolist/revogrid-pro@4.11.1 @revolist/scheduler@4.11.1
 ```
 
 No source imports change between editions. RevoGrid core and framework wrappers

@@ -1,5 +1,6 @@
 <template>
   <section
+    ref="workspace"
     :class="[
       'construction-fabrication',
       `construction-fabrication--${view}`,
@@ -51,6 +52,17 @@
           2-week Look-Ahead
         </span>
       </template>
+      <button
+        v-if="view === 'project' && !resourcesOpen"
+        v-rv-control
+        class="rv-choice-chip construction-fabrication__button construction-fabrication__button--default construction-fabrication__fit"
+        type="button"
+        :aria-pressed="scale === 'fit'"
+        title="Show the full schedule"
+        @click="fitTimeline"
+      >
+        Fit project
+      </button>
     </nav>
 
     <div class="construction-fabrication__workspace">
@@ -229,6 +241,7 @@
           @tree-state-changed="handleTreeState"
           @gantt-before-task-change="handleTaskChange"
           @event-scheduler-event-changed="handleSchedulerChange"
+          @aftergridrender="handleGridRender"
         />
       </main>
     </div>
@@ -259,6 +272,10 @@ import {
 } from './shared/data/projections';
 import { moveLookAheadPeriod } from './shared/data/updates';
 import { applySchedulerTaskChanges } from './shared/scheduler/updates';
+import {
+  fitConstructionTimeline,
+  fitInitialConstructionTimeline,
+} from './shared/gantt/timeline';
 import { applyConstructionTaskChange } from './shared/services/task-change';
 import {
   createConstructionGridBindings,
@@ -288,12 +305,13 @@ import type {
 import './assets/styles.scss';
 
 const initial = createConstructionWorkspaceState();
+const workspace = ref<HTMLElement>();
 const view = ref<ConstructionView>(initial.view);
 const selectedProject = ref(initial.selectedProject);
 const period = ref(initial.period);
 const filters = ref(initial.filters);
 const projectDepartment = ref<ProjectDepartmentFilter>('all');
-const scale = ref<ConstructionScale>('day-week');
+const scale = ref<ConstructionScale>(initial.scale);
 const tasks = ref(initial.tasks);
 const activeSource = ref(constructionSource(initial));
 const expandedRowIds = ref(initial.expandedRowIds);
@@ -348,6 +366,7 @@ const gridOptions = computed<ConstructionGridOptions>(() => ({
   ...gridState.value,
   projectName: projectName.value,
   sourceForView: () => activeSource.value,
+  getGrid: () => workspace.value?.querySelector('revo-grid') ?? undefined,
   openProject,
   setTasks: (value) => {
     tasks.value = value;
@@ -367,6 +386,7 @@ const gridProperties = computed(() => {
 
 function openProject(projectRef: string) {
   selectedProject.value = projectRef;
+  scale.value = 'fit';
   showSchedule();
 }
 function refreshActiveSource(nextTasks = tasks.value) {
@@ -383,6 +403,7 @@ function expandedFor(nextView: ConstructionView) {
 function showMaster() {
   expandedRowIds.value = new Set();
   view.value = 'master';
+  scale.value = 'fit';
   resourcesOpen.value = false;
   filtersOpen.value = false;
   refreshActiveSource();
@@ -453,6 +474,20 @@ function handleTaskChange(event: CustomEvent) {
 function handleSchedulerChange(event: CustomEvent) {
   tasks.value = applySchedulerTaskChanges(tasks.value, event.detail);
   refreshActiveSource(tasks.value);
+}
+function fitTimeline() {
+  if (scale.value !== 'fit') {
+    scale.value = 'fit';
+    return;
+  }
+  const grid = workspace.value?.querySelector('revo-grid');
+  if (grid) void fitConstructionTimeline(grid);
+}
+function handleGridRender(event: CustomEvent) {
+  void fitInitialConstructionTimeline(
+    event.target as HTMLRevoGridElement,
+    state.value,
+  );
 }
 const disconnectTheme = observeCurrentTheme((dark) => {
   isDark.value = dark;

@@ -21,7 +21,11 @@ export {
 export { planningFields } from './fields';
 export { ganttConfig, ganttTaskEditorDialog } from './gantt.config';
 export { toPlanningGanttSource } from './gantt-source';
-export { createKanbanConfig, kanbanConfig } from './kanban.config';
+export {
+  createKanbanConfig,
+  kanbanConfig,
+  planningKanbanCardEditor,
+} from './kanban.config';
 export { calendarConfig, schedulerConfig } from './scheduler.config';
 export {
   getPlanningVisibleSource,

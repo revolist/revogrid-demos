@@ -10,9 +10,11 @@ import { UiControlDirective } from '@revolist/ui/angular-control';
 import {
   ChangeDetectorRef,
   Component,
+  ElementRef,
   NO_ERRORS_SCHEMA,
   NgZone,
   OnDestroy,
+  ViewChild,
   ViewEncapsulation,
   inject,
 } from '@angular/core';
@@ -27,6 +29,10 @@ import {
 } from './shared/data/projections';
 import { moveLookAheadPeriod } from './shared/data/updates';
 import { applySchedulerTaskChanges } from './shared/scheduler/updates';
+import {
+  fitConstructionTimeline,
+  fitInitialConstructionTimeline,
+} from './shared/gantt/timeline';
 import { applyConstructionTaskChange } from './shared/services/task-change';
 import {
   createConstructionGridBindings,
@@ -77,6 +83,7 @@ import type {
   styleUrls: ['./assets/styles.scss'],
   template: `
     <section
+      #workspace
       class="construction-fabrication construction-fabrication--{{ view }}"
       [class.construction-fabrication--dark]="isDark"
       aria-label="Construction and Fabrication Operations"
@@ -125,6 +132,18 @@ import type {
           >
             2-week Look-Ahead
           </span>
+        }
+        @if (view === 'project' && !resourcesOpen) {
+          <button
+            rvControl
+            class="rv-choice-chip construction-fabrication__button construction-fabrication__button--default construction-fabrication__fit"
+            type="button"
+            [attr.aria-pressed]="scale === 'fit'"
+            title="Show the full schedule"
+            (click)="fitTimeline()"
+          >
+            Fit project
+          </button>
         }
       </nav>
 
@@ -352,6 +371,7 @@ import type {
               [source]="gridBindings.source"
               (tree-state-changed)="handleTreeState($event)"
               (gantt-before-task-change)="handleTaskChange($event)"
+              (aftergridrender)="handleGridRender($event)"
             ></revo-grid>
           }
         </main>
@@ -360,6 +380,8 @@ import type {
   `,
 })
 export class ConstructionFabricationGanttComponent implements OnDestroy {
+  @ViewChild('workspace', { read: ElementRef })
+  private workspace?: ElementRef<HTMLElement>;
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly zone = inject(NgZone);
   private readonly initial = createConstructionWorkspaceState();
@@ -382,7 +404,7 @@ export class ConstructionFabricationGanttComponent implements OnDestroy {
   period: LookAheadPeriod = this.initial.period;
   filters: LookAheadFilters = this.initial.filters;
   projectDepartment: ProjectDepartmentFilter = 'all';
-  scale: ConstructionScale = 'day-week';
+  scale: ConstructionScale = this.initial.scale;
   tasks: ConstructionTask[] = this.initial.tasks;
   expandedRowIds = this.initial.expandedRowIds;
   resourcesOpen = false;
@@ -427,6 +449,7 @@ export class ConstructionFabricationGanttComponent implements OnDestroy {
   openProject = (projectRef: string) =>
     this.zone.run(() => {
       this.selectedProject = projectRef;
+      this.scale = 'fit';
       this.showSchedule();
     });
   private expandedFor(view: ConstructionView) {
@@ -440,6 +463,7 @@ export class ConstructionFabricationGanttComponent implements OnDestroy {
   showMaster() {
     this.expandedRowIds = new Set();
     this.view = 'master';
+    this.scale = 'fit';
     this.resourcesOpen = false;
     this.filtersOpen = false;
     this.commit();
@@ -527,6 +551,20 @@ export class ConstructionFabricationGanttComponent implements OnDestroy {
     this.tasks = applySchedulerTaskChanges(this.tasks, event.detail);
     this.commit();
   }
+  fitTimeline() {
+    if (this.scale !== 'fit') {
+      this.setScale('fit');
+      return;
+    }
+    const grid = this.workspace?.nativeElement.querySelector('revo-grid');
+    if (grid) void fitConstructionTimeline(grid);
+  }
+  handleGridRender(event: CustomEvent) {
+    void fitInitialConstructionTimeline(
+      event.target as HTMLRevoGridElement,
+      this.state,
+    );
+  }
 
   readonly updateResourceQuery = (value: string) => {
     this.zone.run(() => {
@@ -541,6 +579,8 @@ export class ConstructionFabricationGanttComponent implements OnDestroy {
       resourceQuery: this.resourceQuery,
       projectName: this.projectName,
       sourceForView: () => this.activeSource,
+      getGrid: () =>
+        this.workspace?.nativeElement.querySelector('revo-grid') ?? undefined,
       openProject: this.openProject,
       setTasks: (tasks) => {
         this.tasks = tasks;

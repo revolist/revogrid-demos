@@ -41,7 +41,7 @@ test('feature repositories track their public main branches', async () => {
 
 test('child metadata is complete and remains the source for feature copy', async () => {
   const catalog = await loadCatalog();
-  assert.equal(catalog.length, 22);
+  assert.equal(catalog.length, 23);
   for (const slug of featureSlugs) {
     const showcase = catalog.find((entry) => entry.slug === slug);
     assert.ok(showcase);
@@ -63,7 +63,7 @@ test('gallery publishes canonical demos and legacy redirects', async () => {
   const manifest = JSON.parse(
     await readFile(join(output, 'manifest.json'), 'utf8'),
   );
-  assert.equal(manifest.showcases.length, 22);
+  assert.equal(manifest.showcases.length, 23);
   for (const showcase of manifest.showcases) {
     const redirect = await readFile(
       join(output, showcase.slug, 'index.html'),

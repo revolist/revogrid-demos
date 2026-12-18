@@ -8,6 +8,7 @@ import { number } from '../../../shared/workbench-values';
 import { answers, euros, type Company, type Flag } from '../data/scale-up-data';
 import {
   companyDetail,
+  companyPeerNavigation,
   canSetCompanyStage,
   exportCompanyCsv,
 } from '../scale-up-details';
@@ -40,6 +41,9 @@ const options = answers.map((value) => ({
 }));
 const stages = scaleStages.map((value) => ({ value, label: value }));
 const detail = computed(() => companyDetail(props.company));
+const navigation = computed(() =>
+  companyPeerNavigation(props.index, props.count),
+);
 const signed = (value: number | null, suffix = '%') =>
   value == null ? '—' : `${value > 0 ? '+' : ''}${value.toFixed(1)}${suffix}`;
 const legend = [
@@ -70,20 +74,22 @@ function setStage(value: unknown) {
       <div class="scale-profile__meta">
         <span class="scale-profile__id">{{ company.id }}</span>
         <div class="scale-profile__navigation">
-          <button v-rv-control
+          <button
+            v-rv-control
             class="rv-btn"
             type="button"
             aria-label="Previous company"
-            :disabled="index <= 0"
+            :disabled="navigation.previousDisabled"
             @click="emit('previous')"
           >
             ‹</button
-          ><span>{{ index + 1 }} of {{ count }}</span
-          ><button v-rv-control
+          ><span>{{ navigation.label }}</span
+          ><button
+            v-rv-control
             class="rv-btn"
             type="button"
             aria-label="Next company"
-            :disabled="index >= count - 1"
+            :disabled="navigation.nextDisabled"
             @click="emit('next')"
           >
             ›
@@ -144,9 +150,8 @@ function setStage(value: unknown) {
                 }}</small>
               </div>
               <div class="scale-profile__rank">
-                <small
-                  >{{ index + 1 }} of {{ count }} in
-                  {{ company.province }}</small
+                <small v-if="index >= 0"
+                  >{{ navigation.label }} in {{ company.province }}</small
                 ><span>#{{ provinceRank ?? '–' }}</span>
               </div>
             </div>

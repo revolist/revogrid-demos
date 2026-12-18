@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatIsoDateInTimeZone } from '@revolist/ui/date-utils';
 import { parseCsv } from '../../../../src/shared/data/csv';
 import {
   buildConstructionModel,
@@ -81,6 +82,33 @@ describe('Pebblestone construction CSV adapter', () => {
     expect(CONSTRUCTION_MODEL.diagnostics.residualTaskIds).toContain(
       'task:2801:22:residual',
     );
+  });
+  it('preserves the full schedule envelope without inventing completion for remaining work', () => {
+    const parents = [
+      { id: 'task:2801:17', percentDone: 45 },
+      { id: 'task:2801:22', percentDone: 12 },
+      { id: 'task:2801:24', percentDone: 0 },
+    ];
+
+    for (const { id, percentDone } of parents) {
+      const parent = CONSTRUCTION_MODEL.tasks.find((task) => task.id === id)!;
+      const residual = CONSTRUCTION_MODEL.tasks.find(
+        (task) => task.id === `${id}:residual`,
+      );
+
+      expect(parent.percentDone).toBe(percentDone);
+      expect(residual).toMatchObject({
+        parentId: id,
+        entityKind: 'supplemental',
+        generated: true,
+        startDate: parent.startDate,
+        endDate: parent.endDate,
+        calendarId: parent.calendarId,
+        resourceName: parent.resourceName,
+        percentDone: 0,
+        workflowStatus: 'not-started',
+      });
+    }
   });
   it('uses single-word labels while preserving workflow and source statuses', () => {
     expect(companyMasterSource(CONSTRUCTION_MODEL)).toEqual(
@@ -234,13 +262,45 @@ describe('Pebblestone construction CSV adapter', () => {
       resources.find(({ name }) => name === 'Hired EWP - scissor lift')
         ?.avatarUrl,
     );
-    expect(glass.startDateTime).toContain('2026-08-27');
+    expect(
+      formatIsoDateInTimeZone(
+        new Date(glass.startDateTime),
+        'Australia/Sydney',
+      ),
+    ).toBe('2026-08-27');
+    expect(glass.startDateTime).toBe('2026-08-26T14:00:00.000Z');
     const changed = applySchedulerTaskChanges(CONSTRUCTION_MODEL.tasks, {
-      events: [{ ...glass, endDateTime: '2026-09-04T00:00:00+10:00' }],
+      event: { ...glass, endDateTime: '2026-09-04T00:00:00+10:00' },
     });
     expect(changed.find((task) => task.id === glass.id)?.endDate).toBe(
       '2026-09-03',
     );
+  });
+  it('preserves Sydney dates and the accepted crew after reprojecting the same task', () => {
+    const source = projectSource(CONSTRUCTION_MODEL, '2801');
+    const task = source.find(({ id }) => id === 'task:2801:lookahead:1')!;
+    const original = {
+      ...task,
+      startDate: '2026-08-23',
+      endDate: '2026-08-27',
+    };
+    const [event] = schedulerEventsFor([original]);
+    expect(event.startDateTime).toBe('2026-08-22T14:00:00.000Z');
+    expect(event.endDateTime).toBe('2026-08-27T14:00:00.000Z');
+
+    const [updated] = applySchedulerTaskChanges([original], {
+      event: { ...event, resourceId: 'resource:install-crew-b' },
+    });
+    expect(updated).toMatchObject({
+      startDate: original.startDate,
+      endDate: original.endDate,
+      name: original.name,
+      workflowStatus: original.workflowStatus,
+      resourceName: 'Install Crew B',
+    });
+    expect(schedulerEventsFor([updated])).toEqual([
+      { ...event, resourceId: 'resource:install-crew-b' },
+    ]);
   });
   it('does not create metadata for an unmatched source project', () => {
     const model = buildConstructionModel();

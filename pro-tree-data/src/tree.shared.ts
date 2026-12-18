@@ -14,9 +14,13 @@ import {
   RowOddPlugin,
   RowOrderPlugin,
   RowSelectPlugin,
+  StickyCellsPlugin,
   TreeDataPlugin,
 } from '@revolist/revogrid-pro';
-import { createTreeExcelExportOptions } from './tree.excel';
+import {
+  createTreeExcelExportOptions,
+  omitPinnedTreeAncestors,
+} from './tree.excel';
 
 export type TreeDataRow = {
   id: string;
@@ -31,6 +35,7 @@ export type TreeDataRow = {
 
 export const TREE_PLUGINS = [
   TreeDataPlugin,
+  StickyCellsPlugin,
   DimensionAnimationPlugin,
   RowOrderPlugin,
   AdvanceFilterPlugin,
@@ -59,6 +64,7 @@ export const TREE_DATA_GRID_CONTEXT_MENU = {
 export const TREE_EXPORT_CONFIG: ExportExcelEvent = {
   sheetName: 'Tree Data',
   workbookName: 'tree-data.xlsx',
+  exportTransformers: [omitPinnedTreeAncestors],
 };
 
 const currencyFormatter = new Intl.NumberFormat('en-US', {
@@ -495,6 +501,7 @@ export function createTreeConfig(
       options.expandedRowIds ??
         rows.filter((row) => row.parentId === null).map((row) => row.id),
     ),
+    stickyParents: true,
     animation: true,
   };
 }

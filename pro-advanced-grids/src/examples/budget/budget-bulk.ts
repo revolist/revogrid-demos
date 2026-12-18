@@ -3,6 +3,7 @@ import bulkExportIcon from '@fortawesome/fontawesome-free/svgs/solid/download.sv
 import { mountActionBar } from '@revolist/ui/action-bar';
 import { KeyedRowSelectionPlugin } from '@revolist/revogrid-pro';
 import { money, total } from '../../shared/workbench-values';
+import { budgetRemainingForStatus } from './budget-components';
 import { budgetLineTotals } from './budget-math';
 import type { Line } from './budget-model';
 
@@ -42,6 +43,34 @@ export function mountBudgetBulk({
     selectionLabel: '',
     positioning: { mode: 'inline' },
   });
+  function markDone(selected: Line[]) {
+    const changed = selected
+      .filter((row) => row.lineStatus !== 'done')
+      .map((row) => ({
+        row,
+        previous: {
+          lineStatus: row.lineStatus,
+          leftParts: row.leftParts,
+          remaining: row.remaining,
+        },
+      }));
+    changed.forEach(({ row }) => {
+      row.lineStatus = 'done';
+      Object.assign(
+        row,
+        budgetRemainingForStatus(row.lineStatus, row.leftParts, row.plan),
+      );
+    });
+    clearSelection();
+    refresh();
+    report(
+      `${changed.length} ${changed.length === 1 ? 'line' : 'lines'} marked done.`,
+      () => {
+        changed.forEach(({ row, previous }) => Object.assign(row, previous));
+        refresh();
+      },
+    );
+  }
   function renderBulk() {
     const selected = selectedLines();
     bulkHost.hidden = selected.length === 0;
@@ -104,23 +133,7 @@ export function mountBudgetBulk({
           return;
         }
         if (action === 'done') {
-          const changed = selected
-            .filter((row) => row.lineStatus !== 'done')
-            .map((row) => ({ row, status: row.lineStatus }));
-          changed.forEach(({ row }) => {
-            row.lineStatus = 'done';
-          });
-          clearSelection();
-          refresh();
-          report(
-            `${changed.length} ${changed.length === 1 ? 'line' : 'lines'} marked done.`,
-            () => {
-              changed.forEach(({ row, status }) => {
-                row.lineStatus = status;
-              });
-              refresh();
-            },
-          );
+          markDone(selected);
         }
         if (action === 'delete') {
           const ids = new Set(selected.map((row) => row.id));

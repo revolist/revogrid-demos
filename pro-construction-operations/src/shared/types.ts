@@ -7,7 +7,11 @@ export type ConstructionDepartment =
   | 'procurement'
   | 'external';
 export type ConstructionView = 'master' | 'project' | 'lookahead';
-export type ConstructionScale = 'day-week' | 'week-month' | 'month-quarter';
+export type ConstructionScale =
+  | 'fit'
+  | 'day-week'
+  | 'week-month'
+  | 'month-quarter';
 
 export interface ProjectEntity {
   id: string;
@@ -38,6 +42,7 @@ export type ConstructionTask = Omit<
   workArea?: string;
   wbs?: string;
   resourceName?: string;
+  schedulerResourceIds?: readonly string[];
   originalStatus?: string;
   statusLabel?: string;
   legacyPushToMaster?: string;

@@ -123,6 +123,25 @@ const SPREADSHEET_STATUS_BADGE_STYLES = {
   Blocked: { backgroundColor: '#fef2f2', color: '#b91c1c' },
 } as const;
 
+const SPREADSHEET_DEPARTMENT_BADGE_STYLES = Object.fromEntries(
+  Object.entries({
+    Marketing: ['#fbe1ec', '#9b1f55'],
+    Sales: ['#ddeafe', '#1e4fa8'],
+    Support: ['#ddf1fc', '#075985'],
+    Research: ['#eae4fd', '#5b33b6'],
+    Operations: ['#ecedf0', '#374151'],
+    Finance: ['#dcf3e5', '#11633c'],
+    Platform: ['#d6f2ee', '#0f5f57'],
+    Services: ['#fcefc9', '#8a5300'],
+  }).map(([department, [background, foreground]]) => [
+    department,
+    {
+      backgroundColor: `light-dark(${background}, color-mix(in srgb, ${foreground} 30%, var(--rv-ui-surface)))`,
+      color: `light-dark(${foreground}, ${background})`,
+    },
+  ]),
+);
+
 const SPREADSHEET_RANGE_CONTROLS = [
   { type: 'number', key: 'minValue', label: 'Minimum', step: 1 },
   { type: 'number', key: 'maxValue', label: 'Maximum', step: 1 },
@@ -142,6 +161,7 @@ export function createSpreadsheetColumns(
       spreadsheetHeaderIconType: 'string',
       filter: ['selection'],
       flash: true,
+      badgeStyles: SPREADSHEET_DEPARTMENT_BADGE_STYLES,
       cellTemplate: departmentTemplate,
       cellProperties: () => ({ class: 'spreadsheet-cell-department' }),
     },
@@ -255,8 +275,8 @@ export function createSpreadsheetColumns(
       label: (value) => String(value),
     },
     {
-      config: { popupClassName: 'spreadsheet-department-dropdown' },
       syncCellTemplate: true,
+      cellTemplate: badgeRenderer,
     },
   );
   const statusDropdown = createNamedRangeDropdown('StatusList', {
@@ -547,6 +567,15 @@ function currencyColumn(
     cellProperties: createSpreadsheetNumberCellProperties(
       validation.cellProperties,
     ),
+    excelExport: {
+      cellProperties: ({ value }) => {
+        if (typeof value !== 'string' || !value.trim()) return;
+        const numeric = Number(value);
+        return Number.isFinite(numeric)
+          ? { value: numeric, type: Number }
+          : undefined;
+      },
+    },
     validate: isNonNegativeNumber,
     validationTooltip: (value) =>
       isNonNegativeNumber(value) ? undefined : 'Enter a non-negative number.',
@@ -579,12 +608,20 @@ function currencyTemplate(h: any, { value }: { value?: unknown }) {
   return h('span', { class: 'spreadsheet-money' }, formatCurrencyValue(value));
 }
 
-function departmentTemplate(h: any, { value }: { value?: unknown }) {
+const departmentTemplate: NonNullable<ColumnRegular['cellTemplate']> = (
+  h,
+  schema,
+  additionalData,
+) => {
+  const { type, value } = schema;
   if (value === '' || value === null || value === undefined) {
     return '';
   }
-  return h('span', { class: 'spreadsheet-department-tag' }, String(value));
-}
+  if (type === 'rowPinEnd') {
+    return String(value);
+  }
+  return badgeRenderer?.(h, schema, additionalData);
+};
 
 function spreadsheetActualsCollapsedCellTemplate(
   _h: any,

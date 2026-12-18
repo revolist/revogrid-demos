@@ -87,7 +87,6 @@ test('clears only the Grid at Scale workspace key', () => {
 
 test('does not mark a saved workspace dirty when sorting is repeated', async () => {
   const grid = new EventTarget();
-  grid.getColumns = async () => [{ prop: 'name', size: 210 }];
   let dirty = 0;
   const controller = createHRWorkspaceController(
     grid,
@@ -110,5 +109,66 @@ test('does not mark a saved workspace dirty when sorting is repeated', async () 
   assert.equal(dirty, 1);
   sorting('desc');
   assert.equal(dirty, 2);
+  controller.destroy();
+});
+
+test('saves the reordered and resized layout from the grid events', async () => {
+  const storage = createStorage();
+  const grid = new EventTarget();
+  const controller = createHRWorkspaceController(grid, {}, () => {}, storage);
+  grid.dispatchEvent(
+    new CustomEvent('aftercolumnresize', {
+      detail: { 0: { prop: 'name', size: 270 } },
+    }),
+  );
+  grid.dispatchEvent(
+    new CustomEvent('columndragend', {
+      detail: { columns: [{ prop: 'company' }, { prop: 'name' }] },
+    }),
+  );
+
+  const saved = await controller.save({ rowCount: 10000, theme: 'ocean' });
+  assert.deepEqual(saved.columnOrder, ['company', 'name']);
+  assert.deepEqual(saved.columnWidths, { name: 270 });
+  assert.deepEqual(loadHRWorkspace(storage), saved);
+  controller.destroy();
+});
+
+test('saves the replacement column layout and keeps other view settings', async () => {
+  const storage = createStorage();
+  const grid = new EventTarget();
+  const sorting = { columns: [{ prop: 'name', order: 'asc' }] };
+  const filter = { collection: { name: { type: 'contains', value: 'Ada' } } };
+  const controller = createHRWorkspaceController(
+    grid,
+    {
+      columnOrder: ['company', 'name'],
+      columnWidths: { name: 270 },
+      sorting,
+      filter,
+    },
+    () => {},
+    storage,
+  );
+  grid.dispatchEvent(
+    new CustomEvent('aftercolumnsset', {
+      detail: {
+        columns: {
+          columns: {
+            rgCol: [
+              { prop: 'name', size: 210 },
+              { prop: 'company', size: 150 },
+            ],
+          },
+        },
+      },
+    }),
+  );
+
+  const saved = await controller.save({ rowCount: 10000, theme: 'ocean' });
+  assert.deepEqual(saved.columnOrder, ['name', 'company']);
+  assert.deepEqual(saved.columnWidths, { name: 210, company: 150 });
+  assert.deepEqual(saved.sorting, sorting);
+  assert.deepEqual(saved.filter, filter);
   controller.destroy();
 });

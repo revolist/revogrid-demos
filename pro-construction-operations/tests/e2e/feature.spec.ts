@@ -279,6 +279,10 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
     await shell.evaluate((element) => getComputedStyle(element).color),
   );
   await expect(
+    page.getByRole('button', { name: 'Fit project', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('tab', { name: 'Days', exact: true }).click();
+  await expect(
     page.getByRole('tab', { name: 'Days', selected: true }),
   ).toBeVisible();
   await expect
@@ -525,9 +529,41 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
       ),
     )
     .toEqual({ enabled: true, minEventHeight: 24 });
+  const coatingsSelector =
+    '.event-scheduler-event[data-event-scheduler-resource-id="resource:coatings-supplier"]';
+  const coatingsBars = scheduler.locator(coatingsSelector);
+  await expect(coatingsBars).toHaveCount(2);
+  await expect(
+    coatingsBars.getByText('Powder coat - batch 1', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    coatingsBars.getByText('Delivery - balustrade panels batch 1', {
+      exact: true,
+    }),
+  ).toBeVisible();
+  const coatingsBookings = await scheduler.evaluate((element: any) => {
+    const bookings = element.eventSchedulerEvents.filter(
+      (event: any) => event.resourceId === 'resource:coatings-supplier',
+    );
+    return {
+      ids: bookings.map((event: any) => event.id),
+      overlap:
+        Math.max(
+          ...bookings.map((event: any) => Date.parse(event.startDateTime)),
+        ) <
+        Math.min(
+          ...bookings.map((event: any) => Date.parse(event.endDateTime)),
+        ),
+    };
+  });
+  expect(coatingsBookings.ids).toEqual([
+    'task:2801:13',
+    'task:2801:lookahead:2',
+  ]);
+  expect(coatingsBookings.overlap).toBe(true);
   const filledConflict = scheduler
     .locator(
-      '.event-scheduler-event.construction-fabrication__scheduler-conflict-fill',
+      `${coatingsSelector}.construction-fabrication__scheduler-conflict-fill`,
     )
     .first();
   await expect(filledConflict).toBeVisible();
@@ -543,20 +579,16 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
   expect(conflictVisual.background).not.toBe('rgba(0, 0, 0, 0)');
   expect(conflictVisual.boxShadow).not.toContain('0px 0px 0px 4px');
 
-  const workshopBars = scheduler.locator(
-    '.event-scheduler-event[data-event-scheduler-resource-id="resource:workshop-crew"]',
-  );
   const managerBar = scheduler
     .locator(
       '.event-scheduler-event[data-event-scheduler-resource-id="resource:project-manager"]',
     )
     .first();
-  await expect(workshopBars).toHaveCount(3);
   await expect(managerBar).toBeVisible();
   const adaptiveRows = await scheduler.evaluate((element) => {
     const denseBars = Array.from(
       element.querySelectorAll<HTMLElement>(
-        '.event-scheduler-event[data-event-scheduler-resource-id="resource:workshop-crew"]',
+        '.event-scheduler-event[data-event-scheduler-resource-id="resource:coatings-supplier"]',
       ),
     );
     const sparseBar = element.querySelector<HTMLElement>(
@@ -599,7 +631,7 @@ test('drills from company master into Gantt, Look-Ahead, and the resource Schedu
   expect(adaptiveRows.denseRowHeight).toBeGreaterThan(
     adaptiveRows.sparseRowHeight,
   );
-  expect(adaptiveRows.sparseRowHeight).toBeCloseTo(44, 0);
+  expect(adaptiveRows.sparseRowHeight).toBeCloseTo(48, 0);
   expect(Math.min(...adaptiveRows.barHeights)).toBeGreaterThanOrEqual(24);
   expect(
     Math.max(

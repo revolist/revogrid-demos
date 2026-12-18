@@ -40,6 +40,7 @@ import {
   gridColumnTypes,
   gridColumns,
   createKanbanConfig,
+  planningKanbanCardEditor,
   planningFilterDropdowns,
   planningFilterConfig,
   planningDataGridFormatting,
@@ -67,6 +68,7 @@ type PlanningGridProps = React.ComponentProps<typeof RevoGrid> & {
   eventScheduler?: typeof schedulerConfig;
   eventSchedulerResources?: typeof schedulerResources;
   kanban?: ReturnType<typeof createKanbanConfig>;
+  kanbanCardEditorDialog?: typeof planningKanbanCardEditor;
   rowSelect?: { rowOrder: boolean };
   filter?: ColumnFilterConfig;
   onGridedit?: (event: CustomEvent<PlanningEditDetail>) => void;
@@ -369,6 +371,7 @@ export default function PlanningViews() {
           source={visibleTasks}
           columns={gridColumns}
           kanban={kanbanConfig}
+          kanbanCardEditorDialog={planningKanbanCardEditor}
           filter={filterConfigs.kanban}
           onFilterastchange={(event) => {
             if (event.detail.origin === 'ui') {

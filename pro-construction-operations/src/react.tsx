@@ -10,7 +10,13 @@ import {
   ToolbarSeparator,
   Tooltip,
 } from '@revolist/ui/react';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
 import {
   currentTheme,
@@ -22,6 +28,10 @@ import {
 } from './shared/data/projections';
 import { moveLookAheadPeriod } from './shared/data/updates';
 import { applySchedulerTaskChanges } from './shared/scheduler/updates';
+import {
+  fitConstructionTimeline,
+  fitInitialConstructionTimeline,
+} from './shared/gantt/timeline';
 import {
   allowsLookAheadGesture,
   applyConstructionTaskChange,
@@ -84,6 +94,7 @@ function Button({
 }
 
 export default function ConstructionFabricationGanttDemo() {
+  const workspace = useRef<HTMLElement>(null);
   const initial = useMemo(createConstructionWorkspaceState, []);
   const [view, setView] = useState<ConstructionView>(initial.view);
   const [selectedProject, setSelectedProject] = useState(
@@ -93,7 +104,7 @@ export default function ConstructionFabricationGanttDemo() {
   const [filters, setFilters] = useState(initial.filters);
   const [projectDepartment, setProjectDepartment] =
     useState<ProjectDepartmentFilter>('all');
-  const [scale, setScale] = useState<ConstructionScale>('day-week');
+  const [scale, setScale] = useState<ConstructionScale>(initial.scale);
   const [tasks, setTasks] = useState<ConstructionTask[]>(initial.tasks);
   const [activeSource, setActiveSource] = useState<ConstructionTask[]>(() =>
     constructionSource(initial),
@@ -152,6 +163,7 @@ export default function ConstructionFabricationGanttDemo() {
   const openProject = useCallback(
     (projectRef: string) => {
       setSelectedProject(projectRef);
+      setScale('fit');
       setExpandedRowIds(expansionFor('project', projectRef));
       setView('project');
       setResourcesOpen(false);
@@ -167,6 +179,7 @@ export default function ConstructionFabricationGanttDemo() {
       projectName,
       // Keep this reference stable while Gantt applies a task-store patch.
       sourceForView: () => activeSource,
+      getGrid: () => workspace.current?.querySelector('revo-grid') ?? undefined,
       openProject,
       setTasks,
       setExpandedRowIds,
@@ -219,7 +232,21 @@ export default function ConstructionFabricationGanttDemo() {
     if (view === 'lookahead') setFilters({ ...DEFAULT_LOOK_AHEAD_FILTERS });
     else setProjectDepartment('all');
   };
+  const fitTimeline = () => {
+    if (scale !== 'fit') {
+      setScale('fit');
+      return;
+    }
+    const grid = workspace.current?.querySelector('revo-grid');
+    if (grid) void fitConstructionTimeline(grid);
+  };
   const gridEvents = {
+    onAftergridrender: (event: CustomEvent) => {
+      void fitInitialConstructionTimeline(
+        event.target as HTMLRevoGridElement,
+        state,
+      );
+    },
     'onTree-state-changed': (
       event: CustomEvent<{ expandedRowIds: Set<string> }>,
     ) => setExpandedRowIds(new Set(event.detail.expandedRowIds)),
@@ -262,6 +289,7 @@ export default function ConstructionFabricationGanttDemo() {
 
   return (
     <section
+      ref={workspace}
       className={`construction-fabrication construction-fabrication--${view}${isDark ? ' construction-fabrication--dark' : ''}`}
       aria-label="Construction and Fabrication Operations"
     >
@@ -284,6 +312,7 @@ export default function ConstructionFabricationGanttDemo() {
               onClick={() => {
                 setExpandedRowIds(new Set());
                 setView('master');
+                setScale('fit');
                 setResourcesOpen(false);
               }}
             >
@@ -314,6 +343,17 @@ export default function ConstructionFabricationGanttDemo() {
               2-week Look-Ahead
             </span>
           </>
+        )}
+        {view === 'project' && !resourcesOpen && (
+          <div className="construction-fabrication__fit">
+            <Button
+              active={scale === 'fit'}
+              title="Show the full schedule"
+              onClick={fitTimeline}
+            >
+              Fit project
+            </Button>
+          </div>
         )}
       </nav>
 

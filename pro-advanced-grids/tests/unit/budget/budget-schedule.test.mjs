@@ -17,6 +17,7 @@ test('forecast extends a time-based line by its projected hours', () => {
     unit: 'Hours',
     units: 96,
     rate: 150,
+    baseFee: 0,
     actual: 13200,
     remaining: 3000,
   };
@@ -36,6 +37,7 @@ test('completed and unstarted work respect their planned dates', () => {
       unit: 'Hours',
       units: 120,
       rate: 150,
+      baseFee: 0,
       actual: 16800,
       remaining: 0,
     }),
@@ -48,6 +50,7 @@ test('completed and unstarted work respect their planned dates', () => {
       unit: 'Fixed fee',
       units: 1,
       rate: 8000,
+      baseFee: 0,
       actual: 0,
       remaining: 8000,
     }),
@@ -57,6 +60,24 @@ test('completed and unstarted work respect their planned dates', () => {
     scheduleGeometry({ start: 163, plannedEnd: 181, finish: 181 }, false)
       .elapsedWidth,
     0,
+  );
+});
+test('a budgeted fixed fee leaves the planned finish of unstarted hours unchanged', () => {
+  const planned = {
+    start: 162,
+    plannedEnd: 172,
+    unit: 'Hours',
+    units: 10,
+    rate: 100,
+    actual: 0,
+  };
+  assert.equal(
+    projectedFinish({ ...planned, baseFee: 0, remaining: 1000 }),
+    172,
+  );
+  assert.equal(
+    projectedFinish({ ...planned, baseFee: 50, remaining: 1050 }),
+    172,
   );
 });
 test('sorting keeps missing values last in both directions', () => {
@@ -82,7 +103,8 @@ test('health compares spending to both forecast and elapsed time', () => {
 test('billed activities fit the authored schedule and completed work ends after billing', async () => {
   const { budgetActivityFixtures } =
     await import('../../../src/examples/budget/data/budget-activity-fixtures.ts');
-  const { referenceSchedule } = await import('../../../src/examples/budget/budget-reference-schedule.ts');
+  const { referenceSchedule } =
+    await import('../../../src/examples/budget/budget-reference-schedule.ts');
   const epoch = Date.UTC(2026, 7, 1);
   for (const [name, line] of Object.entries(budgetActivityFixtures)) {
     const schedule = referenceSchedule[name];

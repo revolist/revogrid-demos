@@ -51,6 +51,7 @@ const showcaseGroups = [
       'advanced:patient-cohorts',
       'category-forecast',
       'ai-agent',
+      'excel-workbook',
       'ecommerce',
     ],
   },
@@ -241,6 +242,7 @@ function legacyRedirect(showcase) {
 // Product demos remain independently runnable; the gallery supplies a common frame
 // around examples that do not already provide their own demo shell.
 const framedByDemo = new Set([
+  'excel-workbook',
   'ai-agent',
   'pivot',
   'advanced-grids',

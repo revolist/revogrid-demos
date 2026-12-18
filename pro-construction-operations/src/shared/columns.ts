@@ -10,7 +10,10 @@ import {
   renderBadgeValue,
 } from '@revolist/revogrid-pro';
 import '../../../composables/pro-compact-badges';
-import { workingDurationDays } from './data/duration';
+import {
+  formatWorkingDurationDays,
+  workingDurationDays,
+} from './data/duration';
 import { constructionResourceForName } from './data/model';
 import { resolveConstructionHierarchyRole } from './services/presentation';
 import type { ConstructionTask, ConstructionView } from './types';
@@ -22,12 +25,6 @@ interface ConstructionColumnOptions {
 }
 
 const DATE_COLUMN_SIZE = 130;
-
-const durationFormat = new Intl.NumberFormat(undefined, {
-  style: 'unit',
-  unit: 'day',
-  unitDisplay: 'long',
-});
 
 const statusTones: Record<string, string> = {
   Blocked: 'danger',
@@ -129,7 +126,7 @@ export function createConstructionColumns(
     ...createDefaultTaskTableColumn('name'),
     name: view === 'master' ? 'Project / schedule' : 'Activity',
     filter: ['string', FIlTER_SELECTION],
-    size: view === 'lookahead' ? 280 : view === 'project' ? 255 : 245,
+    size: view === 'lookahead' ? 340 : view === 'project' ? 320 : 300,
     rowDrag: false,
     columnProperties: () => ({
       class: 'construction-fabrication__activity-header',
@@ -140,6 +137,7 @@ export function createConstructionColumns(
         'span',
         {
           class: `construction-fabrication__activity construction-fabrication__activity--${role}`,
+          title: String(model.name),
         },
         [projectNameTemplate(h, model)],
       );
@@ -191,7 +189,7 @@ export function createConstructionColumns(
     step: 1,
     cellParser: (model: ConstructionTask) => workingDurationDays(model),
     cellTemplate: (_h: unknown, { model }: { model: ConstructionTask }) =>
-      durationFormat.format(workingDurationDays(model)),
+      formatWorkingDurationDays(model),
   };
   const progressColumn = {
     prop: 'percentDone',
@@ -246,7 +244,7 @@ export function createConstructionColumns(
   if (view === 'lookahead') {
     return [
       nameColumn,
-      departmentColumn,
+      resourceColumn,
       {
         prop: 'workArea',
         name: 'Work area',
@@ -254,7 +252,7 @@ export function createConstructionColumns(
         readonly: true,
         filter: [FIlTER_SELECTION],
       },
-      resourceColumn,
+      departmentColumn,
       startColumn,
       finishColumn,
       durationColumn,

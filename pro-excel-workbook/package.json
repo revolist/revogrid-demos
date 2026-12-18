@@ -1,0 +1,52 @@
+{
+  "name": "revogrid-demo-pro-excel-workbook",
+  "version": "1.0.0",
+  "description": "A four-sheet financial planning workbook built with RevoGrid Pro.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "test": "node --import tsx --test tests/*.test.ts",
+    "dev": "pnpm dev:ts",
+    "dev:ts": "vite --mode ts",
+    "dev:react": "vite --mode react",
+    "dev:vue": "vite --mode vue",
+    "dev:angular": "vite --mode angular",
+    "build": "pnpm build:ts",
+    "build:ts": "vite build --mode ts",
+    "build:react": "vite build --mode react",
+    "build:vue": "vite build --mode vue",
+    "build:angular": "vite build --mode angular"
+  },
+  "dependencies": {
+    "@angular/common": "22.2.0",
+    "@angular/compiler": "22.2.0",
+    "@angular/core": "22.2.0",
+    "@angular/platform-browser": "22.2.0",
+    "@revolist/angular-datagrid": "4.34.0",
+    "@revolist/react-datagrid": "4.34.0",
+    "@revolist/revogrid": "4.34.0",
+    "@revolist/revogrid-pro": "npm:@revolist/rv-pro-trial@4.11.1",
+    "@revolist/vue3-datagrid": "4.34.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.4.0",
+    "vue": "^3.5.21",
+    "zone.js": "~0.15.0",
+    "exceljs": "4.4.0",
+    "@revolist/ui": "4.11.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "sass-embedded": "^1.83.4",
+    "tsx": "^4.21.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.8"
+  }
+}

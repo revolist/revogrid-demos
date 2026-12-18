@@ -38,6 +38,7 @@ import {
   gridColumnTypes,
   gridColumns,
   createKanbanConfig,
+  planningKanbanCardEditor,
   planningFilterDropdowns,
   planningFilterConfig,
   planningDataGridFormatting,
@@ -264,6 +265,7 @@ import {
             [source]="tasks"
             [columns]="gridColumns"
             [kanban]="kanbanConfig"
+            [kanbanCardEditorDialog]="kanbanCardEditorDialog"
             [filter]="kanbanFilterConfig"
             (gridedit)="handlePlanningEdit($event)"
             (filterastchange)="
@@ -354,6 +356,7 @@ export class PlanningViewsGridComponent {
   readonly ganttTaskEditorDialog = ganttTaskEditorDialog;
   ganttDependencyState = [...ganttDependencies];
   readonly kanbanConfig = createKanbanConfig();
+  readonly kanbanCardEditorDialog = planningKanbanCardEditor;
   readonly ganttResources = ganttResources;
   readonly schedulerConfig = schedulerConfig;
   readonly calendarConfig = calendarConfig;
