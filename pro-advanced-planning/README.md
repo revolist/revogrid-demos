@@ -4,6 +4,10 @@ An integrated Data Grid, Kanban board, Gantt, Scheduler, and Calendar demo
 backed by one canonical task store. Switch between each planning surface to
 see committed edits carried into the next view.
 
+## Embedded production planning
+
+Open `/production.html` from the demo server to simulate a CNC outage, compare recovery plans and approve a revision across the order, timeline, machine and workload views. See the [integration guide](./docs/production-planning-integration.md), [capability audit](./docs/production-planning-audit.md) [performance report](./docs/production-planning-performance.md), and [90-second tour](./docs/production-planning-sales-demo.md).
+
 ## Shared source and edit synchronization
 
 Every planning view receives the same application-owned task records. One
@@ -39,10 +43,10 @@ The repository includes `.npmrc` for the public `@revolist` trial registry, so
 no token or npm login is required. This example installs these trial packages
 under the production import names:
 
-- `@revolist/revogrid-pro` → `@revolist/rv-pro-trial@4.11.0`
-- `@revolist/kanban` → `@revolist/kanban-trial@4.11.0`
-- `@revolist/gantt` → `@revolist/gantt-trial@4.11.0`
-- `@revolist/scheduler` → `@revolist/scheduler-trial@4.11.0`
+- `@revolist/revogrid-pro` → `@revolist/rv-pro-trial@4.11.1`
+- `@revolist/kanban` → `@revolist/kanban-trial@4.11.1`
+- `@revolist/gantt` → `@revolist/gantt-trial@4.11.1`
+- `@revolist/scheduler` → `@revolist/scheduler-trial@4.11.1`
 
 ```bash
 git clone https://github.com/revolist/revogrid-demos.git

@@ -269,7 +269,10 @@ export function galleryDemoHtml(html, showcase) {
   const addButton = projectHeader
     ? '<button class="rv-btn rv-btn-primary rv-btn-icon gallery-project-add" type="button" aria-label="New project" title="New project"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>'
     : '';
-  const frame = `<main class="standalone-demo-shell gallery-demo-shell${projectHeader ? ' gallery-project-shell' : ''}"><header class="standalone-demo-shell__heading">${addButton}<div><h1>${escapeHtml(showcaseTitle(showcase))}</h1><p>${escapeHtml(demoSummary(showcase))}</p></div></header><div class="standalone-demo-shell__body"><div id="app"></div></div></main>`;
+  const productionLink = showcase.slug === 'planning'
+    ? '<a class="rv-btn rv-btn-secondary" href="./production.html">Embedded production planning</a>'
+    : '';
+  const frame = `<main class="standalone-demo-shell gallery-demo-shell${projectHeader ? ' gallery-project-shell' : ''}"><header class="standalone-demo-shell__heading">${addButton}<div><h1>${escapeHtml(showcaseTitle(showcase))}</h1><p>${escapeHtml(demoSummary(showcase))}</p></div>${productionLink}</header><div class="standalone-demo-shell__body"><div id="app"></div></div></main>`;
   const wrapped = html.replace(/<main\s+id=["']app["']\s*><\/main>/, frame);
   if (wrapped === html)
     throw new Error(`Cannot locate demo host for ${showcase.slug}`);

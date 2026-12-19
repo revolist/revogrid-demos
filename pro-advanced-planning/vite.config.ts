@@ -23,7 +23,9 @@ export default defineConfig(async ({ mode }) => {
       rollupOptions: {
         input: {
           showcase: fileURLToPath(new URL('./index.html', import.meta.url)),
-          production: fileURLToPath(new URL('./production.html', import.meta.url)),
+          production: fileURLToPath(
+            new URL('./production.html', import.meta.url),
+          ),
         },
       },
     },
