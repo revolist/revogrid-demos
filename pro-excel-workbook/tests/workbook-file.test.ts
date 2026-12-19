@@ -6,16 +6,21 @@ import {
   removeWorksheetReferences,
   updateWorksheetReferences,
 } from '../src/model';
-import { readWorkbook, writeWorkbook } from '../src/workbook-file';
+import {
+  downloadWorkbook,
+  readWorkbook,
+  writeWorkbook,
+} from '../src/workbook-file';
 
 async function open(workbook: ExcelJS.Workbook) {
   const file = new File([await workbook.xlsx.writeBuffer()], 'budget.xlsx');
-  return readWorkbook(file);
+  return readWorkbook(file, new ExcelJS.Workbook());
 }
 
 async function reopen(sheets: Awaited<ReturnType<typeof readWorkbook>>) {
   const file = new ExcelJS.Workbook();
-  await file.xlsx.load(await (await writeWorkbook(sheets)).arrayBuffer());
+  const blob = await writeWorkbook(sheets, new ExcelJS.Workbook());
+  await file.xlsx.load(await blob.arrayBuffer());
   return file;
 }
 
@@ -166,5 +171,52 @@ test('exports worksheet visibility changes while preserving very hidden workshee
   assert.deepEqual(
     result.worksheets.map((sheet) => sheet.state),
     ['hidden', 'visible', 'veryHidden'],
+  );
+});
+
+test('preserves the cache on an unchanged imported formula with an unresolved name', async () => {
+  const workbook = new ExcelJS.Workbook();
+  workbook.addWorksheet('Budget').getCell('A1').value = {
+    formula: 'ExternalRate',
+    result: 17,
+  };
+  const sheets = await open(workbook);
+  const result = (await reopen(sheets)).getWorksheet('Budget')!.getCell('A1');
+  assert.equal(result.formula, 'ExternalRate');
+  assert.equal(result.result, 17);
+});
+
+test('revokes the generated URL if dispatching the download throws', async (t) => {
+  const failure = new Error('Download click failed');
+  const url = 'blob:workbook';
+  const workbook = new ExcelJS.Workbook();
+  workbook.addWorksheet('Budget').getCell('A1').value = 1;
+  const sheets = await open(workbook);
+  const create = t.mock.method(URL, 'createObjectURL', () => url);
+  const revoke = t.mock.method(URL, 'revokeObjectURL', () => {});
+  const document = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: {
+      createElement: () => ({
+        click: () => {
+          throw failure;
+        },
+      }),
+    },
+  });
+  t.after(() => {
+    if (document) Object.defineProperty(globalThis, 'document', document);
+    else Reflect.deleteProperty(globalThis, 'document');
+  });
+
+  await assert.rejects(
+    downloadWorkbook(sheets, 'test.xlsx', async () => new ExcelJS.Workbook()),
+    failure,
+  );
+  assert.equal(create.mock.callCount(), 1);
+  assert.deepEqual(
+    revoke.mock.calls.map(({ arguments: args }) => args),
+    [[url]],
   );
 });

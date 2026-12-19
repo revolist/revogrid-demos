@@ -39,7 +39,6 @@ revogrid-demos/
 ├── pro-tree-data/             # retained hierarchical data showcase
 ├── pro-advanced-planning/     # retained planning suite
 ├── pro-construction-operations/ # retained construction operations suite
-├── pro-construction-gantt-simple/ # one-Gantt construction portfolio
 ├── gallery/                   # visual system and retained metadata
 └── scripts/                   # setup, build, test, media delegation
 ```
@@ -67,9 +66,10 @@ initializes them and advances every checkout to the latest remote `main`.
 | Pro Advanced | Gantt                                 | [`revolist/gantt`](https://github.com/revolist/gantt)               | [`gantt.rv-grid.com`](https://gantt.rv-grid.com/)                                       |
 | Pro Advanced | Kanban                                | [`revolist/kanban`](https://github.com/revolist/kanban)             | [`kanban.rv-grid.com`](https://kanban.rv-grid.com/demo/)                                |
 | Pro Advanced | Scheduler                             | [`revolist/scheduler`](https://github.com/revolist/scheduler)       | [`scheduler.rv-grid.com`](https://scheduler.rv-grid.com/demo/)                          |
+| Pro Advanced | ERP Production Planning | [`revolist/gantt`](https://github.com/revolist/gantt/tree/main/src/use-cases/erp) | [`/erp-planning/`](https://example.rv-grid.com/erp-planning/) |
+| Pro Advanced | Production Planning & Outage Recovery | [`pro-advanced-planning`](./pro-advanced-planning/) | [`/production-planning/`](https://example.rv-grid.com/production-planning/) |
 | Pro Advanced | Unified Planning Suite                | [`pro-advanced-planning`](./pro-advanced-planning/)                 | [`/planning/`](https://example.rv-grid.com/planning/)                                   |
 | Pro Advanced | Construction + Fabrication Operations | [`pro-construction-operations`](./pro-construction-operations/)     | [`/construction-operations/`](https://example.rv-grid.com/construction-operations/)     |
-| Pro Advanced | Construction Gantt: Simple Portfolio  | [`pro-construction-gantt-simple`](./pro-construction-gantt-simple/) | [`/construction-gantt-simple/`](https://example.rv-grid.com/construction-gantt-simple/) |
 
 The gallery links directly to demos at `/<showcase>/demo/`. Older
 `/<showcase>/` links redirect to the corresponding demo. Feature live-demo

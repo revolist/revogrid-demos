@@ -41,7 +41,7 @@ test('feature repositories track their public main branches', async () => {
 
 test('child metadata is complete and remains the source for feature copy', async () => {
   const catalog = await loadCatalog();
-  assert.equal(catalog.length, 23);
+  assert.equal(catalog.length, 24);
   for (const slug of featureSlugs) {
     const showcase = catalog.find((entry) => entry.slug === slug);
     assert.ok(showcase);
@@ -63,7 +63,7 @@ test('gallery publishes canonical demos and legacy redirects', async () => {
   const manifest = JSON.parse(
     await readFile(join(output, 'manifest.json'), 'utf8'),
   );
-  assert.equal(manifest.showcases.length, 23);
+  assert.equal(manifest.showcases.length, 24);
   for (const showcase of manifest.showcases) {
     const redirect = await readFile(
       join(output, showcase.slug, 'index.html'),
@@ -77,6 +77,11 @@ test('gallery publishes canonical demos and legacy redirects', async () => {
     await readFile(join(output, 'CNAME'), 'utf8'),
     'example.rv-grid.com\n',
   );
+});
+
+test('ERP gallery entry opens the ERP Gantt use case', async () => {
+  const html = await readFile(join(output, 'erp-planning/demo/index.html'), 'utf8');
+  assert.match(html, /industry-erp/);
 });
 
 test('all generated internal links and media references resolve', async () => {

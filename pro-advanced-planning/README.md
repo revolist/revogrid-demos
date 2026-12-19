@@ -78,3 +78,7 @@ _Click the animated preview to open the full-quality MP4._
 Kanban, Gantt Charts, Event Scheduler, and Calendar all map the existing task
 fields directly. The plain data grid keeps standard editing, range selection,
 resizing, filtering, sorting, and column-moving behavior.
+
+## Embedded production planning
+
+Open `/production.html` from the demo server to simulate a CNC outage, compare recovery plans and approve a revision across the order, timeline, machine and workload views. See the [integration guide](./docs/production-planning-integration.md), [capability audit](./docs/production-planning-audit.md) [performance report](./docs/production-planning-performance.md), and [90-second tour](./docs/production-planning-sales-demo.md).

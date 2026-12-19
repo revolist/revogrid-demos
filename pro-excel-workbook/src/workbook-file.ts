@@ -1,5 +1,10 @@
 import { calculateFormulaWorkbook } from '@revolist/revogrid-pro';
-import type { Cell, CellErrorValue, CellValue as ExcelValue } from 'exceljs';
+import type {
+  Cell,
+  CellErrorValue,
+  CellValue as ExcelValue,
+  Workbook,
+} from 'exceljs';
 import {
   columnLetter,
   formulaSheets,
@@ -49,12 +54,13 @@ function readCell(cell: Cell): CellValue {
   return null;
 }
 
-export async function readWorkbook(file: File): Promise<Sheet[]> {
+export async function readWorkbook(
+  file: File,
+  workbook: Workbook,
+): Promise<Sheet[]> {
   if (!file.name.toLowerCase().endsWith('.xlsx') || file.size > maxFileSize) {
     throw new Error('Choose an .xlsx workbook under 10 MB.');
   }
-  const { default: ExcelJS } = await import('exceljs');
-  const workbook = new ExcelJS.Workbook();
   const source = await file.arrayBuffer();
   await workbook.xlsx.load(source);
   let cells = 0;
@@ -170,9 +176,10 @@ function writeCell(
   }
 }
 
-export async function writeWorkbook(sheets: readonly WorkbookSheet[]) {
-  const { default: ExcelJS } = await import('exceljs');
-  const workbook = new ExcelJS.Workbook();
+export async function writeWorkbook(
+  sheets: readonly WorkbookSheet[],
+  workbook: Workbook,
+) {
   const source = sheets.find((sheet) => sheet[importedSheet])?.[importedSheet]
     ?.file;
   if (source) await workbook.xlsx.load(source);
@@ -267,6 +274,11 @@ export async function writeWorkbook(sheets: readonly WorkbookSheet[]) {
           ('formula' in existing || 'sharedFormula' in existing)
             ? existing
             : undefined;
+        // Keep Excel's cached result when the local evaluator cannot resolve
+        // an unchanged imported formula. Excel can recalculate it on open.
+        const keepImportedResult =
+          calculated === '#ERROR' ||
+          (calculated === '#NAME?' && formula?.result !== undefined);
         if (
           original &&
           !changed &&
@@ -283,11 +295,11 @@ export async function writeWorkbook(sheets: readonly WorkbookSheet[]) {
           writeCell(
             cell,
             raw,
-            calculated === '#ERROR' ? formula.result : result,
+            keepImportedResult ? formula.result : result,
           );
         } else if (!original || changed) {
           writeCell(cell, raw ?? null, result);
-        } else if (isFormula(raw) && calculated !== '#ERROR' && formula) {
+        } else if (isFormula(raw) && !keepImportedResult && formula) {
           cell.value = { ...formula, result };
         }
         if (format) cell.numFmt = format;
@@ -314,15 +326,23 @@ export async function writeWorkbook(sheets: readonly WorkbookSheet[]) {
 export async function downloadWorkbook(
   sheets: readonly Sheet[],
   filename: string,
+  createWorkbook: () => Promise<Workbook>,
   signal?: AbortSignal,
 ) {
   signal?.throwIfAborted();
-  const workbook = await writeWorkbook(sheets);
+  const workbook = await createWorkbook();
   signal?.throwIfAborted();
-  const url = URL.createObjectURL(workbook);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
+  const blob = await writeWorkbook(sheets, workbook);
+  signal?.throwIfAborted();
+  const url = URL.createObjectURL(blob);
+  try {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

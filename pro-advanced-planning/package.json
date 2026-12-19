@@ -18,7 +18,11 @@
     "build:react": "vite build --mode react",
     "build:vue": "vite build --mode vue",
     "build:angular": "vite build --mode angular",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:production": "vue-tsc -p tsconfig.production.json",
+    "test:production": "node --test tests/production-model.test.mjs",
+    "test:production:browser": "playwright test -c playwright.production.config.ts",
+    "benchmark:production": "node tests/production-benchmark.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "7.3.1",
@@ -28,12 +32,12 @@
     "@angular/platform-browser": "22.2.0",
     "@angular/platform-browser-dynamic": "22.2.0",
     "@revolist/angular-datagrid": "4.34.0",
-    "@revolist/gantt": "npm:@revolist/gantt-trial@4.11.0",
-    "@revolist/kanban": "npm:@revolist/kanban-trial@4.11.0",
+    "@revolist/gantt": "npm:@revolist/gantt-trial@4.12.0",
+    "@revolist/kanban": "npm:@revolist/kanban-trial@4.12.0",
     "@revolist/react-datagrid": "4.34.0",
     "@revolist/revogrid": "4.34.0",
-    "@revolist/revogrid-pro": "npm:@revolist/rv-pro-trial@4.11.0",
-    "@revolist/scheduler": "npm:@revolist/scheduler-trial@4.11.0",
+    "@revolist/revogrid-pro": "npm:@revolist/rv-pro-trial@4.12.0",
+    "@revolist/scheduler": "npm:@revolist/scheduler-trial@4.12.0",
     "@revolist/vue3-datagrid": "4.34.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -41,8 +45,10 @@
     "tslib": "^2.4.0",
     "vue": "^3.5.21",
     "zone.js": "~0.15.0",
-    "@revolist/ui": "4.11.0",
-    "preact": "10.29.1"
+    "@revolist/ui": "4.12.0",
+    "preact": "10.29.1",
+    "@revolist/charts": "npm:@revolist/charts-trial@4.11.1",
+    "@revolist/pivot": "npm:@revolist/pivot-trial@4.11.1"
   },
   "devDependencies": {
     "@angular/build": "22.2.0",

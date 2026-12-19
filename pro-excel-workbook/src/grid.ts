@@ -51,6 +51,7 @@ import {
   financialTemplateFor,
   formulaSheets,
   getWorkbookFormulaNames,
+  hasWorksheetReference,
   isFormula,
   makeSheet,
   numberKind,
@@ -204,9 +205,15 @@ function makeFinancialFormulaBar(sheet: Sheet): FormulaBarControlAdapter {
       input.disabled = first.state.disabled;
       return {
         update(next) {
+          const previousKind = getKind(context);
           context = next;
           input.disabled = next.state.disabled;
-          if (host.ownerDocument.activeElement !== input) reset();
+          if (
+            getKind(next) !== previousKind ||
+            host.ownerDocument.activeElement !== input
+          ) {
+            reset();
+          }
         },
         focus() {
           input.focus();
@@ -391,7 +398,16 @@ const northstarNotes: GridNote[] = [
 export function createWorkspace() {
   let sheets = createNorthstarWorkbook();
   let active = sheets[0];
-  const adapter = new InMemoryGridNoteAdapter(northstarNotes);
+  const noteAdapters = new Map(
+    sheets.map(({ id }) => [
+      id,
+      new InMemoryGridNoteAdapter(
+        northstarNotes.filter(({ target }) =>
+          target.rowKey.startsWith(`${id}:`),
+        ),
+      ),
+    ]),
+  );
   const formats = new Map<string, DataGridFormattingRuntimeState>();
   const exportedFormats = new Map<string, Record<string, string>>();
   const historyStates = new Map<string, HistoryStorageState>();
@@ -402,6 +418,15 @@ export function createWorkspace() {
         filterAst: ReturnType<AdvanceFilterPlugin['getFilterAst']>;
       }
     | undefined;
+
+  function notesFor(sheet: Sheet) {
+    let adapter = noteAdapters.get(sheet.id);
+    if (!adapter) {
+      adapter = new InMemoryGridNoteAdapter();
+      noteAdapters.set(sheet.id, adapter);
+    }
+    return adapter;
+  }
 
   async function capture(grid: HTMLRevoGridElement) {
     // Source order is authoritative for A1, even after sorting or filtering.
@@ -436,17 +461,20 @@ export function createWorkspace() {
       const state = formatting.getState();
       formats.set(active.id, state);
       // Persist current numeric formatting alongside the values for XLSX export.
-      if (state.revision) {
-        const codes: Record<string, string> = {};
-        for (const { rowId } of active.rows) {
-          for (let column = 0; column < active.width; column++) {
-            const format = formatting.getFormat({ row: rowId, column })?.value;
-            codes[`${columnLetter(column)}${rowId + 1}`] =
-              (format && createDataGridExcelNumberFormat(format)) || 'General';
-          }
-        }
-        exportedFormats.set(active.id, codes);
+      if (!state.revision) {
+        // Undo can return to the workbook's original number formats.
+        exportedFormats.delete(active.id);
+        return;
       }
+      const codes: Record<string, string> = {};
+      for (const { rowId } of active.rows) {
+        for (let column = 0; column < active.width; column++) {
+          const format = formatting.getFormat({ row: rowId, column })?.value;
+          codes[`${columnLetter(column)}${rowId + 1}`] =
+            (format && createDataGridExcelNumberFormat(format)) || 'General';
+        }
+      }
+      exportedFormats.set(active.id, codes);
     }
   }
 
@@ -487,7 +515,11 @@ export function createWorkspace() {
     );
     for (let index = 1; ; index++) {
       const suffix = index === 1 ? ' copy' : ` copy ${index}`;
-      const candidate = name.slice(0, 31 - suffix.length) + suffix;
+      // Excel caps names at 31 UTF-16 code units. Drop a partial surrogate pair.
+      const base = name
+        .slice(0, 31 - suffix.length)
+        .replace(/[\uD800-\uDBFF]$/u, '');
+      const candidate = base + suffix;
       const key = candidate.toLowerCase();
       if (!used.has(key) && !removedIds.has(key)) return candidate;
     }
@@ -516,19 +548,18 @@ export function createWorkspace() {
     },
     async noteCounts() {
       const counts = new Map<string, number>();
-      const storage = adapter;
-      let cursor: string | undefined;
-      do {
-        const page = await storage.listNotes({ cursor, limit: 500 });
-        for (const { target } of page.items) {
-          const sheetId = target.rowKey.slice(
-            0,
-            target.rowKey.lastIndexOf(':'),
-          );
-          counts.set(sheetId, (counts.get(sheetId) ?? 0) + 1);
+      for (const [id, adapter] of noteAdapters) {
+        let count = 0;
+        let cursor: string | undefined;
+        do {
+          const page = await adapter.listNotes({ cursor, limit: 500 });
+          count += page.items.length;
+          cursor = page.nextCursor;
+        } while (cursor);
+        if (count && noteAdapters.get(id) === adapter) {
+          counts.set(id, count);
         }
-        cursor = page.nextCursor;
-      } while (cursor);
+      }
       return counts;
     },
     get active() {
@@ -677,6 +708,7 @@ export function createWorkspace() {
       }
       sheets = sheets.filter((sheet) => sheet !== removed);
       removedIds.add(id.toLowerCase());
+      noteAdapters.delete(id);
       formats.delete(id);
       exportedFormats.delete(id);
       historyStates.delete(id);
@@ -751,8 +783,9 @@ export function createWorkspace() {
         },
         dataGridFormatting: { state: formats.get(sheet.id) },
         gridNotes: {
-          adapter,
+          adapter: notesFor(sheet),
           getRowId: ({ rowId }: { rowId: number }) => `${sheet.id}:${rowId}`,
+          getRowLabel: ({ rowId }: { rowId: number }) => `Row ${rowId + 1}`,
           getCurrentUser: () => author,
         },
         dataGridContextMenu: contextMenu,
@@ -957,7 +990,7 @@ export async function goToCell(
 
 export function selectionKind(value: unknown, dropdown = false) {
   if (isFormula(value))
-    return value.includes('!') ? 'Linked formula' : 'Formula';
+    return hasWorksheetReference(value) ? 'Linked formula' : 'Formula';
   if (dropdown) return 'Dropdown list';
   if (value == null || value === '') return 'Empty cell';
   return typeof value === 'number' ? 'Input' : 'Text';

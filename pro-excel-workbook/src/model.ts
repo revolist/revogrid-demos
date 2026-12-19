@@ -87,7 +87,7 @@ const sheetReference = new RegExp(
   'gu',
 );
 const sheetCellReference = new RegExp(
-  String.raw`"(?:[^"]|"")*"|${sheetQualifier}(?:\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?|\$?[A-Z]{1,3}:\$?[A-Z]{1,3}|\$?\d+:\$?\d+)`,
+  String.raw`"(?:[^"]|"")*"|${sheetQualifier}(?:\$?([A-Z]{1,3})\$?(\d+)(?::\$?[A-Z]{1,3}\$?\d+)?|\$?[A-Z]{1,3}:\$?[A-Z]{1,3}|\$?\d+:\$?\d+)`,
   'giu',
 );
 
@@ -95,6 +95,24 @@ export function worksheetNameFromReference(token: string) {
   return token.startsWith("'")
     ? token.slice(1, -1).replaceAll("''", "'")
     : token;
+}
+
+export function firstWorksheetCellReference(value: string) {
+  for (const [, token, column, row] of value.matchAll(sheetCellReference)) {
+    if (column && row) {
+      return {
+        worksheet: worksheetNameFromReference(token),
+        address: column.toUpperCase() + row,
+      };
+    }
+  }
+}
+
+export function hasWorksheetReference(value: string) {
+  for (const [, token] of value.matchAll(sheetReference)) {
+    if (token) return true;
+  }
+  return false;
 }
 
 export function updateWorksheetReferences(

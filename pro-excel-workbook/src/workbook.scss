@@ -109,6 +109,7 @@ body {
 }
 
 .northstar-workbook {
+  container: northstar-workbook / inline-size;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -143,7 +144,7 @@ body {
   position: relative;
   z-index: 4;
   gap: 4px;
-  height: 42px;
+  min-height: 42px;
   padding: 0 12px;
 }
 .northstar-formatting {
@@ -154,7 +155,9 @@ body {
   font-family: inherit;
 }
 .northstar .rv-data-grid-formatting-panel__row {
-  height: 36px;
+  height: auto;
+  min-height: 36px;
+  flex-wrap: wrap;
   padding: 0 0 0 4px;
   border: 0;
   gap: 2px;
@@ -467,6 +470,15 @@ body {
 button.northstar-link-pill:hover {
   filter: brightness(0.94);
 }
+.northstar-grid .northstar-hidden-source {
+  gap: 4px;
+}
+.northstar .northstar-hidden-source .northstar-link-pill {
+  display: block;
+  max-inline-size: 56%;
+  padding-inline: 3px;
+  line-height: 18px;
+}
 .northstar-monogram {
   display: inline-grid;
   flex: 0 0 18px;
@@ -534,11 +546,13 @@ button.northstar-link-pill:hover {
   .northstar-sheet-tabs {
     --rv-worksheet-radius: 0;
   }
+}
+
+@container northstar-workbook (max-width: 900px) {
   .northstar-toolbar {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     min-height: 68px;
-    height: auto;
     padding: 2px 6px;
     gap: 0 4px;
   }
@@ -547,9 +561,7 @@ button.northstar-link-pill:hover {
     grid-row: 2;
   }
   .northstar .rv-data-grid-formatting-panel__row {
-    height: auto;
     min-height: 34px;
-    flex-wrap: wrap;
   }
   .northstar .rv-format-panel__preset {
     flex-shrink: 0;

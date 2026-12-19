@@ -49,10 +49,6 @@
     "dev:construction:react": "pnpm --filter revogrid-demo-pro-construction-operations dev:react",
     "dev:construction:vue": "pnpm --filter revogrid-demo-pro-construction-operations dev:vue",
     "dev:construction:angular": "pnpm --filter revogrid-demo-pro-construction-operations dev:angular",
-    "dev:construction-simple": "pnpm --filter revogrid-demo-pro-construction-gantt-simple dev",
-    "dev:construction-simple:react": "pnpm --filter revogrid-demo-pro-construction-gantt-simple dev:react",
-    "dev:construction-simple:vue": "pnpm --filter revogrid-demo-pro-construction-gantt-simple dev:vue",
-    "dev:construction-simple:angular": "pnpm --filter revogrid-demo-pro-construction-gantt-simple dev:angular",
     "dev:ecommerce": "pnpm --filter revogrid-demo-pro-e-commerce dev",
     "dev:ecommerce:react": "pnpm --filter revogrid-demo-pro-e-commerce dev:react",
     "dev:ecommerce:vue": "pnpm --filter revogrid-demo-pro-e-commerce dev:vue",
@@ -121,6 +117,6 @@
     }
   },
   "dependencies": {
-    "@revolist/ui": "4.11.0"
+    "@revolist/ui": "4.12.0"
   }
 }

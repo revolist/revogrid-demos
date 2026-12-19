@@ -264,22 +264,42 @@
     "media": { "poster": "assets/pro-construction-operations-poster.jpg" }
   },
   {
-    "slug": "construction-gantt-simple",
-    "title": "Construction Gantt: Simple Portfolio",
-    "summary": "A deliberately minimal construction plan: one Gantt source for the company portfolio, project focus, and an inclusive date-range Look-Ahead.",
+    "slug": "erp-planning",
+    "title": "ERP Production Planning",
+    "summary": "Plan work orders, inspect conflicts, and coordinate resources across Gantt and Kanban views.",
     "edition": "Pro Advanced",
-    "sourceDir": "pro-construction-gantt-simple",
-    "repositoryUrl": "https://github.com/revolist/revogrid-demos/tree/main/pro-construction-gantt-simple",
+    "sourceDir": "pro-advanced-gantt",
+    "demoParams": { "use-case": "industry-erp" },
+    "repositoryUrl": "https://github.com/revolist/gantt/tree/main/src/use-cases/erp",
+    "productUrl": "https://rv-grid.com/gantt/",
+    "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
+    "pricingUrl": "https://rv-grid.com/pricing/",
+    "frameworks": ["ts"],
+    "highlights": [
+      "Work-order timeline and dependencies",
+      "Resource planning and conflict diagnostics",
+      "Synchronized Kanban status"
+    ],
+    "media": { "poster": "assets/gantt-walkthrough-poster.webp" }
+  },
+  {
+    "slug": "production-planning",
+    "title": "Production Planning & Outage Recovery",
+    "summary": "Simulate a machine outage, compare recovery scenarios, and approve a coordinated production plan.",
+    "edition": "Pro Advanced",
+    "sourceDir": "pro-advanced-planning",
+    "demoEntry": "production.html",
+    "repositoryUrl": "https://github.com/revolist/revogrid-demos/tree/main/pro-advanced-planning",
     "productUrl": "https://pro.rv-grid.com/",
     "trialUrl": "https://pro.rv-grid.com/guides/installation-npm-trial/",
     "pricingUrl": "https://rv-grid.com/pricing/",
-    "frameworks": ["ts", "react", "vue", "angular"],
+    "frameworks": ["vue"],
     "highlights": [
-      "One persistent Gantt",
-      "Project and date-range projections",
-      "Unrestricted hierarchy reordering"
+      "Outage recovery scenarios",
+      "Synchronized production views",
+      "Approval and planning history"
     ],
-    "media": { "poster": "assets/pro-construction-gantt-simple-poster.svg" }
+    "media": { "poster": "assets/pro-advanced-planning-walkthrough-poster.png" }
   },
   {
     "slug": "planning",
