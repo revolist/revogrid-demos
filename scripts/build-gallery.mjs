@@ -69,7 +69,8 @@ const showcaseGroups = [
       'project-table',
       'planning',
       'construction-operations',
-      'construction-gantt-simple',
+      'production-planning',
+      'erp-planning',
     ],
   },
   {
@@ -247,6 +248,8 @@ const framedByDemo = new Set([
   'pivot',
   'advanced-grids',
   'category-forecast',
+  'production-planning',
+  'erp-planning',
 ]);
 function withStandaloneFont(html) {
   return html.replace('</head>', `${standaloneFontLink}</head>`);
@@ -254,6 +257,13 @@ function withStandaloneFont(html) {
 
 export function galleryDemoHtml(html, showcase) {
   html = withStandaloneFont(html);
+  if (showcase.demoParams) {
+    const params = JSON.stringify(showcase.demoParams);
+    html = html.replace(
+      '</head>',
+      `<script>const u = new URL(location.href); for (const [key, value] of Object.entries(${params})) if (!u.searchParams.has(key)) u.searchParams.set(key, value); history.replaceState(null, '', u);</script></head>`,
+    );
+  }
   if (framedByDemo.has(showcase.slug)) return html;
   const projectHeader = showcase.slug === 'project-table';
   const addButton = projectHeader
@@ -326,7 +336,10 @@ export async function buildGallery() {
     } else {
       await writeFile(
         demoIndex,
-        galleryDemoHtml(await readFile(demoIndex, 'utf8'), showcase),
+        galleryDemoHtml(
+          await readFile(join(route, 'demo', showcase.demoEntry ?? 'index.html'), 'utf8'),
+          showcase,
+        ),
       );
     }
     await cp(join(source, 'assets'), join(route, 'media'), { recursive: true });

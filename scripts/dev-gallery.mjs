@@ -159,7 +159,7 @@ createServer(async (request, response) => {
     ) {
       const gallery = await import(`./build-gallery.mjs?dev=${revision}`);
       const html = await readFile(
-        join(root, showcase.sourceDir, folder, 'index.html'),
+        join(root, showcase.sourceDir, folder, showcase.demoEntry ?? 'index.html'),
         'utf8',
       );
       response.writeHead(200, {

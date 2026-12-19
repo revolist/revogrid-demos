@@ -19,7 +19,8 @@ const retainedSlugs = [
   'tree-data',
   'planning',
   'construction-operations',
-  'construction-gantt-simple',
+  'production-planning',
+  'erp-planning',
 ];
 
 test('gallery is complete, keyboard navigable, and responsive', async ({
