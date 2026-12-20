@@ -140,6 +140,15 @@ body {
   --rv-worksheet-hover: var(--ns-selected);
   --rv-worksheet-radius: 18px;
 }
+.northstar-sheet-tabs .rv-worksheet-tabs__color .rv-format-color-picker__popover {
+  width: 238px;
+  scrollbar-gutter: auto;
+}
+@media (max-width: 520px) {
+  .northstar-sheet-tabs .rv-worksheet-tabs__color .rv-format-color-picker__popover {
+    width: 258px;
+  }
+}
 .northstar-toolbar {
   position: relative;
   z-index: 4;
