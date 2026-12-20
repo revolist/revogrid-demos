@@ -14,6 +14,7 @@ import {
   BEFORE_FILTER_OPTION_SOURCE_ROW_EVENT,
   BEFORE_GRID_EDIT_RESOLVE_EVENT,
   BEFORE_HIST_EDIT_EVENT,
+  CellReferencePlugin,
   CellValidatePlugin,
   ColumnDropdown,
   ColumnStretchPlugin,
@@ -129,7 +130,10 @@ function isFinancialValue(value: unknown, kind: 'currency' | 'percent') {
   );
 }
 
-function makeFinancialFormulaBar(sheet: Sheet): FormulaBarControlAdapter {
+function makeFinancialFormulaBar(
+  sheet: Sheet,
+  grid: HTMLRevoGridElement,
+): FormulaBarControlAdapter {
   const getKind = ({
     model,
     state,
@@ -201,6 +205,39 @@ function makeFinancialFormulaBar(sheet: Sheet): FormulaBarControlAdapter {
         }
       });
 
+      let disposed = false;
+      let detachReferences: (() => void) | undefined;
+      void grid.getPlugin(CellReferencePlugin).then((picker) => {
+        if (disposed || !picker) return;
+        detachReferences = picker.bindEditor(input, {
+          get origin() {
+            const { rowIndex, colIndex, rowType, colType } = context.state;
+            if (
+              rowIndex === undefined ||
+              colIndex === undefined ||
+              !rowType ||
+              !colType
+            )
+              return undefined;
+            return { rowIndex, colIndex, rowType, colType };
+          },
+          navigateAfterCommit: true,
+          async commit(text) {
+            const next = await context.commit(text);
+            if (next.invalid) {
+              input.setAttribute('aria-invalid', 'true');
+              input.setCustomValidity(
+                next.validationMessage ?? 'Invalid value.',
+              );
+              input.reportValidity();
+              return false;
+            }
+            return true;
+          },
+          cancel: reset,
+        });
+      });
+
       reset();
       input.disabled = first.state.disabled;
       return {
@@ -219,6 +256,8 @@ function makeFinancialFormulaBar(sheet: Sheet): FormulaBarControlAdapter {
           input.focus();
         },
         destroy() {
+          disposed = true;
+          detachReferences?.();
           input.remove();
         },
       };
@@ -333,6 +372,7 @@ const basePlugins = [
   FormulaBarPlugin,
   FormulaDependencyHighlightPlugin,
   FormulaPlugin,
+  CellReferencePlugin,
   AutoFillPlugin,
   CellValidatePlugin,
   DataGridFormattingPlugin,
@@ -804,7 +844,7 @@ export function connectControls(
   grid.formulaBar = {
     host: formula,
     showCellBadge: false,
-    adapters: [makeFinancialFormulaBar(sheet)],
+    adapters: [makeFinancialFormulaBar(sheet, grid)],
   };
   const disposeHistory = defineHistoryControls(history, grid);
   const address =
@@ -817,6 +857,28 @@ export function connectControls(
   const leaveAddress = (event: PointerEvent) => {
     if (event.button === 0 && addressHasFocus()) address?.blur();
   };
+  // Let the active formula control cancel first, then return to the cell.
+  const leaveFormulaOnEscape = (event: KeyboardEvent) => {
+    if (
+      event.key !== 'Escape' ||
+      event.isComposing ||
+      !(event.target instanceof HTMLInputElement)
+    )
+      return;
+    const input = event.target;
+    queueMicrotask(() => {
+      if (!grid.isConnected || grid.ownerDocument.activeElement !== input)
+        return;
+      void grid.getFocused().then((focused) => {
+        if (focused?.cell) {
+          void focusRenderedCell(grid, input, focused.cell.x, focused.cell.y);
+        } else if (grid.ownerDocument.activeElement === input) {
+          input.blur();
+        }
+      });
+    });
+  };
+  formula.addEventListener('keydown', leaveFormulaOnEscape, true);
   grid.addEventListener('afterfocus', keepAddressFocus, true);
   grid.addEventListener('pointerdown', leaveAddress, true);
 
@@ -889,6 +951,7 @@ export function connectControls(
   grid.addEventListener(BEFORE_GRID_EDIT_RESOLVE_EVENT, normalizeEdit, true);
   return () => {
     disposed = true;
+    formula.removeEventListener('keydown', leaveFormulaOnEscape, true);
     unmountPanel?.();
     grid.removeEventListener('afterfocus', keepAddressFocus, true);
     grid.removeEventListener('pointerdown', leaveAddress, true);

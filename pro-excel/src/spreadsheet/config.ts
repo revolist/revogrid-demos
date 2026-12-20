@@ -57,6 +57,7 @@ export const SPREADSHEET_BASE_PLUGIN_LABELS = [
   'FormulaDependencyHighlightPlugin',
   'NamedRangesPlugin',
   'FormulaPlugin',
+  'CellReferencePlugin',
   'DataGridFormattingPlugin',
   'SelectionPlugin',
   'RowOrderPlugin',
@@ -86,10 +87,10 @@ export function getSpreadsheetPluginLabels(
   previewMode: SpreadsheetPreviewMode = 'smart-fill',
 ): string[] {
   return [
-    ...SPREADSHEET_BASE_PLUGIN_LABELS.slice(0, 9),
+    ...SPREADSHEET_BASE_PLUGIN_LABELS.slice(0, 10),
     ...(previewMode === 'smart-fill'
       ? ['AutoFillPlugin', 'AutoFillPreviewPlugin']
       : ['RangeCopyPreviewPlugin']),
-    ...SPREADSHEET_BASE_PLUGIN_LABELS.slice(9),
+    ...SPREADSHEET_BASE_PLUGIN_LABELS.slice(10),
   ];
 }

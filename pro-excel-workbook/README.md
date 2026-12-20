@@ -2,7 +2,9 @@
 
 A RevoGrid Pro demo with four linked worksheets for the FY2027 operating budget. Enter `D18` in the **Cell address** field. Set March marketing to €12,000 and press Enter. Budget operating profit and the FY2028 Forecast recalculate from the same formulas. Switch back to Budget to undo or redo that edit.
 
-To reference another worksheet, select a cell, click **Edit formula** (ƒx), and enter a formula such as `=Budget!D24` or `=SUM(Budget!B6:M6)`. Wrap worksheet names containing spaces in single quotes, as in `='Vendor Plan'!A1`. The formula recalculates after source values change, and worksheet renames update its references.
+To pick a reference on the current worksheet, enter a formula in a cell or the formula bar, then click a cell or drag a range before pressing Enter. The referenced cells are outlined while editing.
+
+To reference another worksheet, start a formula in a cell or the formula bar, switch worksheet tabs, and click a cell or drag a range. Press Enter to save the formula back to the original cell, or Escape to cancel. You can also type a reference such as `=Budget!D24` or `=SUM(Budget!B6:M6)`; wrap worksheet names containing spaces in single quotes, as in `='Vendor Plan'!A1`. The formula recalculates after source values change, and worksheet renames update its references.
 
 In Expenses, use the column letters to sort and the dropdown arrows beside the headings to filter. The Category, Billing, and Status cells have dropdown editors. The workbook keeps the current sort and filter when you switch sheets. Undo history resets when you leave a sorted or filtered Expenses view so a saved edit cannot replay against a different vendor. Use the formatting toolbar to format a cell or range. The Notes button opens notes for the selected cell. Use Find or right-click a cell for additional grid actions.
 

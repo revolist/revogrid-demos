@@ -5,6 +5,11 @@ import type {
   GridNoteChangeEvent,
 } from '@revolist/revogrid-pro';
 import {
+  CellReferencePlugin,
+  FormulaBarPlugin,
+  sheetReferenceCodec,
+} from '@revolist/revogrid-pro';
+import {
   defineWorksheetTabs,
   type WorksheetTabsHandle,
   type WorksheetTabsOptions,
@@ -60,6 +65,19 @@ export function createDemo(render: () => void) {
   const tooltips = new TooltipController();
   let noteCounts = new Map<string, number>();
   let noteRequest = 0;
+  let tabHost: HTMLElement | null = null;
+  let draft:
+    | {
+        sheet: string;
+        address: string;
+        text: string;
+        start: number;
+        end: number;
+      }
+    | undefined;
+  let draftInput: HTMLInputElement | undefined;
+  let draftHost: HTMLElement | undefined;
+  let detachDraft: (() => void) | undefined;
   const filename = 'Northstar-FY2027.xlsx';
 
   function worksheetAddress() {
@@ -209,6 +227,15 @@ export function createDemo(render: () => void) {
   }
 
   function disconnectGrid() {
+    if (draft && draftInput) {
+      draft.text = draftInput.value;
+      draft.start = draftInput.selectionStart ?? draft.text.length;
+      draft.end = draftInput.selectionEnd ?? draft.start;
+    }
+    detachDraft?.();
+    detachDraft = undefined;
+    draftInput?.remove();
+    draftInput = undefined;
     const cleanup = disconnect;
     activeGrid = undefined;
     disconnect = undefined;
@@ -343,6 +370,138 @@ export function createDemo(render: () => void) {
     }, 'Could not open the worksheet.');
   }
 
+  function preserveFormulaOnTab(event: PointerEvent) {
+    if (
+      event.button !== 0 ||
+      !(event.target instanceof Element) ||
+      !event.target.closest('.rv-worksheet-tabs__tab')
+    )
+      return;
+    if (
+      event.target.closest<HTMLElement>('[data-worksheet-id]')?.dataset
+        .worksheetId === workspace.active.id
+    )
+      return;
+    const input = event.target.ownerDocument.activeElement;
+    if (
+      !(input instanceof HTMLInputElement) ||
+      !activeGrid ||
+      (!activeGrid.contains(input) &&
+        !input.closest('.northstar-formula-host')) ||
+      !input.value.startsWith('=')
+    )
+      return;
+    event.preventDefault();
+    if (!draft) {
+      draft = {
+        sheet: workspace.active.id,
+        address: state.address,
+        text: input.value,
+        start: input.selectionStart ?? input.value.length,
+        end: input.selectionEnd ?? input.value.length,
+      };
+      // Cancel the original editor before its grid is captured and unmounted.
+      input.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+    }
+  }
+
+  async function finishDraft(value?: string): Promise<boolean> {
+    const editing = draft;
+    if (!editing) return false;
+    if (value !== undefined) editing.text = value;
+    draft = undefined;
+    detachDraft?.();
+    detachDraft = undefined;
+    draftInput?.remove();
+    draftInput = undefined;
+    try {
+      if (workspace.active.id !== editing.sheet)
+        await select(editing.sheet, editing.address);
+      for (let frame = 0; frame < 180 && !readyGrid(); frame++) {
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve()),
+        );
+      }
+      const grid = readyGrid();
+      if (grid && workspace.active.id === editing.sheet) {
+        const found = await goToCell(grid, editing.address, false);
+        if (found && value === undefined) return true;
+        if (found && value !== undefined) {
+          const bar = await grid.getPlugin(FormulaBarPlugin);
+          const result = await bar?.setFormulaBarValue(value);
+          if (result && !result.invalid) return true;
+        }
+      }
+    } catch {
+      // The grid may be replaced while the origin is being restored.
+    }
+    // Keep an uncommitted draft available if the origin cannot be restored.
+    draft = editing;
+    const grid = readyGrid();
+    if (grid && draftHost) await mountDraft(grid, draftHost);
+    return false;
+  }
+
+  async function mountDraft(grid: HTMLRevoGridElement, host: HTMLElement) {
+    const editing = draft;
+    if (!editing) return;
+    draftHost = host;
+    const picker = await grid.getPlugin(CellReferencePlugin);
+    if (!picker || editing !== draft || grid !== activeGrid) return;
+    const input = host.ownerDocument.createElement('input');
+    input.className =
+      'rv-control rv-formula-bar-input northstar-reference-draft';
+    input.setAttribute('aria-label', 'Formula');
+    input.value = editing.text;
+    input.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape' && !event.isComposing) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          void finishDraft();
+        }
+      },
+      true,
+    );
+    host.append(input);
+    draftInput = input;
+    const start = (
+      event: CustomEvent<
+        HTMLRevoGridElementEventMap['beforecellreferencestart']
+      >,
+    ) => {
+      if (event.detail.input !== input) return;
+      event.detail.codec = {
+        ...sheetReferenceCodec,
+        format: (area) =>
+          sheetReferenceCodec.format({
+            ...area,
+            sheet:
+              area.sheet ??
+              (workspace.active.id === editing.sheet
+                ? undefined
+                : workspace.active.name),
+          }),
+      };
+    };
+    grid.addEventListener('beforecellreferencestart', start);
+    const unbind = picker.bindEditor(input, {
+      commit: (text) => finishDraft(text),
+      cancel: () => {
+        void finishDraft();
+      },
+    });
+    detachDraft = () => {
+      unbind();
+      grid.removeEventListener('beforecellreferencestart', start);
+    };
+    input.focus({ preventScroll: true });
+    input.setSelectionRange(editing.start, editing.end);
+  }
+
   async function navigate(address?: string) {
     const grid = readyGrid();
     if (!grid || state.navigating) return;
@@ -377,10 +536,11 @@ export function createDemo(render: () => void) {
         renderContent: ({ target }) =>
           target.matches('[data-icon="export"]')
             ? exportHelp
-            : target.getAttribute('aria-label') ?? '',
+            : (target.getAttribute('aria-label') ?? ''),
       });
       tabs?.destroy();
-      const tabHost = root.querySelector<HTMLElement>('.northstar-sheet-tabs');
+      tabHost = root.querySelector<HTMLElement>('.northstar-sheet-tabs');
+      tabHost?.addEventListener('pointerdown', preserveFormulaOnTab, true);
       tabs = tabHost ? defineWorksheetTabs(tabHost, tabOptions()) : undefined;
       void refreshNoteCounts();
     },
@@ -441,6 +601,7 @@ export function createDemo(render: () => void) {
               grid.setAttribute('aria-label', view.sheet.name);
               state.gridReady = true;
               update();
+              void mountDraft(grid, formula);
             });
           }
         });
@@ -461,6 +622,8 @@ export function createDemo(render: () => void) {
       noteRequest++;
       tooltips.destroy();
       tabs?.destroy();
+      tabHost?.removeEventListener('pointerdown', preserveFormulaOnTab, true);
+      tabHost = null;
       tabs = undefined;
       operation?.abort();
       operation = undefined;

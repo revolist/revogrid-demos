@@ -286,10 +286,17 @@ body {
 }
 .northstar-formula-host {
   flex: 1;
+  position: relative;
   min-width: 0;
   --rv-formula-bar-border: transparent;
   --rv-formula-bar-text: var(--ns-text);
   --rv-formula-bar-muted: var(--ns-muted);
+}
+.northstar-reference-draft {
+  position: absolute;
+  inset: 0 0 0 32px;
+  width: calc(100% - 32px);
+  z-index: 1;
 }
 .northstar-badge {
   display: inline-flex;
@@ -379,6 +386,14 @@ body {
 }
 .northstar-grid .rgCell.northstar-number {
   font-size: 11px;
+}
+.northstar-grid revogr-edit > input {
+  font-size: 11px;
+}
+/* The reference-colour layer is mounted on the document body, outside the grid. */
+body:has(.northstar-grid revogr-edit > input[data-rv-reference-colors])
+  .rv-reference-input-colors > div {
+  font-size: 11px !important;
 }
 .northstar-grid .rgCell.northstar-indent {
   padding-left: 24px;
