@@ -1,8 +1,12 @@
 import {
   defaultCellCompare,
   definePlugin,
+  dispatchByEvent,
   filterNames,
+  getVisibleSourceItem,
   SortingPlugin,
+  TextEditor,
+  type ColumnDataSchemaModel,
   type ColumnRegular,
   type Order,
   type PluginProviders,
@@ -14,9 +18,11 @@ import {
   BEFORE_FILTER_OPTION_SOURCE_ROW_EVENT,
   BEFORE_GRID_EDIT_RESOLVE_EVENT,
   BEFORE_HIST_EDIT_EVENT,
+  EVENT_ROW_FOCUS,
   CellReferencePlugin,
   CellValidatePlugin,
   ColumnDropdown,
+  ColumnSelectionPlugin,
   ColumnStretchPlugin,
   DataGridContextMenuPlugin,
   DataGridFormattingPlugin,
@@ -28,11 +34,14 @@ import {
   GridNotesPlugin,
   HistoryPlugin,
   InMemoryGridNoteAdapter,
+  MultiRangeSelectionPlugin,
+  compileDataGridFormatCode,
   defineHistoryControls,
   DataGridFormattingPanelPlugin,
   createDataGridExcelNumberFormat,
   inferDataGridFormattingKind,
   type DataGridFormattingRuntimeState,
+  type DataGridValueFormat,
   type EventManagerEvent,
   type FormulaBarControlAdapter,
   type FormulaBarControlContext,
@@ -40,6 +49,7 @@ import {
   type HistoryStorageState,
   type DataGridContextMenuConfig,
   type GridNote,
+  type RowHeaderFocusEvent,
 } from '@revolist/revogrid-pro';
 import {
   billing,
@@ -75,7 +85,30 @@ export const rowHeaders: ColumnRegular = {
   prop: 'rowId',
   size: 44,
   name: '',
-  cellTemplate: (h, { model }) => h('span', null, String(model.rowId + 1)),
+  cellTemplate: (h, cell) => {
+    const selectRow = (event: MouseEvent | KeyboardEvent) => {
+      dispatchByEvent(event, EVENT_ROW_FOCUS, {
+        ...cell,
+        originalEvent: event,
+      });
+    };
+    return h(
+      'button',
+      {
+        class: 'row-menu northstar-row-number',
+        type: 'button',
+        onMouseDown: (event: MouseEvent) => event.stopPropagation(),
+        onClick: selectRow,
+        onKeyDown: (event: KeyboardEvent) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.stopPropagation();
+            selectRow(event);
+          }
+        },
+      },
+      String(cell.model.rowId + 1),
+    );
+  },
 };
 export const columnTypes = { choice: ColumnDropdown };
 export const filterConfig = {
@@ -101,19 +134,44 @@ const contextMenu: DataGridContextMenuConfig = {
         const value = model[column.prop];
         return isFormula(value) ? 0 : value;
       }),
-    advancedFormats: { presetEditors: { currency: false, percent: false } },
+    advancedFormats: {
+      presetEditors: {
+        currency: false,
+        percent: financialCellEditor(() => 'percent'),
+      },
+    },
   },
 };
 
 const editors = { B: categories, C: billing, G: statuses };
 const vendorHeaderRow = 0;
 const vendorSummaryRow = 14;
-function financialOptions(kind: 'currency' | 'percent') {
-  return { kind, currency: 'EUR', locale: 'en-GB', precision: 20 };
+type FinancialKind = 'currency' | 'percent';
+const financialFormatting = new WeakMap<Sheet, DataGridFormattingPlugin>();
+
+function financialOptions(kind: FinancialKind) {
+  return {
+    kind,
+    currency: 'EUR',
+    locale: 'en-GB',
+    precision: 20,
+    useGrouping: false,
+  };
 }
 
-function financialInput(value: unknown, kind: 'currency' | 'percent') {
+function financialInput(value: unknown, kind: FinancialKind) {
   if (typeof value !== 'string' || isFormula(value)) return value;
+  const scientific = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))e([+-]?\d+)\s*(%)?$/i.exec(
+    value.trim(),
+  );
+  if (scientific) {
+    const [, digits, exponent, percent] = scientific;
+    const scale = percent || kind === 'percent' ? 2 : 0;
+    const number = Number(`${digits}e${Number(exponent) - scale}`);
+    return Number.isFinite(number) && (number !== 0 || !/[1-9]/.test(digits))
+      ? number
+      : value;
+  }
   const parsed = parseNumberInput(
     value,
     financialOptions(value.trimEnd().endsWith('%') ? 'percent' : kind),
@@ -121,32 +179,70 @@ function financialInput(value: unknown, kind: 'currency' | 'percent') {
   return parsed.error ? value : parsed.value;
 }
 
-function isFinancialValue(value: unknown, kind: 'currency' | 'percent') {
-  const parsed = financialInput(value, kind);
+function isFinancialValue(value: unknown) {
   return (
-    parsed == null ||
-    isFormula(parsed) ||
-    (typeof parsed === 'number' && Number.isFinite(parsed))
+    value == null ||
+    isFormula(value) ||
+    (typeof value === 'number' && Number.isFinite(value))
   );
+}
+
+function financialDraft(value: unknown, kind: FinancialKind | undefined) {
+  if (
+    typeof value !== 'number' ||
+    !Number.isFinite(value) ||
+    kind !== 'percent'
+  )
+    return String(value ?? '');
+  const draft = formatNumberDraft(value, financialOptions(kind));
+  if (draft.endsWith('%')) return draft;
+  // The precision fallback from the shared control is in source units.
+  const [digits, exponent] = draft.split('e');
+  return `${digits}e${Number(exponent) + 2}%`;
+}
+
+function resolveFinancialKind(
+  sheet: Sheet,
+  rowId: number,
+  column: number,
+  format: DataGridValueFormat | undefined,
+) {
+  const kind = numberKind(sheet, rowId, column);
+  if (format?.kind === 'preset') {
+    if (format.preset === 'currency' || format.preset === 'percent')
+      return format.preset;
+    if (kind && ['number', 'accounting', 'scientific'].includes(format.preset))
+      return 'currency';
+  }
+  const code =
+    format?.kind === 'code'
+      ? format.formatCode
+      : sheet.numberFormats?.[`${columnLetter(column)}${rowId + 1}`];
+  if (
+    code &&
+    compileDataGridFormatCode(code).sections.some(({ tokens }) =>
+      tokens.some((token) => token.kind === 'percent'),
+    )
+  )
+    return 'percent';
+  return kind || undefined;
 }
 
 function makeFinancialFormulaBar(
   sheet: Sheet,
   grid: HTMLRevoGridElement,
+  columnIndexes: ReadonlyMap<string, number>,
 ): FormulaBarControlAdapter {
-  const getKind = ({
-    model,
-    state,
-    format,
-  }: Pick<FormulaBarControlContext, 'model' | 'state' | 'format'>) => {
-    if (
-      format?.value?.kind === 'preset' &&
-      ['currency', 'percent'].includes(format.value.preset)
-    )
-      return format.value.preset as 'currency' | 'percent';
-    if (format?.value?.kind === 'code' && format.value.formatCode.includes('%'))
-      return 'percent';
-    return numberKind(sheet, model.rowId, state.colIndex ?? 0);
+  const isSameCell = (
+    first: FormulaBarControlContext,
+    second: FormulaBarControlContext,
+  ) =>
+    first.model.rowId === second.model.rowId &&
+    first.column.prop === second.column.prop;
+  const getKind = ({ model, column, format }: FormulaBarControlContext) => {
+    const index = columnIndexes.get(String(column.prop));
+    if (index !== undefined)
+      return resolveFinancialKind(sheet, model.rowId, index, format?.value);
   };
 
   return {
@@ -156,27 +252,50 @@ function makeFinancialFormulaBar(
       let context = first;
       const input = host.ownerDocument.createElement('input');
       input.className = 'rv-control rv-formula-bar-input';
-      input.inputMode = 'decimal';
       input.autocomplete = 'off';
       input.spellcheck = false;
       input.setAttribute('aria-label', `Edit ${String(context.column.prop)}`);
       host.append(input);
 
+      let disposed = false;
+      let detachReferences: (() => void) | undefined;
       const reset = () => {
-        const kind = getKind(context);
-        const value = context.rawValue;
-        input.value =
-          typeof value === 'number' && kind
-            ? formatNumberDraft(value, financialOptions(kind))
-            : String(value ?? '');
+        input.value = financialDraft(context.rawValue, getKind(context));
         input.setCustomValidity('');
         input.removeAttribute('aria-invalid');
+      };
+      const invalidate = (message: string) => {
+        input.setAttribute('aria-invalid', 'true');
+        input.setCustomValidity(message);
+        input.reportValidity();
+      };
+      const commit = async (value: unknown) => {
+        const editing = context;
+        const text = input.value;
+        const bar = await grid.getPlugin(FormulaBarPlugin);
+        if (disposed || context !== editing) return false;
+        const current = bar?.getFormulaBarControlContext(editing.state);
+        if (!current || current.state.disabled) return false;
+        // A projection can replace the selected cell with one whose value is identical.
+        if (!isSameCell(current, editing)) {
+          context = current;
+          reset();
+          return false;
+        }
+        // The native input owns this draft and its validation until it is committed.
+        const next = await current.commit(value);
+        if (!disposed && isSameCell(context, editing) && input.value === text) {
+          if (next.invalid)
+            invalidate(next.validationMessage ?? 'Invalid value.');
+          else reset();
+        }
+        return !next.invalid;
       };
       input.addEventListener('input', () => {
         input.setCustomValidity('');
         input.removeAttribute('aria-invalid');
       });
-      input.addEventListener('keydown', async (event) => {
+      input.addEventListener('keydown', (event) => {
         event.stopPropagation();
         if (event.isComposing || !['Enter', 'Escape'].includes(event.key))
           return;
@@ -188,25 +307,13 @@ function makeFinancialFormulaBar(
         const kind = getKind(context);
         if (!kind || input.disabled) return;
         const value = financialInput(input.value, kind);
-        if (!isFinancialValue(value, kind)) {
-          input.setAttribute('aria-invalid', 'true');
-          input.setCustomValidity('Enter a number or a formula.');
-          input.reportValidity();
+        if (!isFinancialValue(value)) {
+          invalidate('Enter a number or a formula.');
           return;
         }
-        const next = await context.commit(value);
-        if (!input.isConnected) return;
-        if (next.invalid) {
-          input.setAttribute('aria-invalid', 'true');
-          input.setCustomValidity(next.validationMessage ?? 'Invalid value.');
-          input.reportValidity();
-        } else {
-          reset();
-        }
+        void commit(value);
       });
 
-      let disposed = false;
-      let detachReferences: (() => void) | undefined;
       void grid.getPlugin(CellReferencePlugin).then((picker) => {
         if (disposed || !picker) return;
         detachReferences = picker.bindEditor(input, {
@@ -222,18 +329,7 @@ function makeFinancialFormulaBar(
             return { rowIndex, colIndex, rowType, colType };
           },
           navigateAfterCommit: true,
-          async commit(text) {
-            const next = await context.commit(text);
-            if (next.invalid) {
-              input.setAttribute('aria-invalid', 'true');
-              input.setCustomValidity(
-                next.validationMessage ?? 'Invalid value.',
-              );
-              input.reportValidity();
-              return false;
-            }
-            return true;
-          },
+          commit,
           cancel: reset,
         });
       });
@@ -242,10 +338,12 @@ function makeFinancialFormulaBar(
       input.disabled = first.state.disabled;
       return {
         update(next) {
+          const moved = !isSameCell(context, next);
           const previousKind = getKind(context);
           context = next;
           input.disabled = next.state.disabled;
           if (
+            moved ||
             getKind(next) !== previousKind ||
             host.ownerDocument.activeElement !== input
           ) {
@@ -285,7 +383,30 @@ function compareExpenses(
     : defaultCellCompare.call({}, prop, first, second);
 }
 
-// Code formats preserve the editor's draft for the shared strict parser.
+function financialCellEditor(
+  getKind: (schema: ColumnDataSchemaModel) => FinancialKind | undefined,
+) {
+  return class extends TextEditor {
+    constructor(
+      schema: ColumnDataSchemaModel,
+      save: ConstructorParameters<typeof TextEditor>[1],
+    ) {
+      super(schema, (draft, preventFocus) => {
+        const kind = getKind(schema);
+        save?.(kind ? financialInput(draft, kind) : draft, preventFocus);
+      });
+    }
+
+    override render(...args: Parameters<TextEditor['render']>) {
+      const edit = this.editCell;
+      const kind = getKind(this.data);
+      if (kind && typeof edit?.val === 'number')
+        this.editCell = { ...edit, val: financialDraft(edit.val, kind) };
+      return super.render(...args);
+    }
+  };
+}
+
 function exactNumberFormat(kind: 'currency' | 'percent', decimals?: number) {
   return {
     kind: 'code',
@@ -300,13 +421,33 @@ export function sheetColumns(
 ): ColumnRegular[] {
   const monthly = ['Budget', 'Revenue'].includes(sheet.id) && sheet.northstar;
   const expense = sheet.id === 'Expenses' && sheet.northstar;
-  const expenseValues = financialTemplateFor(sheet) === 'Expenses';
+  const financialTemplate = financialTemplateFor(sheet);
+  const expenseValues = financialTemplate === 'Expenses';
   return Array.from({ length: sheet.width }, (_, index) => {
     const prop = columnLetter(index);
     const choices = expense ? editors[prop as keyof typeof editors] : undefined;
+    const financialColumn = expenseValues
+      ? index === 3 || index === 4
+      : Boolean(financialTemplate) && index > 0;
     return {
       prop,
       name: prop,
+      // These text drafts are parsed in the workbook's financial units.
+      ...(financialColumn
+        ? {
+            editor: financialCellEditor(({ model }) => {
+              const format = financialFormatting
+                .get(sheet)
+                ?.getFormat({ row: model.rowId, column: index });
+              return resolveFinancialKind(
+                sheet,
+                model.rowId,
+                index,
+                format?.value,
+              );
+            }),
+          }
+        : {}),
       ...(expense
         ? { size: [232, 190, 112, 130, 130, 150, 130, undefined][index] }
         : index === 0
@@ -354,7 +495,7 @@ export function sheetColumns(
               const parsed = financialInput(value, kind);
               if (expenseValues && typeof parsed === 'number' && parsed < 0)
                 return false;
-              return isFinancialValue(parsed, kind);
+              return isFinancialValue(parsed);
             },
             validationTooltip: () =>
               expenseValues
@@ -365,8 +506,65 @@ export function sheetColumns(
   });
 }
 
+const WorkbookRowSelection = definePlugin(
+  ({ addEventListener, providers }) => {
+    let anchorRowId: number | undefined;
+    addEventListener(
+      EVENT_ROW_FOCUS,
+      ({ detail }: CustomEvent<RowHeaderFocusEvent>) => {
+        const { model, rowIndex, providers: cell, originalEvent } = detail;
+        const selection = providers.plugins.getByClass(
+          MultiRangeSelectionPlugin,
+        );
+        const columns = getVisibleSourceItem(
+          providers.column.dataSources.rgCol.store,
+        );
+        if (!selection || !columns.length || cell.colType !== 'rowHeaders')
+          return;
+
+        const lastColumn = columns.length - 1;
+        const extendsRowSelection =
+          originalEvent?.shiftKey &&
+          selection
+            .getSelectedRanges()
+            .some(({ range }) => range.x === 0 && range.x1 === lastColumn);
+        const anchor = extendsRowSelection
+          ? getVisibleSourceItem(
+              providers.data.stores[cell.type].store,
+            ).findIndex((row) => row.rowId === anchorRowId)
+          : -1;
+        const start = anchor < 0 ? rowIndex : anchor;
+        if (anchor < 0) anchorRowId = model.rowId;
+
+        providers.plugins
+          .getByClass(ColumnSelectionPlugin)
+          ?.clearFromRowHeader();
+        selection.setSelectedRanges(
+          [
+            {
+              rowType: cell.type,
+              colType: 'rgCol',
+              range: {
+                x: 0,
+                x1: lastColumn,
+                y: Math.min(start, rowIndex),
+                y1: Math.max(start, rowIndex),
+              },
+            },
+          ],
+          0,
+          'row-header',
+        );
+      },
+    );
+  },
+  { name: 'workbook-row-selection' },
+);
+
 const basePlugins = [
   ColumnStretchPlugin,
+  ColumnSelectionPlugin,
+  WorkbookRowSelection,
   EventManagerPlugin,
   HistoryPlugin,
   FormulaBarPlugin,
@@ -468,14 +666,14 @@ export function createWorkspace() {
     return adapter;
   }
 
-  async function capture(grid: HTMLRevoGridElement) {
+  async function capture(grid: HTMLRevoGridElement, captureProjection = true) {
     // Source order is authoritative for A1, even after sorting or filtering.
     const [rows, formatting] = await Promise.all([
       grid.getSource(),
       grid.getPlugin(DataGridFormattingPlugin),
     ]);
     active.rows = rows.map((row) => ({ ...row }));
-    if (active.northstar && active.id === 'Expenses') {
+    if (captureProjection && active.northstar && active.id === 'Expenses') {
       const [visibleRows, sorting, filter] = await Promise.all([
         grid.getVisibleSource(),
         grid.getPlugin(SortingPlugin),
@@ -758,7 +956,7 @@ export function createWorkspace() {
       return removed;
     },
     async snapshot(grid: HTMLRevoGridElement) {
-      await capture(grid);
+      await capture(grid, false);
       return sheets.map((sheet) => ({
         ...sheet,
         numberFormats: exportedFormats.get(sheet.id) ?? sheet.numberFormats,
@@ -841,10 +1039,16 @@ export function connectControls(
   history: HTMLElement,
   sheet: Sheet,
 ) {
+  const columnIndexes = new Map(
+    Array.from({ length: sheet.width }, (_, index) => [
+      columnLetter(index),
+      index,
+    ]),
+  );
   grid.formulaBar = {
     host: formula,
     showCellBadge: false,
-    adapters: [makeFinancialFormulaBar(sheet, grid)],
+    adapters: [makeFinancialFormulaBar(sheet, grid, columnIndexes)],
   };
   const disposeHistory = defineHistoryControls(history, grid);
   const address =
@@ -888,16 +1092,40 @@ export function connectControls(
     if (event.type === 'touchend') event.stopPropagation();
     else event.preventDefault();
   };
+  let disposed = false;
   let formatting: DataGridFormattingPlugin | undefined;
   void grid.getPlugin(DataGridFormattingPlugin).then((plugin) => {
+    if (disposed || !plugin) return;
     formatting = plugin;
+    financialFormatting.set(sheet, plugin);
   });
   const panelHost = toolbar?.querySelector<HTMLElement>(
     '.northstar-formatting',
   );
-  let disposed = false;
+  const preserveFormattingPopupSelection = (event: Event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const popup = target.closest('[role="listbox"][id]');
+    if (
+      popup &&
+      panelHost?.querySelector(`[aria-controls="${CSS.escape(popup.id)}"]`)
+    ) {
+      preserveSelection(event);
+    }
+  };
   let unmountPanel: (() => void) | undefined;
   if (panelHost) {
+    // The formatting selects mount their options outside the toolbar.
+    grid.ownerDocument.addEventListener(
+      'mouseup',
+      preserveFormattingPopupSelection,
+      true,
+    );
+    grid.ownerDocument.addEventListener(
+      'touchend',
+      preserveFormattingPopupSelection,
+      true,
+    );
     grid.dataGridFormattingPanel = {
       localeText: {
         decreaseDecimals: 'Fewer decimals',
@@ -917,12 +1145,6 @@ export function connectControls(
     // Core's sorting watcher handles changes after initialization.
     grid.sorting = { ...grid.sorting };
   }
-  const columnIndexes = new Map(
-    Array.from({ length: sheet.width }, (_, index) => [
-      columnLetter(index),
-      index,
-    ]),
-  );
   const normalizeEdit = ({ detail }: CustomEvent<EventManagerEvent>) => {
     if (
       detail.sourceMutation === 'producer' ||
@@ -940,10 +1162,7 @@ export function connectControls(
           row: model.rowId,
           column,
         })?.value;
-        const kind =
-          format?.kind === 'preset' && format.preset === 'percent'
-            ? 'percent'
-            : numberKind(sheet, model.rowId, column);
+        const kind = resolveFinancialKind(sheet, model.rowId, column, format);
         if (kind) patch[prop] = financialInput(value, kind);
       }
     }
@@ -951,6 +1170,8 @@ export function connectControls(
   grid.addEventListener(BEFORE_GRID_EDIT_RESOLVE_EVENT, normalizeEdit, true);
   return () => {
     disposed = true;
+    if (financialFormatting.get(sheet) === formatting)
+      financialFormatting.delete(sheet);
     formula.removeEventListener('keydown', leaveFormulaOnEscape, true);
     unmountPanel?.();
     grid.removeEventListener('afterfocus', keepAddressFocus, true);
@@ -962,6 +1183,16 @@ export function connectControls(
     );
     toolbar?.removeEventListener('mouseup', preserveSelection);
     toolbar?.removeEventListener('touchend', preserveSelection);
+    grid.ownerDocument.removeEventListener(
+      'mouseup',
+      preserveFormattingPopupSelection,
+      true,
+    );
+    grid.ownerDocument.removeEventListener(
+      'touchend',
+      preserveFormattingPopupSelection,
+      true,
+    );
     disposeHistory();
   };
 }

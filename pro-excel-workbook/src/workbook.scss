@@ -9,6 +9,12 @@ body {
   font-family: $workbook-font;
 }
 
+/* Keep the reference announcer inside the viewport of the fullscreen demo. */
+body:has(.northstar) > .rv-reference-status {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
 .rv-dialog-overlay:has([id^='rv-worksheet-delete-']) {
   --rv-dialog-width: min(440px, calc(100vw - 32px));
 }
@@ -385,7 +391,12 @@ body {
   justify-content: center !important;
   text-align: center !important;
 }
+.northstar-grid .northstar-row-number {
+  align-self: stretch;
+  inline-size: 100%;
+}
 .northstar-grid revogr-header .rgHeaderCell.focused-cell,
+.northstar-grid revogr-header .rgHeaderCell.column-selection-header-selected,
 .northstar-grid revogr-row-headers .focused-rgRow .rgCell {
   background: var(--ns-selected);
   color: var(--ns-accent-text);

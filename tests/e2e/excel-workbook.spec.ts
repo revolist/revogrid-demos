@@ -509,6 +509,35 @@ test('deleting a worksheet requires confirmation and activates its neighbor', as
   ).toBeDisabled();
 });
 
+for (const action of ['Hide', 'Delete']) {
+  test(`${action} closes a formula draft whose worksheet becomes unavailable`, async ({
+    page,
+  }) => {
+    await open(page);
+    await goTo(page, 'B5');
+    await formula(page).fill('=1+');
+    await sheet(page, 'Revenue').click();
+    await expect(grid(page)).toHaveAttribute('aria-label', 'Revenue');
+    const draft = page.locator('.northstar-reference-draft');
+    await expect(draft).toHaveValue('=1+');
+
+    await sheet(page, 'Budget').click({ button: 'right' });
+    await page.getByRole('menuitem', { name: `${action} worksheet` }).click();
+    if (action === 'Delete') {
+      await page
+        .getByRole('dialog', { name: 'Delete “Budget”?' })
+        .getByRole('button', { name: 'Delete worksheet' })
+        .click();
+    }
+
+    await expect(sheet(page, 'Budget')).toHaveCount(0);
+    await expect(grid(page)).toHaveAttribute('aria-label', 'Revenue');
+    await expect(draft).toHaveCount(0);
+    await goTo(page, 'B13');
+    await expect(formula(page)).toHaveValue(/^=/);
+  });
+}
+
 test('the tab menu duplicates, renames, colors, moves, hides, and restores a worksheet', async ({
   page,
 }) => {
@@ -621,6 +650,28 @@ test('editing a duplicated expense keeps its monthly total and XLSX numeric', as
   expect(saved.getWorksheet('Expenses copy').getCell('D2').value).toBe(4321);
   expect(saved.getWorksheet('Expenses copy').getCell('D15').result).toBe(16471);
   expect(saved.getWorksheet('Expenses').getCell('D2').value).toBe(4200);
+});
+
+test('the source pill follows the current formula after export and edit', async ({
+  page,
+}) => {
+  await open(page);
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export XLSX' }).click();
+  await (await pending).path();
+
+  await goTo(page, 'B3');
+  await expect(formula(page)).toHaveValue(/^=Revenue!/);
+  await formula(page).fill('=Forecast!B8');
+  await formula(page).press('Enter');
+  await expect
+    .poll(() => ownedValues(page, 3, ['B']))
+    .toEqual(['=Forecast!B8']);
+  await cell(page, 0, 3)
+    .getByRole('button', { name: 'Open source on Forecast for Subscriptions' })
+    .click();
+  await expect(grid(page)).toHaveAttribute('aria-label', 'Forecast');
+  await expect(address(page)).toHaveValue('B8');
 });
 
 test('a hidden source shows its status and becomes a link again when restored', async ({
@@ -888,6 +939,8 @@ test('percentage assumptions use the same units in the cell editor and formula b
   await formula(page).fill('=1/5');
   await formula(page).press('Enter');
   await expect.poll(() => ownedValues(page, 4, ['B'])).toEqual(['=1/5']);
+  await goTo(page, 'B4');
+  await expect(formula(page)).toHaveValue('=1/5');
   await expect(page.locator('.northstar-badge')).toHaveText('Formula');
 });
 
@@ -935,7 +988,7 @@ test('vendor sorting and filtering keep the heading and total anchored across wo
       return rows.slice(0, 15).map(({ rowId }) => rowId);
     });
   const original = await vendorOrder();
-  await category.click();
+  await category.locator('.sort-indicator').click();
   await expect.poll(vendorOrder).not.toEqual(original);
   const sorted = await vendorOrder();
   expect(sorted[0]).toBe(0);
@@ -1201,7 +1254,7 @@ test('the address and committed vendor agree after changing a filter and sorting
   await expect(formula(page)).toHaveValue(/620/);
   await filterCategory('Software', 'Facilities');
   const sort = grid(page).getByRole('columnheader', { name: 'A', exact: true });
-  await sort.click();
+  await sort.locator('.sort-indicator').click();
 
   const focusedVendor = () =>
     grid(page).evaluate(async (element: HTMLRevoGridElement) => {
@@ -1316,9 +1369,11 @@ test('export explains that a pending formula-bar draft is excluded', async ({
   await saved.xlsx.load(await readFile(await (await pending).path()));
   expect(saved.getWorksheet('Budget').getCell('D18').value).toBe(8000);
   await expect(formula(page)).toHaveValue('12000');
-  await expect(page.getByRole('status')).toContainText(
-    'Press Enter in the formula bar',
-  );
+  await expect(
+    page
+      .getByRole('status')
+      .filter({ hasText: 'Exported Northstar-FY2027.xlsx' }),
+  ).toContainText('Press Enter in the formula bar');
 });
 
 test('the Northstar workbook and export fit on a phone viewport', async ({
@@ -1348,6 +1403,9 @@ test('the Northstar workbook and export fit on a phone viewport', async ({
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(320);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollHeight))
+    .toBeLessThanOrEqual(480);
 });
 
 for (const { width, height, control } of [

@@ -26,7 +26,7 @@ import {
 } from './grid';
 import {
   followLinkEvent,
-  sourceLink,
+  type sourceLink,
   worksheetDescription,
   worksheetTabColor,
 } from './presentation';
@@ -287,8 +287,7 @@ export function createDemo(render: () => void) {
   }
 
   function followSource(event: Event) {
-    const row = (event as CustomEvent<number>).detail;
-    const link = sourceLink(state.view.sheet, row, workspace.sheets);
+    const link = (event as CustomEvent<ReturnType<typeof sourceLink>>).detail;
     if (link && !link.hidden) void select(link.id, link.address);
   }
 
@@ -309,6 +308,7 @@ export function createDemo(render: () => void) {
     await run(async (signal) => {
       const deleted = await workspace.deleteSheet(id, grid, signal);
       if (!deleted) return;
+      if (draft?.sheet === id) draft = undefined;
       addresses.delete(id);
       noteCounts.delete(id);
       state.status = `Deleted worksheet ${deleted.name}`;
@@ -334,6 +334,7 @@ export function createDemo(render: () => void) {
     await run(async (signal) => {
       const sheet = await workspace.setSheetHidden(id, hidden, grid, signal);
       if (!sheet) return;
+      if (hidden && draft?.sheet === id) draft = undefined;
       state.status = hidden
         ? `Hid worksheet ${sheet.name}`
         : `Restored worksheet ${sheet.name}`;
@@ -437,6 +438,8 @@ export function createDemo(render: () => void) {
     } catch {
       // The grid may be replaced while the origin is being restored.
     }
+    if (value === undefined) return true;
+    if (!workspace.sheets.some(({ id }) => id === editing.sheet)) return false;
     // Keep an uncommitted draft available if the origin cannot be restored.
     draft = editing;
     const grid = readyGrid();

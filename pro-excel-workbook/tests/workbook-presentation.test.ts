@@ -16,8 +16,8 @@ test('a worksheet reference inside a formula string does not create a source lin
   const costs = makeSheet("Team's costs", [[]], ['input']);
   const sheets = [budget, expenses, costs];
 
-  assert.equal(sourceLink(budget, 0, sheets), undefined);
-  assert.deepEqual(sourceLink(budget, 1, sheets), {
+  assert.equal(sourceLink(budget, budget.rows[0], sheets), undefined);
+  assert.deepEqual(sourceLink(budget, budget.rows[1], sheets), {
     worksheet: "Team's costs",
     id: "Team's costs",
     address: 'D15',

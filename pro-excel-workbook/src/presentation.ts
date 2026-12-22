@@ -1,5 +1,10 @@
 import { AdvanceFilterPlugin } from '@revolist/revogrid-pro';
-import type { ColumnRegular, HyperFunc, VNode } from '@revolist/revogrid';
+import type {
+  ColumnRegular,
+  DataType,
+  HyperFunc,
+  VNode,
+} from '@revolist/revogrid';
 import {
   firstWorksheetCellReference,
   isFormula,
@@ -85,10 +90,10 @@ export const followLinkEvent = 'northstarfollowlink';
 
 export function sourceLink(
   sheet: Sheet,
-  row: number,
+  row: DataType,
   sheets: readonly Sheet[],
 ) {
-  const match = [sheet.rows[row]?.B, sheet.rows[row]?.C]
+  const match = [row.B, row.C]
     .map((value) =>
       isFormula(value) ? firstWorksheetCellReference(value) : undefined,
     )
@@ -212,7 +217,7 @@ export function northstarTemplate(
         ]);
       }
     }
-    const link = index === 0 ? sourceLink(sheet, row, sheets) : undefined;
+    const link = index === 0 ? sourceLink(sheet, model, sheets) : undefined;
     if (link) {
       const badge = 'northstar-pill northstar-link-pill';
       if (link.hidden) {
@@ -245,7 +250,7 @@ export function northstarTemplate(
               (event.currentTarget as HTMLElement).dispatchEvent(
                 new CustomEvent(followLinkEvent, {
                   bubbles: true,
-                  detail: row,
+                  detail: link,
                 }),
               );
             },
