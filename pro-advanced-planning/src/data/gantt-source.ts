@@ -15,6 +15,7 @@ const phases = [
 /** Add native Gantt summaries without adding records to the shared task store. */
 export function toPlanningGanttSource(
   tasks: readonly PlanningTask[],
+  groupByPhase = true,
 ): PlanningGanttRow[] {
   if (!tasks.length) return [];
 
@@ -36,6 +37,10 @@ export function toPlanningGanttSource(
   });
   const rootId = 'planning-launch-program';
   const rows: PlanningGanttRow[] = [summary(rootId, 'Launch program', null)];
+
+  if (!groupByPhase) {
+    return [...rows, ...tasks.map((task) => ({ ...task, parentId: rootId }))];
+  }
 
   phases.forEach((name, phaseIndex) => {
     const children = tasks.filter((task) => {

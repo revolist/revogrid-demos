@@ -13,6 +13,35 @@ export class PlanningWorkspaceStore {
     this.tasks = tasks;
   }
 
+  add(task: PlanningTask): void {
+    this.tasks = [task, ...this.tasks];
+  }
+
+  /** Refresh imported rows while keeping this workspace's local field edits and deletions. */
+  refreshSeed(
+    previous: readonly PlanningTask[],
+    incoming: readonly PlanningTask[],
+  ): void {
+    const original = new Map(previous.map((task) => [task.id, task]));
+    const fresh = new Map(incoming.map((task) => [task.id, task]));
+    const updated = this.tasks.flatMap((task) => {
+      const before = original.get(task.id);
+      if (!before) return [task];
+      const next = fresh.get(task.id);
+      if (!next) return [];
+      const changes = Object.entries(task).filter(
+        ([field, value]) => value !== before[field as keyof PlanningTask],
+      );
+      return [{ ...next, ...Object.fromEntries(changes) }];
+    });
+    this.tasks = [
+      ...updated,
+      ...incoming
+        .filter((task) => !original.has(task.id))
+        .map((task) => ({ ...task })),
+    ];
+  }
+
   get size(): number {
     return this.tasks.length;
   }

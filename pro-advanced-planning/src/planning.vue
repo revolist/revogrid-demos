@@ -13,6 +13,7 @@
         @update:model-value="selectPlanningView"
       />
       <div
+        v-if="!initialWorkspace"
         class="planning-demo__toolbar"
         role="group"
         aria-label="Task filters"
@@ -99,14 +100,14 @@
         :column-types="gridColumnTypes"
         :data-grid-context-menu.prop="planningDataGridContextMenu"
         :data-grid-formatting.prop="planningDataGridFormatting"
-        :range-selection-limit.prop="'column'"
+        :range-selection-limit.prop="initialWorkspace ? undefined : 'column'"
         :filter.prop="gridFilterConfig"
         :row-size="40"
         :row-order.prop="planningRowOrder"
         :stretch="1"
-        range
+        :range="!initialWorkspace"
         resize
-        can-move-columns
+        :can-move-columns="!initialWorkspace"
         :row-select.prop="rowSelect"
         @gridedit="handlePlanningEdit"
         @roworderapplied="handleGridRowOrder"
@@ -185,7 +186,10 @@ import { Dropdown, SearchInput, SegmentedSwitch } from '@revolist/ui/vue';
 import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';
 import RevoGrid from '@revolist/vue3-datagrid';
-import { usePlanningWorkspace } from './composables/usePlanningWorkspace';
+import {
+  usePlanningWorkspace,
+  type PlanningWorkspaceInput,
+} from './composables/usePlanningWorkspace';
 import './planning.scss';
 import { planningFilterDropdowns, type PlanningFilters } from './data';
 import { configureMobileGanttPanel } from '../../composables/mobile-gantt-panel';
@@ -206,8 +210,12 @@ function configureGanttPanel(event: Event) {
 }
 onBeforeUnmount(() => disconnectGanttPanel?.());
 
+const props = defineProps<{ initialWorkspace?: PlanningWorkspaceInput }>();
+
 const {
   activeView,
+  addTask,
+  refreshSeed,
   filters,
   changeFilters,
   applyActiveTasksPreset,
@@ -246,7 +254,13 @@ const {
   visibleGanttDependencies,
   viewFilters,
   views,
-} = usePlanningWorkspace();
+} = usePlanningWorkspace(props.initialWorkspace);
+defineExpose({
+  addTask,
+  refreshSeed,
+  selectPlanningView,
+  applyActiveTasksPreset,
+});
 const viewOptions = views.map((view) => ({
   value: view,
   label: view,
