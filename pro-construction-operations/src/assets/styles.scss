@@ -695,6 +695,17 @@
 .construction-fabrication--lookahead .construction-fabrication__grid.gantt-plugin {
   --construction-context-shade: color-mix(in srgb, var(--rv-ui-text) 8%, transparent);
 
+  // The native scroll layer sets its stacking level inline. Let the context
+  // bands stack above the task canvas while keeping the other visuals behind it.
+  .gantt-native-background {
+    z-index: auto !important;
+  }
+
+  .gantt-timeline-background-layer-root,
+  .gantt-timeline-background-layer {
+    z-index: auto;
+  }
+
   .gantt-background__range--time,
   .gantt-header::before,
   .gantt-header::after {
@@ -704,6 +715,7 @@
   }
 
   .gantt-background__range--time {
+    z-index: 4;
     opacity: 1;
     box-shadow: inset 1px 0 var(--rv-ui-border), inset -1px 0 var(--rv-ui-border);
   }
