@@ -1,4 +1,5 @@
 import { computed, onBeforeUnmount, ref } from 'vue';
+import type { AfterSortingApplyEvent } from '@revolist/revogrid';
 import {
   AdvanceFilterPlugin,
   ColumnHidePlugin,
@@ -25,6 +26,9 @@ import {
   activePlanningFilters,
   createPlanningDataGridContextMenu,
   createTasks,
+  createPlanningGridSorting,
+  rememberPlanningGridSorting,
+  restorePlanningGridSorting,
   defaultPlanningFilters,
   filterPlanningTasks,
   filterGanttDependencies,
@@ -94,6 +98,11 @@ export type PlanningWorkspaceInput = {
 
 export function usePlanningWorkspace(input?: PlanningWorkspaceInput) {
   const activeView = ref<PlanningView>('grid');
+  const gridSorting = createPlanningGridSorting();
+  const rememberGridSorting = (event: CustomEvent<AfterSortingApplyEvent>) =>
+    rememberPlanningGridSorting(gridSorting, event.detail);
+  const restoreGridSorting = (event: Event) =>
+    restorePlanningGridSorting(gridSorting, event);
   let seed = input?.tasks.map((task) => ({ ...task })) ?? [];
   const planningStore = new PlanningWorkspaceStore(
     input ? seed.map((task) => ({ ...task })) : createTasks(),
@@ -251,6 +260,8 @@ export function usePlanningWorkspace(input?: PlanningWorkspaceInput) {
     kanbanFilterConfig: input ? undefined : kanbanFilterConfig,
     viewFilters,
     gridKey,
+    restoreGridSorting,
+    rememberGridSorting,
     gridPlugins: input ? workspaceGridPlugins : gridPlugins,
     handleGridRowOrder,
     handlePlanningEdit,

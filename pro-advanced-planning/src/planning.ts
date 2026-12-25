@@ -7,7 +7,7 @@ import {
 } from '@revolist/ui';
 import '@revolist/ui/styles.css';
 import { defineCustomElements } from '@revolist/revogrid/loader';
-import type { ColumnFilterConfig } from '@revolist/revogrid';
+import type { AfterSortingApplyEvent, ColumnFilterConfig } from '@revolist/revogrid';
 import { GanttPlugin } from '@revolist/gantt';
 import { configureMobileGanttPanel } from '../../composables/mobile-gantt-panel';
 import { KanbanPlugin } from '@revolist/kanban';
@@ -32,6 +32,9 @@ import {
   calendarConfig,
   createPlanningDataGridContextMenu,
   createTasks,
+  createPlanningGridSorting,
+  rememberPlanningGridSorting,
+  restorePlanningGridSorting,
   filterGanttDependencies,
   defaultPlanningFilters,
   filterPlanningTasks,
@@ -82,6 +85,7 @@ export function load(parentSelector: string): (() => void) | undefined {
 
   const planningStore = new PlanningWorkspaceStore(createTasks());
   let activeView: PlanningView = 'grid';
+  const gridSorting = createPlanningGridSorting();
   let filters: PlanningFilters = defaultPlanningFilters();
   let currentGanttDependencies = [...ganttDependencies];
   let isActiveTasksPreset = false;
@@ -218,6 +222,17 @@ export function load(parentSelector: string): (() => void) | undefined {
       grid.dataGridFormatting = planningDataGridFormatting;
       grid.stretch = 1;
       grid.filter = filterConfigs.grid;
+      grid.addEventListener(
+        'aftergridinit',
+        (event) => restorePlanningGridSorting(gridSorting, event),
+        { signal: activeGridAbort.signal },
+      );
+      grid.addEventListener(
+        'aftersortingapply',
+        (event: CustomEvent<AfterSortingApplyEvent>) =>
+          rememberPlanningGridSorting(gridSorting, event.detail),
+        { signal: activeGridAbort.signal },
+      );
       grid.range = true;
       grid.rangeSelectionLimit = 'column';
       grid.resize = true;

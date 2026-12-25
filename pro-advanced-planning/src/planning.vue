@@ -102,6 +102,8 @@
         :data-grid-formatting.prop="planningDataGridFormatting"
         :range-selection-limit.prop="initialWorkspace ? undefined : 'column'"
         :filter.prop="gridFilterConfig"
+        @aftergridinit="restoreGridSorting"
+        @aftersortingapply="rememberGridSorting"
         :row-size="40"
         :row-order.prop="planningRowOrder"
         :stretch="1"
@@ -234,6 +236,8 @@ const {
   gridFilterConfig,
   isActiveTasksPreset,
   gridKey,
+  restoreGridSorting,
+  rememberGridSorting,
   gridPlugins,
   handleGridRowOrder,
   handlePlanningEdit,

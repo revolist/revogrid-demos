@@ -3,7 +3,7 @@ import { Dropdown, SearchInput } from '@revolist/ui/react';
 import { ButtonControl as UiButton } from '@revolist/ui/react-control';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
-import type { ColumnFilterConfig } from '@revolist/revogrid';
+import type { AfterSortingApplyEvent, ColumnFilterConfig } from '@revolist/revogrid';
 import { GanttPlugin } from '@revolist/gantt';
 import { configureMobileGanttPanel } from '../../composables/mobile-gantt-panel';
 import { KanbanPlugin } from '@revolist/kanban';
@@ -28,6 +28,9 @@ import {
   calendarConfig,
   createPlanningDataGridContextMenu,
   createTasks,
+  createPlanningGridSorting,
+  rememberPlanningGridSorting,
+  restorePlanningGridSorting,
   filterGanttDependencies,
   defaultPlanningFilters,
   filterPlanningTasks,
@@ -85,6 +88,7 @@ export default function PlanningViews() {
     [],
   );
   const [activeView, setActiveView] = useState<PlanningView>('grid');
+  const gridSorting = useMemo(createPlanningGridSorting, []);
   const disconnectGanttPanel = useRef<(() => void) | undefined>(undefined);
   useEffect(
     () => () => {
@@ -150,14 +154,17 @@ export default function PlanningViews() {
       }),
     [planningStore],
   );
-  const ganttAssignments = useMemo(() => toGanttAssignments(tasks), [tasks]);
-  const visibleGanttDependencies = useMemo(
-    () => filterGanttDependencies(currentGanttDependencies, tasks),
-    [currentGanttDependencies, tasks],
-  );
   const visibleTasks = useMemo(
     () => filterPlanningTasks(tasks, filters),
     [tasks, filters],
+  );
+  const ganttAssignments = useMemo(
+    () => toGanttAssignments(visibleTasks),
+    [visibleTasks],
+  );
+  const visibleGanttDependencies = useMemo(
+    () => filterGanttDependencies(currentGanttDependencies, visibleTasks),
+    [currentGanttDependencies, visibleTasks],
   );
   const ganttSource = useMemo(
     () => toPlanningGanttSource(visibleTasks),
@@ -312,6 +319,10 @@ export default function PlanningViews() {
           rowOrder={planningRowOrder}
           rowSelect={{ rowOrder: true }}
           filter={filterConfigs.grid}
+          onAftergridinit={(event) => restorePlanningGridSorting(gridSorting, event)}
+          onAftersortingapply={(event: CustomEvent<AfterSortingApplyEvent>) =>
+            rememberPlanningGridSorting(gridSorting, event.detail)
+          }
           onFilterastchange={(event) => {
             if (event.detail.origin === 'ui') {
               filterConfigs.grid.filterAst = event.detail.filterAst;
@@ -388,7 +399,7 @@ export default function PlanningViews() {
           theme={isDark ? 'darkCompact' : 'compact'}
           hideAttribution
           plugins={schedulerPlugins}
-          source={tasks}
+          source={visibleTasks}
           columns={emptySource}
           resize
           canMoveColumns={false}

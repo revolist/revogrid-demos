@@ -4,6 +4,7 @@ import { UiComponent, UiSlotDirective } from '@revolist/ui/angular';
 import { UiControlDirective } from '@revolist/ui/angular-control';
 import { Component, NO_ERRORS_SCHEMA, ViewEncapsulation } from '@angular/core';
 import { RevoGrid } from '@revolist/angular-datagrid';
+import type { AfterSortingApplyEvent } from '@revolist/revogrid';
 import type { AdvancedFilterConfig } from '@revolist/revogrid-pro';
 import { GanttPlugin } from '@revolist/gantt';
 import { configureMobileGanttPanel } from '../../composables/mobile-gantt-panel';
@@ -26,6 +27,9 @@ import {
   calendarConfig,
   createPlanningDataGridContextMenu,
   createTasks,
+  createPlanningGridSorting,
+  rememberPlanningGridSorting,
+  restorePlanningGridSorting,
   filterGanttDependencies,
   defaultPlanningFilters,
   filterPlanningTasks,
@@ -217,6 +221,8 @@ import {
             [dataGridFormatting]="planningDataGridFormatting"
             [stretch]="1"
             [filter]="gridFilterConfig"
+            (aftergridinit)="restoreGridSorting($event)"
+            (aftersortingapply)="rememberGridSorting($event)"
             [range]="true"
             [rangeSelectionLimit]="'column'"
             [resize]="true"
@@ -328,6 +334,13 @@ export class PlanningViewsGridComponent {
   }
   theme = currentTheme().isDark() ? 'darkCompact' : 'compact';
   activeView: PlanningView = 'grid';
+  readonly gridSorting = createPlanningGridSorting();
+  restoreGridSorting(event: Event) {
+    restorePlanningGridSorting(this.gridSorting, event);
+  }
+  rememberGridSorting(event: CustomEvent<AfterSortingApplyEvent>) {
+    rememberPlanningGridSorting(this.gridSorting, event.detail);
+  }
   private readonly planningStore = new PlanningWorkspaceStore(createTasks());
   tasks = this.planningStore.createSnapshot();
   filters: PlanningFilters = defaultPlanningFilters();
