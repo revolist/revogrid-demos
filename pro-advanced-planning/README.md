@@ -32,6 +32,32 @@ This compact showcase intentionally keeps structural CRUD, Gantt hierarchy
 reordering, and multiple Gantt assignments outside its cross-view contract.
 Gantt assignments are derived from the scalar `owner` field.
 
+## State when switching planning views
+
+The workspace toolbar (task search, project, status and priority) uses the
+same application-owned predicate for every view. Each table's native filters
+are separate: an Owner filter in Grid must not silently restrict Gantt,
+Kanban or Scheduler. The Grid also remembers its active sorting columns and
+precedence, capturing `aftersortingapply` and restoring once on the next
+Grid's `aftergridinit`. This works with the demo's pinned Core release, which
+requires a post-initialization sorting configuration update. Only column
+properties and directions are stored, never column providers or row indexes.
+
+This is in-memory workspace state, not a localStorage or server saved-view
+implementation. A remounted view's scroll, cell/card selection, board collapse
+and timeline zoom are transient in this example. Applications that need those
+preferences should capture them separately per view using the respective
+public APIs, identify selected tasks by stable IDs rather than coordinates,
+and restore against the current filtered data. Scheduler resource/event filters
+are distinct from Grid or Gantt table-filter ASTs. See the
+[State Persistence guide](https://rv-grid.com/guide/state-persistence) for
+versioned workspace preferences and restore ordering.
+
+The shared task source and accepted edits remain independent of these view
+preferences. The browser regression in `tests/e2e/planning-filter-visibility.spec.ts`
+switches across all five views, verifies retained and cleared filters/sort,
+commits a Kanban card edit and reconciles the complete task ID set on return.
+
 ## Run this example
 
 This is one workspace inside the **full**

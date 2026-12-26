@@ -56,3 +56,9 @@ export {
   planningProjects,
 } from './workspace';
 export type { PlanningFilters, PlanningProjectId } from './types';
+
+export {
+  createPlanningGridSorting,
+  rememberPlanningGridSorting,
+  restorePlanningGridSorting,
+} from './sorting-state';
