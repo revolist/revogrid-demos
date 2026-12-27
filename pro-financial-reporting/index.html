@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>August close · Income statement</title>
+    <style>
+      body {
+        font: 15px system-ui;
+        color: #17233a;
+        background: #f6f7fa;
+        margin: auto;
+        max-width: 1180px;
+        padding: 24px;
+      }
+      header,
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      nav > button {
+        font: inherit;
+        padding: 6px;
+        border: 1px solid #bec9d6;
+        background: white;
+        border-radius: 4px;
+      }
+      h1 {
+        font-size: 23px;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      revo-grid {
+        background: white;
+        height: 315px;
+        margin: 12px 0;
+      }
+      .chart {
+        height: 250px;
+        background: white;
+      }
+      revo-grid button {
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        width: 100%;
+        border: 0;
+        cursor: pointer;
+        text-align: left;
+      }
+      revo-grid button[data-status] {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+      [data-status='favorable'] {
+        --rv-variance-bar-positive: #05775b;
+        --rv-variance-bar-negative: #05775b;
+      }
+      [data-status='unfavorable'] {
+        --rv-variance-bar-positive: #b72b30;
+        --rv-variance-bar-negative: #b72b30;
+      }
+      [data-status='neutral'] {
+        --rv-variance-bar-positive: #566379;
+        --rv-variance-bar-negative: #566379;
+      }
+      #details {
+        height: 220px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Income statement · August 2026</h1>
+      <nav>
+        <div>
+          <span id="unit-label">Business unit</span>
+          <div id="unit"></div>
+        </div>
+        <div>
+          <span id="period-label">Period</span>
+          <div id="period"></div>
+        </div>
+        <button id="export">Export XLSX</button>
+        <button id="save-view">Save view</button>
+        <button id="restore-view">Restore view</button>
+        <span id="bookmark-status" role="status"></span>
+      </nav>
+    </header>
+    <p>
+      USD · Outlook combines closed actuals through August with the remaining
+      full-year forecast. Select a value to inspect its postings.
+    </p>
+    <main></main>
+    <section hidden>
+      <h2 id="line"></h2>
+      <p id="operands"></p>
+    </section>
+    <h2>Actuals · Revenue to net income</h2>
+    <div class="chart" id="chart"></div>
+    <h2>Revenue by business unit</h2>
+    <div class="chart" id="unit-chart"></div>
+    <h2>Monthly revenue through August</h2>
+    <div class="chart" id="trend"></div>
+    <p><a href="./vue/">Vue starter</a></p>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reporting lesson</title>
+    <style>
+      body {
+        max-width: 64rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        font:
+          1rem system-ui,
+          sans-serif;
+      }
+      #controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+      }
+      #controls:empty {
+        display: none;
+      }
+      .report-field {
+        display: grid;
+        gap: 4px;
+        min-width: 10rem;
+      }
+      button {
+        font: inherit;
+      }
+      revo-grid {
+        margin-block: 1rem;
+      }
+      revo-grid button {
+        background: transparent;
+        color: inherit;
+        border: 0;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="title"></h1>
+      <div id="controls"></div>
+      <div id="statement"></div>
+      <p id="status" role="status"></p>
+      <div id="details"></div>
+    </main>
+    <script type="module" src="./reporting-lesson.ts"></script>
+  </body>
+</html>

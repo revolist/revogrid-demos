@@ -1,0 +1,60 @@
+body {
+  margin: 0;
+  background: #f6f7fa;
+  color: #17233a;
+  font:
+    15px system-ui,
+    sans-serif;
+}
+
+main {
+  max-width: 1180px;
+  margin: auto;
+  padding: clamp(12px, 3vw, 24px);
+}
+
+h1 {
+  font-size: 23px;
+}
+
+h2 {
+  font-size: 16px;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 12px;
+  border: 1px solid #bec9d6;
+}
+
+.scope-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+revo-grid {
+  height: 320px;
+  background: #fff;
+}
+
+section revo-grid {
+  height: 220px;
+}
+
+revo-grid button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+revo-grid button[data-status] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
