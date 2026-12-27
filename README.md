@@ -36,6 +36,7 @@ revogrid-demos/
 ├── pro-data-grid-context-menu/ # retained universal context-menu showcase
 ├── pro-row-master/            # retained master-detail showcase
 ├── pro-audit-history/         # retained accountable change-log showcase
+├── pro-financial-reporting/   # Reporting preview examples for the Pro workspace
 ├── pro-tree-data/             # retained hierarchical data showcase
 ├── pro-advanced-planning/     # retained planning suite
 ├── pro-construction-operations/ # retained construction operations suite
