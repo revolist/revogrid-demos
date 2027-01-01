@@ -245,7 +245,7 @@ const pagination = computed(() => ({
   pageSizes: false,
   info: true,
   totalInfo: true,
-  query: false,
+  query: false as const,
   loadData: async (
     skip: number,
     take: number,
@@ -618,6 +618,12 @@ onBeforeUnmount(() => {
   toaster.dismiss();
   if (dialogElement.value?.open) dialogElement.value.close();
 });
+
+const deleteAction = {
+  label: 'Delete',
+  variant: 'danger' as const,
+  onClick: remove,
+};
 </script>
 <template>
   <section ref="root" class="demo-shell workbench workbench--product-kpis">
@@ -783,7 +789,7 @@ onBeforeUnmount(() => {
         }"
         :data-grid-context-menu.camel.prop="productColumnMenu"
         :tooltip.prop="statusConfig"
-        :stretch.prop="1"
+        :additional-data="{ stretch: 1 }"
         :resize="true"
         :style="gridStyle"
         readonly
@@ -920,7 +926,7 @@ onBeforeUnmount(() => {
               dialog = null;
             },
           }"
-          :save="{ label: 'Delete', variant: 'danger', onClick: remove }"
+          :save="deleteAction"
       /></template>
     </dialog>
   </section>

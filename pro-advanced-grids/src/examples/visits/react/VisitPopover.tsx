@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import {
   ButtonControl as UiButtonControl,
   Input as UiInput,

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "pnpm dev:ts",
+    "typecheck": "node ../tools/native-check/node_modules/typescript/bin/tsc --runExternalCode --noEmit -p tsconfig.app.json",
     "test": "tsx --test tests/unit/spreadsheet/*.test.ts tests/*.test.mjs",
     "dev:ts": "vite --mode ts",
     "dev:react": "vite --mode react",
@@ -52,7 +53,6 @@
     "sass-embedded": "^1.83.4",
     "tsx": "^4.21.0",
     "typescript": "~6.0.3",
-    "vite": "^8.3.8",
-    "vue-tsc": "^3.2.0"
+    "vite": "^8.3.8"
   }
 }

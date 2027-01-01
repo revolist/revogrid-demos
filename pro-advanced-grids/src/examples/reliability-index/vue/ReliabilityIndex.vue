@@ -21,6 +21,7 @@ import { createToaster } from '@revolist/ui/toaster';
 import RevoGrid from '@revolist/vue3-datagrid';
 import {
   ColumnDialogPlugin,
+  type ColumnDialogConfig,
   ExportExcelPlugin,
   RowChartHoverPlugin,
   createCategoryRowHoverLink,
@@ -113,9 +114,8 @@ const tabs = computed(() =>
         : projection.value.all.filter((row) => row.status === name).length,
   })),
 );
-const tabCountClass =
-  reliabilityTabCountClass;
-const columnDialog = computed(() => ({
+const tabCountClass = reliabilityTabCountClass;
+const columnDialog = computed<ColumnDialogConfig>(() => ({
   ...reliabilityColumnDialog,
   theme: dark.value ? 'dark' : 'light',
 }));
@@ -289,6 +289,12 @@ onBeforeUnmount(() => {
   toaster.dismiss();
   if (dialogElement.value?.open) dialogElement.value.close();
 });
+
+const deleteAction = {
+  label: 'Delete',
+  variant: 'danger' as const,
+  onClick: remove,
+};
 </script>
 <template>
   <section ref="root" class="demo-shell workbench workbench--reliability-index">
@@ -420,7 +426,7 @@ onBeforeUnmount(() => {
           :row-chart-hover.camel.prop="rowHover"
           :column-dialog.camel.prop="columnDialog"
           :data-grid-context-menu.camel.prop="reliabilityColumnMenu"
-          :stretch.prop="0"
+          :additional-data="{ stretch: 0 }"
           style="--revo-grid-header-height: 32px"
           readonly
           hide-attribution
@@ -471,7 +477,7 @@ onBeforeUnmount(() => {
               dialog = null;
             },
           }"
-          :save="{ label: 'Delete', variant: 'danger', onClick: remove }"
+          :save="deleteAction"
       /></template>
     </dialog>
   </section>

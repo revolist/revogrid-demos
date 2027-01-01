@@ -190,7 +190,7 @@ export const HRDemo: React.FC<HRDemoProps> = ({ isDark }) => {
     );
   }, [currentSize, workspaceState]);
 
-  const onSizeChange = (value: number | number[]) => {
+  const onSizeChange = (value: unknown) => {
     const nextSize = Number(value);
     setCurrentSize(nextSize);
     setWorkspaceStatus('Unsaved changes');

@@ -14,7 +14,7 @@ export function SiteDateField({
   onChange: (value: string) => void;
 }) {
   const host = useRef<HTMLSpanElement>(null),
-    field = useRef<ReturnType<typeof calendarField>>(),
+    field = useRef<ReturnType<typeof calendarField> | undefined>(undefined),
     callback = useRef(onChange);
   callback.current = onChange;
   useEffect(() => {

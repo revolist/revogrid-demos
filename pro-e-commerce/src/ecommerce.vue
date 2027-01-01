@@ -1,7 +1,7 @@
 // src/components/showcase/ECommerce.vue
 
 <template>
-  <div class="ecommerce-shell grow" :data-view="columnView">
+  <div class="ecommerce-shell grow" v-bind="{ 'data-view': columnView }">
     <header class="ecommerce-heading">
       <div>
         <h1>Customer analytics</h1>
@@ -192,10 +192,10 @@ const viewOptions = [
   { value: 'overview', label: 'Customer overview' },
   { value: 'all', label: 'All fields' },
 ];
-function setColumnView(value: string | string[]) {
-  columnView.value = (
-    Array.isArray(value) ? value[0] : value
-  ) as EcommerceColumnView;
+function setColumnView(value: unknown) {
+  if (value === 'overview' || value === 'all') {
+    columnView.value = value;
+  }
 }
 const columnView = ref<EcommerceColumnView>('overview');
 
@@ -230,10 +230,10 @@ function applyQuickSearch(value: string) {
   if (element) setEcommerceQuickFilter(element, quickSearch.value);
 }
 
-async function applyPreset(next: string | string[]) {
+async function applyPreset(next: unknown) {
   const element = grid.value?.$el;
-  if (!element) return;
-  const value = Array.isArray(next) ? next[0] : next;
+  if (!element || typeof next !== 'string') return;
+  const value = next;
   await applyEcommerceFilterPreset(
     element,
     (value || undefined) as EcommerceFilterPresetId | undefined,

@@ -99,7 +99,7 @@ export default function Forecast() {
     [toaster] = useState(createToaster),
     [filterPopover] = useState(() => new PopoverController()),
     [addTooltip] = useState(() => new TooltipController());
-  const editingRef = useRef<string>();
+  const editingRef = useRef<string | undefined>(undefined);
   const growthOriginal = useRef(0),
     growthSaved = useRef(false),
     text = forecastText;

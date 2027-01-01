@@ -13,7 +13,7 @@ import {
 import {
   createTeamRowForAction,
   createTeamRows,
-  type TeamRow,
+  isTeamRow,
 } from './data-grid-context-menu.data';
 
 export * from './data-grid-context-menu.data';
@@ -56,17 +56,17 @@ const CELL_NOTES: readonly GridNote[] = [
 ];
 
 /** Demonstrates cell-note markers with application-owned, stable row IDs. */
-export function createDataGridContextMenuNotes(): GridNotesConfig<TeamRow> {
+export function createDataGridContextMenuNotes(): GridNotesConfig {
   return {
     adapter: new InMemoryGridNoteAdapter(CELL_NOTES),
-    getRowId: (row) => row.id,
-    getRowLabel: (row) => row.name,
+    getRowId: (row) => (isTeamRow(row) ? row.id : undefined),
+    getRowLabel: (row) => (isTeamRow(row) ? row.name : undefined),
     getCurrentUser: () => NOTE_AUTHOR,
     excel: { includeNotesSheet: true },
   };
 }
 
-export function createDataGridContextMenuConfig(): DataGridContextMenuConfig<TeamRow> {
+export function createDataGridContextMenuConfig(): DataGridContextMenuConfig {
   let nextRowId = Math.max(...createTeamRows().map((row) => row.id)) + 1;
   let nextColumnId = 1;
 
@@ -91,7 +91,11 @@ export function createDataGridContextMenuConfig(): DataGridContextMenuConfig<Tea
     },
     rowPinning: true,
     createRow: ({ action, sourceRow }) =>
-      createTeamRowForAction(nextRowId++, action, sourceRow),
+      createTeamRowForAction(
+        nextRowId++,
+        action,
+        isTeamRow(sourceRow) ? sourceRow : undefined,
+      ),
     columnSchema: {
       createColumn: ({ action, sourceColumn }) => ({
         ...sourceColumn,

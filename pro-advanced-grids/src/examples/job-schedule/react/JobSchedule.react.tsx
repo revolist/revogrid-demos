@@ -80,9 +80,9 @@ export default function JobSchedule({
   const columnsButton = useRef<HTMLButtonElement>(null);
   const dialogElement = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const popoverPlugin = useRef<GridPopoverPlugin>();
+  const popoverPlugin = useRef<GridPopoverPlugin | undefined>(undefined);
   const popoverRequest = useRef(0);
-  const menuAnchor = useRef<HTMLElement>();
+  const menuAnchor = useRef<HTMLElement | undefined>(undefined);
   const [toaster] = useState(() => createToaster());
   const [dark, setDark] = useState(false);
   const [jobs, setJobs] = useState<Job[]>(() => structuredClone(initialJobs));

@@ -43,12 +43,21 @@ const selectedTask = ref<Task | null>(null);
 const draft = ref('');
 const plugins = [ColumnStretchPlugin];
 const displaySelection = ref([...initialDisplay]);
-const setDisplay = (values: string[]) => {
+const setDisplay = (value: unknown) => {
+  const values = Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string')
+    : [];
   displaySelection.value = values;
   dense.value = values.includes('compact');
   context.value = values.includes('context');
   visible.value = new Set(values);
 };
+function setSignals(value: unknown) {
+  const choices = Array.isArray(value) ? value : [];
+  selectedSignals.value = choices.filter((item): item is Signal =>
+    signalOptions.some((option) => option.value === item),
+  );
+}
 const filtered = computed(() => {
   const term = query.value.trim().toLowerCase();
   return source.value.filter(
@@ -176,7 +185,8 @@ const addTask = () => {
             @change="setDisplay"
           />
           <Dropdown
-            v-model="selectedSignals"
+            :value="selectedSignals"
+            @change="setSignals"
             class="rv-multi-select roadmap-signal-filter"
             :source="signalOptions"
             :config="signalDropdownConfig"

@@ -34,6 +34,8 @@ export type ConstructionTask = Omit<
   startDate: string;
   endDate: string;
   duration?: number | string;
+  percentDone?: number;
+  calendarId?: GanttTaskSourceRow['calendarId'];
   projectRef: string;
   legacyTaskId?: string;
   entityKind: 'task' | 'execution' | 'context' | 'supplemental';

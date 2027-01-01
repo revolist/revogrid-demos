@@ -80,7 +80,7 @@ export default function GrowthExplorer({
     dialogElement = useRef<HTMLDialogElement>(null),
     columnsButton = useRef<HTMLButtonElement>(null),
     returnFocus = useRef<HTMLElement | null>(null);
-  const alignment = useRef<ReturnType<typeof mountScaleSummaryAlignment>>(),
+  const alignment = useRef<ReturnType<typeof mountScaleSummaryAlignment> | undefined>(undefined),
     expanded = useRef(new Set<string>([provinces[0]]));
   const [companies] = useState(createCompanies),
     [revision, setRevision] = useState(0),

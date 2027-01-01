@@ -1,4 +1,8 @@
-import type { DataGridContextMenuConfig } from '@revolist/revogrid-pro';
+import type {
+  DataGridContextMenuConfig,
+  GridNotesConfig,
+  HistoryConfig,
+} from '@revolist/revogrid-pro';
 
 declare global {
   interface HTMLRevoGridElement {
@@ -15,6 +19,8 @@ declare module '@revolist/revogrid' {
 
   namespace JSX {
     interface RevoGrid {
+      gridNotes?: GridNotesConfig;
+      history?: HistoryConfig;
       dataGridContextMenu?: false | DataGridContextMenuConfig;
     }
   }

@@ -1,8 +1,24 @@
 /// <reference types="vite/client" />
 
-declare module '*.vue' {
-  import type { DefineComponent } from 'vue';
+import {
+  type RowOrderPluginConfig,
+  type RowSelectConfig,
+  type DataGridContextMenuConfig,
+  type TREE_STATE_CHANGED_EVENT,
+} from '@revolist/revogrid-pro';
 
-  const component: DefineComponent<Record<string, never>, Record<string, never>, unknown>;
-  export default component;
+// These plugin bindings are available on the installed grid at runtime.
+declare module '@revolist/revogrid' {
+  namespace JSX {
+    interface RevoGrid {
+      dataGridContextMenu?: false | DataGridContextMenuConfig;
+      rowSelect?: RowSelectConfig;
+      rowOrder?: RowOrderPluginConfig | false;
+      onTreeStateChanged?: (
+        event: CustomEvent<
+          HTMLRevoGridElementEventMap[typeof TREE_STATE_CHANGED_EVENT]
+        >,
+      ) => void;
+    }
+  }
 }

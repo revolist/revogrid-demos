@@ -47,7 +47,7 @@ export function load(parentSelector: string, rows?: TreeDataRow[]) {
   grid.plugins = TREE_PLUGINS;
   grid.columns = createTreeColumns(source);
   grid.columnTypes = TREE_COLUMN_TYPES;
-  grid.rowOrder = TREE_ROW_ORDER_CONFIG;
+  Object.assign(grid, { rowOrder: TREE_ROW_ORDER_CONFIG });
   grid.rowSelect = TREE_ROW_SELECT_CONFIG;
   grid.tree = treeConfig;
   grid.range = true;

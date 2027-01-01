@@ -1,3 +1,4 @@
+import { Input as UiInput, ButtonControl as UiButton } from '@revolist/ui/react-control';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
 import { observeCurrentTheme } from '../../composables/useRandomData';
@@ -61,7 +62,7 @@ export default function Workbook() {
           <div ref={history} />
           <div className="northstar-formatting" />
           <div className="northstar-toolgroup northstar-file-tools">
-            <button
+            <UiButton
               type="button"
               className="northstar-action"
               data-icon="find"
@@ -69,7 +70,7 @@ export default function Workbook() {
               disabled={controlsDisabled}
               onClick={(event) => demo.find(event.currentTarget)}
             />
-            <button
+            <UiButton
               type="button"
               className="northstar-action"
               data-icon="notes"
@@ -77,7 +78,7 @@ export default function Workbook() {
               disabled={controlsDisabled}
               onClick={(event) => demo.note(event.currentTarget)}
             />
-            <button
+            <UiButton
               type="button"
               className="northstar-action"
               data-icon="export"
@@ -88,7 +89,7 @@ export default function Workbook() {
           </div>
         </div>
         <div className="northstar-formula">
-          <input
+          <UiInput
             name="address"
             aria-label="Cell address"
             value={state.addressDraft ?? state.address}

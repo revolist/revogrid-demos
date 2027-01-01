@@ -7,10 +7,10 @@
       <SegmentedSwitch
         class="planning-demo__switch"
         role="tablist"
-        aria-label="Planning view"
+        ariaLabel="Planning view"
         :value="activeView"
         :options="viewOptions"
-        @update:model-value="selectPlanningView"
+        @change="changePlanningView"
       />
       <div
         v-if="!initialWorkspace"
@@ -23,7 +23,9 @@
           aria-label="Search tasks"
           placeholder="Search tasks…"
           :value="filters.query"
-          @update:model-value="(query) => changeFilters({ ...filters, query })"
+          @value-change="
+            (query: string) => changeFilters({ ...filters, query })
+          "
         >
           <template #icon><img :src="searchIcon" alt="" /></template>
         </SearchInput>
@@ -99,14 +101,13 @@
         :columns="gridColumns"
         :column-types="gridColumnTypes"
         :data-grid-context-menu.prop="planningDataGridContextMenu"
-        :data-grid-formatting.prop="planningDataGridFormatting"
         :range-selection-limit.prop="initialWorkspace ? undefined : 'column'"
         :filter.prop="gridFilterConfig"
         @aftergridinit="restoreGridSorting"
         @aftersortingapply="rememberGridSorting"
         :row-size="40"
         :row-order.prop="planningRowOrder"
-        :stretch="1"
+        :additional-data="{ stretch: 1 }"
         :range="!initialWorkspace"
         resize
         :can-move-columns="!initialWorkspace"
@@ -246,7 +247,6 @@ const {
   kanbanFilterConfig,
   kanbanPlugins,
   planningDataGridContextMenu,
-  planningDataGridFormatting,
   planningRowOrder,
   rowSelect,
   schedulerConfig,
@@ -259,6 +259,11 @@ const {
   viewFilters,
   views,
 } = usePlanningWorkspace(props.initialWorkspace);
+function changePlanningView(value: string | number) {
+  const view = views.find((option) => option === value);
+  if (view) selectPlanningView(view);
+}
+
 defineExpose({
   addTask,
   refreshSeed,

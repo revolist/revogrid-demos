@@ -19,6 +19,7 @@
     "build:vue": "vite build --mode vue",
     "build:angular": "vite build --mode angular",
     "build:frameworks": "node scripts/build-frameworks.mjs",
+    "typecheck": "node ../tools/native-check/node_modules/typescript/bin/tsc --runExternalCode --noEmit -p tsconfig.app.json",
     "test": "vitest run",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
@@ -61,7 +62,6 @@
     "sass-embedded": "^1.83.4",
     "typescript": "~6.0.3",
     "vite": "^8.3.8",
-    "vitest": "^4.1.10",
-    "vue-tsc": "^3.2.0"
+    "vitest": "^4.1.10"
   }
 }

@@ -1,8 +1,14 @@
 /// <reference types="vite/client" />
 
-declare module '*.vue' {
-  import type { DefineComponent } from 'vue';
+import type { PivotChartsConfig } from '@revolist/pivot';
+import type { FormulaNameDefinition, FormulaNamesConfig } from '@revolist/revogrid-pro';
 
-  const component: DefineComponent<Record<string, never>, Record<string, never>, unknown>;
-  export default component;
+// The installed Trial packages expose these bindings at runtime.
+declare module '@revolist/revogrid' {
+  namespace JSX {
+    interface RevoGrid {
+      pivotCharts?: PivotChartsConfig;
+      formulaNames?: FormulaNamesConfig | FormulaNameDefinition[];
+    }
+  }
 }
