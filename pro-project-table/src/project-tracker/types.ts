@@ -67,11 +67,11 @@ export type ProjectTaskDraft = {
   risk: ProjectRisk;
   status: ProjectStatus;
   department: string;
-  progress: number;
+  progress: number | '';
   from: string;
   to: string;
-  budget: number;
-  rating: number;
+  budget: number | '';
+  rating: number | '';
   skills: string[];
   section: ProjectSection;
 };

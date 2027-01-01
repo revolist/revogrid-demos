@@ -1,4 +1,3 @@
-import type { ColumnRegular } from '@revolist/revogrid';
 import type {
   ExcelExportColumnOptions,
   ExcelExportContextTransformer,

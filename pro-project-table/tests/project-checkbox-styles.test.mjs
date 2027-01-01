@@ -133,14 +133,14 @@ test('project tags and synced owner options keep one aligned visual surface', ()
 });
 
 test('dark project skill tags use dark semantic surfaces', () => {
-  assert.match(darkStyles, /@use\s+"sass:list"/);
+  assert.match(darkStyles, /@use\s+['"]sass:list['"]/);
   assert.match(
     darkStyles,
-    /@each\s+\$name,\s*\$pair\s+in\s+\$label-colors[\s\S]*?\.project-skill--#\{"" \+ \$name\}[\s\S]*?background:\s*color-mix\([\s\S]*?color:\s*color-mix\(/,
+    /@each\s+\$name,\s*\$pair\s+in\s+\$label-colors[\s\S]*?\.project-skill--#\{(?:''|"")\s*\+\s*\$name\}[\s\S]*?background:\s*color-mix\([\s\S]*?color:\s*color-mix\(/,
   );
   assert.match(
     darkStyles,
-    /\.selected-tag:has\(\.project-skill--#\{"" \+ \$name\}\)\s*\{[\s\S]*?color:\s*color-mix\(/,
+    /\.selected-tag:has\(\.project-skill--#\{(?:''|"")\s*\+\s*\$name\}\)\s*\{[\s\S]*?color:\s*color-mix\(/,
   );
 });
 
@@ -211,8 +211,14 @@ test('the project Sort menu exposes additive multi-column sorting', () => {
     /action:\s*'sort';\s*value:\s*ProjectSortValue;\s*additive:\s*boolean/,
   );
   assert.match(toolbar, /Shift-click to add another sort/);
-  assert.match(toolbar, /onClickCapture:[^\n]*shiftKey = event\.shiftKey/);
-  assert.match(toolbar, /onKeyDownCapture:[^\n]*shiftKey = event\.shiftKey/);
+  assert.match(
+    toolbar,
+    /onClickCapture:\s*\(event: MouseEvent\)\s*=>\s*\{\s*shiftKey\s*=\s*event\.shiftKey/,
+  );
+  assert.match(
+    toolbar,
+    /onKeyDownCapture:\s*\(event: KeyboardEvent\)\s*=>\s*\{\s*shiftKey\s*=\s*event\.shiftKey/,
+  );
   assert.match(toolbar, /additive:\s*shiftKey/);
 });
 
