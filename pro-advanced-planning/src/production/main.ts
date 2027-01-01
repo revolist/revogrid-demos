@@ -6,6 +6,7 @@ import { demoBreakdown, makeProductionData } from './model/fixtures.ts';
 import {
   createProductionPlanner,
   localPlannerPersistence,
+  type ChangeEntry,
   type SavedPlan,
 } from './model/planner.ts';
 
@@ -63,7 +64,7 @@ const workspace = () =>
         : undefined,
     locale: params.get('locale') === 'es' ? 'es-ES' : 'en-US',
     onAnalytics: pushPlannerAnalytics,
-    onChange: (_, state: SavedPlan) => {
+    onChange: (_entry: ChangeEntry, state: SavedPlan) => {
       revision.value = state.revision;
     },
   });

@@ -103,7 +103,7 @@ const change = (value: number | null) =>
     <Tabs
       :value="tab"
       :options="tabs"
-      aria-label="Forecast details"
+      ariaLabel="Forecast details"
       class-name="forecast-profile-tabs rv-tabs--underline"
       @change="(v: string | number) => (tab = String(v))"
     />

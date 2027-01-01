@@ -74,7 +74,7 @@
           <Tabs
             :value="resourcesOpen ? 'resources' : view"
             :options="constructionViewTabs"
-            aria-label="Schedule view"
+            ariaLabel="Schedule view"
             class-name="construction-fabrication__view-tabs"
             @change="showViewTab"
           />

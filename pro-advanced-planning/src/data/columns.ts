@@ -1,4 +1,4 @@
-import type { ColumnRegular } from '@revolist/revogrid';
+import type { ColumnFilterConfig, ColumnRegular } from '@revolist/revogrid';
 import {
   avatarTemplate,
   avatarWithTextRenderer,
@@ -72,7 +72,7 @@ export const planningRowOrder: RowOrderPluginConfig = {
 const ownerAvatarRenderer: ColumnRegular['cellTemplate'] = (h, props) => {
   const { value, model } = props;
   const owner = String(value ?? model.owner ?? '');
-  return avatarWithTextRenderer(h, {
+  return avatarWithTextRenderer?.(h, {
     ...props,
     value: owner,
     model: {
@@ -118,9 +118,16 @@ const taskCellProperties: NonNullable<
 export const planningFilterConfig = {
   structuredFilterTypes: planningStructuredFilterTypes,
   localization: {
+    // The filter plugin keeps its built-in names for caption-only overrides.
+    filterNames: {} as NonNullable<
+      ColumnFilterConfig['localization']
+    >['filterNames'],
     captions: {
       timeMatrixBadgeSummaryOne: '1 hr',
       timeMatrixBadgeSummaryMany: '{hours} hrs',
+    } as NonNullable<ColumnFilterConfig['localization']>['captions'] & {
+      timeMatrixBadgeSummaryOne: string;
+      timeMatrixBadgeSummaryMany: string;
     },
   },
   multiFilterItems: {},

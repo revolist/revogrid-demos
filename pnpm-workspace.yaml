@@ -18,6 +18,7 @@ packages:
   - "pro-data-grid-context-menu"
   - "pro-row-master"
   - "pro-audit-history"
+  - "tools/native-check"
 minimumReleaseAgeExclude:
   - '@revolist/revogrid-column-date@3.1.0'
   - '@revolist/charts-trial@4.13.4'

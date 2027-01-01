@@ -26,6 +26,7 @@ import {
   Toaster,
 } from '@revolist/ui/vue';
 import { createToaster } from '@revolist/ui/toaster';
+import type { DropdownOption } from '@revolist/ui/dropdown/dropdown.types';
 import { diffInCalendarDays, type ISODateString } from '@revolist/ui/dates';
 import RevoGrid from '@revolist/vue3-datagrid';
 import {
@@ -60,7 +61,7 @@ import { visitPage } from '../visit-paging';
 import {
   visitDate,
   visitDateLabel,
-  visitWeekday,
+  formatVisitWeekday,
   visitStatusOptions,
 } from '../visit-display';
 import {
@@ -182,7 +183,7 @@ const statusOptions = computed(() =>
 );
 const renderStatusOption = (
   h: any,
-  option: { label: string; count: number },
+  option: DropdownOption<unknown>,
   selected: boolean,
 ) =>
   h('div', { class: 'option-content visit-status-multiselect-option' }, [
@@ -230,7 +231,7 @@ const pagination = computed(() => ({
   info: true,
   totalInfo: true,
   locales: { items: 'sites' },
-  query: false,
+  query: false as const,
   loadData: async (
     skip: number,
     take: number,
@@ -251,6 +252,14 @@ async function clearSelected() {
   );
   plugin?.clear();
 }
+function changeStatuses(value: unknown) {
+  const values = Array.isArray(value) ? value : [value];
+  statuses.value = values.filter((item): item is Status =>
+    visitStatuses.some((status) => status === item),
+  );
+  changeFilter();
+}
+
 function changeFilter() {
   page.value = 0;
   void clearSelected();
@@ -526,8 +535,7 @@ onBeforeUnmount(() => {
             showOutsideDays: true,
             fixedWeeks: false,
             enableYearView: false,
-            formatWeekday: (value: ISODateString) =>
-              visitWeekday.format(new Date(`${value}T00:00:00Z`)).slice(0, 2),
+            formatWeekday: formatVisitWeekday,
             popup: { className: 'visit-navigator-popup' },
           }"
           @change="shift"
@@ -592,16 +600,7 @@ onBeforeUnmount(() => {
                   multiSelect: true,
                   selectedDisplay: 'count',
                 }"
-                @change="
-                  (v: unknown) => {
-                    statuses = (Array.isArray(v) ? v : [v]).filter(
-                      (item): item is Status =>
-                        typeof item === 'string' &&
-                        visitStatuses.includes(item as Status),
-                    );
-                    changeFilter();
-                  }
-                "
+                @change="changeStatuses"
               />
             </div>
 
@@ -701,7 +700,7 @@ onBeforeUnmount(() => {
         }"
         :data-grid-context-menu.camel.prop="visitColumnMenu"
         :tooltip.prop="visitTooltip"
-        :stretch.prop="1"
+        :additional-data="{ stretch: 1 }"
         style="--revo-grid-header-height: 52px"
         readonly
         hide-attribution

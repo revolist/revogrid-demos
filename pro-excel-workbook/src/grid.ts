@@ -1,3 +1,4 @@
+import { createControl, renderControl } from '@revolist/ui/control-presentation';
 import {
   defaultCellCompare,
   definePlugin,
@@ -92,9 +93,10 @@ export const rowHeaders: ColumnRegular = {
         originalEvent: event,
       });
     };
-    return h(
-      'button',
+    return renderControl(
+      h, 'button',
       {
+        unstyled: true,
         class: 'row-menu northstar-row-number',
         type: 'button',
         onMouseDown: (event: MouseEvent) => event.stopPropagation(),
@@ -239,7 +241,10 @@ function makeFinancialFormulaBar(
   ) =>
     first.model.rowId === second.model.rowId &&
     first.column.prop === second.column.prop;
-  const getKind = ({ model, column, format }: FormulaBarControlContext) => {
+  const getKind = ({ model, column, format }: Pick<
+    FormulaBarControlContext,
+    'model' | 'column' | 'format'
+  >) => {
     const index = columnIndexes.get(String(column.prop));
     if (index !== undefined)
       return resolveFinancialKind(sheet, model.rowId, index, format?.value);
@@ -250,7 +255,7 @@ function makeFinancialFormulaBar(
     matches: (context) => Boolean(getKind(context)),
     mount(host, first) {
       let context = first;
-      const input = host.ownerDocument.createElement('input');
+      const input = createControl(host.ownerDocument, 'input');
       input.className = 'rv-control rv-formula-bar-input';
       input.autocomplete = 'off';
       input.spellcheck = false;
@@ -1022,8 +1027,10 @@ export function createWorkspace() {
         dataGridFormatting: { state: formats.get(sheet.id) },
         gridNotes: {
           adapter: notesFor(sheet),
-          getRowId: ({ rowId }: { rowId: number }) => `${sheet.id}:${rowId}`,
-          getRowLabel: ({ rowId }: { rowId: number }) => `Row ${rowId + 1}`,
+          getRowId: ({ rowId }: { rowId?: unknown }) =>
+            typeof rowId === 'number' ? `${sheet.id}:${rowId}` : undefined,
+          getRowLabel: ({ rowId }: { rowId?: unknown }) =>
+            typeof rowId === 'number' ? `Row ${rowId + 1}` : undefined,
           getCurrentUser: () => author,
         },
         dataGridContextMenu: contextMenu,

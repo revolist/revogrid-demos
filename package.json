@@ -12,6 +12,7 @@
     "dev": "node scripts/dev-gallery.mjs",
     "build": "node scripts/orchestrate.mjs build",
     "build:gallery": "node scripts/build-gallery.mjs",
+    "typecheck": "node scripts/orchestrate.mjs typecheck",
     "test": "node scripts/orchestrate.mjs test",
     "test:e2e": "node scripts/orchestrate.mjs test:e2e",
     "preview": "node scripts/serve-gallery.mjs",

@@ -1,4 +1,9 @@
-import type { ColumnData, DataType, RowHeaders } from '@revolist/revogrid';
+import {
+  isGrouping,
+  type ColumnData,
+  type DataType,
+  type RowHeaders,
+} from '@revolist/revogrid';
 
 export const DATA_GRID_CONTEXT_MENU_ROW_SIZE = 48;
 export type TeamRow = DataType & {
@@ -12,6 +17,15 @@ export type TeamRow = DataType & {
   schedule: { start: number; end: number; label?: string }[];
   joinedAt: string;
 };
+
+export function isTeamRow(model: DataType | undefined): model is TeamRow {
+  return (
+    !!model &&
+    !isGrouping(model) &&
+    typeof model.id === 'number' &&
+    typeof model.name === 'string'
+  );
+}
 
 export type TeamRowCreationAction = 'insertAbove' | 'insertBelow' | 'duplicate';
 
@@ -139,7 +153,11 @@ export function createTeamRowForAction(
   action: TeamRowCreationAction,
   sourceRow?: TeamRow,
 ): TeamRow {
-  if (action === 'duplicate' && sourceRow) {
+  if (
+    action === 'duplicate' &&
+    sourceRow &&
+    Array.isArray(sourceRow.schedule)
+  ) {
     return {
       ...sourceRow,
       id,

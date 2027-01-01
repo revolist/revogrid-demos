@@ -11,6 +11,7 @@ import { EventSchedulerPlugin } from '@revolist/scheduler';
 import {
   AdvanceFilterPlugin,
   ColumnHidePlugin,
+  type ColumnHideConfig,
   ColumnStretchPlugin,
   DataGridFormattingPlugin,
   EventManagerPlugin,
@@ -43,7 +44,6 @@ import {
   planningKanbanCardEditor,
   planningFilterDropdowns,
   planningFilterConfig,
-  planningDataGridFormatting,
   planningRowOrder,
   getPlanningVisibleSource,
   schedulerConfig,
@@ -59,7 +59,13 @@ import {
 } from './data';
 import './planning.scss';
 
-type PlanningGridProps = React.ComponentProps<typeof RevoGrid> & {
+type GridProps = React.ComponentProps<typeof RevoGrid>;
+type PlanningGridProps = Omit<GridProps, 'stretch'> & {
+  // ColumnStretchPlugin also accepts a numeric column index.
+  stretch?: GridProps['stretch'] | number;
+  rowOrder?: typeof planningRowOrder | false;
+  hideColumns?: ColumnHideConfig;
+  dataGridContextMenu?: ReturnType<typeof createPlanningDataGridContextMenu>;
   gantt?: typeof ganttConfig;
   ganttTaskEditorDialog?: typeof ganttTaskEditorDialog;
   ganttResources?: typeof ganttResources;
@@ -140,7 +146,6 @@ export default function PlanningViews() {
     ],
     [],
   );
-  const dataGridFormatting = useMemo(() => planningDataGridFormatting, []);
   const kanbanConfig = useMemo(() => createKanbanConfig(), []);
   const dataGridContextMenu = useMemo(
     () =>
@@ -221,7 +226,7 @@ export default function PlanningViews() {
           aria-label="Search tasks"
           placeholder="Search tasks…"
           value={filters.query}
-          onValueChange={(query) =>
+          onValueChange={(query: string) =>
             changeFilters((current) => ({ ...current, query }))
           }
         />
@@ -302,7 +307,6 @@ export default function PlanningViews() {
           hideColumns={['activityAt']}
           columnTypes={gridColumnTypes}
           dataGridContextMenu={dataGridContextMenu}
-          dataGridFormatting={dataGridFormatting}
           range
           rangeSelectionLimit="column"
           resize

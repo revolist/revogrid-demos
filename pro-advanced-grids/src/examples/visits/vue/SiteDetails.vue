@@ -84,7 +84,7 @@ const initials = (name: string) =>
     <Tabs
       :value="tab"
       :options="tabs"
-      aria-label="Site details"
+      ariaLabel="Site details"
       class-name="visit-kitchen-tabs rv-tabs--underline"
       count-class-name="visit-kitchen-tabs__count"
       @change="(v: string | number) => (tab = String(v))"

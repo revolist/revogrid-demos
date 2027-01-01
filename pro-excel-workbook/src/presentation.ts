@@ -1,3 +1,4 @@
+import { renderControl } from '@revolist/ui/control-presentation';
 import { AdvanceFilterPlugin } from '@revolist/revogrid-pro';
 import type {
   ColumnRegular,
@@ -161,7 +162,8 @@ export function northstarTemplate(
     if (expenses && row === 0) {
       return h('span', { class: 'northstar-expense-header' }, [
         h('span', null, label),
-        h('button', {
+        renderControl(h, 'button', {
+          unstyled: true,
           type: 'button',
           class: 'northstar-filter',
           'data-icon': 'filter',
@@ -237,9 +239,10 @@ export function northstarTemplate(
       }
       return h('span', { class: 'northstar-cell-label' }, [
         h('span', null, label),
-        h(
-          'button',
+        renderControl(
+          h, 'button',
           {
+            unstyled: true,
             type: 'button',
             class: badge,
             style: toneStyle(tones[linkTones[link.id]]),

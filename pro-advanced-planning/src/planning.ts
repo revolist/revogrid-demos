@@ -47,7 +47,6 @@ import {
   planningKanbanCardEditor,
   planningFilterDropdowns,
   planningFilterConfig,
-  planningDataGridFormatting,
   planningRowOrder,
   getPlanningVisibleSource,
   schedulerConfig,
@@ -66,7 +65,7 @@ import './planning.scss';
 defineCustomElements();
 
 type PlanningGridElement = HTMLRevoGridElement & {
-  filter?: typeof planningFilterConfig;
+  rowOrder?: typeof planningRowOrder | false;
   gantt?: typeof ganttConfig;
   ganttResources?: typeof ganttResources;
   ganttAssignments?: ReturnType<typeof toGanttAssignments>;
@@ -215,8 +214,7 @@ export function load(parentSelector: string): (() => void) | undefined {
           syncActiveGrid();
         },
       );
-      grid.dataGridFormatting = planningDataGridFormatting;
-      grid.stretch = 1;
+      Object.assign(grid, { stretch: 1 });
       grid.filter = filterConfigs.grid;
       grid.range = true;
       grid.rangeSelectionLimit = 'column';

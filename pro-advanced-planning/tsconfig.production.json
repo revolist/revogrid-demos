@@ -2,6 +2,7 @@
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": false,
     "noEmit": true,
     "strict": true
   },

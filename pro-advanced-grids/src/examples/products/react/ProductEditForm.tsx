@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import { ButtonControl as UiButtonControl, Input as UiInput, TextArea as UiTextArea } from '@revolist/ui/react-control';
 import { dropdownConfig as config } from '../../../../../composables/demo-dropdown';
 import { useState } from 'react';

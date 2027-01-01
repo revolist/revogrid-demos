@@ -1,0 +1,6 @@
+{
+  "extends": [
+    "../../pro-advanced-planning/tsconfig.production.json",
+    "./vue.json"
+  ]
+}

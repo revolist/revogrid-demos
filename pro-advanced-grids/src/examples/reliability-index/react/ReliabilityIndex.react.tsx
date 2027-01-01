@@ -69,7 +69,7 @@ export default function ReliabilityIndex({
     dialogElement = useRef<HTMLDialogElement>(null),
     columnsButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null),
-    activeChart = useRef<Chart>();
+    activeChart = useRef<Chart | undefined>(undefined);
   const [toaster] = useState(() => createToaster());
   const [data, setData] = useState<Slo[]>(() => structuredClone(initialSlos));
   const [scope, setScope] = useState('Own objective'),

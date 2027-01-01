@@ -1,3 +1,4 @@
+import { createControl } from '@revolist/ui/control-presentation';
 import type { FocusAfterRenderEvent } from '@revolist/revogrid';
 import { TooltipController } from '@revolist/ui/native';
 import type {
@@ -453,7 +454,7 @@ export function createDemo(render: () => void) {
     draftHost = host;
     const picker = await grid.getPlugin(CellReferencePlugin);
     if (!picker || editing !== draft || grid !== activeGrid) return;
-    const input = host.ownerDocument.createElement('input');
+    const input = createControl(host.ownerDocument, 'input');
     input.className =
       'rv-control rv-formula-bar-input northstar-reference-draft';
     input.setAttribute('aria-label', 'Formula');

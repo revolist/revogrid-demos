@@ -21,7 +21,11 @@ import {
 } from '@revolist/ui/vue';
 import { createToaster } from '@revolist/ui/toaster';
 import RevoGrid from '@revolist/vue3-datagrid';
-import { ColumnDialogPlugin, ExportExcelPlugin } from '@revolist/revogrid-pro';
+import {
+  ColumnDialogPlugin,
+  ExportExcelPlugin,
+  type ColumnDialogConfig,
+} from '@revolist/revogrid-pro';
 import plusIcon from '@fortawesome/fontawesome-free/svgs/solid/plus.svg?raw';
 import { applyDemoChartColors } from '../../../../../composables/demo-colors';
 import { observeCurrentTheme } from '../../../../../composables/useRandomData';
@@ -118,7 +122,7 @@ const projection = computed(() =>
 const summary = computed(() =>
   supplierQualitySummary(projection.value.current, qualityMonths(period.value)),
 );
-const columnDialog = computed(() => ({
+const columnDialog = computed<ColumnDialogConfig>(() => ({
   ...supplierQualityColumnDialog,
   theme: isDark.value ? 'dark' : 'light',
 }));
@@ -284,6 +288,12 @@ onBeforeUnmount(() => {
   toaster.dismiss();
   if (dialogElement.value?.open) dialogElement.value.close();
 });
+
+const deleteAction = {
+  label: 'Delete',
+  variant: 'danger' as const,
+  onClick: deleteSupplier,
+};
 </script>
 
 <template>
@@ -422,7 +432,7 @@ onBeforeUnmount(() => {
         :tooltip.prop="supplierQualityTooltip"
         :column-dialog.camel.prop="columnDialog"
         :data-grid-context-menu.camel.prop="supplierQualityColumnMenu"
-        :stretch.prop="1"
+        :additional-data="{ stretch: 1 }"
         style="--revo-grid-header-height: 48px"
         readonly
         hide-attribution
@@ -470,11 +480,7 @@ onBeforeUnmount(() => {
               dialog = null;
             },
           }"
-          :save="{
-            label: 'Delete',
-            variant: 'danger',
-            onClick: deleteSupplier,
-          }"
+          :save="deleteAction"
       /></template>
     </dialog>
   </section>

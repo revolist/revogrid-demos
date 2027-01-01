@@ -193,7 +193,10 @@ export default function RoadmapQueue() {
                 config={displayDropdownConfig}
                 placeholder="Display"
                 value={displaySelection}
-                onChange={setDisplay}
+                onChange={(value) => {
+                  const values = Array.isArray(value) ? value : [value];
+                  setDisplay(values.filter((item) => typeof item === 'string'));
+                }}
               />
               <Dropdown
                 className="rv-multi-select roadmap-signal-filter"

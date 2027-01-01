@@ -1,16 +1,11 @@
-import {
-  getGroupingName,
-  isGrouping,
-  rowTypes,
-  type DataType,
-} from '@revolist/revogrid';
+import { getGroupingName, isGrouping, rowTypes } from '@revolist/revogrid';
 import {
   DialogPlugin,
   createDialogButton,
   type ContextMenuItem,
   type DataGridContextMenuContext,
 } from '@revolist/revogrid-pro';
-import type { TeamRow } from './data-grid-context-menu.data';
+import { isTeamRow, type TeamRow } from './data-grid-context-menu.data.ts';
 
 type DetailEntry = {
   readonly label: string;
@@ -34,7 +29,7 @@ const DETAILS_ICON = `
 const DETAILS_POPUP_OWNER = {};
 
 export function createContextMenuDetailsItems(
-  context: DataGridContextMenuContext<TeamRow>,
+  context: DataGridContextMenuContext,
 ): ContextMenuItem[] {
   const spec = createContextMenuDetailsSpec(context);
   if (!spec) return [];
@@ -50,7 +45,7 @@ export function createContextMenuDetailsItems(
 }
 
 export function createContextMenuDetailsSpec(
-  context: DataGridContextMenuContext<TeamRow>,
+  context: DataGridContextMenuContext,
 ): ContextMenuDetailsSpec | undefined {
   switch (context.surface) {
     case 'cell':
@@ -67,7 +62,7 @@ export function createContextMenuDetailsSpec(
 }
 
 function createEmployeeProfileSpec(
-  context: DataGridContextMenuContext<TeamRow>,
+  context: DataGridContextMenuContext,
 ): ContextMenuDetailsSpec | undefined {
   const row = getInvokedRow(context);
   if (!row) return;
@@ -94,7 +89,7 @@ function createEmployeeProfileSpec(
 }
 
 function createRowDetailsSpec(
-  context: DataGridContextMenuContext<TeamRow>,
+  context: DataGridContextMenuContext,
 ): ContextMenuDetailsSpec | undefined {
   const rows = getResolvedRows(context);
   if (!rows.length) return;
@@ -132,7 +127,7 @@ function createRowDetailsSpec(
 }
 
 function createTeamSummarySpec(
-  context: DataGridContextMenuContext<TeamRow>,
+  context: DataGridContextMenuContext,
 ): ContextMenuDetailsSpec | undefined {
   const rows = getResolvedRows(context).map((row) => row.model);
   const groupModel =
@@ -156,7 +151,7 @@ function createTeamSummarySpec(
 }
 
 function createColumnSummarySpec(
-  context: DataGridContextMenuContext<TeamRow>,
+  context: DataGridContextMenuContext,
 ): ContextMenuDetailsSpec | undefined {
   const column = context.column;
   if (!column) return;
@@ -200,7 +195,7 @@ function createColumnSummarySpec(
 }
 
 function createColumnGroupSummarySpec(
-  context: DataGridContextMenuContext<TeamRow>,
+  context: DataGridContextMenuContext,
 ): ContextMenuDetailsSpec | undefined {
   const columns = context.columns;
   if (!columns.length) return;
@@ -230,7 +225,7 @@ function createColumnGroupSummarySpec(
 }
 
 function openContextMenuDetailsDialog(
-  context: DataGridContextMenuContext<TeamRow>,
+  context: DataGridContextMenuContext,
   spec: ContextMenuDetailsSpec,
 ): void {
   const dialog = context.menu.providers.plugins.getByClass(DialogPlugin);
@@ -280,21 +275,23 @@ function createDetailsView(
 }
 
 function getInvokedRow(
-  context: DataGridContextMenuContext<TeamRow>,
+  context: DataGridContextMenuContext,
 ): TeamRow | undefined {
   const model =
     context.menu.target === 'row' ? context.menu.cell?.model : undefined;
   if (isTeamRow(model)) return model;
-  const resolved = context.rows.find((row) => isTeamRow(row.model))?.model;
+  const resolved = context.rows.map((row) => row.model).find(isTeamRow);
   if (resolved) return resolved;
   return getInvokedStoreRow(context)?.model;
 }
 
 function getResolvedRows(
-  context: DataGridContextMenuContext<TeamRow>,
+  context: DataGridContextMenuContext,
 ): Array<{ readonly model: TeamRow; readonly sourceIndex: number }> {
   const rows = context.rows.flatMap((row) =>
-    isTeamRow(row.model) ? [row] : [],
+    isTeamRow(row.model)
+      ? [{ model: row.model, sourceIndex: row.sourceIndex }]
+      : [],
   );
   if (rows.length) return rows;
   const fallback = getInvokedStoreRow(context);
@@ -302,7 +299,7 @@ function getResolvedRows(
 }
 
 function getInvokedStoreRow(
-  context: DataGridContextMenuContext<TeamRow>,
+  context: DataGridContextMenuContext,
 ): { readonly model: TeamRow; readonly sourceIndex: number } | undefined {
   if (context.menu.target !== 'row' || !context.menu.cell) return;
   const { cell } = context.menu;
@@ -319,9 +316,7 @@ function getInvokedStoreRow(
   return isTeamRow(model) ? { model, sourceIndex: physicalIndex } : undefined;
 }
 
-function getVisibleRows(
-  context: DataGridContextMenuContext<TeamRow>,
-): TeamRow[] {
+function getVisibleRows(context: DataGridContextMenuContext): TeamRow[] {
   if (context.rows.length) {
     return context.rows.map((row) => row.model).filter(isTeamRow);
   }
@@ -336,15 +331,6 @@ function getVisibleRows(
       .map((index) => source[index])
       .filter(isTeamRow);
   });
-}
-
-function isTeamRow(model: DataType | undefined): model is TeamRow {
-  return (
-    !!model &&
-    !isGrouping(model) &&
-    typeof model.id === 'number' &&
-    typeof model.name === 'string'
-  );
 }
 
 function detail(label: string, value: unknown): DetailEntry {

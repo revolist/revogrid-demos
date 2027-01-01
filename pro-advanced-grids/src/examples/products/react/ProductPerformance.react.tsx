@@ -135,11 +135,11 @@ export default function ProductPerformance({
     }>(),
     [popoverHost, setPopoverHost] = useState<HTMLElement | null>(null),
     [toaster] = useState(createToaster);
-  const editor = useRef<FilterAstEditorHandle>(),
-    filterPlugin = useRef<AdvanceFilterPlugin>(),
-    popover = useRef<GridPopoverPlugin>(),
+  const editor = useRef<FilterAstEditorHandle | undefined>(undefined),
+    filterPlugin = useRef<AdvanceFilterPlugin | undefined>(undefined),
+    popover = useRef<GridPopoverPlugin | undefined>(undefined),
     filterVersion = useRef(0),
-    preview = useRef<ProductPreview>(),
+    preview = useRef<ProductPreview | undefined>(undefined),
     live = useRef({ weeks, targets });
   live.current = { weeks, targets };
   const refresh = useCallback(() => setRevision((v) => v + 1), []);

@@ -9,6 +9,7 @@ import {
   RadioGroup,
 } from '@revolist/ui/vue';
 import { PopoverController } from '@revolist/ui/core/popover-controller';
+import { isValidIsoDate, startOfMonth } from '@revolist/ui/dates';
 import { facilityTechnicians } from '../data/facility-fixtures';
 import {
   services,
@@ -47,6 +48,9 @@ const draft = ref(
     ),
   ),
   error = ref('');
+const calendarDate = computed(() =>
+  isValidIsoDate(draft.value.date) ? draft.value.date : undefined,
+);
 const dateTrigger = ref<HTMLButtonElement>();
 const calendarHost = shallowRef<HTMLElement>();
 const calendarPopover = new PopoverController();
@@ -264,8 +268,8 @@ function submit() {
           }}</span>
           <Teleport v-if="calendarHost" :to="calendarHost"
             ><CalendarPicker
-              :selected="draft.date || undefined"
-              :default-month="`${(draft.date || visitDate(4)).slice(0, 7)}-01`"
+              :selected="calendarDate"
+              :default-month="startOfMonth(calendarDate ?? visitDate(4))"
               :reference-date="visitDate(4)"
               :week-starts-on="0"
               :show-outside-days="true"
