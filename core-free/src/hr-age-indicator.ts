@@ -4,7 +4,7 @@ import { HR_COLOR_BY_AGE } from './sys-data/hr.columns';
 export function renderHrAgeCell(
   h: HyperFunc<VNode>,
   { value }: ColumnDataSchemaModel,
-): VNode[] {
+): (VNode | string)[] {
   const label = String(value ?? '');
 
   if (!label.trim()) {
