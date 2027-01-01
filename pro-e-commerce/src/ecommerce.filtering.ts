@@ -227,7 +227,8 @@ export function getEcommerceViewColumns(
 export function formatEcommerceAverageSpend(rows: any[]) {
   const total = rows.reduce((sum, row) => sum + ecommerceSpendNumber(row['Total Spend']), 0);
   return new Intl.NumberFormat('en-US', {
-    notation: 'compact', style: 'currency', currency: 'USD', maximumFractionDigits: 1,
+    notation: 'compact', style: 'currency', currency: 'USD',
+    minimumFractionDigits: 0, maximumFractionDigits: 1,
   }).format(rows.length ? total / rows.length : 0);
 }
 

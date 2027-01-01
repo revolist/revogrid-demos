@@ -16,15 +16,15 @@
       :source="projectRows"
         :grouping="grouping"
       :plugins="plugins"
-        :row-order.prop="projectRowOrder"
-        :row-select.prop="projectRowSelect"
+        :row-order.prop.camel="projectRowOrder"
+        :row-select.prop.camel="projectRowSelect"
         stretch="last"
         :filter="projectFilterConfig"
         :hide-columns="hiddenColumns"
-        :column-add-popup.prop="columnAddPopup"
+        :column-add-popup.prop.camel="columnAddPopup"
         :additional-data="additionalData"
-        :row-context-menu.prop="contextMenus.rowContextMenu"
-        :column-context-menu.prop="contextMenus.columnContextMenu"
+        :row-context-menu.prop.camel="contextMenus.rowContextMenu"
+        :column-context-menu.prop.camel="contextMenus.columnContextMenu"
         :row-size="44"
         resize
         hide-attribution
@@ -100,7 +100,8 @@ import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';
 import './project-tracker.scss';
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref, shallowRef, watchEffect } from 'vue';
-import RevoGrid from '@revolist/vue3-datagrid';
+import RevoGridComponent from '@revolist/vue3-datagrid';
+import type { DefineSetupFnComponent } from 'vue';
 import type { ColumnProp } from '@revolist/revogrid';
 import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
 import {
@@ -138,6 +139,20 @@ import {
 } from './project-tracker.shared';
 
 defineProjectTrackerToolbarElement();
+
+// The installed plugins add props and events to the grid at runtime.
+type GridProps = InstanceType<typeof RevoGridComponent>['$props'] &
+  Partial<ReturnType<typeof createProjectContextMenus>> & {
+    rowOrder?: typeof projectRowOrder;
+    rowSelect?: typeof projectRowSelect;
+    hideColumns?: ColumnProp[];
+    columnAddPopup?: ReturnType<typeof createProjectColumnAddPopupConfig>;
+    onToggleHideColumn?: typeof toggleHideColumn;
+    onCelleditapply?: typeof handleCellEditApply;
+    onRowselected?: typeof handleRowSelected;
+    onGroupexpandclick?: typeof handleGroupExpandClick;
+  };
+const RevoGrid = RevoGridComponent as DefineSetupFnComponent<GridProps>;
 
 const isDark = ref(currentTheme().isDark());
 let disconnectTheme: (() => void) | undefined;

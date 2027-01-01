@@ -18,7 +18,8 @@
     "build:react": "vite build --mode react",
     "build:vue": "vite build --mode vue",
     "build:angular": "vite build --mode angular",
-    "test:browser": "vite build --mode ts --outDir dist/browser-test && node --test --test-concurrency=1 tests/*.browser.test.mjs"
+    "test:browser": "vite build --mode ts --outDir dist/browser-test && node --test --test-concurrency=1 tests/*.browser.test.mjs",
+    "typecheck": "node ../tools/native-check/node_modules/typescript/bin/tsc --runExternalCode --noEmit -p tsconfig.app.json"
   },
   "dependencies": {
     "@angular/common": "^20.0.0",

@@ -1,7 +1,10 @@
 import '@revolist/ui/styles.css';
 import { IconButton } from '@revolist/ui/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RevoGrid } from '@revolist/react-datagrid';
+import type { ComponentProps, ComponentType, CSSProperties } from 'react';
+import type { SpreadsheetGridProps } from './spreadsheet.grid-types';
+import type { DataType } from '@revolist/revogrid';
+import { RevoGrid as GridComponent } from '@revolist/react-datagrid';
 import {
   AdvanceFilterPlugin,
   AutoFillPlugin,
@@ -74,6 +77,9 @@ import {
   applySpreadsheetFeedFlashStep,
   flashSpreadsheetFeedEdit,
 } from './spreadsheet.feed';
+
+type GridProps = ComponentProps<typeof GridComponent> & SpreadsheetGridProps;
+const RevoGrid = GridComponent as ComponentType<GridProps>;
 
 export default function SpreadsheetWorkbench({ isDark = false }: { isDark?: boolean }) {
   const gridRef = useRef<HTMLRevoGridElement>(null);
@@ -177,7 +183,7 @@ export default function SpreadsheetWorkbench({ isDark = false }: { isDark?: bool
     return plugins?.find(plugin => plugin instanceof pluginClass) as T | undefined;
   }, []);
 
-  const getGridRowsForSimulation = useCallback((grid: HTMLRevoGridElement | null, fallbackRows: unknown[] = []) => {
+  const getGridRowsForSimulation = useCallback((grid: HTMLRevoGridElement | null, fallbackRows: DataType[] = []) => {
     if (typeof getSpreadsheetGridRowsForSimulation === 'function') {
       return getSpreadsheetGridRowsForSimulation(grid, fallbackRows);
     }
@@ -400,7 +406,7 @@ export default function SpreadsheetWorkbench({ isDark = false }: { isDark?: bool
             <span
               key={user.id}
               className="spreadsheet-avatar spreadsheet-avatar-presence"
-              style={{ '--spreadsheet-avatar-color': user.color } as React.CSSProperties}
+              style={{ '--spreadsheet-avatar-color': user.color } as CSSProperties}
               title={`${user.name} - ${user.activity ?? 'viewing'}`}
             >
               {getSpreadsheetCollaboratorPhoto(user.id)

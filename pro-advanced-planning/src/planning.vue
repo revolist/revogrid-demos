@@ -17,7 +17,7 @@
                 aria-label="Full screen" title="Full screen" @click="toggleFullscreen"><span aria-hidden="true">↗</span></button>
             <div class="planning-demo__toolbar" role="group" aria-label="Task filters">
                 <SearchInput root-class-name="planning-demo__search" aria-label="Search tasks" placeholder="Search tasks…"
-                    :value="filters.query" @update:model-value="query => changeFilters({ ...filters, query })">
+                    :value="filters.query" @update:model-value="(query: string) => changeFilters({ ...filters, query })">
                     <template #icon><img :src="searchIcon" alt="" /></template>
                 </SearchInput>
                 <div class="planning-demo__filters">
@@ -50,17 +50,17 @@
                 :source="tasks"
                 :columns="gridColumns"
                 :column-types="gridColumnTypes"
-                :data-grid-context-menu.prop="planningDataGridContextMenu"
-                :data-grid-formatting.prop="planningDataGridFormatting"
-                :range-selection-limit.prop="'column'"
+                :data-grid-context-menu.prop.camel="planningDataGridContextMenu"
+
+                :range-selection-limit.prop.camel="'column'"
                 :filter.prop="gridFilterConfig"
                 :row-size="40"
-                :row-order.prop="planningRowOrder"
+                :row-order.prop.camel="planningRowOrder"
                 :stretch="1"
                 range
                 resize
                 can-move-columns
-                :row-select.prop="rowSelect"
+                :row-select.prop.camel="rowSelect"
                 @gridedit="handlePlanningEdit"
                 @roworderapplied="handleGridRowOrder"
                 @filterastchange="
@@ -96,12 +96,12 @@
             :source="ganttSource"
             :columns="ganttColumns"
             :row-size="40"
-            :row-order.prop="false"
+            :row-order.prop.camel="false"
             :gantt.prop="ganttConfig"
-            :gantt-task-editor-dialog.prop="ganttTaskEditorDialog"
-            :gantt-dependencies.prop="visibleGanttDependencies"
-            :gantt-resources.prop="ganttResources"
-            :gantt-assignments.prop="ganttAssignments"
+            :gantt-task-editor-dialog.prop.camel="ganttTaskEditorDialog"
+            :gantt-dependencies.prop.camel="visibleGanttDependencies"
+            :gantt-resources.prop.camel="ganttResources"
+            :gantt-assignments.prop.camel="ganttAssignments"
             :filter.prop="ganttFilterConfig"
             @gridedit="handlePlanningEdit"
             @filterastchange="
@@ -120,10 +120,10 @@
             :columns="emptySource"
             resize
             :can-move-columns="false"
-            :event-scheduler.prop="
+            :event-scheduler.prop.camel="
                 activeView === 'calendar' ? calendarConfig : schedulerConfig
             "
-            :event-scheduler-resources.prop="schedulerResources"
+            :event-scheduler-resources.prop.camel="schedulerResources"
             @gridedit="handlePlanningEdit"
         />
     </section>
@@ -134,10 +134,36 @@ import searchIcon from '@fortawesome/fontawesome-free/svgs/solid/magnifying-glas
 import { Dropdown, SearchInput } from '@revolist/ui/vue';
 import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';
-import RevoGrid from '@revolist/vue3-datagrid'
+import RevoGridComponent from '@revolist/vue3-datagrid'
+import type { DefineSetupFnComponent } from 'vue'
+import type { AdvancedFilterConfig } from '@revolist/revogrid-pro'
 import { usePlanningWorkspace } from './composables/usePlanningWorkspace'
 import './planning.scss'
 import { planningFilterDropdowns, type PlanningFilters } from './data'
+
+type GridProps = InstanceType<typeof RevoGridComponent>['$props']
+// These props and events belong to the installed planning plugins.
+type PlanningGridProps = Omit<GridProps, 'stretch' | 'filter'> & {
+    stretch?: GridProps['stretch'] | number
+    filter?: AdvancedFilterConfig | boolean
+    rowOrder?: typeof planningRowOrder | false
+    rowSelect?: typeof rowSelect
+    rangeSelectionLimit?: 'column'
+    dataGridContextMenu?: typeof planningDataGridContextMenu
+    kanban?: typeof kanbanConfig.value
+    gantt?: typeof ganttConfig
+    ganttTaskEditorDialog?: typeof ganttTaskEditorDialog
+    ganttResources?: typeof ganttResources
+    ganttAssignments?: typeof ganttAssignments.value
+    ganttDependencies?: typeof visibleGanttDependencies.value
+    eventScheduler?: typeof schedulerConfig
+    eventSchedulerResources?: typeof schedulerResources
+    onGridedit?: typeof handlePlanningEdit
+    onRoworderapplied?: typeof handleGridRowOrder
+    onFilterastchange?: (event: CustomEvent<HTMLRevoGridElementEventMap['filterastchange']>) => void
+}
+const RevoGrid = RevoGridComponent as DefineSetupFnComponent<PlanningGridProps>
+
 
 const {
     activeView,
@@ -166,7 +192,7 @@ const {
     kanbanFilterConfig,
     kanbanPlugins,
     planningDataGridContextMenu,
-    planningDataGridFormatting,
+
     planningRowOrder,
     rootRef,
     rowSelect,

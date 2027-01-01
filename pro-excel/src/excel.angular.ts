@@ -1,4 +1,5 @@
 import '@revolist/ui/styles.css';
+import type { DataType } from '@revolist/revogrid';
 import { UiComponent } from '@revolist/ui/angular';
 import {
   AfterViewInit,
@@ -191,7 +192,7 @@ export class SpreadsheetWorkbenchGridComponent implements AfterViewInit, OnDestr
   @ViewChild('grid', { read: ElementRef }) gridElement!: ElementRef<SpreadsheetGridElement>;
   @ViewChild('workbenchShell', { read: ElementRef }) shellElement!: ElementRef<HTMLElement>;
   @ViewChild('historyHost', { read: ElementRef }) historyHostElement!: ElementRef<HTMLElement>;
-  private disposeHistory: (() => void) | void;
+  private disposeHistory?: (() => void) | void;
   @ViewChild('formulaHost', { read: ElementRef }) formulaHostElement!: ElementRef<HTMLElement>;
   @ViewChild('formulaBadge', { read: ElementRef }) formulaBadgeElement!: ElementRef<HTMLSpanElement>;
   workbook: SpreadsheetWorkbook = createSpreadsheetWorkbook();
@@ -283,7 +284,7 @@ export class SpreadsheetWorkbenchGridComponent implements AfterViewInit, OnDestr
     }
   }
 
-  private getRowsForSimulation(grid: HTMLRevoGridElement | null, fallbackRows: unknown[] = []) {
+  private getRowsForSimulation(grid: HTMLRevoGridElement | null, fallbackRows: DataType[] = []) {
     if (typeof getSpreadsheetGridRowsForSimulation === 'function') {
       return getSpreadsheetGridRowsForSimulation(grid, fallbackRows);
     }

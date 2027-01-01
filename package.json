@@ -7,6 +7,7 @@
     "pnpm": ">=10"
   },
   "scripts": {
+    "typecheck": "pnpm -r --if-present run typecheck",
     "setup": "node scripts/orchestrate.mjs setup",
     "setup:fresh": "node scripts/orchestrate.mjs setup --no-lockfile",
     "dev": "node scripts/serve-gallery.mjs",
@@ -107,7 +108,8 @@
     "@playwright/test": "1.59.1",
     "jsdom": "^29.1.1",
     "playwright": "1.59.1",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "typescript-native": "npm:typescript@7.1.2"
   },
   "pnpm": {
     "overrides": {

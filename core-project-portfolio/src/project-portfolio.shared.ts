@@ -1,4 +1,4 @@
-import type { ColumnRegular, HyperFunc, VNode } from '@revolist/revogrid';
+import type { CellTemplate, ColumnRegular, HyperFunc, VNode } from '@revolist/revogrid';
 
 export interface ProjectRow { id: number; department: string; status: string; project: string; owner: string; progress: number; budget: number; target: string; risk: string; }
 
@@ -13,10 +13,29 @@ const projects = [
 
 export const PROJECTS: ProjectRow[] = projects.map((project, index) => ({ id: index + 1, department: project[0], status: project[1], project: project[2], owner: project[3], progress: project[4], budget: project[5], target: project[6], risk: project[7] }));
 
-function statusTemplate(h: HyperFunc<VNode>, { value }: { value: string }) { return h('span', { class: `portfolio-pill portfolio-${value.toLowerCase().replace(' ', '-')}` }, value); }
-function progressTemplate(h: HyperFunc<VNode>, { value }: { value: number }) { return h('div', { class: 'portfolio-progress' }, [h('span', { class: 'portfolio-progress-track' }, h('i', { style: { width: `${value}%` } })), h('strong', {}, `${value}%`)]); }
-function budgetTemplate(_h: HyperFunc<VNode>, { value }: { value: number }) { return `$${Math.round(value / 1000)}k`; }
-function riskTemplate(h: HyperFunc<VNode>, { value }: { value: string }) { return h('span', { class: `portfolio-risk portfolio-risk-${value.toLowerCase()}` }, [h('i'), value]); }
+const statusTemplate: CellTemplate = (h, { value }) => {
+  if (typeof value !== 'string') return;
+  return h('span', { class: `portfolio-pill portfolio-${value.toLowerCase().replace(' ', '-')}` }, value);
+};
+
+const progressTemplate: CellTemplate = (h, { value }) => {
+  if (typeof value !== 'number') return;
+  return h('div', { class: 'portfolio-progress' }, [
+    h('span', { class: 'portfolio-progress-track' }, h('i', { style: { width: `${value}%` } })),
+    h('strong', {}, `${value}%`),
+  ]);
+};
+
+const budgetTemplate: CellTemplate = (_h, { value }) => {
+  if (typeof value !== 'number') return;
+  return `$${Math.round(value / 1000)}k`;
+};
+
+const riskTemplate: CellTemplate = (h, { value }) => {
+  if (typeof value !== 'string') return;
+  const render = h as HyperFunc<VNode | string>;
+  return render('span', { class: `portfolio-risk portfolio-risk-${value.toLowerCase()}` }, [h('i'), value]);
+};
 
 export const PROJECT_COLUMNS: ColumnRegular[] = [
   { name: 'Project', prop: 'project', size: 250, sortable: true },

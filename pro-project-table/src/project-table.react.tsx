@@ -377,7 +377,7 @@ function DraftChecks({
   );
 }
 
-function DraftSelect({
+function DraftSelect<T extends string>({
   kind = 'plain',
   label,
   value,
@@ -386,15 +386,18 @@ function DraftSelect({
 }: {
   kind?: 'plain' | 'owner' | 'block' | 'department' | 'section';
   label: string;
-  value: string;
-  options: string[];
-  onChange(value: string): void;
+  value: T;
+  options: T[];
+  onChange(value: T): void;
 }) {
   return (
     <label className="project-modal__field project-modal__field--select">
       <span>{label}</span>
       <span className="project-modal-select">
-        <UiDropdown className="project-modal-select__native" value={value} onChange={(nextValue) => onChange(String(nextValue))}
+        <UiDropdown className="project-modal-select__native" value={value} onChange={(nextValue) => {
+          const selected = options.find(option => option === nextValue);
+          if (selected !== undefined) onChange(selected);
+        }}
           source={options.map(value => ({ value, label: kind === 'owner' ? projectOwnerProfiles.find(owner => owner.value === value)?.label ?? value : value }))}
           config={{ nativeTabNavigation: true, topLayer: true, ariaLabel: label }}
         />

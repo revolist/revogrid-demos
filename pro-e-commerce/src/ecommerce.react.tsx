@@ -6,7 +6,7 @@ import { Dropdown as UiDropdown, SearchInput as UiSearchInput } from '@revolist/
 import './ecommerce.scss';
 import React, { useCallback, useEffect, useState, useMemo, useRef } from 'react';
 import {
-  RevoGrid,
+  RevoGrid as RevoGridComponent,
   type DataType,
 } from '@revolist/react-datagrid';
 import type { ColumnProp } from '@revolist/revogrid';
@@ -35,6 +35,14 @@ import {
   type EcommerceVisibleSourceSync,
   type EcommerceFilterPresetId,
 } from './ecommerce.filtering';
+
+// The installed plugins add context menus and row selection to the grid.
+type GridProps = React.ComponentProps<typeof RevoGridComponent> &
+  Partial<ReturnType<typeof createEcommerceContextMenus>> & {
+    hideColumns?: ColumnProp[];
+    onRowselected?: (event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>) => void;
+  };
+const RevoGrid = RevoGridComponent as React.ComponentType<GridProps>;
 
 interface ECommerceProps {
   rows?: DataType[];

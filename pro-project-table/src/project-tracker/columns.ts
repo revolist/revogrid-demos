@@ -181,7 +181,7 @@ export function createProjectColumns(): ColumnRegular[] {
         class: 'project-timeline-cell',
       }),
       progress: ({ model }) => getTaskProgress(model as ProjectRow),
-      cellTemplate: (h, props) => editorTimeline(h, {
+      cellTemplate: (h, props) => editorTimeline?.(h, {
         ...props,
         value: {
           ...(props.model as ProjectRow).timeline,
@@ -338,9 +338,9 @@ function createProjectDynamicColumn(item: ColumnAddPopupItem): ProjectDynamicCol
         source: projectSkillOptions,
         valueKey: 'value',
         labelKey: 'label',
-        template: (h, item) =>
+        template: (h: HyperFunc<VNode>, item: { label: string } | string) =>
           h('span', { class: 'project-dropdown-option' }, [
-            renderProjectSkillBadge(h, item?.label ?? item),
+            renderProjectSkillBadge(h, typeof item === 'string' ? item : item.label),
           ]),
         cellTemplate: (h, props) => {
           const label = resolveProjectSkillLabel(props.value);
@@ -458,7 +458,7 @@ function createProjectDynamicColumn(item: ColumnAddPopupItem): ProjectDynamicCol
         cellProperties: () => ({ class: 'project-timeline-cell project-cell-left' }),
         cellParser: (model) => model[prop]?.from ?? '',
         progress: ({ model }) => getTaskProgress(model as ProjectRow),
-        cellTemplate: (h, props) => editorTimeline(h, {
+        cellTemplate: (h, props) => editorTimeline?.(h, {
           ...props,
           value: {
             ...((props.model as Record<string, any>)[String(prop)] ?? {}),

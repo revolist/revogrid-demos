@@ -72,7 +72,7 @@ const ownerAvatarRenderer: ColumnRegular['cellTemplate'] = (
 ) => {
     const { value, model } = props
     const owner = String(value ?? model.owner ?? '')
-    return avatarWithTextRenderer(h, {
+    return avatarWithTextRenderer?.(h, {
         ...props,
         value: owner,
         model: {

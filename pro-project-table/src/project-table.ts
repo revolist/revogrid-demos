@@ -2,6 +2,7 @@ import { applyControlPresentation } from '@revolist/ui';
 import '@revolist/ui/styles.css';
 import './project-tracker.scss';
 import { defineCustomElements } from '@revolist/revogrid/loader';
+import { projectPriorityOptions, projectRiskOptions, projectSections, projectStatusOptions } from './project-tracker/options';
 import type { ColumnProp } from '@revolist/revogrid';
 import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
 import {
@@ -65,7 +66,9 @@ export function load(parentSelector: string) {
   const parent = document.querySelector(parentSelector);
   parent?.appendChild(container);
 
-  const grid = container.querySelector<HTMLRevoGridElement>('revo-grid');
+  const grid = container.querySelector<HTMLRevoGridElement & {
+    rowOrder?: typeof projectRowOrder;
+  }>('revo-grid');
   if (!grid) return;
   const toolbar = container.querySelector<ProjectTrackerToolbarElement>(PROJECT_TRACKER_TOOLBAR_TAG);
 
@@ -396,17 +399,22 @@ function readTaskDraft(root: HTMLElement, draft: ProjectTaskDraft): ProjectTaskD
     owner: getInputValue(root, 'taskDraftOwner') || draft.owner,
     summary: getInputValue(root, 'taskDraftSummary') || draft.summary,
     skills: getCheckedValues(root, 'taskDraftSkills', draft.skills),
-    priority: getInputValue(root, 'taskDraftPriority') || draft.priority,
-    risk: getInputValue(root, 'taskDraftRisk') || draft.risk,
-    status: getInputValue(root, 'taskDraftStatus') || draft.status,
+    priority: readDraftOption(root, 'taskDraftPriority', projectPriorityOptions.map(({ value }) => value), draft.priority),
+    risk: readDraftOption(root, 'taskDraftRisk', projectRiskOptions.map(({ value }) => value), draft.risk),
+    status: readDraftOption(root, 'taskDraftStatus', projectStatusOptions.map(({ value }) => value), draft.status),
     department: getInputValue(root, 'taskDraftDepartment') || draft.department,
     progress: Number(getInputValue(root, 'taskDraftProgress') || draft.progress),
     from: getInputValue(root, 'taskDraftFrom') || draft.from,
     to: getInputValue(root, 'taskDraftTo') || draft.to,
     budget: Number(getInputValue(root, 'taskDraftBudget') || draft.budget),
     rating: Number(getInputValue(root, 'taskDraftRating') || draft.rating),
-    section: getInputValue(root, 'taskDraftSection') || draft.section,
+    section: readDraftOption(root, 'taskDraftSection', projectSections, draft.section),
   };
+}
+
+function readDraftOption<T extends string>(root: HTMLElement, id: string, options: readonly T[], fallback: T): T {
+  const value = getInputValue(root, id);
+  return options.find(option => option === value) ?? fallback;
 }
 
 function getCheckedValues(container: HTMLElement, name: string, fallback: string[]) {

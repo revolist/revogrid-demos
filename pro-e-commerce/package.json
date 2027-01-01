@@ -8,6 +8,7 @@
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
+    "typecheck": "node ../tools/native-check/node_modules/typescript/bin/tsc --runExternalCode --noEmit -p tsconfig.app.json",
     "dev": "pnpm dev:ts",
     "dev:ts": "vite --mode ts",
     "dev:react": "vite --mode react",
@@ -49,7 +50,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "@vitejs/plugin-vue": "^5.2.1",
     "sass-embedded": "^1.83.4",
-    "typescript": "~6.0.3",
+    "typescript": "7.1.2",
     "vite": "^6.3.5"
   }
 }

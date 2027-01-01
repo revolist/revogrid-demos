@@ -105,7 +105,8 @@
 import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';
 import { computed, onBeforeUnmount, ref } from 'vue';
-import RevoGrid from '@revolist/vue3-datagrid';
+import RevoGridComponent from '@revolist/vue3-datagrid';
+import type { DefineSetupFnComponent } from 'vue';
 import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
 import { DEFAULT_LOOK_AHEAD, DEFAULT_LOOK_AHEAD_FILTERS } from './shared/data/projections';
 import { moveLookAheadPeriod } from './shared/data/updates';
@@ -189,6 +190,26 @@ const gridProperties = computed(() => {
   const { source: _source, ...properties } = bindings.value;
   return properties;
 });
+
+// The installed plugins add props and events to the grid at runtime.
+type ConstructionPluginProps = Partial<Pick<
+  typeof gridProperties.value,
+  | 'rowOrder'
+  | 'gantt'
+  | 'ganttResources'
+  | 'ganttAssignments'
+  | 'ganttCalendars'
+  | 'ganttDependencies'
+  | 'eventScheduler'
+  | 'eventSchedulerResources'
+  | 'eventSchedulerEvents'
+>>;
+type PluginGridProps = InstanceType<typeof RevoGridComponent>['$props'] & ConstructionPluginProps & {
+  onTreeStateChanged?: typeof handleTreeState;
+  onGanttBeforeTaskChange?: typeof handleTaskChange;
+  onEventSchedulerEventChanged?: typeof handleSchedulerChange;
+};
+const RevoGrid = RevoGridComponent as DefineSetupFnComponent<PluginGridProps>;
 
 function openProject(projectRef: string) {
   selectedProject.value = projectRef;

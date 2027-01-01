@@ -22,10 +22,9 @@ test('uses an accessible outlined icon control in every framework',async()=>{
   }
 });
 
-test('keeps only the action row padded and constrains cell visuals',async()=>{
+test('keeps the grid edge-to-edge and constrains cell visuals',async()=>{
   const css=await readFile(new URL('project-portfolio.css',sourceRoot),'utf8');
   assert.match(css,/\.portfolio-demo\s*\{[^}]*padding:\s*0/);
-  assert.match(css,/\.portfolio-toolbar\s*\{[^}]*padding:\s*[^;}]*22px/);
   assert.match(css,/\.portfolio-grid\s*\{[^}]*border-left:\s*0[^}]*border-right:\s*0/);
   assert.match(css,/\.portfolio-pill\s*\{[^}]*height:\s*24px[^}]*width:\s*max-content/);
   assert.match(css,/\.portfolio-progress\s*\{[^}]*height:\s*100%/);

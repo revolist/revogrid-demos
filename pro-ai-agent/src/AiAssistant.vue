@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
-import RevoGrid from '@revolist/vue3-datagrid';
+import RevoGridComponent from '@revolist/vue3-datagrid';
+import type { DefineSetupFnComponent } from 'vue';
 import {
   attachAiAssistantResize,
   createAiDemoViewSwitcher,
@@ -15,6 +16,13 @@ import {
   createAiAssistantDemoConfig,
 } from './AiAssistant.shared';
 import './ai-assistant.scss';
+// The installed plugins add these properties to the grid at runtime.
+type PluginGridProps = InstanceType<typeof RevoGridComponent>['$props'] & {
+  pivotCharts?: typeof aiDemoCharts;
+  formulaNames?: typeof aiDemoFormulaNames;
+};
+const RevoGrid = RevoGridComponent as DefineSetupFnComponent<PluginGridProps>;
+
 const props = defineProps<{
   isDark?: boolean;
   endpoint?: string;

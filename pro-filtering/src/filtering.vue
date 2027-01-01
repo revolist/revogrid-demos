@@ -47,7 +47,7 @@
 <script setup lang="ts">
 import { Button, SearchInput } from '@revolist/ui/vue';
 import '@revolist/ui/styles.css';
-import { onMounted, onUnmounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref, shallowRef } from 'vue';
 import type { ColumnFilterConfig, MultiFilterItem } from '@revolist/revogrid';
 import RevoGrid from '@revolist/vue3-datagrid';
 import { currentTheme, observeCurrentTheme } from '../../composables/useRandomData';
@@ -71,7 +71,7 @@ const isDark = ref(currentTheme().isDark());
 const gridRef = ref<any>(null);
 const source = ref(createOrderExplorerRows());
 const columns = ref(createOrderExplorerColumns());
-const filter = ref<ColumnFilterConfig>(
+const filter = shallowRef<ColumnFilterConfig>(
   createOrderExplorerFilter(createOrderExplorerInitialFilters()),
 );
 const visibleCount = ref(source.value.length);

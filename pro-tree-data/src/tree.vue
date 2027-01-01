@@ -29,7 +29,8 @@
 <script setup lang="ts">
 import '@revolist/ui/styles.css';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
-import RevoGrid from '@revolist/vue3-datagrid';
+import RevoGridComponent from '@revolist/vue3-datagrid';
+import type { DefineSetupFnComponent } from 'vue';
 import {
   ExportExcelPlugin,
   TREE_COLLAPSE_ALL_EVENT,
@@ -52,6 +53,17 @@ import {
 } from './tree.shared';
 import { mountTreeToolbar } from './tree.toolbar';
 import './tree.scss';
+
+// The installed plugins add props and events to the grid at runtime.
+type PluginGridProps = InstanceType<typeof RevoGridComponent>['$props'] & {
+  rowOrder?: typeof TREE_ROW_ORDER_CONFIG;
+  rowSelect?: typeof TREE_ROW_SELECT_CONFIG;
+  stickyCells?: typeof TREE_STICKY_CELLS_CONFIG;
+  dataGridFormatting?: typeof TREE_DATA_GRID_FORMATTING;
+  dataGridContextMenu?: typeof TREE_DATA_GRID_CONTEXT_MENU;
+  onTreeStateChanged?: typeof handleTreeState;
+};
+const RevoGrid = RevoGridComponent as DefineSetupFnComponent<PluginGridProps>;
 
 const toolbarRef = ref<HTMLElement | null>(null);
 const gridRef = ref<{ $el: HTMLRevoGridElement } | HTMLRevoGridElement | null>(null);

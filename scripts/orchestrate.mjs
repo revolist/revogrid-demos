@@ -5,6 +5,7 @@ import { resolvePnpmCommand } from './package-manager.mjs';
 
 const action = process.argv[2];
 const noLockfile = process.argv.includes('--no-lockfile');
+const pinned = process.argv.includes('--pinned');
 
 function run(command, args, cwd = root) {
   const result = spawnSync(command, args, { cwd, env: process.env, stdio: 'inherit' });
@@ -30,10 +31,16 @@ async function runBuild() {
 
 if (action === 'setup') {
   const installMode = noLockfile ? '--no-lockfile' : '--frozen-lockfile';
-  run('git', ['submodule', 'update', '--init', '--remote', '--recursive']);
-  runPnpm(['install', installMode]);
+  const submoduleArgs = ['submodule', 'update', '--init', '--recursive'];
+  if (!pinned) submoduleArgs.push('--remote');
+  run('git', submoduleArgs);
+
+  const installArgs = ['install', installMode];
+  const userAgent = process.env.REVOGRID_SETUP_USER_AGENT;
+  if (userAgent) installArgs.push(`--config.user-agent=${userAgent}`);
+  runPnpm(installArgs);
   for (const slug of featureSlugs) {
-    runPnpm(['install', '--ignore-workspace', installMode], join(root, featureDirectory(slug)));
+    runPnpm(installArgs, join(root, featureDirectory(slug)));
   }
 } else if (action === 'build') {
   await runBuild();

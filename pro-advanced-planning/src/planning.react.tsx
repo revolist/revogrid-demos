@@ -3,7 +3,7 @@ import { Dropdown, SearchInput } from '@revolist/ui/react';
 import { ButtonControl as UiButton } from '@revolist/ui/react-control';
 import React, { useEffect, useMemo, useState } from 'react'
 import { RevoGrid } from '@revolist/react-datagrid'
-import type { ColumnFilterConfig } from '@revolist/revogrid'
+import type { AdvancedFilterConfig, ColumnHideConfig } from '@revolist/revogrid-pro'
 import { GanttPlugin } from '@revolist/gantt'
 import { KanbanPlugin } from '@revolist/kanban'
 import { EventSchedulerPlugin } from '@revolist/scheduler'
@@ -41,7 +41,7 @@ import {
     createKanbanConfig,
     planningFilterDropdowns,
     planningFilterConfig,
-    planningDataGridFormatting,
+
     planningRowOrder,
     getPlanningVisibleSource,
     schedulerConfig,
@@ -57,7 +57,13 @@ import {
 } from './data'
 import './planning.scss'
 
-type PlanningGridProps = React.ComponentProps<typeof RevoGrid> & {
+type GridProps = React.ComponentProps<typeof RevoGrid>
+type PlanningGridProps = Omit<GridProps, 'stretch' | 'filter'> & {
+    // ColumnStretchPlugin also accepts a numeric column index.
+    stretch?: GridProps['stretch'] | number
+    rowOrder?: typeof planningRowOrder | false
+    hideColumns?: ColumnHideConfig
+    dataGridContextMenu?: ReturnType<typeof createPlanningDataGridContextMenu>
     gantt?: typeof ganttConfig
     ganttTaskEditorDialog?: typeof ganttTaskEditorDialog
     ganttResources?: typeof ganttResources
@@ -67,7 +73,7 @@ type PlanningGridProps = React.ComponentProps<typeof RevoGrid> & {
     eventSchedulerResources?: typeof schedulerResources
     kanban?: ReturnType<typeof createKanbanConfig>
     rowSelect?: { rowOrder: boolean }
-    filter?: ColumnFilterConfig
+    filter?: AdvancedFilterConfig | boolean
     onGridedit?: (
         event: CustomEvent<PlanningEditDetail>
     ) => void
@@ -92,7 +98,7 @@ export default function PlanningViews() {
         defaultPlanningFilters
     )
     const [isActiveTasksPreset, setIsActiveTasksPreset] = useState(false)
-    const filterConfigs = useMemo<Record<'grid' | 'kanban' | 'gantt', ColumnFilterConfig>>(
+    const filterConfigs = useMemo<Record<'grid' | 'kanban' | 'gantt', AdvancedFilterConfig>>(
         () => ({
             grid: {
                 ...planningFilterConfig,
@@ -129,7 +135,6 @@ export default function PlanningViews() {
         ],
         []
     )
-    const dataGridFormatting = useMemo(() => planningDataGridFormatting, [])
     const kanbanConfig = useMemo(() => createKanbanConfig(), [])
     const dataGridContextMenu = useMemo(
         () =>
@@ -139,19 +144,19 @@ export default function PlanningViews() {
             }),
         [planningStore]
     )
-    const ganttAssignments = useMemo(
-        () => toGanttAssignments(tasks),
-        [tasks]
-    )
-    const visibleGanttDependencies = useMemo(
-        () => filterGanttDependencies(currentGanttDependencies, tasks),
-        [currentGanttDependencies, tasks]
-    )
     const visibleTasks = useMemo(
         () => filterPlanningTasks(tasks, filters),
         [tasks, filters]
     )
     const ganttSource = useMemo(() => toPlanningGanttSource(visibleTasks), [visibleTasks])
+    const ganttAssignments = useMemo(
+        () => toGanttAssignments(visibleTasks),
+        [visibleTasks]
+    )
+    const visibleGanttDependencies = useMemo(
+        () => filterGanttDependencies(currentGanttDependencies, visibleTasks),
+        [currentGanttDependencies, visibleTasks]
+    )
     useEffect(() => observeCurrentTheme(setIsDark), [])
     const handlePlanningEdit = (
         event: CustomEvent<PlanningEditDetail>
@@ -206,7 +211,7 @@ export default function PlanningViews() {
                     aria-label="Search tasks"
                     placeholder="Search tasks…"
                     value={filters.query}
-                    onValueChange={(query) => changeFilters((current) => ({ ...current, query }))}
+                    onValueChange={(query: string) => changeFilters((current) => ({ ...current, query }))}
                 />
                 <div className="planning-demo__filters">
                     <span className="planning-demo__filter">
@@ -226,7 +231,7 @@ export default function PlanningViews() {
                 </div>
                 <UiButton
                     type="button"
-                    className={"rv-choice-chip planning-demo__active " + (isActiveTasksPreset ? 'on' : undefined)}
+                    className={`rv-choice-chip planning-demo__active${isActiveTasksPreset ? ' on' : ''}`}
                     aria-pressed={isActiveTasksPreset}
                     onClick={() => {
                         setIsActiveTasksPreset(!isActiveTasksPreset)
@@ -249,7 +254,7 @@ export default function PlanningViews() {
                     hideColumns={['activityAt']}
                     columnTypes={gridColumnTypes}
                     dataGridContextMenu={dataGridContextMenu}
-                    dataGridFormatting={dataGridFormatting}
+
                     range
                     rangeSelectionLimit="column"
                     resize
@@ -325,7 +330,7 @@ export default function PlanningViews() {
                         theme={isDark ? 'darkCompact' : 'compact'}
                         hideAttribution
                         plugins={schedulerPlugins}
-                        source={tasks}
+                        source={visibleTasks}
                         columns={emptySource}
                         resize
                         canMoveColumns={false}

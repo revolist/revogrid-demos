@@ -169,7 +169,7 @@ test('all framework variants bind row ordering and selected-row dragging', () =>
   const variants = [
     ['project-table.ts', /grid\.rowOrder\s*=\s*projectRowOrder[\s\S]*?grid\.rowSelect\s*=\s*projectRowSelect/],
     ['project-table.react.tsx', /rowOrder=\{projectRowOrder\}[\s\S]*?rowSelect=\{projectRowSelect\}/],
-    ['project-table.vue', /:row-order\.prop="projectRowOrder"[\s\S]*?:row-select\.prop="projectRowSelect"/],
+    ['project-table.vue', /:row-order\.prop\.camel="projectRowOrder"[\s\S]*?:row-select\.prop\.camel="projectRowSelect"/],
     ['project-table.angular.ts', /\[rowOrder\]="projectRowOrder"[\s\S]*?\[rowSelect\]="projectRowSelect"/],
   ];
 

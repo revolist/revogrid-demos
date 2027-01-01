@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
+import { toPlanningGanttSource } from '../src/data/gantt-source'
+import { calendarConfig, schedulerConfig } from '../src/data/scheduler.config'
 import { planningPalette, workflowBadges } from '../src/data/palette'
 import {
     createTasks,
@@ -88,14 +90,8 @@ const angularSource = readFileSync(
     new URL('../src/planning.angular.ts', import.meta.url),
     'utf8'
 )
-const demoNavigationSource = readFileSync(
-    new URL('../../../.vitepress/theme/DemoNavigation.vue', import.meta.url),
-    'utf8'
-)
-const siteStylesSource = readFileSync(
-    new URL('../../../.vitepress/theme/style.scss', import.meta.url),
-    'utf8'
-)
+const demoNavigationFile = new URL('../../../.vitepress/theme/DemoNavigation.vue', import.meta.url)
+const siteStylesFile = new URL('../../../.vitepress/theme/style.scss', import.meta.url)
 
 test('keeps all Planning framework variants free of guided tips', () => {
     for (const source of [
@@ -132,16 +128,12 @@ test('marks the Active tasks preset while it is applied in every framework', () 
     assert.match(vanillaSource, /activeTasks\.ariaPressed = String\(isActiveTasksPreset\)/)
 
     assert.match(reactSource, /const \[isActiveTasksPreset, setIsActiveTasksPreset\] = useState\(false\)/)
-    assert.match(reactSource, /className=\{isActiveTasksPreset \? 'on' : undefined\}/)
+    assert.match(reactSource, /planning-demo__active\$\{isActiveTasksPreset \? ' on' : ''\}/)
     assert.match(reactSource, /aria-pressed=\{isActiveTasksPreset\}/)
 
     assert.match(angularSource, /isActiveTasksPreset = false/)
     assert.match(angularSource, /\[class\.on\]="isActiveTasksPreset"/)
     assert.match(angularSource, /\[attr\.aria-pressed\]="isActiveTasksPreset"/)
-    assert.match(
-        stylesSource,
-        /planning-demo__actions > button\.on,[\s\S]*?planning-demo__toolbar > button\.on\s*\{[\s\S]*?background: var\(--rv-ui-surface\)/
-    )
 })
 
 test('uses the Pro dropdown editor with canonical owner and status values', () => {
@@ -160,7 +152,7 @@ test('uses the Pro dropdown editor with canonical owner and status values', () =
     assert.match(vueSource, /:column-types="gridColumnTypes"/)
 })
 
-test('shares one field map and one direct task source across planning views', () => {
+test('shares one field map and projects summaries only for Gantt', () => {
     assert.deepEqual(planningFields, {
         id: 'id',
         title: 'name',
@@ -179,10 +171,13 @@ test('shares one field map and one direct task source across planning views', ()
     for (const source of [vueSource, vanillaSource, reactSource, angularSource]) {
         assert.doesNotMatch(source, /toSchedulerEvents|schedulerEvents/)
     }
-    assert.equal((vueSource.match(/:source="visibleTasks"/g) || []).length, 4)
-    assert.equal((reactSource.match(/source=\{visibleTasks\}/g) || []).length, 4)
-    assert.equal((vanillaSource.match(/grid\.source = visibleTasks/g) || []).length, 1)
-    assert.equal((angularSource.match(/\[source\]="visibleTasks"/g) || []).length, 5)
+    assert.equal((vueSource.match(/:source="tasks"/g) || []).length, 3)
+    assert.match(vueSource, /:source="ganttSource"/)
+    assert.equal((reactSource.match(/source=\{visibleTasks\}/g) || []).length, 3)
+    assert.match(reactSource, /source=\{ganttSource\}/)
+    assert.match(vanillaSource, /grid\.source = view === 'gantt' \? toPlanningGanttSource\(allTasks\) : allTasks/)
+    assert.equal((angularSource.match(/\[source\]="tasks"/g) || []).length, 4)
+    assert.match(angularSource, /\[source\]="ganttSource"/)
 })
 
 test('pins selection and task identity with space for native checkboxes', () => {
@@ -214,8 +209,8 @@ test('enables shared Pro row ordering for every planning Grid variant', () => {
         /planningRowOrder[\s\S]*?prop:\s*'name'[\s\S]*?preview:\s*'compact'[\s\S]*?previewProp:\s*'name'/
     )
     assert.match(columnsSource, /prop: 'name',[\s\S]*?rowDrag: true/)
-    assert.match(vueSource, /:row-order\.prop="planningRowOrder"/)
-    assert.match(vueSource, /:row-select\.prop="rowSelect"/)
+    assert.match(vueSource, /:row-order\.prop\.camel="planningRowOrder"/)
+    assert.match(vueSource, /:row-select\.prop\.camel="rowSelect"/)
     assert.match(reactSource, /RowOrderPlugin/)
     assert.match(reactSource, /rowOrder=\{planningRowOrder\}/)
     assert.match(vanillaSource, /RowOrderPlugin/)
@@ -385,10 +380,10 @@ test('builds Gantt assignments directly from the visible task source', () => {
         toGanttAssignments(visibleTasks).map(({ taskId }) => taskId),
         visibleTasks.map(({ id }) => id)
     )
-    assert.match(vueWorkspaceSource, /toGanttAssignments\(visibleTasks\.value\)/)
+    assert.match(vueWorkspaceSource, /toGanttAssignments\(tasks\.value\)/)
     assert.match(reactSource, /toGanttAssignments\(visibleTasks\)/)
-    assert.match(angularSource, /toGanttAssignments\(this\.visibleTasks\)/)
-    assert.match(vanillaSource, /toGanttAssignments\(visibleTasks\)/)
+    assert.match(angularSource, /toGanttAssignments\(this\.tasks\)/)
+    assert.match(vanillaSource, /toGanttAssignments\(allTasks\)/)
     for (const source of [vueWorkspaceSource, reactSource, angularSource, vanillaSource]) {
         assert.doesNotMatch(source, /visibleIds/)
     }
@@ -413,7 +408,7 @@ test('hides unsupported structural planning actions', () => {
         kanbanConfigSource,
         /contextMenu:\s*\{\s*hidden:\s*\{\s*create:\s*true,\s*delete:\s*true\s*\}/
     )
-    assert.match(vueSource, /:row-order\.prop="false"/)
+    assert.match(vueSource, /:row-order\.prop\.camel="false"/)
     assert.match(reactSource, /rowOrder=\{false\}/)
     assert.match(vanillaSource, /grid\.rowOrder = false/)
     assert.match(angularSource, /\[rowOrder\]="false"/)
@@ -604,7 +599,7 @@ test('passes only dependencies whose tasks are visible to Gantt', () => {
         ]),
         [dependencies[0]]
     )
-    assert.match(vueSource, /:gantt-dependencies\.prop="visibleGanttDependencies"/)
+    assert.match(vueSource, /:gantt-dependencies\.prop\.camel="visibleGanttDependencies"/)
     assert.match(vanillaSource, /grid\.ganttDependencies = visibleGanttDependencies/)
     assert.match(reactSource, /ganttDependencies=\{visibleGanttDependencies\}/)
     assert.match(angularSource, /\[ganttDependencies\]="visibleGanttDependencies"/)
@@ -679,12 +674,12 @@ test('uses declarative data-grid formats for every planning value type', () => {
         )
     }
     assert.match(
-        vueSource,
-        /:data-grid-formatting\.prop="planningDataGridFormatting"/
+        formattingSource,
+        /planningDataGridContextMenu = \{\s*formatting: \{\s*\.\.\.planningDataGridFormatting/
     )
     assert.match(
         vueSource,
-        /:data-grid-context-menu\.prop="planningDataGridContextMenu"/
+        /:data-grid-context-menu\.prop\.camel="planningDataGridContextMenu"/
     )
 })
 
@@ -712,7 +707,7 @@ test('keeps formatting and range selections inside Planning Grid columns', () =>
     assert.match(vueWorkspaceSource, /RangeSelectionLimitPlugin/)
     assert.match(
         vueSource,
-        /:range-selection-limit\.prop="'column'"/
+        /:range-selection-limit\.prop\.camel="'column'"/
     )
 
     assert.match(vanillaSource, /RangeSelectionLimitPlugin/)
@@ -725,34 +720,16 @@ test('keeps formatting and range selections inside Planning Grid columns', () =>
     assert.match(angularSource, /\[rangeSelectionLimit\]="'column'"/)
 })
 
-test('keeps quick search in a stable native input', () => {
-    assert.match(
-        vueSource,
-        /<label class="planning-demo__filter-search">[\s\S]*?v-model="quickSearch"/
-    )
-    assert.doesNotMatch(vueSource, /createElement\('input'\)/)
-    assert.match(stylesSource, /planning-demo__filter-search:before/)
-    assert.match(stylesSource, /planning-demo__filter-search:after/)
-    assert.match(
-        stylesSource,
-        /planning-demo__filter-search:focus-within\s*\{[^}]*border-color:\s*var\(--demo-focus-color\)[^}]*box-shadow:\s*0 0 0 3px var\(--demo-focus-ring\)/
-    )
-    assert.doesNotMatch(
-        stylesSource,
-        /planning-demo__filter-search:focus-within\s*\{[^}]*currentColor/
-    )
-    assert.match(vueSource, /class="planning-demo__filter-row"/)
-    assert.match(
-        stylesSource,
-        /planning-demo__filter-row\s*\{[^}]*display:\s*flex[^}]*padding-bottom:\s*6px[^}]*border-bottom:\s*1px solid var\(--rv-ui-border\)/
-    )
+test('binds the shared task search to the view filters', () => {
+    assert.match(vueSource, /<SearchInput[^>]*aria-label="Search tasks"/)
+    assert.match(vueSource, /:value="filters\.query"/)
+    assert.match(vueSource, /@update:model-value="\(query: string\) => changeFilters\(\{ \.\.\.filters, query \}\)"/)
+    assert.match(reactSource, /value=\{filters\.query\}/)
+    assert.match(vanillaSource, /filters = \{ \.\.\.filters, query: search\.value \}/)
+    assert.match(angularSource, /value: filters\.query/)
 })
 
-test('uses one focus treatment for sidebar search, quick search, and row checkboxes', () => {
-    assert.match(
-        siteStylesSource,
-        /--demo-focus-color:\s*var\(--vp-c-brand-1\)[\s\S]*?--demo-focus-ring:\s*color-mix/
-    )
+test('uses the shared focus treatment for quick search and row checkboxes', () => {
     assert.match(
         stylesSource,
         /--revo-row-select-checkbox-focus:\s*var\(--demo-focus-ring\)/
@@ -760,6 +737,19 @@ test('uses one focus treatment for sidebar search, quick search, and row checkbo
     assert.match(
         stylesSource,
         /planning-demo__filter-search:focus-within\s*\{[^}]*border-color:\s*var\(--demo-focus-color\)[^}]*box-shadow:\s*0 0 0 3px var\(--demo-focus-ring\)/
+    )
+})
+
+test('the docs sidebar uses the shared focus treatment', {
+    skip: !existsSync(demoNavigationFile) || !existsSync(siteStylesFile)
+        ? 'Requires the parent VitePress checkout'
+        : false,
+}, () => {
+    const siteStylesSource = readFileSync(siteStylesFile, 'utf8')
+    const demoNavigationSource = readFileSync(demoNavigationFile, 'utf8')
+    assert.match(
+        siteStylesSource,
+        /--demo-focus-color:\s*var\(--vp-c-brand-1\)[\s\S]*?--demo-focus-ring:\s*color-mix/
     )
     assert.match(
         demoNavigationSource,
@@ -810,11 +800,11 @@ test('uses direct workspace actions without a custom actions menu', () => {
     )
     assert.match(
         vueSource,
-        /class="planning-demo__fullscreen"[\s\S]*?aria-label="Full screen"[\s\S]*?<span aria-hidden="true">↗<\/span>/
+        /class="planning-demo__fullscreen\b[^"]*"[\s\S]*?aria-label="Full screen"[\s\S]*?<span aria-hidden="true">↗<\/span>/
     )
     assert.doesNotMatch(vueSource, /<details|More/)
     assert.match(vueSource, />\s*Active tasks\s*</)
-    assert.match(vueSource, />\s*Reset\s*</)
+    assert.match(vueSource, /@click="applyActiveTasksPreset"/)
     assert.doesNotMatch(vueSource, /Double-click a cell to edit|showHint/)
     assert.doesNotMatch(workspaceSource, /showHint/)
     assert.doesNotMatch(stylesSource, /planning-demo__hint/)
@@ -824,20 +814,14 @@ test('uses direct workspace actions without a custom actions menu', () => {
     )
 })
 
-test('keeps native Grid filters mounted across planning view switches', () => {
-    const workspaceSource = readFileSync(
-        new URL('../src/composables/usePlanningWorkspace.ts', import.meta.url),
-        'utf8'
-    )
-    assert.match(vueSource, /v-show="activeView === 'grid'"/)
-    assert.match(vueSource, /class="planning-demo__grid-stage"/)
-    assert.doesNotMatch(vueSource, /v-if="activeView === 'grid'"/)
-    assert.match(vueSource, /:columns="gridColumns"/)
-    assert.doesNotMatch(vueSource, /hide-columns/)
-    assert.match(vueSource, /:plugins="gridPlugins"/)
-    assert.match(workspaceSource, /FilterHeaderPlugin/)
-    assert.doesNotMatch(workspaceSource, /displayedGridPlugins|showInlineFilters/)
-    assert.doesNotMatch(vueSource, /Column filters|toggleColumnFilters/)
+test('restores a Grid filter independently of the other views', () => {
+    assert.match(vueSource, /:filter\.prop="gridFilterConfig"/)
+    assert.match(vueSource, /viewFilters\.grid\.filterAst = \$event\.detail\.filterAst/)
+    assert.match(vueWorkspaceSource, /planningFilterConfigFor\(viewFilters, 'grid'\)/)
+    assert.match(vueWorkspaceSource, /FilterHeaderPlugin/)
+    const filterStateSource = readFileSync(new URL('../src/data/filter-state.ts', import.meta.url), 'utf8')
+    assert.match(filterStateSource, /return \{ grid: \{\}, kanban: \{\}, gantt: \{\} \}/)
+    assert.match(filterStateSource, /get: \(\) => filters\[view\]\.filterAst/)
 })
 
 test('keeps milestones scheduler-valid in the shared task source', () => {
@@ -858,19 +842,11 @@ test('keeps the normal page surface and text color in fullscreen mode', () => {
     )
 })
 
-test('uses one compact owner renderer for Grid cells and dropdown options', () => {
-    assert.match(
-        stylesSource,
-        /\.planning-demo \.avatar-cell > \.avatar-cell__image\s*\{[^}]*width:\s*var\(--avatar-cell-size\)[^}]*height:\s*var\(--avatar-cell-size\)[^}]*margin:\s*0[^}]*object-fit:\s*cover[^}]*object-position:\s*center/
-    )
-    assert.match(
-        columnsSource,
-        /const ownerAvatarRenderer[\s\S]*?ownerAvatar: getOwnerAvatar\(owner\)[\s\S]*?ownerAvatarIndex: getOwnerAvatarIndex\(owner\)/
-    )
-    assert.match(
-        columnsSource,
-        /prop: 'owner'[\s\S]*?avatarSize: 18,[\s\S]*?cellTemplate: ownerAvatarRenderer/
-    )
+test('uses the same owner renderer for Grid cells and dropdown options', () => {
+    const ownerColumn = columnsSource.match(/prop: 'owner',[\s\S]*?(?=prop: 'workflowStatus')/)?.[0]
+    assert.ok(ownerColumn)
+    assert.match(ownerColumn, /dropdown:\s*\{[\s\S]*?syncCellTemplate: true,[\s\S]*?cellTemplate: ownerAvatarRenderer/)
+    assert.equal((ownerColumn.match(/cellTemplate: ownerAvatarRenderer/g) ?? []).length, 2)
 })
 
 test('renders Progress as a slider and Budget as a histogram brush', () => {
@@ -1187,25 +1163,24 @@ test('keeps the editable Gantt dependency collection controlled in every framewo
     }
 })
 
-test('receives Gantt progress edits through the authored progress field', () => {
-    const ganttPluginSource = readFileSync(
-        new URL(
-            '../../../../../packages/gantt/src/gantt/grid/gantt-plugin.ts',
-            import.meta.url
-        ),
-        'utf8'
-    )
+test('keeps Gantt progress edits in the authored task store', () => {
+    const store = new PlanningWorkspaceStore(createTasks())
+    const original = store.createSnapshot()
+    const source = toPlanningGanttSource(original)
+    const rowIndex = source.findIndex(({ id }) => id === original[0].id)
+    assert.ok(rowIndex > 0)
 
-    const taskMutationHandler = ganttPluginSource.match(
-        /collectTaskMutation: \(detail,[\s\S]*?this\.collectEdit\(withGanttDomainChanges\(detail, domainChanges\)\);/
-    )?.[0]
+    store.commitPlanningEdit({
+        data: { [rowIndex]: { percentDone: 73 } },
+        models: { [rowIndex]: source[rowIndex] },
+    })
 
-    assert.ok(taskMutationHandler)
-    assert.match(taskMutationHandler, /this\.translateGridEditDetailToAuthored\(detail\)/)
-    assert.match(
-        ganttPluginSource,
-        /getAuthoredGanttTaskField\(field, this\.sourceFields\)/
-    )
+    const updated = store.createSnapshot()
+    assert.equal(updated.length, original.length)
+    assert.equal(updated[0].id, original[0].id)
+    assert.equal(updated[0].percentDone, 73)
+    assert.equal(toPlanningGanttSource(updated).find(({ id }) => id === original[0].id)?.percentDone, 73)
+    assert.equal(updated[1], original[1])
 })
 
 test('uses the unified EventManager edit stream for Grid in every framework', () => {
@@ -1254,7 +1229,7 @@ test('synchronizes every mounted planning view while an edit commits', () => {
 
 test('synchronizes Vanilla planning actions without reconstructing the active view', () => {
     assert.match(vanillaSource, /function syncActiveGrid\(\)/)
-    assert.match(vanillaSource, /activeGrid\.source = allTasks/)
+    assert.match(vanillaSource, /activeGrid\.source = activeView === 'gantt' \? toPlanningGanttSource\(allTasks\) : allTasks/)
     assert.match(vanillaSource, /activeGrid\.ganttAssignments = toGanttAssignments\(allTasks\)/)
     assert.match(vanillaSource, /activeGrid\.ganttDependencies = filterGanttDependencies/)
 
@@ -1352,22 +1327,14 @@ test('reset fixtures and filters restore deterministic defaults', () => {
 })
 
 test('opens timeline views on the fixed fixture window', () => {
-    assert.match(ganttConfigSource, /id:\s*'day-week-medium'/)
-    assert.match(ganttConfigSource, /tickWidth:\s*100/)
-    assert.match(
-        ganttConfigSource,
-        /defaultLevelId:\s*dayWeekMediumZoomLevel\.id/
-    )
-    assert.match(
-        ganttConfigSource,
-        /level\.id === 'day-week' \? \[dayWeekMediumZoomLevel, level\]/
-    )
-    assert.match(ganttConfigSource, /timelinePrecision:\s*'day'/)
-    assert.match(schedulerConfigSource, /view:\s*'month'/)
-    assert.match(
-        schedulerConfigSource,
-        /dateRange:\s*\{ start: '2026-09-01', end: '2026-09-30' \}/
-    )
+    assert.match(ganttConfigSource, /statusDate:\s*'2026-09-07'/)
+    assert.match(ganttConfigSource, /timelineRange:\s*\{ startDate: '2026-09-07', endDate: '2026-10-09' \}/)
+    assert.match(ganttConfigSource, /id:\s*'day-week-medium',[\s\S]*?tickUnit:\s*'day'/)
+    assert.match(ganttConfigSource, /defaultLevelId:\s*dayWeekMediumZoomLevel\.id/)
+    assert.equal(schedulerConfig.view, 'resourceTimeline')
+    assert.deepEqual(schedulerConfig.dateRange, { start: '2026-09-07', end: '2026-09-30' })
+    assert.equal(calendarConfig.view, 'month')
+    assert.deepEqual(calendarConfig.dateRange, { start: '2026-09-01', end: '2026-09-30' })
 })
 
 test('keeps Scheduler movable while Calendar is read-only and does not select empty days', () => {

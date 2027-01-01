@@ -22,7 +22,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
-import RevoGrid from '@revolist/vue3-datagrid';
+import RevoGridComponent from '@revolist/vue3-datagrid';
+import type { DefineSetupFnComponent } from 'vue';
 import {
   AutoSizeColumnPlugin,
   ColumnCollapsePlugin,
@@ -47,6 +48,13 @@ import {
   type TeamRow,
 } from './data-grid-context-menu.shared';
 import './data-grid-context-menu.scss';
+
+// The installed plugins register these properties on the grid at runtime.
+type GridProps = InstanceType<typeof RevoGridComponent>['$props'] & {
+  gridNotes?: ReturnType<typeof createDataGridContextMenuNotes>;
+  history?: typeof history;
+};
+const RevoGrid = RevoGridComponent as DefineSetupFnComponent<GridProps>;
 
 const props = defineProps<{ rows?: TeamRow[] }>();
 const rows = computed(() => props.rows?.length ? props.rows : createTeamRows());

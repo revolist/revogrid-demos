@@ -3,7 +3,7 @@ import searchIcon from '@fortawesome/fontawesome-free/svgs/solid/magnifying-glas
 import { controlAttributes, createControl, createSearchInput } from '@revolist/ui';
 import '@revolist/ui/styles.css';
 import { defineCustomElements } from '@revolist/revogrid/loader'
-import type { ColumnFilterConfig } from '@revolist/revogrid'
+import type { AdvancedFilterConfig } from '@revolist/revogrid-pro'
 import { GanttPlugin } from '@revolist/gantt'
 import { KanbanPlugin } from '@revolist/kanban'
 import { EventSchedulerPlugin } from '@revolist/scheduler'
@@ -41,7 +41,7 @@ import {
     createKanbanConfig,
     planningFilterDropdowns,
     planningFilterConfig,
-    planningDataGridFormatting,
+
     planningRowOrder,
     getPlanningVisibleSource,
     schedulerConfig,
@@ -60,7 +60,7 @@ import './planning.scss'
 defineCustomElements()
 
 type PlanningGridElement = HTMLRevoGridElement & {
-    filter?: typeof planningFilterConfig
+    rowOrder?: typeof planningRowOrder | false
     gantt?: typeof ganttConfig
     ganttResources?: typeof ganttResources
     ganttAssignments?: ReturnType<typeof toGanttAssignments>
@@ -79,7 +79,7 @@ export function load(parentSelector: string): (() => void) | undefined {
     let filters: PlanningFilters = defaultPlanningFilters()
     let currentGanttDependencies = [...ganttDependencies]
     let isActiveTasksPreset = false
-    const filterConfigs: Record<'grid' | 'kanban' | 'gantt', ColumnFilterConfig> = {
+    const filterConfigs: Record<'grid' | 'kanban' | 'gantt', AdvancedFilterConfig> = {
         grid: {
             ...planningFilterConfig,
             multiFilterItems: { ...planningFilterConfig.multiFilterItems },
@@ -196,9 +196,9 @@ export function load(parentSelector: string): (() => void) | undefined {
                     syncActiveGrid()
                 }
             )
-            grid.dataGridFormatting = planningDataGridFormatting
-            grid.stretch = 1
-            grid.filter = filterConfigs.grid
+
+            Object.assign(grid, { stretch: 1 })
+            Object.assign(grid, { filter: filterConfigs.grid })
             grid.range = true
             grid.rangeSelectionLimit = 'column'
             grid.resize = true
@@ -217,7 +217,7 @@ export function load(parentSelector: string): (() => void) | undefined {
             grid.plugins = [KanbanPlugin, AdvanceFilterPlugin]
             grid.columns = gridColumns
             grid.kanban = createKanbanConfig()
-            grid.filter = filterConfigs.kanban
+            Object.assign(grid, { filter: filterConfigs.kanban })
         } else if (view === 'gantt') {
             grid.plugins = [GanttPlugin, AdvanceFilterPlugin]
             grid.columns = ganttColumns
@@ -228,7 +228,7 @@ export function load(parentSelector: string): (() => void) | undefined {
             grid.ganttDependencies = visibleGanttDependencies
             grid.ganttResources = ganttResources
             grid.ganttAssignments = toGanttAssignments(allTasks)
-            grid.filter = filterConfigs.gantt
+            Object.assign(grid, { filter: filterConfigs.gantt })
         } else {
             grid.plugins = [EventSchedulerPlugin]
             grid.columns = []

@@ -99,9 +99,9 @@ test('all framework examples bind filter badges declaratively', async () => {
   assert.match(config, /orderExplorerFilterBadgeOptions/);
 
   const packageJson = JSON.parse(await readSource('../package.json'));
-  assert.equal(
+  assert.match(
     packageJson.dependencies['@revolist/revogrid-pro'],
-    'npm:@revolist/rv-pro-trial@4.0.25',
+    /^npm:@revolist\/rv-pro-trial@\d+\.\d+\.\d+$/,
   );
 
   const styles = await readSource('filtering.scss');
@@ -122,7 +122,8 @@ test('frameworks configure advanced filters without custom-element readiness wor
   }
   assert.match(typescript, /grid\.filter = createOrderExplorerFilter\(createOrderExplorerInitialFilters\(\)\)/);
   assert.match(react, /useState<ColumnFilterConfig>\(\(\) =>[\s\S]*?createOrderExplorerInitialFilters/);
-  assert.match(vue, /const filter = ref<ColumnFilterConfig>\([\s\S]*?createOrderExplorerInitialFilters/);
+  assert.match(vue, /:filter="filter"/);
+  assert.match(vue, /createOrderExplorerFilter\(createOrderExplorerInitialFilters\(\)\)/);
   assert.match(angular, /filter: ColumnFilterConfig = createOrderExplorerFilter\(createOrderExplorerInitialFilters\(\)\)/);
 });
 

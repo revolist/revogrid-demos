@@ -51,7 +51,8 @@ import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';
 import './ecommerce.scss';
 import { currentEcommerceThemeVue } from './ecommerce.theme';
-import RevoGrid from '@revolist/vue3-datagrid';
+import RevoGridComponent from '@revolist/vue3-datagrid';
+import type { DefineSetupFnComponent } from 'vue';
 import type {
   ColumnProp,
   ColumnGrouping,
@@ -93,6 +94,14 @@ const props = defineProps({
     default: () => [],
   },
 });
+
+// The installed plugins add context menus and row selection to the grid.
+type GridProps = InstanceType<typeof RevoGridComponent>['$props'] &
+  Partial<ReturnType<typeof createEcommerceContextMenus>> & {
+    hideColumns?: ColumnProp[];
+    onRowselected?: typeof handleRowSelected;
+  };
+const RevoGrid = RevoGridComponent as DefineSetupFnComponent<GridProps>;
 
 const grid = ref<{ $el: HTMLRevoGridElement } | null>(null);
 const columnTypes = ecommerceColumnTypes;
@@ -149,7 +158,10 @@ const quickSearch = ref('');
 const activePreset = ref('');
 const segmentOptions = [{ value: '', label: 'Saved segments' }, ...Object.entries(ECOMMERCE_FILTER_PRESETS).map(([value, preset]) => ({ value, label: preset.label }))];
 const viewOptions = [{ value: 'overview', label: 'Customer overview' }, { value: 'all', label: 'All fields' }];
-function setColumnView(value: string | string[]) { columnView.value = (Array.isArray(value) ? value[0] : value) as EcommerceColumnView; }
+function setColumnView(value: unknown) {
+  const view = Array.isArray(value) ? value[0] : value;
+  if (view === 'overview' || view === 'all') columnView.value = view;
+}
 const columnView = ref<EcommerceColumnView>('overview');
 
 const selectedRowsCount = ref(0);
@@ -184,10 +196,11 @@ function applyQuickSearch(value: string) {
   if (element) setEcommerceQuickFilter(element, quickSearch.value);
 }
 
-async function applyPreset(next: string | string[]) {
+async function applyPreset(next: unknown) {
   const element = grid.value?.$el;
   if (!element) return;
   const value = Array.isArray(next) ? next[0] : next;
+  if (typeof value !== 'string') return;
   await applyEcommerceFilterPreset(
     element,
     (value || undefined) as EcommerceFilterPresetId | undefined,

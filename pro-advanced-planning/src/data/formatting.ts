@@ -7,7 +7,6 @@ import type {
 } from '@revolist/revogrid-pro'
 import { markDataGridFormatRenderer } from '@revolist/revogrid-pro'
 import { planningPalette, workflowBadges } from './palette'
-import type { PlanningTask } from './types'
 import { PlanningWorkspacePlugin } from './workspace.plugin'
 
 const priorityPresentation = (value: unknown) => {
@@ -165,7 +164,7 @@ export const planningGridFormats = {
 } as const satisfies Record<string, DataGridCellFormat>
 
 /** Application-owned formatting state; column formats remain the stable defaults. */
-export const planningDataGridFormatting =
+const planningDataGridFormatting =
     {
         protectedColumnProps: [
             'name',
@@ -182,6 +181,7 @@ export const planningDataGridFormatting =
 /** One declarative registration shared by every framework implementation. */
 export const planningDataGridContextMenu = {
     formatting: {
+        ...planningDataGridFormatting,
         advancedFormats: {
             customFormats: [workflowStatusBadgeFormat, priorityIndicatorFormat],
         },
@@ -212,5 +212,5 @@ export function createPlanningDataGridContextMenu(
                 }
             },
         },
-    } satisfies DataGridContextMenuConfig<PlanningTask>
+    } satisfies DataGridContextMenuConfig
 }

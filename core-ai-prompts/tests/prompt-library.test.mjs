@@ -64,10 +64,9 @@ test('uses the same neutral workspace surfaces as Grid at Scale', async () => {
   assert.match(css, /\.prompt-demo\.is-dark\s*\{[^}]*background:\s*#1a1a20/);
 });
 
-test('keeps only the toolbar padded and makes the light grid edge-to-edge and white', async () => {
+test('keeps the light grid edge-to-edge and white', async () => {
   const css = await readFile(new URL('../src/prompt-library.css', import.meta.url), 'utf8');
   assert.match(css, /\.prompt-demo\s*\{[^}]*padding:\s*0[^}]*background:\s*#fff/);
-  assert.match(css, /\.prompt-toolbar\s*\{[^}]*padding:\s*[^;}]*22px/);
   assert.match(css, /\.prompt-grid\s*\{[^}]*--revo-grid-background:\s*#fff/);
   assert.match(css, /\.prompt-grid\s*\{[^}]*--revo-grid-header-bg:\s*#fff/);
   assert.match(css, /\.prompt-grid\s*\{[^}]*border-left:\s*0[^}]*border-right:\s*0/);

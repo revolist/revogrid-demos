@@ -10,7 +10,7 @@ test('all framework variants use the shared performance monitor and metrics surf
     assert.match(source, /createHRPerformanceMonitor/);
     assert.match(source, /hr-performance/);
     assert.match(source, /HR_PERFORMANCE_METRICS/);
-    assert.match(source, /hr-metric-help-trigger/);
+    assert.match(source, /\blabel(?:=|:\s*)[^\n]*About /, `${variant} labels the metric help control`);
   }
 });
 

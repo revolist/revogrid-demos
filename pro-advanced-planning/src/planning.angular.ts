@@ -43,7 +43,7 @@ import {
     createKanbanConfig,
     planningFilterDropdowns,
     planningFilterConfig,
-    planningDataGridFormatting,
+
     planningRowOrder,
     getPlanningVisibleSource,
     schedulerConfig,
@@ -161,7 +161,7 @@ import {
                         [columns]="gridColumns"
                         [columnTypes]="gridColumnTypes"
                         [dataGridContextMenu]="planningDataGridContextMenu"
-                        [dataGridFormatting]="planningDataGridFormatting"
+
                         [stretch]="1"
                         [filter]="gridFilterConfig"
                         [range]="true"
@@ -278,7 +278,7 @@ export class PlanningViewsGridComponent {
     readonly planningDataGridContextMenu = createPlanningDataGridContextMenu(
         (taskIds) => this.deleteSelectedTasks(taskIds)
     )
-    readonly planningDataGridFormatting = planningDataGridFormatting
+
     readonly ganttColumns = ganttColumns
     readonly ganttConfig = ganttConfig
     readonly ganttTaskEditorDialog = ganttTaskEditorDialog

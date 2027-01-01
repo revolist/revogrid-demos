@@ -9,7 +9,7 @@ export {
 export {
     createPlanningDataGridContextMenu,
     planningDataGridContextMenu,
-    planningDataGridFormatting,
+
     planningGridFormats,
 } from './formatting'
 export { planningStructuredFilterTypes } from './planning.structured'

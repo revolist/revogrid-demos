@@ -13,7 +13,7 @@ function renderProjectAvatar(h: any, options: Parameters<typeof avatarTemplate>[
   }, options);
 }
 
-function normalizeClassValue(value: unknown) {
+function normalizeClassValue(value: unknown): unknown {
   if (!value || typeof value === 'string') {
     return value;
   }

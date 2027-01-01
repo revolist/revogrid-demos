@@ -238,7 +238,7 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
         else this.emit({ action: 'sort', value: next as ProjectSortValue, additive: shiftKey });
       },
       onClose: () => { if (!keepOpen) close(); },
-      renderOption: (render: typeof createElement, option: ProjectToolbarOption<string>) => render('div', { class: 'option-content' }, [
+      renderOption: (render: typeof createElement, option) => render('div', { class: 'option-content' }, [
         render('span', { class: `project-grid-menu__type-icon${option.tone ? ` project-grid-menu__type-icon--${option.tone}` : ''}`, 'aria-hidden': 'true', dangerouslySetInnerHTML: { __html: option.icon ?? '' } }),
         render('span', {}, option.label),
       ]),

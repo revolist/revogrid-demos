@@ -32,7 +32,7 @@ import {
     ganttTaskEditorDialog,
     ganttDependencies,
     ganttResources,
-    planningDataGridFormatting,
+
     planningRowOrder,
     getPlanningVisibleSource,
     gridColumnTypes,
@@ -173,7 +173,7 @@ export function usePlanningWorkspace() {
         ganttPlugins,
         ganttResources,
         planningDataGridContextMenu: dataGridContextMenu,
-        planningDataGridFormatting,
+
         gridColumnTypes,
         gridColumns,
         gridFilterConfig,
@@ -187,6 +187,7 @@ export function usePlanningWorkspace() {
         handlePlanningEdit,
         kanbanConfig,
         kanbanPlugins,
+        planningRowOrder,
         rootRef,
         rowSelect,
         schedulerConfig,

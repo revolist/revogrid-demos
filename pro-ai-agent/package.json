@@ -19,7 +19,8 @@
     "build:vue": "vite build --mode vue",
     "build:angular": "vite build --mode angular",
     "test": "vitest run",
-    "lint": "tsc -p tsconfig.app.json --noEmit",
+    "lint": "pnpm run typecheck",
+    "typecheck": "node ../tools/native-check/node_modules/typescript/bin/tsc --runExternalCode --noEmit -p tsconfig.app.json",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -49,7 +50,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "@vitejs/plugin-vue": "^5.2.1",
     "sass-embedded": "^1.83.4",
-    "typescript": "~6.0.3",
+    "typescript": "7.1.2",
     "vite": "^6.3.5",
     "vitest": "^4.1.10"
   }

@@ -22,7 +22,8 @@
     "test": "vitest run",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "node ../tools/native-check/node_modules/typescript/bin/tsc --runExternalCode --noEmit -p tsconfig.app.json"
   },
   "dependencies": {
     "@angular/common": "^22.1.0",
@@ -61,7 +62,6 @@
     "sass-embedded": "^1.83.4",
     "typescript": "~6.0.3",
     "vite": "^6.3.5",
-    "vitest": "^4.1.10",
-    "vue-tsc": "^2.2.10"
+    "vitest": "^4.1.10"
   }
 }
