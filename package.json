@@ -7,7 +7,7 @@
     "pnpm": ">=10"
   },
   "scripts": {
-    "typecheck": "pnpm -r --if-present run typecheck",
+    "typecheck": "node scripts/orchestrate.mjs typecheck",
     "setup": "node scripts/orchestrate.mjs setup",
     "setup:fresh": "node scripts/orchestrate.mjs setup --no-lockfile",
     "dev": "node scripts/dev-gallery.mjs",

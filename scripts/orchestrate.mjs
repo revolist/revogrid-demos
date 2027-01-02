@@ -53,12 +53,19 @@ if (action === 'setup') {
   if (!pinned) submoduleUpdate.push('--remote');
   run('git', submoduleUpdate);
   runPnpm(['install', installMode]);
-  for (const slug of featureSlugs) {
+  const childInstall = pinned
+    ? ['install', installMode]
+    : ['install', '--ignore-workspace', installMode];
+  for (const slug of featureSlugs)
+    runPnpm(childInstall, join(root, featureDirectory(slug)));
+} else if (action === 'typecheck') {
+  runPnpm(['-r', '--if-present', 'run', 'typecheck']);
+  for (const slug of featureSlugs)
     runPnpm(
-      ['install', '--ignore-workspace', installMode],
+      ['-r', '--include-workspace-root', '--if-present', 'run', 'typecheck'],
       join(root, featureDirectory(slug)),
     );
-  }
+  runPnpm(['run', 'check:starters'], join(root, featureDirectory('kanban')));
 } else if (action === 'build') {
   await runBuild();
 } else if (action === 'test') {
