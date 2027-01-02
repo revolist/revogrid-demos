@@ -192,10 +192,11 @@ const viewOptions = [
   { value: 'overview', label: 'Customer overview' },
   { value: 'all', label: 'All fields' },
 ];
-function setColumnView(value: string | string[]) {
-  columnView.value = (
-    Array.isArray(value) ? value[0] : value
-  ) as EcommerceColumnView;
+function setColumnView(value: unknown) {
+  const selected = Array.isArray(value) ? value[0] : value;
+  if (selected === 'overview' || selected === 'all') {
+    columnView.value = selected;
+  }
 }
 const columnView = ref<EcommerceColumnView>('overview');
 
@@ -230,10 +231,11 @@ function applyQuickSearch(value: string) {
   if (element) setEcommerceQuickFilter(element, quickSearch.value);
 }
 
-async function applyPreset(next: string | string[]) {
+async function applyPreset(next: unknown) {
   const element = grid.value?.$el;
   if (!element) return;
   const value = Array.isArray(next) ? next[0] : next;
+  if (typeof value !== 'string') return;
   await applyEcommerceFilterPreset(
     element,
     (value || undefined) as EcommerceFilterPresetId | undefined,

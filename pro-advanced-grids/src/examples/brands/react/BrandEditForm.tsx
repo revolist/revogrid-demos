@@ -1,3 +1,4 @@
+import type { FormEvent } from 'react';
 import { ButtonControl as UiButtonControl, Input as UiInput } from '@revolist/ui/react-control';
 import {
   dropdownConfig as config,
@@ -63,7 +64,7 @@ export function BrandEditForm({
     [error, setError] = useState('');
   const update = <K extends keyof BrandDraft>(key: K, value: BrandDraft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
-  function submit(event: React.FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     const message = brandNameError(draft.label, brands, brand);
     if (message) {

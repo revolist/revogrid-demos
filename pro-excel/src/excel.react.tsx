@@ -1,7 +1,10 @@
 import '@revolist/ui/styles.css';
 import { IconButton } from '@revolist/ui/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RevoGrid } from '@revolist/react-datagrid';
+import type { ComponentProps, ComponentType } from 'react';
+import type { SpreadsheetGridProps } from './spreadsheet.grid-types';
+import type { DataType } from '@revolist/revogrid';
+import { RevoGrid as GridComponent } from '@revolist/react-datagrid';
 import {
   AdvanceFilterPlugin,
   AutoFillPlugin,
@@ -74,6 +77,9 @@ import {
   applySpreadsheetFeedFlashStep,
   flashSpreadsheetFeedEdit,
 } from './spreadsheet.feed';
+
+type GridProps = ComponentProps<typeof GridComponent> & SpreadsheetGridProps;
+const RevoGrid = GridComponent as ComponentType<GridProps>;
 
 export default function SpreadsheetWorkbench({
   isDark = false,
@@ -220,14 +226,13 @@ export default function SpreadsheetWorkbench({
     ): Promise<T | undefined> => {
       const plugins = await gridRef.current?.getPlugins?.();
       return plugins?.find((plugin) => plugin instanceof pluginClass) as
-        | T
-        | undefined;
+        T | undefined;
     },
     [],
   );
 
   const getGridRowsForSimulation = useCallback(
-    (grid: HTMLRevoGridElement | null, fallbackRows: unknown[] = []) => {
+    (grid: HTMLRevoGridElement | null, fallbackRows: DataType[] = []) => {
       if (typeof getSpreadsheetGridRowsForSimulation === 'function') {
         return getSpreadsheetGridRowsForSimulation(grid, fallbackRows);
       }
@@ -539,7 +544,7 @@ export default function SpreadsheetWorkbench({
               style={
                 {
                   '--spreadsheet-avatar-color': user.color,
-                } as React.CSSProperties
+                } as ComponentProps<'span'>['style']
               }
               title={`${user.name} - ${user.activity ?? 'viewing'}`}
             >

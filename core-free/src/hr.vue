@@ -5,7 +5,7 @@
         <span>Data Source</span>
         <Dropdown
           class="rv-select"
-          :source="options"
+          :source="[...options]"
           :value="currentSize"
           :disabled="loading"
           :config="{

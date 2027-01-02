@@ -1,3 +1,4 @@
+import type { FormEvent } from 'react';
 import { ButtonControl as UiButtonControl, Input as UiInput } from '@revolist/ui/react-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { useState } from 'react';
@@ -50,7 +51,7 @@ export function SiteEditForm({
         : draft.services.filter((value) => value !== key),
     );
   }
-  function submit(event: React.FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     const value = siteDraftValue(draft, site?.id ?? nextId, site),
       message = kitchenError(value, sites, facilityManagers);

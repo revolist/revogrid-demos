@@ -15,7 +15,6 @@ import {
   projectHideableColumns,
   projectSortOptions,
   projectToolbarIcons,
-  type ProjectToolbarOption,
   type ProjectHideableColumnOption,
 } from './options';
 import type {
@@ -365,10 +364,7 @@ export class ProjectTrackerToolbarElement extends HTMLElement {
         onClose: () => {
           if (!keepOpen) close();
         },
-        renderOption: (
-          render: typeof createElement,
-          option: ProjectToolbarOption<string>,
-        ) =>
+        renderOption: (render, option) =>
           render('div', { class: 'option-content' }, [
             render('span', {
               class: `project-grid-menu__type-icon${option.tone ? ` project-grid-menu__type-icon--${option.tone}` : ''}`,

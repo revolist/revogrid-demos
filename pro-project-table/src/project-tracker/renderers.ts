@@ -1,6 +1,6 @@
 import { avatarTemplate } from '@revolist/revogrid-pro';
 import type { ColumnProp, ColumnRegular } from '@revolist/revogrid';
-import type { ProjectGroupProp, ProjectRow, ProjectSection } from './types';
+import type { ProjectGroupProp, ProjectRow } from './types';
 import { projectOwnerProfiles } from './options';
 
 function renderProjectAvatar(
@@ -19,10 +19,9 @@ function renderProjectAvatar(
   );
 }
 
-function normalizeClassValue(value: unknown) {
-  if (!value || typeof value === 'string') {
-    return value;
-  }
+function normalizeClassValue(value: unknown): string {
+  if (!value) return '';
+  if (typeof value === 'string') return value;
   if (Array.isArray(value)) {
     return value.map(normalizeClassValue).filter(Boolean).join(' ');
   }
@@ -74,10 +73,6 @@ function createBlockColumn(
       syncCellTemplate: true,
     },
   };
-}
-
-function unique<T>(values: T[]) {
-  return Array.from(new Set(values));
 }
 
 function normalizeVNodeChildren(children: any) {

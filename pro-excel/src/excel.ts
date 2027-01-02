@@ -1,5 +1,6 @@
 import { createControl } from '@revolist/ui';
 import '@revolist/ui/styles.css';
+import type { SpreadsheetGridProps } from './spreadsheet.grid-types';
 import { defineCustomElements } from '@revolist/revogrid/loader';
 defineCustomElements();
 
@@ -102,7 +103,11 @@ export function load(parentSelector: string) {
   const statusRow = document.createElement('div');
   statusRow.className = 'spreadsheet-status-row';
 
-  const grid = document.createElement('revo-grid');
+  const grid: HTMLRevoGridElement &
+    Pick<
+      SpreadsheetGridProps,
+      'rowOrder' | 'cellFlash' | 'collaborativePresence'
+    > = document.createElement('revo-grid');
   grid.className = 'spreadsheet-grid cell-border';
   grid.theme = getSpreadsheetGridTheme();
   grid.stretch = 'all';
@@ -319,8 +324,7 @@ export function load(parentSelector: string) {
   ): Promise<T | undefined> {
     const plugins = await grid.getPlugins?.();
     return plugins?.find((plugin) => plugin instanceof pluginClass) as
-      | T
-      | undefined;
+      T | undefined;
   }
 
   async function exportWorkbook() {

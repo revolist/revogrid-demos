@@ -19,7 +19,8 @@
     "build:vue": "vite build --mode vue",
     "build:angular": "vite build --mode angular",
     "build:frameworks": "pnpm build:ts && pnpm build:react && pnpm build:vue && pnpm build:angular",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "node ../node_modules/@typescript/native/bin/tsc --runExternalCode --noEmit -p tsconfig.app.json"
   },
   "dependencies": {
     "@angular/common": "22.2.0",

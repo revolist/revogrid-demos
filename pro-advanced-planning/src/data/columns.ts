@@ -70,7 +70,7 @@ export const planningRowOrder: RowOrderPluginConfig = {
 const ownerAvatarRenderer: ColumnRegular['cellTemplate'] = (h, props) => {
   const { value, model } = props;
   const owner = String(value ?? model.owner ?? '');
-  return avatarWithTextRenderer(h, {
+  return avatarWithTextRenderer?.(h, {
     ...props,
     value: owner,
     model: {

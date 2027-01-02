@@ -1,3 +1,4 @@
+import type { FormEvent } from 'react';
 import {
   ButtonControl as UiButtonControl,
   Input as UiInput,
@@ -98,7 +99,7 @@ export function VisitPopover({
         );
     }
   }
-  function signOff(event: React.FormEvent) {
+  function signOff(event: FormEvent) {
     event.preventDefault();
     onUpdate(
       { day: bookingDay(selected), status: 'Completed', report: report.trim() },

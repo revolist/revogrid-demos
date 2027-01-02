@@ -7,7 +7,7 @@ import {
 } from '@revolist/ui';
 import '@revolist/ui/styles.css';
 import { defineCustomElements } from '@revolist/revogrid/loader';
-import type { ColumnFilterConfig } from '@revolist/revogrid';
+import type { AdvancedFilterConfig } from '@revolist/revogrid-pro';
 import { GanttPlugin } from '@revolist/gantt';
 import { configureMobileGanttPanel } from '../../composables/mobile-gantt-panel';
 import { KanbanPlugin } from '@revolist/kanban';
@@ -64,8 +64,15 @@ import './planning.scss';
 
 defineCustomElements();
 
-type PlanningGridElement = HTMLRevoGridElement & {
-  filter?: typeof planningFilterConfig;
+type PlanningGridElement = Omit<
+  HTMLRevoGridElement,
+  'filter' | 'stretch' | 'dataGridFormatting' | 'dataGridContextMenu'
+> & {
+  filter?: AdvancedFilterConfig;
+  stretch?: HTMLRevoGridElement['stretch'] | number;
+  rowOrder?: typeof planningRowOrder | false;
+  dataGridFormatting?: typeof planningDataGridFormatting;
+  dataGridContextMenu?: ReturnType<typeof createPlanningDataGridContextMenu>;
   gantt?: typeof ganttConfig;
   ganttResources?: typeof ganttResources;
   ganttAssignments?: ReturnType<typeof toGanttAssignments>;
@@ -84,21 +91,23 @@ export function load(parentSelector: string): (() => void) | undefined {
   let filters: PlanningFilters = defaultPlanningFilters();
   let currentGanttDependencies = [...ganttDependencies];
   let isActiveTasksPreset = false;
-  const filterConfigs: Record<'grid' | 'kanban' | 'gantt', ColumnFilterConfig> =
-    {
-      grid: {
-        ...planningFilterConfig,
-        multiFilterItems: { ...planningFilterConfig.multiFilterItems },
-      },
-      kanban: {
-        ...planningFilterConfig,
-        multiFilterItems: { ...planningFilterConfig.multiFilterItems },
-      },
-      gantt: {
-        ...planningFilterConfig,
-        multiFilterItems: { ...planningFilterConfig.multiFilterItems },
-      },
-    };
+  const filterConfigs: Record<
+    'grid' | 'kanban' | 'gantt',
+    AdvancedFilterConfig
+  > = {
+    grid: {
+      ...planningFilterConfig,
+      multiFilterItems: { ...planningFilterConfig.multiFilterItems },
+    },
+    kanban: {
+      ...planningFilterConfig,
+      multiFilterItems: { ...planningFilterConfig.multiFilterItems },
+    },
+    gantt: {
+      ...planningFilterConfig,
+      multiFilterItems: { ...planningFilterConfig.multiFilterItems },
+    },
+  };
   const root = document.createElement('section');
   const switcher = document.createElement('nav');
   const panel = document.createElement('article');

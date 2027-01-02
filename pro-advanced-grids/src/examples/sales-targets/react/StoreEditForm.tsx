@@ -1,3 +1,4 @@
+import type { FormEvent } from 'react';
 import { ButtonControl as UiButtonControl, Input as UiInput } from '@revolist/ui/react-control';
 import {
   dropdownConfig as config,
@@ -50,7 +51,7 @@ export function StoreEditForm({
     setDraft((current) => ({ ...current, [key]: value }));
   const region =
     countryOptions.find((item) => item.country === draft.country)?.region ?? '';
-  function submit(event: React.FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     const message = storeNameError(draft.label, rows, store);
     if (message) {

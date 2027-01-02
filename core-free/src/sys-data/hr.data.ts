@@ -42,11 +42,11 @@ export interface HRCompanyAvatar {
   color: string;
 }
 
-export interface HRCompanyOption {
+export type HRCompanyOption = {
   label: string;
   value: string;
   companyAvatar: HRCompanyAvatar;
-}
+};
 
 export const HR_COMPANY_OPTIONS: HRCompanyOption[] = [
   {

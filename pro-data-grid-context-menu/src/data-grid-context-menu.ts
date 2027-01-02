@@ -52,7 +52,9 @@ export function load(parentSelector: string, rows?: TeamRow[]) {
     'Data Grid Context Menu & Formatting workspace',
   );
 
-  const grid = document.createElement('revo-grid');
+  const grid: HTMLRevoGridElement & {
+    gridNotes?: ReturnType<typeof createDataGridContextMenuNotes>;
+  } = document.createElement('revo-grid');
   grid.className = 'data-grid-context-menu-grid';
   grid.theme = getDataGridContextMenuTheme(currentTheme().isDark());
   grid.rowSize = DATA_GRID_CONTEXT_MENU_ROW_SIZE;

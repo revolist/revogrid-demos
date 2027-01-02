@@ -1,3 +1,4 @@
+import type { FormEvent } from 'react';
 import { ButtonControl as UiButtonControl, Input as UiInput } from '@revolist/ui/react-control';
 import {
   dropdownConfig as config,
@@ -48,7 +49,7 @@ export function CampaignEditForm({
     key: K,
     value: CampaignDraft[K],
   ) => setDraft((current) => ({ ...current, [key]: value }));
-  const submit = (event: React.FormEvent) => {
+  const submit = (event: FormEvent) => {
     event.preventDefault();
     const message = campaignNameError(draft.label, rows, row);
     if (message) {

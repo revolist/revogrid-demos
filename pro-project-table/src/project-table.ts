@@ -68,7 +68,9 @@ export function load(parentSelector: string) {
   const parent = document.querySelector(parentSelector);
   parent?.appendChild(container);
 
-  const grid = container.querySelector<HTMLRevoGridElement>('revo-grid');
+  const grid = container.querySelector<
+    HTMLRevoGridElement & { rowOrder?: typeof projectRowOrder }
+  >('revo-grid');
   if (!grid) return;
   const toolbar = container.querySelector<ProjectTrackerToolbarElement>(
     PROJECT_TRACKER_TOOLBAR_TAG,
@@ -409,7 +411,7 @@ function openTaskModal(
     .querySelector<HTMLFormElement>('form')
     ?.addEventListener('submit', (event) => {
       event.preventDefault();
-      const nextDraft = readTaskDraft(backdrop, draft);
+      const nextDraft = readTaskDraft(backdrop, draft, options);
       onSubmit(nextDraft);
       close();
     });
@@ -471,15 +473,28 @@ function renderModalSelect(
 function readTaskDraft(
   root: HTMLElement,
   draft: ProjectTaskDraft,
+  options: ReturnType<typeof getProjectFilterOptions>,
 ): ProjectTaskDraft {
+  const readChoice = <T extends string>(
+    id: string,
+    choices: T[],
+    fallback: T,
+  ) => {
+    const current = getInputValue(root, id);
+    return choices.find((choice) => choice === current) ?? fallback;
+  };
   return {
     task: getInputValue(root, 'taskDraftTask') || draft.task,
     owner: getInputValue(root, 'taskDraftOwner') || draft.owner,
     summary: getInputValue(root, 'taskDraftSummary') || draft.summary,
     skills: getCheckedValues(root, 'taskDraftSkills', draft.skills),
-    priority: getInputValue(root, 'taskDraftPriority') || draft.priority,
-    risk: getInputValue(root, 'taskDraftRisk') || draft.risk,
-    status: getInputValue(root, 'taskDraftStatus') || draft.status,
+    priority: readChoice(
+      'taskDraftPriority',
+      options.priorities,
+      draft.priority,
+    ),
+    risk: readChoice('taskDraftRisk', options.risks, draft.risk),
+    status: readChoice('taskDraftStatus', options.statuses, draft.status),
     department: getInputValue(root, 'taskDraftDepartment') || draft.department,
     progress: Number(
       getInputValue(root, 'taskDraftProgress') || draft.progress,
@@ -488,7 +503,7 @@ function readTaskDraft(
     to: getInputValue(root, 'taskDraftTo') || draft.to,
     budget: Number(getInputValue(root, 'taskDraftBudget') || draft.budget),
     rating: Number(getInputValue(root, 'taskDraftRating') || draft.rating),
-    section: getInputValue(root, 'taskDraftSection') || draft.section,
+    section: readChoice('taskDraftSection', options.sections, draft.section),
   };
 }
 

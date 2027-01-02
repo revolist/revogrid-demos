@@ -1,4 +1,4 @@
-import type { ColumnRegular, HyperFunc, VNode } from '@revolist/revogrid';
+import type { CellTemplate, ColumnRegular, HyperFunc, VNode } from '@revolist/revogrid';
 
 export interface ProjectRow {
   id: number;
@@ -217,7 +217,8 @@ export const PROJECTS: ProjectRow[] = projects.map((project, index) => ({
   risk: project[7],
 }));
 
-function statusTemplate(h: HyperFunc<VNode>, { value }: { value: string }) {
+const statusTemplate: CellTemplate = (h, { value }) => {
+  if (typeof value !== 'string') return;
   return h(
     'span',
     {
@@ -225,8 +226,9 @@ function statusTemplate(h: HyperFunc<VNode>, { value }: { value: string }) {
     },
     value,
   );
-}
-function progressTemplate(h: HyperFunc<VNode>, { value }: { value: number }) {
+};
+const progressTemplate: CellTemplate = (h, { value }) => {
+  if (typeof value !== 'number') return;
   return h('div', { class: 'portfolio-progress' }, [
     h(
       'span',
@@ -235,17 +237,20 @@ function progressTemplate(h: HyperFunc<VNode>, { value }: { value: number }) {
     ),
     h('strong', {}, `${value}%`),
   ]);
-}
-function budgetTemplate(_h: HyperFunc<VNode>, { value }: { value: number }) {
+};
+const budgetTemplate: CellTemplate = (_h, { value }) => {
+  if (typeof value !== 'number') return;
   return `$${Math.round(value / 1000)}k`;
-}
-function riskTemplate(h: HyperFunc<VNode>, { value }: { value: string }) {
-  return h(
+};
+const riskTemplate: CellTemplate = (h, { value }) => {
+  if (typeof value !== 'string') return;
+  const render = h as HyperFunc<VNode | string>;
+  return render(
     'span',
     { class: `portfolio-risk portfolio-risk-${value.toLowerCase()}` },
     [h('i'), value],
   );
-}
+};
 
 export const PROJECT_COLUMNS: ColumnRegular[] = [
   { name: 'Project', prop: 'project', size: 250, sortable: true },

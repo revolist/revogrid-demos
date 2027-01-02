@@ -55,22 +55,22 @@
           :pinned-bottom-source="workbook.pinnedBottomSource"
           :column-types="columnTypes"
           :filter="filterConfig"
-          :event-manager.prop="eventManager"
+          :event-manager.prop.camel="eventManager"
           :history.prop="history"
-          :cell-flash.prop="cellFlash"
-          :collaborative-presence.prop="collaborativePresence"
-          :formula-names.prop="workbook.formulaNames"
-          :formula-bar.prop="formulaBar"
-          :formula-dependency-highlight.prop="formulaDependencyHighlight"
-          :data-grid-context-menu.prop="dataGridContextMenu"
-          :data-grid-formatting.prop="dataGridFormatting"
-          :export-excel.prop="exportExcel"
-          :row-order.prop="rowOrder"
-          :row-select.prop="rowSelect"
+          :cell-flash.prop.camel="cellFlash"
+          :collaborative-presence.prop.camel="collaborativePresence"
+          :formula-names.prop.camel="workbook.formulaNames"
+          :formula-bar.prop.camel="formulaBar"
+          :formula-dependency-highlight.prop.camel="formulaDependencyHighlight"
+          :data-grid-context-menu.prop.camel="dataGridContextMenu"
+          :data-grid-formatting.prop.camel="dataGridFormatting"
+          :export-excel.prop.camel="exportExcel"
+          :row-order.prop.camel="rowOrder"
+          :row-select.prop.camel="rowSelect"
           :source="workbook.rows"
           stretch="all"
           range
-          :use-clipboard.prop="SPREADSHEET_CLIPBOARD_CONFIG"
+          :use-clipboard.prop.camel="SPREADSHEET_CLIPBOARD_CONFIG"
           :row-headers="rowHeaderConfig"
           resize
           hide-attribution
@@ -101,7 +101,10 @@
 import { IconButton } from '@revolist/ui/vue';
 import '@revolist/ui/styles.css';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
-import { VGrid } from '@revolist/vue3-datagrid';
+import type { DefineSetupFnComponent } from 'vue';
+import type { SpreadsheetGridProps } from './spreadsheet.grid-types';
+import type { DataType } from '@revolist/revogrid';
+import { VGrid as GridComponent } from '@revolist/vue3-datagrid';
 import {
   AdvanceFilterPlugin,
   AutoFillPlugin,
@@ -175,6 +178,10 @@ import {
   applySpreadsheetFeedFlashStep,
   flashSpreadsheetFeedEdit,
 } from './spreadsheet.feed';
+
+type GridProps = InstanceType<typeof GridComponent>['$props'] &
+  SpreadsheetGridProps;
+const VGrid = GridComponent as DefineSetupFnComponent<GridProps>;
 
 const actionIcons = SPREADSHEET_ACTION_ICONS;
 
@@ -253,8 +260,8 @@ const plugins = [
 
 let disconnectReadonlyEditGuard: (() => void) | undefined;
 let disconnectThemeObserver: (() => void) | undefined;
-let presenceTimer: ReturnType<typeof window.setInterval> | undefined;
-let feedTimer: ReturnType<typeof window.setInterval> | undefined;
+let presenceTimer: number | undefined;
+let feedTimer: number | undefined;
 let feedStep = 0;
 
 onMounted(() => {
@@ -308,13 +315,12 @@ async function getPlugin<T>(
   const grid = getGrid();
   const plugins = await grid?.getPlugins?.();
   return plugins?.find((plugin) => plugin instanceof pluginClass) as
-    | T
-    | undefined;
+    T | undefined;
 }
 
 function getRowsForSimulation(
   grid: HTMLRevoGridElement | null,
-  fallbackRows: unknown[] = [],
+  fallbackRows: DataType[] = [],
 ) {
   if (typeof getSpreadsheetGridRowsForSimulation === 'function') {
     return getSpreadsheetGridRowsForSimulation(grid, fallbackRows);

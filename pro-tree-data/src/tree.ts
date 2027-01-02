@@ -40,7 +40,9 @@ export function load(parentSelector: string, rows?: TreeDataRow[]) {
 
   const toolbar = document.createElement('div');
 
-  const grid = document.createElement('revo-grid');
+  const grid: HTMLRevoGridElement & {
+    rowOrder?: typeof TREE_ROW_ORDER_CONFIG;
+  } = document.createElement('revo-grid');
   grid.className = 'tree-grid';
   const initialDarkTheme = currentTheme().isDark();
   grid.theme = initialDarkTheme ? 'darkMaterial' : 'material';

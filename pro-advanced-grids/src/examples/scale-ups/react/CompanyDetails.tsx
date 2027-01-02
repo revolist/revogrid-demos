@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { dropdownConfig } from '../../../../../composables/demo-dropdown';
 import { useState } from 'react';
@@ -58,7 +59,7 @@ export function CompanyDetails({
   const section = (
     name: string,
     subtitle: string,
-    content: React.ReactNode,
+    content: ReactNode,
   ) => (
     <section className="scale-profile__section" role="region" aria-label={name}>
       <div className="scale-profile__section-heading">

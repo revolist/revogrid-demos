@@ -178,6 +178,7 @@ export function usePlanningWorkspace() {
     handlePlanningEdit,
     kanbanConfig,
     kanbanPlugins,
+    planningRowOrder,
     rowSelect,
     schedulerConfig,
     schedulerPlugins,

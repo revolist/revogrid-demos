@@ -98,7 +98,8 @@
     "dev:forecast:ts": "pnpm --filter revogrid-demo-pro-category-forecast dev:ts",
     "dev:forecast:react": "pnpm --filter revogrid-demo-pro-category-forecast dev:react",
     "dev:forecast:vue": "pnpm --filter revogrid-demo-pro-category-forecast dev:vue",
-    "dev:forecast:angular": "pnpm --filter revogrid-demo-pro-category-forecast dev:angular"
+    "dev:forecast:angular": "pnpm --filter revogrid-demo-pro-category-forecast dev:angular",
+    "typecheck": "pnpm -r --if-present run typecheck"
   },
   "devDependencies": {
     "@analogjs/vite-plugin-angular": "^3.0.1",
@@ -113,7 +114,8 @@
     "playwright": "1.59.1",
     "sass-embedded": "^1.108.2",
     "typescript": "~6.0.3",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "@typescript/native": "npm:typescript@7.1.2"
   },
   "pnpm": {
     "overrides": {

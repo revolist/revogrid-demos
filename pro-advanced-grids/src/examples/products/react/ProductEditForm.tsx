@@ -1,3 +1,4 @@
+import type { FormEvent } from 'react';
 import { ButtonControl as UiButtonControl, Input as UiInput, TextArea as UiTextArea } from '@revolist/ui/react-control';
 import { dropdownConfig as config } from '../../../../../composables/demo-dropdown';
 import { useState } from 'react';
@@ -65,7 +66,7 @@ export function ProductEditForm({
   const breakEven = Math.round(
     Math.max(0, 1 - landed / 100 / Math.max(0.001, 1 - serve / 100)) * 100,
   );
-  function submit(event: React.FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     const message = productNameError(draft.label, rows, product);
     if (message) {

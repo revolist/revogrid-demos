@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { Fragment, useState } from 'react';
 import { SegmentedSwitch, Tabs } from '@revolist/ui/react';
@@ -237,7 +238,7 @@ export function BrandDetails({
                         <div
                           className="brand-profile__category-track"
                           style={
-                            { '--zero': `${item.zero}%` } as React.CSSProperties
+                            { '--zero': `${item.zero}%` } as CSSProperties
                           }
                         >
                           {item.points.map((point) => (

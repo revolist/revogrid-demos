@@ -3,7 +3,10 @@ import { Dropdown, SearchInput } from '@revolist/ui/react';
 import { ButtonControl as UiButton } from '@revolist/ui/react-control';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
-import type { ColumnFilterConfig } from '@revolist/revogrid';
+import type {
+  AdvancedFilterConfig,
+  ColumnHideConfig,
+} from '@revolist/revogrid-pro';
 import { GanttPlugin } from '@revolist/gantt';
 import { configureMobileGanttPanel } from '../../composables/mobile-gantt-panel';
 import { KanbanPlugin } from '@revolist/kanban';
@@ -58,7 +61,17 @@ import {
 } from './data';
 import './planning.scss';
 
-type PlanningGridProps = React.ComponentProps<typeof RevoGrid> & {
+type GridProps = React.ComponentProps<typeof RevoGrid>;
+type PlanningGridProps = Omit<
+  GridProps,
+  'filter' | 'stretch' | 'dataGridFormatting' | 'dataGridContextMenu'
+> & {
+  hideColumns?: ColumnHideConfig;
+  // ColumnStretchPlugin accepts a numeric column index.
+  stretch?: GridProps['stretch'] | number;
+  rowOrder?: typeof planningRowOrder | false;
+  dataGridFormatting?: typeof planningDataGridFormatting;
+  dataGridContextMenu?: ReturnType<typeof createPlanningDataGridContextMenu>;
   gantt?: typeof ganttConfig;
   ganttTaskEditorDialog?: typeof ganttTaskEditorDialog;
   ganttResources?: typeof ganttResources;
@@ -68,7 +81,7 @@ type PlanningGridProps = React.ComponentProps<typeof RevoGrid> & {
   eventSchedulerResources?: typeof schedulerResources;
   kanban?: ReturnType<typeof createKanbanConfig>;
   rowSelect?: { rowOrder: boolean };
-  filter?: ColumnFilterConfig;
+  filter?: AdvancedFilterConfig;
   onGridedit?: (event: CustomEvent<PlanningEditDetail>) => void;
   onRoworderapplied?: (event: CustomEvent) => void;
   onFilterastchange?: (event: CustomEvent) => void;
@@ -100,7 +113,7 @@ export default function PlanningViews() {
   );
   const [isActiveTasksPreset, setIsActiveTasksPreset] = useState(false);
   const filterConfigs = useMemo<
-    Record<'grid' | 'kanban' | 'gantt', ColumnFilterConfig>
+    Record<'grid' | 'kanban' | 'gantt', AdvancedFilterConfig>
   >(
     () => ({
       grid: {
@@ -219,7 +232,7 @@ export default function PlanningViews() {
           aria-label="Search tasks"
           placeholder="Search tasks…"
           value={filters.query}
-          onValueChange={(query) =>
+          onValueChange={(query: string) =>
             changeFilters((current) => ({ ...current, query }))
           }
         />

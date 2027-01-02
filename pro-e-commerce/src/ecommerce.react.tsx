@@ -14,8 +14,13 @@ import React, {
   useState,
   useMemo,
   useRef,
+  type ComponentProps,
+  type ComponentType,
 } from 'react';
-import { RevoGrid, type DataType } from '@revolist/react-datagrid';
+import {
+  RevoGrid as RevoGridComponent,
+  type DataType,
+} from '@revolist/react-datagrid';
 import type { ColumnProp } from '@revolist/revogrid';
 import { ExportExcelPlugin } from '@revolist/revogrid-pro';
 import { currentEcommerceTheme } from './ecommerce.theme';
@@ -39,9 +44,14 @@ import {
   createEcommerceVisibleSourceSync,
   getEcommerceRowId,
   setEcommerceQuickFilter,
-  type EcommerceVisibleSourceSync,
   type EcommerceFilterPresetId,
 } from './ecommerce.filtering';
+
+// The installed plugins register these properties on the grid at runtime.
+type GridProps = ComponentProps<typeof RevoGridComponent> &
+  Partial<ReturnType<typeof createEcommerceContextMenus>> &
+  Pick<HTMLRevoGridElement, 'hideColumns'>;
+const RevoGrid = RevoGridComponent as ComponentType<GridProps>;
 
 interface ECommerceProps {
   rows?: DataType[];
@@ -74,9 +84,6 @@ function ECommerce({ rows = EMPTY_ROWS }: ECommerceProps) {
   const [quickSearch, setQuickSearch] = useState('');
   const [activePreset, setActivePreset] = useState('');
   const [columnView, setColumnView] = useState<EcommerceColumnView>('overview');
-  const syncVisibleSourceRef = useRef<EcommerceVisibleSourceSync | undefined>(
-    undefined,
-  );
   const rowsInputRef = useRef(rows);
   const [hiddenColumns, setHiddenColumns] = useState<ColumnProp[]>([]);
   const [, setSelectedRowsCount] = useState(0);
@@ -140,18 +147,24 @@ function ECommerce({ rows = EMPTY_ROWS }: ECommerceProps) {
           ),
         ),
     );
-    syncVisibleSourceRef.current = syncVisibleSource;
+    const handleRowSelected = (
+      event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>,
+    ) => {
+      selectedIndexesRef.current = getSelectedEcommerceIndexes(event, source);
+      setSelectedRowsCount(event.detail.count);
+      void syncVisibleSource();
+    };
+    grid.addEventListener('rowselected', handleRowSelected);
     grid.addEventListener('afterfilterapply', syncVisibleSource);
     grid.addEventListener('aftertrimmed', syncVisibleSource);
     grid.addEventListener('aftersourceset', syncVisibleSource);
     void syncVisibleSource();
     return () => {
+      grid.removeEventListener('rowselected', handleRowSelected);
       grid.removeEventListener('afterfilterapply', syncVisibleSource);
       grid.removeEventListener('aftertrimmed', syncVisibleSource);
       grid.removeEventListener('aftersourceset', syncVisibleSource);
       syncVisibleSource.cancel();
-      if (syncVisibleSourceRef.current === syncVisibleSource)
-        syncVisibleSourceRef.current = undefined;
     };
   }, [source]);
 
@@ -192,14 +205,6 @@ function ECommerce({ rows = EMPTY_ROWS }: ECommerceProps) {
       }),
     [columns, hiddenColumns, resetSelection, source],
   );
-
-  const handleRowSelected = (
-    event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>,
-  ) => {
-    selectedIndexesRef.current = getSelectedEcommerceIndexes(event, source);
-    setSelectedRowsCount(event.detail.count);
-    void syncVisibleSourceRef.current?.();
-  };
 
   const applyQuickSearch = (text: string) => {
     setQuickSearch(text);
@@ -274,7 +279,6 @@ function ECommerce({ rows = EMPTY_ROWS }: ECommerceProps) {
           resize
           hide-attribution
           theme={theme}
-          onRowselected={handleRowSelected}
         />
         {empty && (
           <div className="ecommerce-empty" role="status" aria-live="polite">

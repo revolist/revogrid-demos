@@ -110,7 +110,7 @@ export function createTreeFilterConfig(
   return {
     slider: {
       showRangeDisplay: true,
-      formatValue: (value) => currencyFormatter.format(value ?? 0),
+      formatValue: (value: number | undefined) => currencyFormatter.format(value ?? 0),
     },
     selection: {
       sortDirection: 'asc',

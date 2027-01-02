@@ -18,7 +18,8 @@
     "build:ts": "vite build --mode ts",
     "build:react": "vite build --mode react",
     "build:vue": "vite build --mode vue",
-    "build:angular": "vite build --mode angular"
+    "build:angular": "vite build --mode angular",
+    "typecheck": "node ../node_modules/@typescript/native/bin/tsc --runExternalCode --noEmit -p tsconfig.app.json"
   },
   "dependencies": {
     "@angular/common": "22.2.0",

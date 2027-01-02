@@ -1,4 +1,4 @@
-import type { ColumnFilterConfig } from '@revolist/revogrid';
+import type { ColumnFilterConfig, HyperFunc, VNode } from '@revolist/revogrid';
 import { projectOwnerProfiles } from './options';
 import {
   departmentTone,
@@ -216,7 +216,8 @@ export const projectFilterConfig = {
       custom_people: true,
     },
     itemTemplate: {
-      custom_dropdown: (h, { label }) => renderSkillFilterOption(h, label),
+      custom_dropdown: (h: HyperFunc<VNode>, { label }: { label: string }) =>
+        renderSkillFilterOption(h, label),
     },
   },
 } as unknown as ColumnFilterConfig;

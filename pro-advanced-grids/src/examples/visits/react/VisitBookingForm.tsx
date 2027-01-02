@@ -1,3 +1,4 @@
+import type { FormEvent } from 'react';
 import { ButtonControl as UiButtonControl, TextArea as UiTextArea } from '@revolist/ui/react-control';
 import { dropdownConfig as config } from '../../../../../composables/demo-dropdown';
 import { useEffect, useRef, useState } from 'react';
@@ -200,7 +201,7 @@ export function VisitBookingForm({
     calendarPopover.close();
     dateTrigger.current?.focus();
   }
-  function submit(event: React.FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     if (!draft.kitchen) {
       setError('Pick the site to visit.');

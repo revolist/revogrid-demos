@@ -30,6 +30,8 @@ export type ConstructionTask = Omit<
   startDate: string;
   endDate: string;
   duration?: number | string;
+  percentDone?: number;
+  calendarId?: string;
   projectRef: string;
   legacyTaskId?: string;
   entityKind: 'task' | 'execution' | 'context' | 'supplemental';

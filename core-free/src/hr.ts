@@ -117,7 +117,7 @@ export async function load(
 
   const gridContainer = container.querySelector('#grid-container')!;
   const select = createDropdownControl(document, {
-    source: HR_OPTIONS,
+    source: [...HR_OPTIONS],
     value: currentSize,
     config: { topLayer: true, ariaLabel: 'Data Source' },
   });

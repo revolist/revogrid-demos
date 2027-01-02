@@ -5,7 +5,7 @@ import {
   type GridNotesConfig,
 } from '@revolist/revogrid-pro';
 import DateColumnType from '@revolist/revogrid-column-date';
-import { createContextMenuDetailsItems } from './data-grid-context-menu.details';
+import { createContextMenuDetailsItems, isTeamRow } from './data-grid-context-menu.details';
 import {
   createDataGridContextMenuFormats,
   STATUS_BADGE_STYLES,
@@ -66,8 +66,8 @@ export function createDataGridContextMenuNotes(): GridNotesConfig<TeamRow> {
   };
 }
 
-export function createDataGridContextMenuConfig(): DataGridContextMenuConfig<TeamRow> {
-  let nextRowId = Math.max(...createTeamRows().map((row) => row.id)) + 1;
+export function createDataGridContextMenuConfig(): DataGridContextMenuConfig {
+  let nextRowId = Math.max(...createTeamRows().map(row => row.id)) + 1;
   let nextColumnId = 1;
 
   return {
@@ -90,8 +90,11 @@ export function createDataGridContextMenuConfig(): DataGridContextMenuConfig<Tea
       },
     },
     rowPinning: true,
-    createRow: ({ action, sourceRow }) =>
-      createTeamRowForAction(nextRowId++, action, sourceRow),
+    createRow: ({ action, sourceRow }) => createTeamRowForAction(
+      nextRowId++,
+      action,
+      isTeamRow(sourceRow) ? sourceRow : undefined,
+    ),
     columnSchema: {
       createColumn: ({ action, sourceColumn }) => ({
         ...sourceColumn,

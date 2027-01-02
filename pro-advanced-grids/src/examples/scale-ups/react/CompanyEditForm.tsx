@@ -1,3 +1,4 @@
+import type { FormEvent, InputHTMLAttributes } from 'react';
 import { ButtonControl as UiButtonControl, Input as UiInput } from '@revolist/ui/react-control';
 import {
   dropdownConfig as config,
@@ -38,7 +39,7 @@ export function CompanyEditForm({
     value: CompanyDraft[K],
   ) => setDraft((current) => ({ ...current, [key]: value }));
   const score = companyScorePreview(draft);
-  function submit(event: React.FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     const message = companyDraftError(draft, companies, company);
     if (message) {
@@ -58,7 +59,7 @@ export function CompanyEditForm({
       | 'revenue25'
       | 'ebitda25'
       | 'staff',
-    attributes: React.InputHTMLAttributes<HTMLInputElement> = {},
+    attributes: InputHTMLAttributes<HTMLInputElement> = {},
   ) => (
     <label className="workbench-field">
       <span>{label === 'Company name' ? 'Name' : label}</span>

@@ -170,6 +170,7 @@
 </template>
 
 <script setup lang="ts">
+import type {} from './vite-env';
 import { renderControl } from '@revolist/ui';
 import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';
@@ -249,7 +250,10 @@ const gridRef = ref<{ $el?: HTMLRevoGridElement } | HTMLRevoGridElement | null>(
 );
 const toolbarRef = ref<ProjectTrackerToolbarElement | null>(null);
 const isTaskModalOpen = ref(false);
-const taskDraft = ref<ProjectTaskDraft>(createProjectTaskDraft());
+type NumericDraftField = 'progress' | 'budget' | 'rating';
+type TaskForm = Omit<ProjectTaskDraft, NumericDraftField> &
+  Record<NumericDraftField, number | ''>;
+const taskDraft = ref<TaskForm>(createProjectTaskDraft());
 
 const options = computed(() => getProjectFilterOptions(projectRows.value));
 const columns = shallowRef(createProjectColumns());
@@ -418,7 +422,12 @@ function closeTaskModal() {
 
 function addTask() {
   projectRows.value = [
-    createProjectTaskFromDraft(taskDraft.value),
+    createProjectTaskFromDraft({
+      ...taskDraft.value,
+      progress: Number(taskDraft.value.progress),
+      budget: Number(taskDraft.value.budget),
+      rating: Number(taskDraft.value.rating),
+    }),
     ...projectRows.value,
   ];
   closeTaskModal();
