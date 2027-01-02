@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { RevoGrid } from '@revolist/react-datagrid';
+import type { ComponentProps, ComponentType } from 'react';
+import { RevoGrid as GridComponent } from '@revolist/react-datagrid';
 import {
   AutoSizeColumnPlugin,
   ColumnCollapsePlugin,
@@ -21,9 +22,14 @@ import {
   createDataGridContextMenuNotes,
   createTeamRows,
   getDataGridContextMenuTheme,
+  type ContextMenuGridOptions,
   type TeamRow,
 } from './data-grid-context-menu.shared';
 import './data-grid-context-menu.scss';
+
+type GridProps = Omit<ComponentProps<typeof GridComponent>, keyof ContextMenuGridOptions> &
+  ContextMenuGridOptions & { history?: { clearOnSourceChange: boolean } };
+const RevoGrid = GridComponent as ComponentType<GridProps>;
 
 export default function DataGridContextMenu({ rows }: { rows?: TeamRow[] }) {
   const source = useMemo(() => rows?.length ? rows : createTeamRows(), [rows]);

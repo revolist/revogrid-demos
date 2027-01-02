@@ -1,5 +1,8 @@
+import type { ComponentProps, ComponentType } from 'react';
+import type { SpreadsheetGridProps } from './spreadsheet.grid-types';
+import type { DataType } from '@revolist/revogrid';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RevoGrid } from '@revolist/react-datagrid';
+import { RevoGrid as GridComponent } from '@revolist/react-datagrid';
 import {
   AdvanceFilterPlugin,
   AutoFillPlugin,
@@ -81,6 +84,9 @@ function ActionIcon({ icon }: { icon: string }) {
     />
   );
 }
+
+type GridProps = ComponentProps<typeof GridComponent> & SpreadsheetGridProps;
+const RevoGrid = GridComponent as ComponentType<GridProps>;
 
 export default function SpreadsheetWorkbench({ isDark = false }: { isDark?: boolean }) {
   const gridRef = useRef<HTMLRevoGridElement>(null);
@@ -184,7 +190,7 @@ export default function SpreadsheetWorkbench({ isDark = false }: { isDark?: bool
     return plugins?.find(plugin => plugin instanceof pluginClass) as T | undefined;
   }, []);
 
-  const getGridRowsForSimulation = useCallback((grid: HTMLRevoGridElement | null, fallbackRows: unknown[] = []) => {
+  const getGridRowsForSimulation = useCallback((grid: HTMLRevoGridElement | null, fallbackRows: DataType[] = []) => {
     if (typeof getSpreadsheetGridRowsForSimulation === 'function') {
       return getSpreadsheetGridRowsForSimulation(grid, fallbackRows);
     }
@@ -334,6 +340,13 @@ export default function SpreadsheetWorkbench({ isDark = false }: { isDark?: bool
     preventReadonlySpreadsheetEdit(event, workbook.columns, setClipboardStatus);
   }, [workbook.columns]);
 
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    grid.addEventListener('historychanged', onHistoryChanged);
+    return () => grid.removeEventListener('historychanged', onHistoryChanged);
+  }, [onHistoryChanged]);
+
   const gridElement = useMemo(() => (
     <RevoGrid
       ref={gridRef}
@@ -363,7 +376,6 @@ export default function SpreadsheetWorkbench({ isDark = false }: { isDark?: bool
       rowHeaders={rowHeaderConfig}
       resize
       hideAttribution
-      onHistorychanged={onHistoryChanged as any}
       onMultirangeselectionchange={onSelectionChange as any}
       onBeforecopyapply={onClipboardCopy as any}
       onBeforepasteapply={onClipboardPaste as any}

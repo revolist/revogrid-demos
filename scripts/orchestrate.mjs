@@ -5,6 +5,7 @@ import { resolvePnpmCommand } from './package-manager.mjs';
 
 const action = process.argv[2];
 const noLockfile = process.argv.includes('--no-lockfile');
+const pinned = process.argv.includes('--pinned');
 
 function run(command, args, cwd = root) {
   const result = spawnSync(command, args, { cwd, env: process.env, stdio: 'inherit' });
@@ -13,7 +14,11 @@ function run(command, args, cwd = root) {
 }
 
 function runPnpm(args, cwd = root) {
-  const invocation = resolvePnpmCommand(args);
+  const userAgent = process.env.REVOGRID_SETUP_USER_AGENT;
+  const installArgs = args[0] === 'install' && userAgent
+    ? [`--config.user-agent=${userAgent}`, ...args]
+    : args;
+  const invocation = resolvePnpmCommand(installArgs);
   run(invocation.command, invocation.args, cwd);
 }
 
@@ -30,7 +35,9 @@ async function runBuild() {
 
 if (action === 'setup') {
   const installMode = noLockfile ? '--no-lockfile' : '--frozen-lockfile';
-  run('git', ['submodule', 'update', '--init', '--remote', '--recursive']);
+  const submoduleUpdate = ['submodule', 'update', '--init', '--recursive'];
+  if (!pinned) submoduleUpdate.push('--remote');
+  run('git', submoduleUpdate);
   runPnpm(['install', installMode]);
   for (const slug of featureSlugs) {
     runPnpm(['install', '--ignore-workspace', installMode], join(root, featureDirectory(slug)));

@@ -95,6 +95,7 @@
 </template>
 
 <script setup lang="ts">
+import type {} from './vite-env';
 import './project-tracker.scss';
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref, shallowRef, watchEffect } from 'vue';
 import RevoGrid from '@revolist/vue3-datagrid';
@@ -159,7 +160,10 @@ const sortBy = ref<ProjectSortValue>('');
 const gridRef = ref<{ $el?: HTMLRevoGridElement } | HTMLRevoGridElement | null>(null);
 const toolbarRef = ref<ProjectTrackerToolbarElement | null>(null);
 const isTaskModalOpen = ref(false);
-const taskDraft = ref<ProjectTaskDraft>(createProjectTaskDraft());
+type NumericDraftField = 'progress' | 'budget' | 'rating';
+type TaskForm = Omit<ProjectTaskDraft, NumericDraftField> &
+  Record<NumericDraftField, number | ''>;
+const taskDraft = ref<TaskForm>(createProjectTaskDraft());
 
 const options = computed(() => getProjectFilterOptions(projectRows.value));
 const columns = shallowRef(createProjectColumns());
@@ -329,7 +333,12 @@ function closeTaskModal() {
 }
 
 function addTask() {
-  projectRows.value = [createProjectTaskFromDraft(taskDraft.value), ...projectRows.value];
+  projectRows.value = [createProjectTaskFromDraft({
+    ...taskDraft.value,
+    progress: Number(taskDraft.value.progress),
+    budget: Number(taskDraft.value.budget),
+    rating: Number(taskDraft.value.rating),
+  }), ...projectRows.value];
   closeTaskModal();
 }
 

@@ -376,7 +376,7 @@ function DraftChecks({
   );
 }
 
-function DraftSelect({
+function DraftSelect<T extends string>({
   kind = 'plain',
   label,
   value,
@@ -385,16 +385,19 @@ function DraftSelect({
 }: {
   kind?: 'plain' | 'owner' | 'block' | 'department' | 'section';
   label: string;
-  value: string;
-  options: string[];
-  onChange(value: string): void;
+  value: T;
+  options: T[];
+  onChange(value: T): void;
 }) {
   return (
     <label className="project-modal__field project-modal__field--select">
       <span>{label}</span>
       <span className="project-modal-select">
         {renderDraftSelectPreview(kind, value)}
-        <select className="project-modal-select__native" value={value} onChange={(event) => onChange(event.target.value)}>
+        <select className="project-modal-select__native" value={value} onChange={(event) => {
+          const selected = options.find((option) => option === event.currentTarget.value);
+          if (selected !== undefined) onChange(selected);
+        }}>
           {options.map((option) => <option key={option} value={option}>{option}</option>)}
         </select>
       </span>

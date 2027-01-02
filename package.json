@@ -7,6 +7,7 @@
     "pnpm": ">=10"
   },
   "scripts": {
+    "typecheck": "pnpm -r --if-present run typecheck",
     "setup": "node scripts/orchestrate.mjs setup",
     "setup:fresh": "node scripts/orchestrate.mjs setup --no-lockfile",
     "dev": "node scripts/serve-gallery.mjs",
@@ -91,6 +92,7 @@
     "dev:audit-history:angular": "pnpm --filter revogrid-demo-pro-audit-history dev:angular"
   },
   "devDependencies": {
+    "@typescript/native": "npm:typescript@7.1.2",
     "@analogjs/vite-plugin-angular": "^2.6.3",
     "@angular/build": "^22.1.0",
     "@angular/compiler-cli": "^22.1.0",

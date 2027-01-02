@@ -109,3 +109,9 @@ export function createDataGridContextMenuConfig(): DataGridContextMenuConfig<Tea
       : defaults,
   };
 }
+
+// These properties are registered by the showcase's Pro plugins.
+export interface ContextMenuGridOptions {
+  dataGridContextMenu?: ReturnType<typeof createDataGridContextMenuConfig>;
+  gridNotes?: ReturnType<typeof createDataGridContextMenuNotes>;
+}

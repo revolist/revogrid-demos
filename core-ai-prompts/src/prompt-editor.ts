@@ -5,7 +5,11 @@ export class PromptEditor extends TextEditor {
     return h('textarea', {
       class: 'prompt-editor',
       value: this.editCell?.val ?? '',
-      ref: (element: HTMLTextAreaElement | null) => { this.editInput = element; },
+      ref: (element: HTMLTextAreaElement | null) => {
+        // The base editor uses value, focus and blur on the control.
+        const editor: { editInput: HTMLInputElement | HTMLTextAreaElement | null } = this;
+        editor.editInput = element;
+      },
       onKeyDown: (event: KeyboardEvent) => this.onKeyDown(event),
     });
   }

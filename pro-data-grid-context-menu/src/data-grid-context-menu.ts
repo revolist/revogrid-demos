@@ -20,6 +20,7 @@ import {
   createDataGridContextMenuNotes,
   createTeamRows,
   getDataGridContextMenuTheme,
+  type ContextMenuGridOptions,
   type TeamRow,
 } from './data-grid-context-menu.shared';
 import './data-grid-context-menu.scss';
@@ -46,7 +47,9 @@ export function load(parentSelector: string, rows?: TeamRow[]) {
   showcase.className = 'data-grid-context-menu-showcase';
   showcase.setAttribute('aria-label', 'Data Grid Context Menu & Formatting workspace');
 
-  const grid = document.createElement('revo-grid');
+  const grid = document.createElement('revo-grid') as Omit<
+    HTMLRevoGridElement, keyof ContextMenuGridOptions
+  > & ContextMenuGridOptions;
   grid.className = 'data-grid-context-menu-grid';
   grid.theme = getDataGridContextMenuTheme(currentTheme().isDark());
   grid.rowSize = DATA_GRID_CONTEXT_MENU_ROW_SIZE;

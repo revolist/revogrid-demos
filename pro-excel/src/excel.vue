@@ -104,6 +104,7 @@
 </template>
 
 <script setup lang="ts">
+import type { DataType } from '@revolist/revogrid';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { VGrid } from '@revolist/vue3-datagrid';
 import {
@@ -308,7 +309,7 @@ async function runHistory(action: 'undo' | 'redo') {
   plugin?.[action]();
 }
 
-function getRowsForSimulation(grid: HTMLRevoGridElement | null, fallbackRows: unknown[] = []) {
+function getRowsForSimulation(grid: HTMLRevoGridElement | null, fallbackRows: DataType[] = []) {
   if (typeof getSpreadsheetGridRowsForSimulation === 'function') {
     return getSpreadsheetGridRowsForSimulation(grid, fallbackRows);
   }

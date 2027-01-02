@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { RevoGrid } from '@revolist/react-datagrid'
-import type { ColumnFilterConfig } from '@revolist/revogrid'
+import type { AdvancedFilterConfig } from '@revolist/revogrid-pro'
+import type { PlanningGridOptions } from './planning-grid-options'
 import { GanttPlugin } from '@revolist/gantt'
 import { KanbanPlugin } from '@revolist/kanban'
 import { EventSchedulerPlugin } from '@revolist/scheduler'
@@ -52,16 +53,15 @@ import {
 } from './data'
 import './planning.scss'
 
-type PlanningGridProps = React.ComponentProps<typeof RevoGrid> & {
+type GridProps = React.ComponentProps<typeof RevoGrid>
+type PlanningGridProps = Omit<GridProps, keyof PlanningGridOptions> & PlanningGridOptions & {
     gantt?: typeof ganttConfig
     ganttResources?: typeof ganttResources
     ganttAssignments?: ReturnType<typeof toGanttAssignments>
     ganttDependencies?: typeof ganttDependencies
     eventScheduler?: typeof schedulerConfig
     eventSchedulerResources?: typeof schedulerResources
-    kanban?: ReturnType<typeof createKanbanConfig>
     rowSelect?: { rowOrder: boolean }
-    filter?: ColumnFilterConfig
     onGridedit?: (
         event: CustomEvent<PlanningEditDetail>
     ) => void
@@ -87,7 +87,7 @@ export default function PlanningViews() {
         defaultPlanningFilters
     )
     const [isActiveTasksPreset, setIsActiveTasksPreset] = useState(false)
-    const filterConfigs = useMemo<Record<'grid' | 'kanban' | 'gantt', ColumnFilterConfig>>(
+    const filterConfigs = useMemo<Record<'grid' | 'kanban' | 'gantt', AdvancedFilterConfig>>(
         () => ({
             grid: {
                 ...planningFilterConfig,

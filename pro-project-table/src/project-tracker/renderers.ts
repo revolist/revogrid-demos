@@ -13,10 +13,9 @@ function renderProjectAvatar(h: any, options: Parameters<typeof avatarTemplate>[
   }, options);
 }
 
-function normalizeClassValue(value: unknown) {
-  if (!value || typeof value === 'string') {
-    return value;
-  }
+function normalizeClassValue(value: unknown): string {
+  if (!value) return '';
+  if (typeof value === 'string') return value;
   if (Array.isArray(value)) {
     return value.map(normalizeClassValue).filter(Boolean).join(' ');
   }

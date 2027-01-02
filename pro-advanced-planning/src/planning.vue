@@ -145,9 +145,15 @@
 </template>
 
 <script setup lang="ts">
-import RevoGrid from '@revolist/vue3-datagrid'
+import type { DefineSetupFnComponent } from 'vue'
+import GridComponent from '@revolist/vue3-datagrid'
+import type { PlanningGridOptions } from './planning-grid-options'
 import { usePlanningWorkspace } from './composables/usePlanningWorkspace'
 import './planning.scss'
+
+type GridProps = InstanceType<typeof GridComponent>['$props']
+type PlanningGridProps = Omit<GridProps, keyof PlanningGridOptions> & PlanningGridOptions
+const RevoGrid = GridComponent as DefineSetupFnComponent<PlanningGridProps>
 
 const {
     activeView,

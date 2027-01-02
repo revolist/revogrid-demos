@@ -1,4 +1,5 @@
 packages:
+  - "tools/native-check"
   - "core-free"
   - "core-ai-prompts"
   - "core-project-portfolio"

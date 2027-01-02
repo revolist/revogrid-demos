@@ -1,5 +1,6 @@
 import { defineCustomElements } from '@revolist/revogrid/loader'
-import type { ColumnFilterConfig } from '@revolist/revogrid'
+import type { AdvancedFilterConfig } from '@revolist/revogrid-pro'
+import type { PlanningGridOptions } from './planning-grid-options'
 import { GanttPlugin } from '@revolist/gantt'
 import { KanbanPlugin } from '@revolist/kanban'
 import { EventSchedulerPlugin } from '@revolist/scheduler'
@@ -53,8 +54,8 @@ import './planning.scss'
 
 defineCustomElements()
 
-type PlanningGridElement = HTMLRevoGridElement & {
-    filter?: typeof planningFilterConfig
+type PlanningGridElement = Omit<HTMLRevoGridElement, keyof PlanningGridOptions> &
+    PlanningGridOptions & {
     filterBadges?: object
     gantt?: typeof ganttConfig
     ganttResources?: typeof ganttResources
@@ -74,7 +75,7 @@ export function load(parentSelector: string): (() => void) | undefined {
     let filters: PlanningFilters = defaultPlanningFilters()
     let currentGanttDependencies = [...ganttDependencies]
     let isActiveTasksPreset = false
-    const filterConfigs: Record<'grid' | 'kanban' | 'gantt', ColumnFilterConfig> = {
+    const filterConfigs: Record<'grid' | 'kanban' | 'gantt', AdvancedFilterConfig> = {
         grid: {
             ...planningFilterConfig,
             multiFilterItems: { ...planningFilterConfig.multiFilterItems },

@@ -357,7 +357,7 @@ function createSpreadsheetHeaderProperties(
 }
 
 function createSpreadsheetHeaderTypeTemplate(type: SpreadsheetHeaderIconType): ColumnRegular['columnTemplate'] {
-  return (h, column: ColumnTemplateProp) => columnTypeRenderer(h, {
+  return (h, column: ColumnTemplateProp) => columnTypeRenderer?.(h, {
     ...column,
     columnType: type,
   });
@@ -584,7 +584,7 @@ const spreadsheetStatusTemplate: ColumnRegular['cellTemplate'] = (h, schema, add
       },
       `${String(schema.value ?? '')} at risk`,
     )
-    : editorDropdown(h, schema, additionalData)
+    : editorDropdown?.(h, schema, additionalData)
 );
 
 markDataGridFormatRenderer(marginTemplate, SPREADSHEET_ADVANCED_FORMAT_IDS.range);

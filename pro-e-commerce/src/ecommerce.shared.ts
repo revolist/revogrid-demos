@@ -411,7 +411,7 @@ function createEcommerceColumnContextItems(
     ? column.name
     : String(prop);
 
-  return [
+  const items: (ContextMenuItem | undefined)[] = [
     {
       name: columnName,
       class: 'project-context-column-title',
@@ -483,7 +483,8 @@ function createEcommerceColumnContextItems(
         void controller.exportExcel();
       },
     },
-  ].filter(Boolean) as ContextMenuItem[];
+  ];
+  return items.filter((item) => item !== undefined);
 }
 
 function closeColumnContextItemsOnAction(items: ContextMenuItem[]): ContextMenuItem[] {
@@ -643,7 +644,7 @@ function enhanceEcommerceColumn(column: ColumnRegular): ColumnRegular {
   if (column.prop === '_checkbox') return { ...column, size: 54 };
   column = {
     ...column,
-    columnTemplate: (h, data) => columnTypeRenderer(h, {
+    columnTemplate: (h, data) => columnTypeRenderer?.(h, {
       ...data,
       columnType: getEcommerceHeaderType(column.prop),
     }),

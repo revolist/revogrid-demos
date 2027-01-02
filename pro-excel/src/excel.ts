@@ -1,3 +1,4 @@
+import type { SpreadsheetGridProps } from './spreadsheet.grid-types';
 import { defineCustomElements } from '@revolist/revogrid/loader';
 defineCustomElements();
 
@@ -109,7 +110,10 @@ export function load(parentSelector: string) {
   const statusRow = document.createElement('div');
   statusRow.className = 'spreadsheet-status-row';
 
-  const grid = document.createElement('revo-grid');
+  const grid: HTMLRevoGridElement & Pick<
+    SpreadsheetGridProps,
+    'rowOrder' | 'cellFlash' | 'collaborativePresence'
+  > = document.createElement('revo-grid');
   grid.className = 'spreadsheet-grid cell-border';
   grid.theme = getSpreadsheetGridTheme();
   grid.stretch = 'all';

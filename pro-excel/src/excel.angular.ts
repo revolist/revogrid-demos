@@ -1,3 +1,4 @@
+import type { DataType } from '@revolist/revogrid';
 import {
   AfterViewInit,
   Component,
@@ -300,7 +301,7 @@ export class SpreadsheetWorkbenchGridComponent implements AfterViewInit, OnDestr
     plugin?.[action]();
   }
 
-  private getRowsForSimulation(grid: HTMLRevoGridElement | null, fallbackRows: unknown[] = []) {
+  private getRowsForSimulation(grid: HTMLRevoGridElement | null, fallbackRows: DataType[] = []) {
     if (typeof getSpreadsheetGridRowsForSimulation === 'function') {
       return getSpreadsheetGridRowsForSimulation(grid, fallbackRows);
     }

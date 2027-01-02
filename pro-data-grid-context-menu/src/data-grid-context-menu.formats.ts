@@ -34,7 +34,7 @@ function dropdownSchema(
     column: {
       ...schema.column,
       badgeStyles: STATUS_BADGE_STYLES,
-      cellTemplate: badgeRenderer,
+      cellTemplate: (h, props, data) => badgeRenderer?.(h, props, data),
       dropdown,
     },
   };
@@ -54,7 +54,7 @@ export function createDataGridContextMenuFormats(): readonly DataGridAdvancedFor
       valueKind: 'text',
       isCompatible: ({ value }) => value == null
         || STATUS_VALUES.includes(value as typeof STATUS_VALUES[number]),
-      cellTemplate: badgeRenderer,
+      cellTemplate: (h, props, data) => badgeRenderer?.(h, props, data),
       defaults: { badgeStyles: STATUS_BADGE_STYLES, rectangular: false },
       editorFactory: ({ schema, save, close }) => new DropdownEditor(
         dropdownSchema(schema, statusDropdown),

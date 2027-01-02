@@ -22,7 +22,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
-import RevoGrid from '@revolist/vue3-datagrid';
+import type { DefineSetupFnComponent } from 'vue';
+import GridComponent from '@revolist/vue3-datagrid';
 import {
   AutoSizeColumnPlugin,
   ColumnCollapsePlugin,
@@ -44,9 +45,14 @@ import {
   createDataGridContextMenuNotes,
   createTeamRows,
   getDataGridContextMenuTheme,
+  type ContextMenuGridOptions,
   type TeamRow,
 } from './data-grid-context-menu.shared';
 import './data-grid-context-menu.scss';
+
+type GridProps = Omit<InstanceType<typeof GridComponent>['$props'], keyof ContextMenuGridOptions> &
+  ContextMenuGridOptions;
+const RevoGrid = GridComponent as DefineSetupFnComponent<GridProps>;
 
 const props = defineProps<{ rows?: TeamRow[] }>();
 const rows = computed(() => props.rows?.length ? props.rows : createTeamRows());

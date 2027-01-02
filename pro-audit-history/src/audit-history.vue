@@ -58,12 +58,20 @@ if (props.example === 'policies') {
   panelOptions.restoreActions = false;
 }
 if (props.example === 'localization') {
-  panelOptions.locale = 'es-ES';
-  panelOptions.dateFormat = 'eu';
-  panelOptions.timeFormat = '24h';
+  const fullDate = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' });
+  const hourMinute = new Intl.DateTimeFormat('es-ES', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+  panelOptions.formatDate = (value, { mode }) => {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return value;
+    return (mode === 'time' ? hourMinute : fullDate).format(date);
+  };
   panelOptions.labels = {
     title: 'Registro de cambios', allTab: 'Toda actividad', rowTab: 'Esta fila', cellTab: 'Esta celda',
-    addFilter: 'Filtros', closeFilters: 'Listo', searchPlaceholder: 'Buscar…', searchAriaLabel: 'Buscar actividad',
+    addFilter: 'Filtros', searchPlaceholder: 'Buscar…', searchAriaLabel: 'Buscar actividad',
     userPlaceholder: 'Persona', allColumns: 'Todos los campos', allActions: 'Todos los eventos',
     clearFilters: 'Quitar filtros', export: 'Exportar', dayToday: 'Hoy', dayYesterday: 'Ayer',
   };

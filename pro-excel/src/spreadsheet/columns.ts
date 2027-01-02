@@ -12,20 +12,19 @@ export function appendSpreadsheetCellClass(props: CellProps, className: string):
   }
   const currentClass = props.class;
   if (!currentClass) {
-    return { ...props, class: classNames.join(' ') };
+    return Object.assign({}, props, { class: classNames.join(' ') });
   }
 
   if (typeof currentClass === 'string') {
-    return { ...props, class: `${currentClass} ${classNames.join(' ')}` };
+    return Object.assign({}, props, { class: `${currentClass} ${classNames.join(' ')}` });
   }
 
-  return {
-    ...props,
+  return Object.assign({}, props, {
     class: classNames.reduce<Record<string, boolean>>((classes, name) => {
       classes[name] = true;
       return classes;
     }, { ...currentClass }),
-  };
+  });
 }
 
 /** Flattens grouped column definitions in visual order. */

@@ -132,7 +132,7 @@ function createProjectColumnContextItems(
     ? column.name
     : String(prop);
 
-  return [
+  const items: (ContextMenuItem | undefined)[] = [
     {
       name: columnName,
       class: 'project-context-column-title',
@@ -205,7 +205,8 @@ function createProjectColumnContextItems(
         controller.setColumns(nextColumns);
       },
     } : undefined,
-  ].filter(Boolean) as ContextMenuItem[];
+  ];
+  return items.filter((item) => item !== undefined);
 }
 
 function closeColumnContextItemsOnAction(items: ContextMenuItem[]): ContextMenuItem[] {

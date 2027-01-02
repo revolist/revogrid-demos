@@ -188,6 +188,7 @@ export function usePlanningWorkspace() {
         handlePlanningEdit,
         kanbanConfig,
         kanbanPlugins,
+        planningRowOrder,
         resetWorkspace,
         rootRef,
         rowSelect,

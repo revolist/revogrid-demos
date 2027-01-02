@@ -3,7 +3,7 @@
 import './ecommerce.scss';
 import React, { useCallback, useEffect, useState, useMemo, useRef } from 'react';
 import {
-  RevoGrid,
+  RevoGrid as RevoGridComponent,
   type DataType,
 } from '@revolist/react-datagrid';
 import type { ColumnProp } from '@revolist/revogrid';
@@ -35,6 +35,11 @@ interface ECommerceProps {
   rows?: DataType[];
   fields?: string[];
 }
+
+type GridProps = React.ComponentProps<typeof RevoGridComponent> &
+  Partial<ReturnType<typeof createEcommerceContextMenus>> &
+  Pick<HTMLRevoGridElement, 'hideColumns'>;
+const RevoGrid = RevoGridComponent as React.ComponentType<GridProps>;
 
 function ECommerce({ rows = [], fields = [] }: ECommerceProps) {
   const gridRef = useRef<HTMLRevoGridElement>(null);
@@ -139,12 +144,18 @@ function ECommerce({ rows = [], fields = [] }: ECommerceProps) {
     exportExcel: exportToExcel,
   }), [columns, hiddenColumns, resetSelection, source]);
 
-  const handleRowSelected = (
-    event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>,
-  ) => {
-    selectedIndexesRef.current = getSelectedEcommerceIndexes(event, source);
-    setSelectedRowsCount(event.detail.count);
-  };
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const handleRowSelected = (
+      event: CustomEvent<HTMLRevoGridElementEventMap['rowselected']>,
+    ) => {
+      selectedIndexesRef.current = getSelectedEcommerceIndexes(event, source);
+      setSelectedRowsCount(event.detail.count);
+    };
+    grid.addEventListener('rowselected', handleRowSelected);
+    return () => grid.removeEventListener('rowselected', handleRowSelected);
+  }, [source]);
 
   const applyQuickSearch = (text: string) => {
     setQuickSearch(text);
@@ -223,7 +234,6 @@ function ECommerce({ rows = [], fields = [] }: ECommerceProps) {
         resize
         hide-attribution
         theme={theme}
-        onRowselected={handleRowSelected}
       />
       {visibleRows.length === 0 && (
         <div className="ecommerce-empty" role="status" aria-live="polite">No customers match these filters.</div>
