@@ -3,11 +3,9 @@ import type {
   DataGridCellFormat,
   DataGridAdvancedFormatDefinition,
   DataGridContextMenuConfig,
-  DataGridFormattingConfig,
 } from '@revolist/revogrid-pro';
 import { markDataGridFormatRenderer } from '@revolist/revogrid-pro';
 import { planningPalette, workflowBadges } from './palette';
-import type { PlanningTask } from './types';
 import { PlanningWorkspacePlugin } from './workspace.plugin';
 
 const priorityPresentation = (value: unknown) => {
@@ -166,23 +164,19 @@ export const planningGridFormats = {
   },
 } as const satisfies Record<string, DataGridCellFormat>;
 
-/** Application-owned formatting state; column formats remain the stable defaults. */
-export const planningDataGridFormatting = {
-  protectedColumnProps: [
-    'name',
-    'owner',
-    'workflowStatus',
-    'priority',
-    'endDate',
-    'percentDone',
-    'budget',
-    'activityAt',
-  ],
-} as const satisfies DataGridFormattingConfig;
-
 /** One declarative registration shared by every framework implementation. */
 export const planningDataGridContextMenu = {
   formatting: {
+    protectedColumnProps: [
+      'name',
+      'owner',
+      'workflowStatus',
+      'priority',
+      'endDate',
+      'percentDone',
+      'budget',
+      'activityAt',
+    ],
     advancedFormats: {
       customFormats: [workflowStatusBadgeFormat, priorityIndicatorFormat],
     },
@@ -213,5 +207,5 @@ export function createPlanningDataGridContextMenu(
         }
       },
     },
-  } satisfies DataGridContextMenuConfig<PlanningTask>;
+  } satisfies DataGridContextMenuConfig;
 }

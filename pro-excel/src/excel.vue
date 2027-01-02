@@ -11,7 +11,7 @@
         <IconButton
           label="Export XLSX"
           :icon="actionIcons.export"
-          data-testid="spreadsheet-export"
+          v-bind="{ 'data-testid': 'spreadsheet-export' }"
           @click="exportWorkbook"
         />
       </span>
@@ -100,8 +100,9 @@
 <script setup lang="ts">
 import { IconButton } from '@revolist/ui/vue';
 import '@revolist/ui/styles.css';
+import type { MultiRangeSelectionChangeEvent } from '@revolist/revogrid-pro';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
-import { VGrid } from '@revolist/vue3-datagrid';
+import { VGrid, type DataType } from '@revolist/vue3-datagrid';
 import {
   AdvanceFilterPlugin,
   AutoFillPlugin,
@@ -255,8 +256,8 @@ const plugins = [
 
 let disconnectReadonlyEditGuard: (() => void) | undefined;
 let disconnectThemeObserver: (() => void) | undefined;
-let presenceTimer: ReturnType<typeof window.setInterval> | undefined;
-let feedTimer: ReturnType<typeof window.setInterval> | undefined;
+let presenceTimer: number | undefined;
+let feedTimer: number | undefined;
 let feedStep = 0;
 
 onMounted(() => {
@@ -316,7 +317,7 @@ async function getPlugin<T>(
 
 function getRowsForSimulation(
   grid: HTMLRevoGridElement | null,
-  fallbackRows: unknown[] = [],
+  fallbackRows: DataType[] = [],
 ) {
   if (typeof getSpreadsheetGridRowsForSimulation === 'function') {
     return getSpreadsheetGridRowsForSimulation(grid, fallbackRows);
@@ -424,11 +425,7 @@ async function runPresenceSimulation() {
   );
 }
 
-function onSelectionChange(
-  event: CustomEvent<{
-    ranges?: Array<{ x: number; y: number; x1: number; y1: number }>;
-  }>,
-) {
+function onSelectionChange(event: CustomEvent<MultiRangeSelectionChangeEvent>) {
   selectionStatus.value = summarizeSelection(event.detail?.ranges ?? []);
 }
 

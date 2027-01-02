@@ -315,6 +315,12 @@ onBeforeUnmount(() => {
   toaster.dismiss();
   if (dialogElement.value?.open) dialogElement.value.close();
 });
+
+const deleteAction = {
+  label: 'Delete',
+  variant: 'danger' as const,
+  onClick: remove,
+};
 </script>
 <template>
   <section ref="root" class="demo-shell workbench workbench--sales-to-target">
@@ -505,7 +511,7 @@ onBeforeUnmount(() => {
               dialog = null;
             },
           }"
-          :save="{ label: 'Delete', variant: 'danger', onClick: remove }"
+          :save="deleteAction"
       /></template>
     </dialog>
   </section>

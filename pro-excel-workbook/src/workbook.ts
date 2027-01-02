@@ -1,3 +1,4 @@
+import { createControl } from '@revolist/ui/control-presentation';
 import { defineCustomElements } from '@revolist/revogrid/loader';
 import { observeCurrentTheme } from '../../composables/useRandomData';
 import { createDemo } from './demo';
@@ -20,14 +21,9 @@ export function load(parentSelector: string) {
       <div class="northstar-toolbar" role="group" aria-label="Workbook tools">
         <div data-history></div>
         <div class="northstar-formatting"></div>
-        <div class="northstar-toolgroup northstar-file-tools">
-          <button type="button" class="northstar-action" data-icon="find" aria-label="Find" data-find></button>
-          <button type="button" class="northstar-action" data-icon="notes" aria-label="Notes" data-notes></button>
-          <button type="button" class="northstar-action" data-icon="export" aria-label="Export XLSX" data-export></button>
-        </div>
+        <div class="northstar-toolgroup northstar-file-tools"></div>
       </div>
       <div class="northstar-formula">
-        <input name="address" aria-label="Cell address" spellcheck="false" />
         <div class="northstar-formula-host"></div>
         <span class="northstar-badge"></span>
       </div>
@@ -41,12 +37,25 @@ export function load(parentSelector: string) {
   const footer = get('footer');
   const status = get('footer span');
   const badge = get('.northstar-badge');
-  const address = get<HTMLInputElement>('[name=address]');
+  const address = createControl(root.ownerDocument, 'input', {
+    name: 'address',
+    'aria-label': 'Cell address',
+    spellCheck: false,
+  });
+  get('.northstar-formula').prepend(address);
   const formula = get('.northstar-formula-host');
   const history = get('[data-history]');
-  const exporter = get<HTMLButtonElement>('[data-export]');
-  const find = get<HTMLButtonElement>('[data-find]');
-  const notes = get<HTMLButtonElement>('[data-notes]');
+  const toolButton = (icon: string, label: string) =>
+    createControl(root.ownerDocument, 'button', {
+      class: 'northstar-action',
+      unstyled: true,
+      'data-icon': icon,
+      'aria-label': label,
+    });
+  const find = toolButton('find', 'Find');
+  const notes = toolButton('notes', 'Notes');
+  const exporter = toolButton('export', 'Export XLSX');
+  get('.northstar-file-tools').append(find, notes, exporter);
 
   let grid: HTMLRevoGridElement;
   let revision = -1;

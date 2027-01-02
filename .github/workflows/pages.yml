@@ -33,10 +33,13 @@ jobs:
           node-version: 22.22.3
 
       - name: Initialize and install parent and feature repositories
-        run: pnpm run setup:fresh
+        run: pnpm run setup --pinned
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_CONFIG_USER_AGENT: "npm/{npm-version} node/{node-version} {platform} {arch} rv-grid-statistics-exclude/1"
+          REVOGRID_SETUP_USER_AGENT: "rv-grid-ci/1 rv-grid-statistics-exclude/1"
+
+      - name: Check showcase source and Vue templates
+        run: pnpm run typecheck
 
       - name: Build recursive gallery
         run: pnpm build

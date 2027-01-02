@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import { ButtonControl as UiButtonControl } from '@revolist/ui/react-control';
 import { Fragment, useState } from 'react';
 import { SegmentedSwitch, Tabs } from '@revolist/ui/react';

@@ -1,3 +1,4 @@
+import { UiControlDirective } from '@revolist/ui/angular-control';
 import {
   AfterViewInit,
   ChangeDetectorRef,
@@ -17,7 +18,7 @@ import { columnTypes, rowHeaders } from './grid';
 @Component({
   selector: 'northstar-workbook',
   standalone: true,
-  imports: [RevoGrid],
+  imports: [RevoGrid, UiControlDirective],
   schemas: [NO_ERRORS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['./workbook.scss'],
@@ -42,6 +43,7 @@ import { columnTypes, rowHeaders } from './grid';
           ></div>
           <div class="northstar-toolgroup northstar-file-tools">
             <button
+              rvControl
               #findButton
               type="button"
               class="northstar-action"
@@ -51,6 +53,7 @@ import { columnTypes, rowHeaders } from './grid';
               (click)="demo.find(findButton)"
             ></button>
             <button
+              rvControl
               #noteButton
               type="button"
               class="northstar-action"
@@ -60,6 +63,7 @@ import { columnTypes, rowHeaders } from './grid';
               (click)="demo.note(noteButton)"
             ></button>
             <button
+              rvControl
               type="button"
               class="northstar-action"
               data-icon="export"
@@ -71,6 +75,7 @@ import { columnTypes, rowHeaders } from './grid';
         </div>
         <div class="northstar-formula">
           <input
+            rvControl
             #address
             name="address"
             aria-label="Cell address"

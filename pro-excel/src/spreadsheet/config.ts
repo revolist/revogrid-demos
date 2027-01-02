@@ -1,4 +1,5 @@
 /** Stable demo identifiers and plugin configuration constants. */
+import type { ColumnFilterConfig } from '@revolist/revogrid';
 import type { ExportExcelEvent } from '@revolist/revogrid-pro';
 import type { SpreadsheetPreviewMode } from './models';
 import { SPREADSHEET_ADVANCED_FORMATS } from './workbook';
@@ -33,7 +34,10 @@ const SPREADSHEET_PERCENT_FILTER_FORMATTER = new Intl.NumberFormat('en-US', {
 export const SPREADSHEET_FILTER_CONFIG = {
   localization: {
     captions: { filterHeaderSearch: 'Search' },
-    filterNames: {},
+    // The filter plugin merges these overrides with its built-in names.
+    filterNames: {} as NonNullable<
+      ColumnFilterConfig['localization']
+    >['filterNames'],
   },
   selection: {
     sourceRowTypes: ['rgRow' as const],

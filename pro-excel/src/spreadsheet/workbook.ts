@@ -415,7 +415,7 @@ function createSpreadsheetHeaderTypeTemplate(
   type: SpreadsheetHeaderIconType,
 ): ColumnRegular['columnTemplate'] {
   return (h, column: ColumnTemplateProp) =>
-    columnTypeRenderer(h, {
+    columnTypeRenderer?.(h, {
       ...column,
       columnType: type,
     });
@@ -726,7 +726,7 @@ const spreadsheetStatusTemplate: ColumnRegular['cellTemplate'] = (
         },
         `${String(schema.value ?? '')} at risk`,
       )
-    : editorDropdown(h, schema, additionalData);
+    : editorDropdown?.(h, schema, additionalData);
 
 markDataGridFormatRenderer(
   marginTemplate,

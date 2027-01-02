@@ -553,7 +553,7 @@ function DraftChecks({
   );
 }
 
-function DraftSelect({
+function DraftSelect<T extends string>({
   kind = 'plain',
   label,
   value,
@@ -562,9 +562,9 @@ function DraftSelect({
 }: {
   kind?: 'plain' | 'owner' | 'block' | 'department' | 'section';
   label: string;
-  value: string;
-  options: string[];
-  onChange(value: string): void;
+  value: T;
+  options: T[];
+  onChange(value: T): void;
 }) {
   return (
     <label className="project-modal__field project-modal__field--select">
@@ -573,7 +573,12 @@ function DraftSelect({
         <UiDropdown
           className="project-modal-select__native"
           value={value}
-          onChange={(nextValue) => onChange(String(nextValue))}
+          onChange={(nextValue) => {
+            const option = options.find((value) => value === nextValue);
+            if (option !== undefined) {
+              onChange(option);
+            }
+          }}
           source={options.map((value) => ({
             value,
             label:

@@ -26,6 +26,7 @@ import plusIcon from '@fortawesome/fontawesome-free/svgs/solid/plus.svg?raw';
 import RevoGrid from '@revolist/vue3-datagrid';
 import {
   ColumnDialogPlugin,
+  type ColumnDialogConfig,
   KeyedRowSelectionPlugin,
   GridPopoverPlugin,
 } from '@revolist/revogrid-pro';
@@ -73,7 +74,7 @@ const emit = defineEmits<{
 const root = ref<HTMLElement>();
 const isDark = ref(false);
 let stopThemeObservation: (() => void) | undefined;
-const columnDialog = computed(() => ({
+const columnDialog = computed<ColumnDialogConfig>(() => ({
   ...jobScheduleColumnDialog,
   theme: isDark.value ? 'dark' : 'light',
 }));
@@ -561,7 +562,7 @@ async function showColumns() {
         :tooltip.prop="jobScheduleTooltip"
         :column-dialog.camel.prop="columnDialog"
         :data-grid-context-menu.camel.prop="jobScheduleColumnMenu"
-        :stretch.prop="1"
+        :additional-data="{ stretch: 1 }"
         style="--revo-grid-header-height: 41px"
         readonly
         hide-attribution

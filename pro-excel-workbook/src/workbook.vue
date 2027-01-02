@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vRvControl } from '@revolist/ui/vue-control';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { VGrid } from '@revolist/vue3-datagrid';
 import { observeCurrentTheme } from '../../composables/useRandomData';
@@ -58,6 +59,7 @@ function connect(event: Event) {
         <div class="northstar-formatting" :inert="controlsDisabled" />
         <div class="northstar-toolgroup northstar-file-tools">
           <button
+            v-rv-control
             type="button"
             class="northstar-action"
             data-icon="find"
@@ -66,6 +68,7 @@ function connect(event: Event) {
             @click="demo.find($event.currentTarget as HTMLElement)"
           />
           <button
+            v-rv-control
             type="button"
             class="northstar-action"
             data-icon="notes"
@@ -74,6 +77,7 @@ function connect(event: Event) {
             @click="demo.note($event.currentTarget as HTMLElement)"
           />
           <button
+            v-rv-control
             type="button"
             class="northstar-action"
             data-icon="export"
@@ -85,6 +89,7 @@ function connect(event: Event) {
       </div>
       <div class="northstar-formula">
         <input
+          v-rv-control
           name="address"
           aria-label="Cell address"
           :value="state.addressDraft ?? state.address"
@@ -119,7 +124,7 @@ function connect(event: Event) {
       </div>
       <VGrid
         :key="state.view.revision"
-        :data-workbook-revision="state.view.revision"
+        v-bind="{ 'data-workbook-revision': state.view.revision, inert: state.busy }"
         class="northstar-grid cell-border"
         :theme="dark ? 'darkCompact' : 'compact'"
         :row-size="24"
@@ -132,7 +137,6 @@ function connect(event: Event) {
         :source="state.view.grid.source"
         :plugins="state.view.grid.plugins"
         :filter="state.view.grid.filter"
-        :inert="state.busy"
         :history.prop="state.view.grid.history"
         :sorting="state.view.grid.sorting"
         :formulaWorkbook.prop="state.view.grid.formulaWorkbook"

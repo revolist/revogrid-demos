@@ -2,6 +2,7 @@
 import { vRvControl } from '@revolist/ui/vue-control';
 import { computed, nextTick, ref, watch } from 'vue';
 import { CalendarPicker, Menu, MenuItem } from '@revolist/ui/vue';
+import { startOfMonth, type ISODateString } from '@revolist/ui/dates';
 import { fixedDate } from '../../../shared/workbench-values';
 import {
   services,
@@ -11,7 +12,12 @@ import {
   type Kitchen,
   type Visit,
 } from '../visit-model';
-import { visitDate, visitDateLabel, visitWeekday } from '../visit-display';
+import {
+  formatVisitWeekday,
+  visitDate,
+  visitDateLabel,
+  visitWeekday,
+} from '../visit-display';
 import { bookingDay } from '../visit-booking-editor';
 import { visitVendors } from '../visit-vendors';
 const props = defineProps<{ site: Kitchen; visit: Visit; visits: Visit[] }>();
@@ -75,7 +81,7 @@ function disabled(date: string) {
     )
   );
 }
-function select(date: string | undefined) {
+function select(date: ISODateString | undefined) {
   if (!date) return;
   selected.value = date;
   if (mode.value === 'move') {
@@ -223,16 +229,13 @@ function signOff() {
     <div class="visit-calendar">
       <CalendarPicker
         :selected="selected"
-        :default-month="`${selected.slice(0, 7)}-01`"
+        :default-month="startOfMonth(selected)"
         :reference-date="visitDate(4)"
         :week-starts-on="0"
         :show-outside-days="true"
         :fixed-weeks="false"
         :enable-year-view="false"
-        :format-weekday="
-          (date: string) =>
-            visitWeekday.format(new Date(`${date}T00:00:00Z`)).slice(0, 2)
-        "
+        :format-weekday="formatVisitWeekday"
         :is-date-disabled="disabled"
         :day-class-name="
           (date: string) =>

@@ -5,7 +5,7 @@ export const HR_OPTIONS = [
   { label: '10,000 rows × 100 columns', value: 10_000, columns: 100 },
   { label: '100,000 rows × 100 columns', value: 100_000, columns: 100 },
   { label: '1,000,000 rows × 100 columns', value: 1_000_000, columns: 100 },
-] as const;
+];
 
 const HR_BASE_COLUMN_COUNT = 7;
 const HR_MONTH_NAMES = [
@@ -42,11 +42,11 @@ export interface HRCompanyAvatar {
   color: string;
 }
 
-export interface HRCompanyOption {
+export type HRCompanyOption = {
   label: string;
   value: string;
   companyAvatar: HRCompanyAvatar;
-}
+};
 
 export const HR_COMPANY_OPTIONS: HRCompanyOption[] = [
   {

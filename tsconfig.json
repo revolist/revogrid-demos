@@ -1,0 +1,4 @@
+{
+  // Resolve shared gallery modules within this repository when it is embedded.
+  "compilerOptions": {}
+}

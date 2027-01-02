@@ -8,6 +8,10 @@ export const visitWeekday = new Intl.DateTimeFormat('en', {
   weekday: 'short',
   timeZone: 'UTC',
 });
+export function formatVisitWeekday(value: ISODateString): string {
+  return visitWeekday.format(new Date(`${value}T00:00:00Z`)).slice(0, 2);
+}
+
 export const visitDateLabel = new Intl.DateTimeFormat('en', {
   month: 'short',
   day: 'numeric',

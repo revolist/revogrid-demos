@@ -28,7 +28,6 @@ import type {
   ProjectSortValue,
 } from './types';
 import {
-  applyProjectSort,
   clearProjectFilters,
   openProjectColumnHeaderFilter,
   orderProjectRowsForGrouping,
@@ -36,9 +35,7 @@ import {
 } from './actions';
 import { PROJECT_COLUMN_ADD_PROP } from './columns';
 import { projectHideableColumns, projectSortOptions } from './options';
-import { formatProjectBudget } from './summary';
 import { withTimelineProgress } from './data';
-import { toProjectHiddenColumns } from './utils';
 
 export function createProjectContextMenus(
   controller: ProjectContextMenuController,
@@ -186,7 +183,7 @@ function createProjectColumnContextItems(
       ? column.name
       : String(prop);
 
-  return [
+  const items: (ContextMenuItem | undefined)[] = [
     {
       name: columnName,
       class: 'project-context-column-title',
@@ -301,7 +298,8 @@ function createProjectColumnContextItems(
           },
         }
       : undefined,
-  ].filter(Boolean) as ContextMenuItem[];
+  ];
+  return items.filter((item) => item !== undefined);
 }
 
 function closeColumnContextItemsOnAction(

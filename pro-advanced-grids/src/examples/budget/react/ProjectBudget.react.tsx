@@ -67,8 +67,8 @@ export default function ProjectBudget({
     dialog = useRef<HTMLDialogElement>(null),
     columnsButton = useRef<HTMLButtonElement>(null),
     searchHost = useRef<HTMLDivElement>(null),
-    summaryView = useRef<ReturnType<typeof mountBudgetSummary>>(),
-    bulk = useRef<ReturnType<typeof mountBudgetBulk>>();
+    summaryView = useRef<ReturnType<typeof mountBudgetSummary> | undefined>(undefined),
+    bulk = useRef<ReturnType<typeof mountBudgetBulk> | undefined>(undefined);
   const [toaster] = useState(createToaster),
     [controller, setController] =
       useState<ReturnType<typeof createBudgetController>>(),

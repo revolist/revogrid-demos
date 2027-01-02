@@ -10,7 +10,11 @@ import vue from '@vitejs/plugin-vue';
 // Test the new Pro export locally while the standalone demo pins the trial release.
 const localPro = ['../../../packages/pro', '../../../../packages/pro']
   .map((path) => resolve(import.meta.dirname, path))
-  .find((path) => existsSync(resolve(path, 'plugins/worksheet-tabs/index.ts')));
+  .find(
+    (path) =>
+      existsSync(resolve(path, 'plugins/worksheet-tabs/index.ts')) &&
+      existsSync(resolve(path, 'node_modules/preact/package.json')),
+  );
 const require = createRequire(import.meta.url);
 
 function localProBuild(mode: string) {

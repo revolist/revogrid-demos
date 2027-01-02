@@ -19,7 +19,8 @@
     "build:vue": "vite build --mode vue",
     "build:angular": "vite build --mode angular",
     "preview": "vite preview",
-    "check:production": "vue-tsc -p tsconfig.production.json",
+    "typecheck": "node ../tools/native-check/node_modules/typescript/bin/tsc --runExternalCode --noEmit -p tsconfig.app.json && pnpm check:production",
+    "check:production": "node ../tools/native-check/node_modules/typescript/bin/tsc --runExternalCode -p ../tools/native-check/production-planning.json",
     "test:production": "node --test tests/production-model.test.mjs",
     "test:production:browser": "playwright test -c playwright.production.config.ts",
     "benchmark:production": "node tests/production-benchmark.mjs"
@@ -60,7 +61,6 @@
     "@vitejs/plugin-vue": "^6.0.11",
     "sass-embedded": "^1.83.4",
     "typescript": "~6.0.3",
-    "vite": "^8.3.8",
-    "vue-tsc": "^3.2.0"
+    "vite": "^8.3.8"
   }
 }

@@ -1,10 +1,11 @@
 <template>
   <div class="project-grid-host">
     <div class="project-grid-shell">
-      <project-tracker-toolbar
+      <component
+        :is="PROJECT_TRACKER_TOOLBAR_TAG"
         ref="toolbarRef"
         @project-tracker-toolbar-action="handleToolbarAction"
-      ></project-tracker-toolbar>
+      />
 
       <RevoGrid
         ref="gridRef"
@@ -28,12 +29,10 @@
         :row-size="44"
         resize
         hide-attribution
-        @toggle-hide-column="toggleHideColumn"
-        @celleditapply="handleCellEditApply"
+        v-on="gridEvents"
         @afteredit="handleCellEditApply"
         @sortingconfigchanged="handleSortingConfigChanged"
         @rowselected="handleRowSelected"
-        @groupexpandclick="handleGroupExpandClick"
       />
 
       <div
@@ -215,6 +214,7 @@ import {
   syncProjectCellEdit,
   updateProjectCollapsedGroups,
   defineProjectTrackerToolbarElement,
+  PROJECT_TRACKER_TOOLBAR_TAG,
   type ProjectGroupProp,
   type ProjectRow,
   type ProjectBulkAction,
@@ -534,6 +534,12 @@ function handleRowSelected(
 function handleCellEditApply(event: CustomEvent) {
   projectRows.value = syncProjectCellEdit(projectRows.value, event.detail);
 }
+
+const gridEvents = {
+  'toggle-hide-column': toggleHideColumn,
+  celleditapply: handleCellEditApply,
+  groupexpandclick: handleGroupExpandClick,
+};
 
 function handleSortingConfigChanged(event: CustomEvent<unknown>) {
   sortBy.value = resolveProjectSortValueFromConfig(event.detail);

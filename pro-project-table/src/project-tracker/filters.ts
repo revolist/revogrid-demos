@@ -1,4 +1,5 @@
 import type { ColumnFilterConfig } from '@revolist/revogrid';
+import type { SelectionItemTemplate } from '@revolist/revogrid-pro';
 import { projectOwnerProfiles } from './options';
 import {
   departmentTone,
@@ -7,9 +8,8 @@ import {
   tone,
 } from './renderers';
 
-function renderSkillFilterOption(h: any, label: string) {
-  return renderProjectSkillBadge(h, label, 'project-filter-skill');
-}
+const renderSkillFilterOption: SelectionItemTemplate = (h, { label }) =>
+  renderProjectSkillBadge(h, label, 'project-filter-skill');
 
 function renderHeaderSelectionTemplate(
   h: any,
@@ -216,7 +216,7 @@ export const projectFilterConfig = {
       custom_people: true,
     },
     itemTemplate: {
-      custom_dropdown: (h, { label }) => renderSkillFilterOption(h, label),
+      custom_dropdown: renderSkillFilterOption,
     },
   },
 } as unknown as ColumnFilterConfig;

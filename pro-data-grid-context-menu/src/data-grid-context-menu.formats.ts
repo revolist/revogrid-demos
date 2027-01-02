@@ -45,6 +45,10 @@ function dropdownSchema(
  * effective cell presentation, so no column-wide dropdown contract is needed.
  */
 export function createDataGridContextMenuFormats(): readonly DataGridAdvancedFormatDefinition[] {
+  if (!badgeRenderer) {
+    throw new Error('The status dropdown format requires the badge renderer.');
+  }
+
   return [
     {
       id: 'status-dropdown',

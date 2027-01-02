@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RevoGrid } from '@revolist/angular-datagrid';
+import type { DataType } from '@revolist/revogrid';
 import {
   AdvanceFilterPlugin,
   AutoFillPlugin,
@@ -220,7 +221,7 @@ export class SpreadsheetWorkbenchGridComponent
   shellElement!: ElementRef<HTMLElement>;
   @ViewChild('historyHost', { read: ElementRef })
   historyHostElement!: ElementRef<HTMLElement>;
-  private disposeHistory: (() => void) | void;
+  private disposeHistory?: (() => void) | void;
   @ViewChild('formulaHost', { read: ElementRef })
   formulaHostElement!: ElementRef<HTMLElement>;
   @ViewChild('formulaBadge', { read: ElementRef })
@@ -328,7 +329,7 @@ export class SpreadsheetWorkbenchGridComponent
 
   private getRowsForSimulation(
     grid: HTMLRevoGridElement | null,
-    fallbackRows: unknown[] = [],
+    fallbackRows: DataType[] = [],
   ) {
     if (typeof getSpreadsheetGridRowsForSimulation === 'function') {
       return getSpreadsheetGridRowsForSimulation(grid, fallbackRows);
