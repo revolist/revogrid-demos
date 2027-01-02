@@ -19,7 +19,7 @@
     "build:vue": "vite build --mode vue",
     "build:angular": "vite build --mode angular",
     "test": "vitest run",
-    "lint": "tsc -p tsconfig.app.json --noEmit",
+    "lint": "pnpm run typecheck",
     "test:e2e": "playwright test",
     "typecheck": "node ../node_modules/@typescript/native/bin/tsc --runExternalCode --noEmit -p tsconfig.app.json"
   },
