@@ -1,4 +1,5 @@
 packages:
+  - "tools/native-check"
   - "pro-advanced-grids"
   - "pro-category-forecast"
   - "core-free"

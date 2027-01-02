@@ -8,6 +8,7 @@
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
+    "typecheck": "node ../node_modules/@typescript/native/bin/tsc --runExternalCode --noEmit -p tsconfig.app.json",
     "test": "node --import tsx --test tests/*.test.ts",
     "dev": "pnpm dev:ts",
     "dev:ts": "vite --mode ts",

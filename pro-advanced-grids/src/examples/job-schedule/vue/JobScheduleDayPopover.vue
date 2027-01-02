@@ -6,7 +6,7 @@ import { scheduleDayText } from '../job-schedule-model';
 
 const props = defineProps<{ job: Job; day: number }>();
 const emit = defineEmits<{ save: [hours: number]; remove: [] }>();
-const hours = ref(props.job.days[props.day]?.hours ?? 8);
+const hours = ref<number | ''>(props.job.days[props.day]?.hours ?? 8);
 </script>
 
 <template>
@@ -18,17 +18,19 @@ const hours = ref(props.job.days[props.day]?.hours ?? 8);
     </p>
     <label class="workbench-field"
       ><span>Crew hours</span
-      ><input v-rv-control
+      ><input
+        v-rv-control
         v-model.number="hours"
         class="rv-control"
         type="number"
         min="1"
         max="24"
     /></label>
-    <button v-rv-control class="rv-btn" @click="emit('save', hours)">
+    <button v-rv-control class="rv-btn" @click="emit('save', Number(hours))">
       {{ job.days[day] ? 'Update crew day' : 'Add crew day' }}
     </button>
-    <button v-rv-control
+    <button
+      v-rv-control
       v-if="job.days[day]"
       class="rv-btn rv-btn-danger"
       @click="emit('remove')"

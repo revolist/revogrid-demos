@@ -20,7 +20,11 @@ const props = defineProps<{
   fromView?: boolean;
 }>();
 const emit = defineEmits<{ save: [draft: StoreDraft]; cancel: []; back: [] }>();
-const draft = ref(createStoreDraft(props.store));
+type StoreFormDraft = Omit<StoreDraft, 'members' | 'target'> & {
+  members: number | '';
+  target: number | '';
+};
+const draft = ref<StoreFormDraft>(createStoreDraft(props.store));
 const error = ref('');
 const countries = options(countryOptions.map((item) => item.country));
 const formats = options(['Standard', 'Flagship', 'Outlet']);
@@ -37,7 +41,11 @@ function submit() {
     error.value = message;
     return;
   }
-  emit('save', { ...draft.value });
+  emit('save', {
+    ...draft.value,
+    members: Number(draft.value.members),
+    target: Number(draft.value.target),
+  });
 }
 </script>
 <template>
@@ -49,7 +57,8 @@ function submit() {
       </p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input v-rv-control
+        ><input
+          v-rv-control
           v-model="draft.label"
           class="rv-control"
           aria-label="Store name"
@@ -120,7 +129,8 @@ function submit() {
       </div>
       <label class="workbench-field"
         ><span>Active memberships</span
-        ><input v-rv-control
+        ><input
+          v-rv-control
           v-model.number="draft.members"
           aria-label="Active memberships"
           class="rv-control"
@@ -137,7 +147,8 @@ function submit() {
         ><span>FY26 Sales Target</span>
         <div class="scale-edit__money">
           <span>$</span
-          ><input v-rv-control
+          ><input
+            v-rv-control
             v-model.number="draft.target"
             aria-label="FY26 Sales Target"
             class="rv-control"
@@ -154,7 +165,8 @@ function submit() {
       >
       <p v-if="error" class="scale-profile__error" role="alert">{{ error }}</p>
     </div>
-    <button v-rv-control
+    <button
+      v-rv-control
       v-if="store && fromView"
       class="rv-btn"
       type="button"

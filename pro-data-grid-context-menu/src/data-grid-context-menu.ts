@@ -62,7 +62,7 @@ export function load(parentSelector: string, rows?: TeamRow[]) {
   grid.dataGridFormatting = createDataGridFormattingPresets();
   grid.dataGridFormattingPanel = true;
   grid.dataGridContextMenu = createDataGridContextMenuConfig();
-  grid.gridNotes = createDataGridContextMenuNotes();
+  Object.assign(grid, { gridNotes: createDataGridContextMenuNotes() });
   grid.rowHeaders = createContextMenuRowHeaders();
   grid.range = true;
   grid.resize = true;

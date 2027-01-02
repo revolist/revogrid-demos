@@ -10,13 +10,19 @@ import { createSloDraft, type Slo, type SloDraft } from '../reliability-model';
 import { reliabilityTeams } from '../reliability-config';
 const props = defineProps<{ row?: Slo }>();
 const emit = defineEmits<{ save: [draft: SloDraft]; cancel: [] }>();
-const draft = ref(createSloDraft(props.row));
+type SloFormDraft = Omit<SloDraft, 'objective'> & { objective: number | '' };
+const draft = ref<SloFormDraft>(createSloDraft(props.row));
+
+function submit() {
+  emit('save', { ...draft.value, objective: Number(draft.value.objective) });
+}
 </script>
 <template>
-  <form @submit.prevent="emit('save', draft)">
+  <form @submit.prevent="submit">
     <h2>{{ row ? 'Edit SLO' : 'New SLO' }}</h2>
     <label class="workbench-field"
-      ><span>Name</span><input v-rv-control v-model="draft.name" class="rv-control" required
+      ><span>Name</span
+      ><input v-rv-control v-model="draft.name" class="rv-control" required
     /></label>
     <label class="workbench-field"
       ><span>Service</span
@@ -24,7 +30,8 @@ const draft = ref(createSloDraft(props.row));
     /></label>
     <label class="workbench-field"
       ><span>Objective %</span
-      ><input v-rv-control
+      ><input
+        v-rv-control
         v-model.number="draft.objective"
         class="rv-control"
         type="number"
@@ -48,7 +55,8 @@ const draft = ref(createSloDraft(props.row));
       />
     </div>
     <label class="workbench-field"
-      ><span>Owner</span><input v-rv-control v-model="draft.owner" class="rv-control"
+      ><span>Owner</span
+      ><input v-rv-control v-model="draft.owner" class="rv-control"
     /></label>
     <div class="workbench-field">
       <span>Team</span

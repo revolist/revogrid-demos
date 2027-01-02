@@ -454,7 +454,7 @@ export function mountConstructionFabricationWorkspace(
           className: 'construction-fabrication__period-toolbar',
         },
         h(ToolbarGroup, null, periodNavigationActions.map(renderPeriodAction)),
-        h(ToolbarSeparator, {}),
+        h(ToolbarSeparator, null),
         renderPeriodAction(periodResetAction),
       ),
     );

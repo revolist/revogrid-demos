@@ -8,6 +8,7 @@
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
+    "typecheck": "node ../node_modules/@typescript/native/bin/tsc --runExternalCode --noEmit -p tsconfig.app.json",
     "dev": "pnpm dev:ts",
     "dev:ts": "vite --mode ts",
     "dev:react": "vite --mode react",
@@ -19,7 +20,7 @@
     "build:vue": "vite build --mode vue",
     "build:angular": "vite build --mode angular",
     "preview": "vite preview",
-    "check:production": "vue-tsc -p tsconfig.production.json",
+    "check:production": "node ../node_modules/@typescript/native/bin/tsc --runExternalCode -p tsconfig.production.json",
     "test:production": "node --test tests/production-model.test.mjs",
     "test:production:browser": "playwright test -c playwright.production.config.ts",
     "benchmark:production": "node tests/production-benchmark.mjs"

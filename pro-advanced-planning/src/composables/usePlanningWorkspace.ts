@@ -166,6 +166,7 @@ export function usePlanningWorkspace() {
     ganttResources,
     planningDataGridContextMenu: dataGridContextMenu,
     planningDataGridFormatting,
+    planningRowOrder,
     gridColumnTypes,
     gridColumns,
     gridFilterConfig,

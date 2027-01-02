@@ -110,7 +110,7 @@ export function load(parentSelector: string) {
   grid.range = true;
   grid.useClipboard = SPREADSHEET_CLIPBOARD_CONFIG;
   grid.rowHeaders = createSpreadsheetRowHeaders();
-  grid.rowOrder = SPREADSHEET_ROW_ORDER_CONFIG;
+  Object.assign(grid, { rowOrder: SPREADSHEET_ROW_ORDER_CONFIG });
   grid.rowSelect = SPREADSHEET_ROW_SELECT_CONFIG;
   grid.resize = true;
   grid.hideAttribution = true;
@@ -301,9 +301,11 @@ export function load(parentSelector: string) {
     grid.columns = createSpreadsheetDisplayColumns(workbook);
     grid.eventManager = createSpreadsheetEventManagerConfig();
     grid.history = createSpreadsheetHistoryConfig();
-    grid.cellFlash = createSpreadsheetCellFlashConfig();
-    grid.collaborativePresence =
-      createSpreadsheetCollaborativePresence(presenceUsers);
+    Object.assign(grid, {
+      cellFlash: createSpreadsheetCellFlashConfig(),
+      collaborativePresence:
+        createSpreadsheetCollaborativePresence(presenceUsers),
+    });
     grid.formulaBar = {
       host: formulaEditor,
       badgeEl: formulaBadge,
@@ -395,8 +397,10 @@ export function load(parentSelector: string) {
       presenceStep,
     );
     presenceUsers = result.users;
-    grid.collaborativePresence =
-      createSpreadsheetCollaborativePresence(presenceUsers);
+    Object.assign(grid, {
+      collaborativePresence:
+        createSpreadsheetCollaborativePresence(presenceUsers),
+    });
     renderCollaborators();
     if (!hasSpreadsheetSimulationDataChange(result)) {
       clipboardStatus.textContent = result.message;

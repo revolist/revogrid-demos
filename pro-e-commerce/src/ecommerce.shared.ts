@@ -526,7 +526,7 @@ function createEcommerceColumnContextItems(
       ? column.name
       : String(prop);
 
-  return [
+  const items: (ContextMenuItem | undefined)[] = [
     {
       name: columnName,
       class: 'project-context-column-title',
@@ -617,7 +617,8 @@ function createEcommerceColumnContextItems(
         void controller.exportExcel();
       },
     },
-  ].filter(Boolean) as ContextMenuItem[];
+  ];
+  return items.filter((item) => item !== undefined);
 }
 
 function closeColumnContextItemsOnAction(
@@ -811,7 +812,7 @@ function enhanceEcommerceColumn(column: ColumnRegular): ColumnRegular {
   column = {
     ...column,
     columnTemplate: (h, data) =>
-      columnTypeRenderer(h, {
+      columnTypeRenderer?.(h, {
         ...data,
         columnType: getEcommerceHeaderType(column.prop),
       }),

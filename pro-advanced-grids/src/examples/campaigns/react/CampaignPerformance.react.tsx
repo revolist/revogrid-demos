@@ -80,8 +80,8 @@ export default function CampaignPerformance({
   const [configurator, setConfigurator] = useState<HTMLElement | null>(null),
     [toaster] = useState(() => createToaster()),
     [popover] = useState(() => new PopoverController());
-  const editor = useRef<FilterAstEditorHandle>(),
-    filterPlugin = useRef<AdvanceFilterPlugin>(),
+  const editor = useRef<FilterAstEditorHandle | undefined>(undefined),
+    filterPlugin = useRef<AdvanceFilterPlugin | undefined>(undefined),
     filterVersion = useRef(0),
     nextId = useRef(1);
   const [rows] = useState(() =>

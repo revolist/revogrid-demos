@@ -28,7 +28,10 @@ const emit = defineEmits<{
   remove: [];
   back: [];
 }>();
-const draft = ref(createForecastDraft(props.line, props.group));
+type ForecastFormDraft = Omit<ForecastDraft, 'plan'> & { plan: number | '' };
+const draft = ref<ForecastFormDraft>(
+  createForecastDraft(props.line, props.group),
+);
 const departmentOptions = departments.map((item) => ({
   value: item.name,
   label: item.name,
@@ -61,7 +64,8 @@ const monthOptions = months.map((month, index) => ({
     <h2 id="forecast-dialog-title">{{ line ? text.edit : text.add }}</h2>
     <label class="forecast-field"
       ><span>{{ text.name }}</span
-      ><input v-rv-control
+      ><input
+        v-rv-control
         v-model="draft.name"
         class="rv-control"
         :aria-label="text.name"
@@ -124,7 +128,8 @@ const monthOptions = months.map((month, index) => ({
     </div>
     <label class="forecast-field"
       ><span>{{ text.plan }}</span
-      ><input v-rv-control
+      ><input
+        v-rv-control
         v-model.number="draft.plan"
         class="rv-control"
         :aria-label="text.plan"
@@ -133,7 +138,8 @@ const monthOptions = months.map((month, index) => ({
         max="1000000000"
     /></label>
     <div class="forecast-dialog-actions">
-      <button v-rv-control
+      <button
+        v-rv-control
         v-if="line && !fromProfile"
         type="button"
         class="rv-btn rv-btn-danger"
@@ -141,7 +147,8 @@ const monthOptions = months.map((month, index) => ({
         @click="emit('remove')"
       >
         {{ text.remove }}</button
-      ><button v-rv-control
+      ><button
+        v-rv-control
         v-if="fromProfile"
         type="button"
         class="rv-btn"

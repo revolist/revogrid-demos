@@ -6,6 +6,7 @@ import {
 } from '../../../../../composables/demo-dropdown';
 import { ref } from 'vue';
 import { DialogActionFooter, Dropdown } from '@revolist/ui/vue';
+import type { DropdownOption } from '@revolist/ui/dropdown/dropdown.types';
 import type { Campaign } from '../data/campaign-fixtures';
 import {
   campaignNameError,
@@ -32,12 +33,26 @@ const emit = defineEmits<{
   cancel: [];
   back: [];
 }>();
-const draft = ref(createCampaignDraft(props.row, owners[0]));
+type CampaignFormDraft = Omit<CampaignDraft, 'budget' | 'target'> & {
+  budget: number | '';
+  target: number | '';
+};
+const draft = ref<CampaignFormDraft>(createCampaignDraft(props.row, owners[0]));
 const error = ref('');
 const render =
-  (kind: CampaignOptionKind) =>
-  (h: any, option: { label: string; value: string }) =>
-    renderCampaignOption(kind, h, option);
+  (kind: CampaignOptionKind) => (h: any, option: DropdownOption<unknown>) =>
+    renderCampaignOption(kind, h, {
+      label: option.label,
+      value: String(option.value),
+    });
+const marketOptions = options(markets.map((code) => marketNames[code]));
+
+function changeMarket(value: unknown) {
+  if (typeof value === 'string') {
+    draft.value.market =
+      markets.find((code) => marketNames[code] === value) ?? 'US';
+  }
+}
 const change =
   (key: 'channel' | 'audience' | 'owner' | 'status') => (value: unknown) => {
     if (typeof value === 'string') draft.value[key] = value;
@@ -48,7 +63,12 @@ function submit() {
     error.value = message;
     return;
   }
-  emit('save', { ...draft.value, label: draft.value.label.trim() });
+  emit('save', {
+    ...draft.value,
+    label: draft.value.label.trim(),
+    budget: Number(draft.value.budget),
+    target: Number(draft.value.target),
+  });
 }
 </script>
 <template>
@@ -62,7 +82,8 @@ function submit() {
       </p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input v-rv-control
+        ><input
+          v-rv-control
           v-model="draft.label"
           class="rv-control"
           aria-label="Campaign name"
@@ -97,18 +118,12 @@ function submit() {
           <span>Market</span
           ><Dropdown
             class-name="rv-select"
-            :source="options(markets.map((code) => marketNames[code]))"
+            :source="marketOptions"
             :config="config('Market')"
             :value="marketNames[draft.market]"
             :render-option="render('market')"
             :render-value="render('market')"
-            @change="
-              (value: unknown) => {
-                if (typeof value === 'string')
-                  draft.market =
-                    markets.find((code) => marketNames[code] === value) ?? 'US';
-              }
-            "
+            @change="changeMarket"
           />
         </div>
         <div class="workbench-field">
@@ -143,7 +158,8 @@ function submit() {
           ><span>30-Day Budget</span>
           <div class="scale-edit__money">
             <span>$</span
-            ><input v-rv-control
+            ><input
+              v-rv-control
               v-model.number="draft.budget"
               aria-label="30-Day Budget"
               class="rv-control"
@@ -156,7 +172,8 @@ function submit() {
         ><label class="workbench-field"
           ><span>Target ROAS</span>
           <div class="scale-edit__money">
-            <input v-rv-control
+            <input
+              v-rv-control
               v-model.number="draft.target"
               aria-label="Target ROAS"
               class="rv-control"
@@ -170,7 +187,8 @@ function submit() {
       </div>
       <p v-if="error" class="scale-profile__error" role="alert">{{ error }}</p>
     </div>
-    <button v-rv-control
+    <button
+      v-rv-control
       v-if="row && fromView"
       class="rv-btn"
       type="button"

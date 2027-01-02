@@ -101,8 +101,8 @@ export default function VisitPlanner({
     columnsButton = useRef<HTMLButtonElement>(null),
     dialogElement = useRef<HTMLDialogElement>(null),
     returnFocus = useRef<HTMLElement | null>(null),
-    popover = useRef<GridPopoverPlugin>(),
-    observer = useRef<ResizeObserver>(),
+    popover = useRef<GridPopoverPlugin | undefined>(undefined),
+    observer = useRef<ResizeObserver | undefined>(undefined),
     nextId = useRef(facilitySites.length);
   const [sites] = useState(() => structuredClone(facilitySites)),
     [visits] = useState(() => structuredClone(facilityVisits)),

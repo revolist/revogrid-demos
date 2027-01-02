@@ -388,6 +388,12 @@ onBeforeUnmount(() => {
   toaster.dismiss();
   if (dialogElement.value?.open) dialogElement.value.close();
 });
+
+const deleteAction = {
+  label: 'Delete',
+  variant: 'danger' as const,
+  onClick: remove,
+};
 </script>
 <template>
   <section ref="root" class="demo-shell workbench workbench--scale-up-index">
@@ -532,7 +538,7 @@ onBeforeUnmount(() => {
           theme: dark ? 'dark' : 'light',
         }"
         :data-grid-context-menu.camel.prop="scaleUpColumnMenu"
-        :stretch.prop="compact ? 0 : 1"
+        :additional-data="{ stretch: compact ? 0 : 1 }"
         style="--revo-grid-header-height: 32px"
         readonly
         hide-attribution
@@ -598,11 +604,7 @@ onBeforeUnmount(() => {
               dialog = null;
             },
           }"
-          :save="{
-            label: 'Delete',
-            variant: 'danger',
-            onClick: remove,
-          }" /></template
+          :save="deleteAction" /></template
       ><template v-else-if="dialog === 'screen' && current && screenKey"
         ><h2>{{ screenKey }} · {{ current.label }}</h2>
         <div class="workbench-field">

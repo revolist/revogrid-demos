@@ -1,5 +1,7 @@
 {
+  "extends": "../tools/native-check/vue.json",
   "compilerOptions": {
+    "allowImportingTsExtensions": true,
     "target": "ES2022",
     "useDefineForClassFields": false,
     "experimentalDecorators": true,
@@ -10,5 +12,5 @@
     "types": ["vite/client"],
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts", "src/**/*.vue"]
 }

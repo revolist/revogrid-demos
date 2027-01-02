@@ -1,6 +1,7 @@
 /** Set the Gantt divider once after the panel plugin has rendered on a phone. */
 export function configureMobileGanttPanel(
-  grid: HTMLRevoGridElement,
+  grid: HTMLElement &
+    Pick<HTMLRevoGridElement, 'getPlugins' | 'componentOnReady'>,
 ): () => void {
   if (!window.matchMedia('(max-width: 650px)').matches) return () => {};
   let pending = false;

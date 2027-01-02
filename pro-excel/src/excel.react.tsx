@@ -2,6 +2,8 @@ import '@revolist/ui/styles.css';
 import { IconButton } from '@revolist/ui/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
+import type { CSSProperties } from 'react';
+import type { DataType } from '@revolist/revogrid';
 import {
   AdvanceFilterPlugin,
   AutoFillPlugin,
@@ -24,6 +26,7 @@ import {
   HistoryPlugin,
   defineHistoryControls,
   NamedRangesPlugin,
+  type MultiRangeSelectionChangeEvent,
   RowOrderPlugin,
   SelectionPlugin,
 } from '@revolist/revogrid-pro';
@@ -158,6 +161,7 @@ export default function SpreadsheetWorkbench({
       FormulaBarPlugin,
       FormulaDependencyHighlightPlugin,
       NamedRangesPlugin,
+
       FormulaPlugin,
       CellReferencePlugin,
       DataGridFormattingPlugin,
@@ -229,7 +233,7 @@ export default function SpreadsheetWorkbench({
   );
 
   const getGridRowsForSimulation = useCallback(
-    (grid: HTMLRevoGridElement | null, fallbackRows: unknown[] = []) => {
+    (grid: HTMLRevoGridElement | null, fallbackRows: DataType[] = []) => {
       if (typeof getSpreadsheetGridRowsForSimulation === 'function') {
         return getSpreadsheetGridRowsForSimulation(grid, fallbackRows);
       }
@@ -389,11 +393,7 @@ export default function SpreadsheetWorkbench({
   }, []);
 
   const onSelectionChange = useCallback(
-    (
-      event: CustomEvent<{
-        ranges?: Array<{ x: number; y: number; x1: number; y1: number }>;
-      }>,
-    ) => {
+    (event: CustomEvent<MultiRangeSelectionChangeEvent>) => {
       setSelectionStatus(summarizeSelection(event.detail?.ranges ?? []));
     },
     [],
@@ -479,12 +479,12 @@ export default function SpreadsheetWorkbench({
         rowHeaders={rowHeaderConfig}
         resize
         hideAttribution
-        onMultirangeselectionchange={onSelectionChange as any}
-        onBeforecopyapply={onClipboardCopy as any}
-        onBeforepasteapply={onClipboardPaste as any}
-        onRowfocus={onRowHeaderFocus as any}
-        onBeforeeditstart={onReadonlyEdit as any}
-        onBeforeedit={onBeforeEdit as any}
+        onMultirangeselectionchange={onSelectionChange}
+        onBeforecopyapply={onClipboardCopy}
+        onBeforepasteapply={onClipboardPaste}
+        onRowfocus={onRowHeaderFocus}
+        onBeforeeditstart={onReadonlyEdit}
+        onBeforeedit={onBeforeEdit}
       />
     ),
     [
@@ -541,7 +541,7 @@ export default function SpreadsheetWorkbench({
               style={
                 {
                   '--spreadsheet-avatar-color': user.color,
-                } as React.CSSProperties
+                } as CSSProperties
               }
               title={`${user.name} - ${user.activity ?? 'viewing'}`}
             >

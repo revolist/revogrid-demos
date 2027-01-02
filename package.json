@@ -7,6 +7,7 @@
     "pnpm": ">=10"
   },
   "scripts": {
+    "typecheck": "pnpm -r --if-present run typecheck",
     "setup": "node scripts/orchestrate.mjs setup",
     "setup:fresh": "node scripts/orchestrate.mjs setup --no-lockfile",
     "dev": "node scripts/dev-gallery.mjs",
@@ -97,6 +98,7 @@
     "dev:forecast:angular": "pnpm --filter revogrid-demo-pro-category-forecast dev:angular"
   },
   "devDependencies": {
+    "@typescript/native": "npm:typescript@7.1.2",
     "@analogjs/vite-plugin-angular": "^3.0.1",
     "@angular/build": "22.2.0",
     "@angular/common": "22.2.0",

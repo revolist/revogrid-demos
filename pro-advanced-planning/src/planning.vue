@@ -10,7 +10,7 @@
         aria-label="Planning view"
         :value="activeView"
         :options="viewOptions"
-        @update:model-value="selectPlanningView"
+        @update:model-value="changeView"
       />
       <div
         class="planning-demo__toolbar"
@@ -22,7 +22,7 @@
           aria-label="Search tasks"
           placeholder="Search tasks…"
           :value="filters.query"
-          @update:model-value="(query) => changeFilters({ ...filters, query })"
+          @update:model-value="changeQuery"
         >
           <template #icon><img :src="searchIcon" alt="" /></template>
         </SearchInput>
@@ -180,15 +180,21 @@
 
 <script setup lang="ts">
 import searchIcon from '@fortawesome/fontawesome-free/svgs/solid/magnifying-glass.svg?url';
-import { onBeforeUnmount } from 'vue';
+import { onBeforeUnmount, type DefineSetupFnComponent } from 'vue';
 import { Dropdown, SearchInput, SegmentedSwitch } from '@revolist/ui/vue';
 import { vRvControl } from '@revolist/ui/vue-control';
 import '@revolist/ui/styles.css';
-import RevoGrid from '@revolist/vue3-datagrid';
+import GridComponent from '@revolist/vue3-datagrid';
+import type { PlanningGridOptions } from './planning-grid-options';
 import { usePlanningWorkspace } from './composables/usePlanningWorkspace';
 import './planning.scss';
 import { planningFilterDropdowns, type PlanningFilters } from './data';
 import { configureMobileGanttPanel } from '../../composables/mobile-gantt-panel';
+
+type GridProps = InstanceType<typeof GridComponent>['$props'];
+type PlanningGridProps = Omit<GridProps, keyof PlanningGridOptions> &
+  PlanningGridOptions;
+const RevoGrid = GridComponent as DefineSetupFnComponent<PlanningGridProps>;
 
 let configuredGantt: HTMLElement | undefined;
 let disconnectGanttPanel: (() => void) | undefined;
@@ -247,6 +253,13 @@ const {
   viewFilters,
   views,
 } = usePlanningWorkspace();
+function changeQuery(query: unknown) {
+  if (typeof query === 'string') changeFilters({ ...filters.value, query });
+}
+function changeView(value: unknown) {
+  const view = views.find((item) => item === value);
+  if (view) selectPlanningView(view);
+}
 const viewOptions = views.map((view) => ({
   value: view,
   label: view,

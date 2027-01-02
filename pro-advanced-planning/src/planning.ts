@@ -7,7 +7,8 @@ import {
 } from '@revolist/ui';
 import '@revolist/ui/styles.css';
 import { defineCustomElements } from '@revolist/revogrid/loader';
-import type { ColumnFilterConfig } from '@revolist/revogrid';
+import type { AdvancedFilterConfig } from '@revolist/revogrid-pro';
+import type { PlanningGridOptions } from './planning-grid-options';
 import { GanttPlugin } from '@revolist/gantt';
 import { configureMobileGanttPanel } from '../../composables/mobile-gantt-panel';
 import { KanbanPlugin } from '@revolist/kanban';
@@ -65,16 +66,19 @@ import './planning.scss';
 
 defineCustomElements();
 
-type PlanningGridElement = HTMLRevoGridElement & {
-  filter?: typeof planningFilterConfig;
-  gantt?: typeof ganttConfig;
-  ganttResources?: typeof ganttResources;
-  ganttAssignments?: ReturnType<typeof toGanttAssignments>;
-  ganttDependencies?: typeof ganttDependencies;
-  eventScheduler?: typeof schedulerConfig;
-  eventSchedulerResources?: typeof schedulerResources;
-  rangeSelectionLimit?: 'column';
-};
+type PlanningGridElement = Omit<
+  HTMLRevoGridElement,
+  keyof PlanningGridOptions
+> &
+  PlanningGridOptions & {
+    gantt?: typeof ganttConfig;
+    ganttResources?: typeof ganttResources;
+    ganttAssignments?: ReturnType<typeof toGanttAssignments>;
+    ganttDependencies?: typeof ganttDependencies;
+    eventScheduler?: typeof schedulerConfig;
+    eventSchedulerResources?: typeof schedulerResources;
+    rangeSelectionLimit?: 'column';
+  };
 
 export function load(parentSelector: string): (() => void) | undefined {
   const parent = document.querySelector(parentSelector);
@@ -85,21 +89,23 @@ export function load(parentSelector: string): (() => void) | undefined {
   let filters: PlanningFilters = defaultPlanningFilters();
   let currentGanttDependencies = [...ganttDependencies];
   let isActiveTasksPreset = false;
-  const filterConfigs: Record<'grid' | 'kanban' | 'gantt', ColumnFilterConfig> =
-    {
-      grid: {
-        ...planningFilterConfig,
-        multiFilterItems: { ...planningFilterConfig.multiFilterItems },
-      },
-      kanban: {
-        ...planningFilterConfig,
-        multiFilterItems: { ...planningFilterConfig.multiFilterItems },
-      },
-      gantt: {
-        ...planningFilterConfig,
-        multiFilterItems: { ...planningFilterConfig.multiFilterItems },
-      },
-    };
+  const filterConfigs: Record<
+    'grid' | 'kanban' | 'gantt',
+    AdvancedFilterConfig
+  > = {
+    grid: {
+      ...planningFilterConfig,
+      multiFilterItems: { ...planningFilterConfig.multiFilterItems },
+    },
+    kanban: {
+      ...planningFilterConfig,
+      multiFilterItems: { ...planningFilterConfig.multiFilterItems },
+    },
+    gantt: {
+      ...planningFilterConfig,
+      multiFilterItems: { ...planningFilterConfig.multiFilterItems },
+    },
+  };
   const root = document.createElement('section');
   const switcher = document.createElement('nav');
   const panel = document.createElement('article');

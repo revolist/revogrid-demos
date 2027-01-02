@@ -22,8 +22,12 @@ const emit = defineEmits<{
   cancel: [];
   back: [];
 }>();
-const draft = ref(createProductDraft(props.product)),
-  error = ref('');
+type ProductFormDraft = Omit<ProductDraft, 'listPrice' | 'onHand'> & {
+  listPrice: number | '';
+  onHand: number | '';
+};
+const draft = ref<ProductFormDraft>(createProductDraft(props.product));
+const error = ref('');
 const landed = ref(Math.round(draft.value.landed * 100)),
   serve = ref(Math.round(draft.value.serve * 100));
 const departments = productDepartments.map((value) => ({
@@ -56,6 +60,8 @@ function submit() {
     ...draft.value,
     label: draft.value.label.trim(),
     note: draft.value.note.trim(),
+    listPrice: Number(draft.value.listPrice),
+    onHand: Number(draft.value.onHand),
     landed: landed.value / 100,
     serve: serve.value / 100,
   });
@@ -70,7 +76,8 @@ function submit() {
       </p>
       <label class="workbench-field"
         ><span>Name</span
-        ><input v-rv-control
+        ><input
+          v-rv-control
           v-model="draft.label"
           class="rv-control"
           aria-label="Product name"
@@ -114,7 +121,8 @@ function submit() {
           ><span>List Price</span>
           <div class="scale-edit__money">
             <span>$</span
-            ><input v-rv-control
+            ><input
+              v-rv-control
               v-model.number="draft.listPrice"
               aria-label="List Price"
               class="rv-control"
@@ -169,7 +177,8 @@ function submit() {
       >
       <label class="workbench-field"
         ><span>Units on hand</span
-        ><input v-rv-control
+        ><input
+          v-rv-control
           v-model.number="draft.onHand"
           class="rv-control"
           type="number"
@@ -180,7 +189,8 @@ function submit() {
       >
       <label class="workbench-field"
         ><span>Note</span
-        ><textarea v-rv-control
+        ><textarea
+          v-rv-control
           v-model="draft.note"
           class="rv-control"
           maxlength="140"
@@ -190,7 +200,8 @@ function submit() {
       >
       <p v-if="error" class="scale-profile__error" role="alert">{{ error }}</p>
     </div>
-    <button v-rv-control
+    <button
+      v-rv-control
       v-if="product && fromView"
       class="rv-btn"
       type="button"

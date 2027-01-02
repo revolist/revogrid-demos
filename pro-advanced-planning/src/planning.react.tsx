@@ -3,7 +3,8 @@ import { Dropdown, SearchInput } from '@revolist/ui/react';
 import { ButtonControl as UiButton } from '@revolist/ui/react-control';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
-import type { ColumnFilterConfig } from '@revolist/revogrid';
+import type { AdvancedFilterConfig } from '@revolist/revogrid-pro';
+import type { PlanningGridOptions } from './planning-grid-options';
 import { GanttPlugin } from '@revolist/gantt';
 import { configureMobileGanttPanel } from '../../composables/mobile-gantt-panel';
 import { KanbanPlugin } from '@revolist/kanban';
@@ -59,23 +60,23 @@ import {
 } from './data';
 import './planning.scss';
 
-type PlanningGridProps = React.ComponentProps<typeof RevoGrid> & {
-  gantt?: typeof ganttConfig;
-  ganttTaskEditorDialog?: typeof ganttTaskEditorDialog;
-  ganttResources?: typeof ganttResources;
-  ganttAssignments?: ReturnType<typeof toGanttAssignments>;
-  ganttDependencies?: typeof ganttDependencies;
-  eventScheduler?: typeof schedulerConfig;
-  eventSchedulerResources?: typeof schedulerResources;
-  kanban?: ReturnType<typeof createKanbanConfig>;
-  kanbanCardEditorDialog?: typeof planningKanbanCardEditor;
-  rowSelect?: { rowOrder: boolean };
-  filter?: ColumnFilterConfig;
-  onGridedit?: (event: CustomEvent<PlanningEditDetail>) => void;
-  onRoworderapplied?: (event: CustomEvent) => void;
-  onFilterastchange?: (event: CustomEvent) => void;
-  rangeSelectionLimit?: 'column';
-};
+type GridProps = React.ComponentProps<typeof RevoGrid>;
+type PlanningGridProps = Omit<GridProps, keyof PlanningGridOptions> &
+  PlanningGridOptions & {
+    gantt?: typeof ganttConfig;
+    ganttTaskEditorDialog?: typeof ganttTaskEditorDialog;
+    ganttResources?: typeof ganttResources;
+    ganttAssignments?: ReturnType<typeof toGanttAssignments>;
+    ganttDependencies?: typeof ganttDependencies;
+    eventScheduler?: typeof schedulerConfig;
+    eventSchedulerResources?: typeof schedulerResources;
+    kanbanCardEditorDialog?: typeof planningKanbanCardEditor;
+    rowSelect?: { rowOrder: boolean };
+    onGridedit?: (event: CustomEvent<PlanningEditDetail>) => void;
+    onRoworderapplied?: (event: CustomEvent) => void;
+    onFilterastchange?: (event: CustomEvent) => void;
+    rangeSelectionLimit?: 'column';
+  };
 
 const PlanningGrid = RevoGrid as React.ComponentType<PlanningGridProps>;
 
@@ -102,7 +103,7 @@ export default function PlanningViews() {
   );
   const [isActiveTasksPreset, setIsActiveTasksPreset] = useState(false);
   const filterConfigs = useMemo<
-    Record<'grid' | 'kanban' | 'gantt', ColumnFilterConfig>
+    Record<'grid' | 'kanban' | 'gantt', AdvancedFilterConfig>
   >(
     () => ({
       grid: {
@@ -140,7 +141,6 @@ export default function PlanningViews() {
     ],
     [],
   );
-  const dataGridFormatting = useMemo(() => planningDataGridFormatting, []);
   const kanbanConfig = useMemo(() => createKanbanConfig(), []);
   const dataGridContextMenu = useMemo(
     () =>
@@ -221,7 +221,7 @@ export default function PlanningViews() {
           aria-label="Search tasks"
           placeholder="Search tasks…"
           value={filters.query}
-          onValueChange={(query) =>
+          onValueChange={(query: string) =>
             changeFilters((current) => ({ ...current, query }))
           }
         />
@@ -302,7 +302,7 @@ export default function PlanningViews() {
           hideColumns={['activityAt']}
           columnTypes={gridColumnTypes}
           dataGridContextMenu={dataGridContextMenu}
-          dataGridFormatting={dataGridFormatting}
+          dataGridFormatting={planningDataGridFormatting}
           range
           rangeSelectionLimit="column"
           resize
